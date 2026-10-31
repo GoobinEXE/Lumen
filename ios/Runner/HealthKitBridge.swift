@@ -66,6 +66,10 @@ final class HealthKitBridge: NSObject {
 
   // MARK: - Auth
 
+  /// Um pedido só, com todos os tipos do Lumen. Antes o plugin `health` pedia
+  /// os dele e a ponte pedia os extras logo em seguida; numa instalação nova a
+  /// segunda folha do Saúde não respondia e o botão Conectar girava sem fim.
+  /// Os tipos do plugin espelham `plugin_health_store.dart`.
   private func requestAuthorization(result: @escaping FlutterResult) {
     guard HKHealthStore.isHealthDataAvailable() else {
       result(false)
@@ -75,6 +79,43 @@ final class HealthKitBridge: NSObject {
     var readTypes = Set<HKObjectType>()
     var shareTypes = Set<HKSampleType>()
 
+    let quantityReads: [HKQuantityTypeIdentifier] = [
+      .heartRate,
+      .heartRateVariabilitySDNN,
+      .restingHeartRate,
+      .stepCount,
+      .appleExerciseTime,
+      .height,
+      .bodyMass,
+      .environmentalAudioExposure,
+      .headphoneAudioExposure,
+    ]
+    for identifier in quantityReads {
+      if let type = HKQuantityType.quantityType(forIdentifier: identifier) {
+        readTypes.insert(type)
+      }
+    }
+    if let sleep = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis) {
+      readTypes.insert(sleep)
+    }
+    for identifier in [HKCharacteristicTypeIdentifier.biologicalSex, .dateOfBirth] {
+      if let type = HKCharacteristicType.characteristicType(forIdentifier: identifier) {
+        readTypes.insert(type)
+      }
+    }
+    if let water = HKQuantityType.quantityType(forIdentifier: .dietaryWater) {
+      readTypes.insert(water)
+      shareTypes.insert(water)
+    }
+    if let mindful = HKCategoryType.categoryType(forIdentifier: .mindfulSession) {
+      readTypes.insert(mindful)
+      shareTypes.insert(mindful)
+    }
+    if #available(iOS 17.0, *) {
+      if let daylight = HKQuantityType.quantityType(forIdentifier: .timeInDaylight) {
+        readTypes.insert(daylight)
+      }
+    }
     if #available(iOS 18.0, *) {
       let som = HKObjectType.stateOfMindType()
       readTypes.insert(som)
@@ -83,26 +124,22 @@ final class HealthKitBridge: NSObject {
       }
     }
 
-    if #available(iOS 17.0, *) {
-      if let daylight = HKQuantityType.quantityType(forIdentifier: .timeInDaylight) {
-        readTypes.insert(daylight)
-      }
-    }
-    if let audio = HKQuantityType.quantityType(forIdentifier: .environmentalAudioExposure) {
-      readTypes.insert(audio)
-    }
-    if let headphone = HKQuantityType.quantityType(forIdentifier: .headphoneAudioExposure) {
-      readTypes.insert(headphone)
-    }
-
     store.requestAuthorization(toShare: shareTypes, read: readTypes) { success, error in
       if let error {
         NSLog("[HealthKitBridge] auth error: \(error.localizedDescription)")
       }
       // Também tenta per-object auth de medicamentos quando disponível.
       self.requestMedicationsPerObjectAuthIfNeeded {
-        result(success)
+        Self.reply(result, success)
       }
+    }
+  }
+
+  /// O HealthKit chama os callbacks numa fila de fundo; a resposta do canal
+  /// precisa sair na thread principal.
+  private static func reply(_ result: @escaping FlutterResult, _ value: Any?) {
+    DispatchQueue.main.async {
+      result(value)
     }
   }
 
@@ -165,7 +202,7 @@ final class HealthKitBridge: NSObject {
       if let error {
         NSLog("[HealthKitBridge] writeStateOfMind: \(error.localizedDescription)")
       }
-      result(success)
+      Self.reply(result, success)
     }
   }
 
@@ -196,7 +233,7 @@ final class HealthKitBridge: NSObject {
     ) { _, samples, error in
       if let error {
         NSLog("[HealthKitBridge] readStateOfMind: \(error.localizedDescription)")
-        result([])
+        Self.reply(result, [])
         return
       }
       let mapped: [[String: Any]] = (samples as? [HKStateOfMind] ?? []).map { sample in
@@ -208,7 +245,7 @@ final class HealthKitBridge: NSObject {
           "timestampMs": Int(sample.startDate.timeIntervalSince1970 * 1000),
         ]
       }
-      result(mapped)
+      Self.reply(result, mapped)
     }
     store.execute(query)
   }
@@ -251,7 +288,7 @@ final class HealthKitBridge: NSObject {
     query.initialResultsHandler = { _, collection, error in
       if let error {
         NSLog("[HealthKitBridge] quantity \(identifier.rawValue): \(error.localizedDescription)")
-        result([:])
+        Self.reply(result, [:])
         return
       }
       var out: [String: Double] = [:]
@@ -270,7 +307,7 @@ final class HealthKitBridge: NSObject {
           out[key] = avg
         }
       }
-      result(out)
+      Self.reply(result, out)
     }
     store.execute(query)
   }

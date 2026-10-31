@@ -48,13 +48,15 @@ class AppleHealthKitConnector implements HealthAppConnector {
   @override
   Future<void> initialize() => _store.configure();
 
+  /// Um pedido só ao HealthKit, pela ponte, com os tipos do plugin e os extras
+  /// (estado emocional, luz do dia, som). Dois pedidos seguidos abriam duas
+  /// folhas do Saúde e a segunda não respondia numa instalação nova.
   @override
   Future<bool> requestPermissions() async {
-    final granted = await _store.requestAuthorization(ios: true);
-    if (granted) {
-      await HealthKitBridge.requestAuthorization();
+    if (HealthKitBridge.isSupported) {
+      return HealthKitBridge.requestAuthorization();
     }
-    return granted;
+    return _store.requestAuthorization(ios: true);
   }
 
   @override

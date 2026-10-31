@@ -52,14 +52,20 @@ class _HealthSyncConsentSheetState
     HapticFeedback.lightImpact();
     setState(() => _isConnecting = true);
 
-    final healthService = ref.read(healthServiceProvider);
-    await healthService.initialize();
-    final granted = await healthService.requestPermissions();
+    var granted = false;
+    try {
+      final healthService = ref.read(healthServiceProvider);
+      await healthService.initialize();
+      granted = await healthService.requestPermissions();
 
-    if (granted) {
-      await ref.read(healthSyncEnabledProvider.notifier).setEnabled(true);
-      ref.invalidate(sleepHistoryProvider);
-      ref.invalidate(recoveryHistoryProvider);
+      if (granted) {
+        await ref.read(healthSyncEnabledProvider.notifier).setEnabled(true);
+        ref.invalidate(sleepHistoryProvider);
+        ref.invalidate(recoveryHistoryProvider);
+      }
+    } catch (e) {
+      // Erro do SDK fecha a gaveta como recusa, sem deixar o botão girando.
+      debugPrint('[HealthSync] conectar: $e');
     }
 
     if (!mounted) return;

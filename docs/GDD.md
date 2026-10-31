@@ -397,7 +397,7 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | HS01 | Consent sheet explicativo | ✅ | |
-| HS02 | Request permissions (plugin + bridge) | ✅ | |
+| HS02 | Request permissions | ✅ | iOS: um pedido só pela `HealthKitBridge` (tipos do plugin `health` + estado emocional, luz do dia e som), resposta na thread principal; dois pedidos seguidos travavam o Conectar numa instalação nova (2026-10-31). Erro do SDK fecha a gaveta como recusa. Android: plugin / Samsung |
 | HS03 | Flag sync enabled (prefs) | ✅ | |
 | HS04 | Mirror água / mindfulness / SoM | ✅ | |
 | HS05 | Health Connect Android completo | ✅ | connector genérico + exercício/mindfulness workout + rationale |

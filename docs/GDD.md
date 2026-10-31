@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.18 · **Data:** 2026-10-31  
+> **Versão do doc:** 1.19 · **Data:** 2026-10-31  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -1175,6 +1175,12 @@ C7 e C8 entram nesse build porque a ponte e os campos já existem. Subir o teste
 | Mensagem de renovação | P2 | C11 | ✅ etapa 1.7 |
 | Aviso de rebote | P2 | C10 | ✅ etapa 1.8 |
 
+### Fase 1 Feedback (subfase da Fase 1)
+
+Teste no iPhone de tudo que a Fase 1 entregou, no build 0.5.0 (11). Roteiro de 35 itens (V01 a V35), triagem dos achados e critério de saída em [FASE_1_FEEDBACK.md](FASE_1_FEEDBACK.md); a lista "Lumen 0.5.0 · Fase 1" do app Lembretes espelha o roteiro. Sem função nova: achado vira correção na série `0.5.x` ou pedido no §13.
+
+**Status (2026-10-31):** roteiro em andamento no iPhone 11. A Fase 1.5 começa depois do critério de saída desta subfase.
+
 ### Fase 1.5 — Prótese executiva (agora)
 
 **Objetivo:** calendário do app ligado ao calendário do celular, timeline do dia e as ferramentas que saíram do futuro.
@@ -1454,4 +1460,4 @@ flutter analyze
 
 ---
 
-*Fim do GDD v1.18 — Lumen*
+*Fim do GDD v1.19 — Lumen*

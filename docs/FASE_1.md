@@ -77,6 +77,8 @@ As etapas 1.6 e 1.7 não dependem uma da outra e podem rodar em paralelo, cada u
 
 ## Status da Fase 1
 
+As etapas foram entregues em 2026-10-31. O teste no iPhone segue na subfase [Fase 1 Feedback](FASE_1_FEEDBACK.md), com o roteiro V01 a V35.
+
 Estados da etapa: `não iniciada` → `em planejamento` → `em implementação` → `em revisão` → `feita` (ou `bloqueada`).
 
 | Etapa | Status | Bloco | Atualizado |
@@ -449,6 +451,7 @@ A Fase 1.5 (calendário, timeline, tarefas, checklist de saída, ciclo, cafeína
 
 | Data | Nota |
 |------|------|
+| 2026-10-31 | Teste das entregas passa para a subfase Fase 1 Feedback (`FASE_1_FEEDBACK.md`), com roteiro V01 a V35 e lista no app Lembretes |
 | 2026-10-31 | Etapas 1.2, 1.3, 1.5, 1.6, 1.7 e 1.8 feitas e 1.4 em revisão: API de Medicamentos lida pela ponte nativa (iOS 26+), vínculo no editor, merge de doses no domínio com estoque, chip do Check-in ligado às doses, próxima consulta, pedido de receita e aviso de fim da janela; política de privacidade revisada e versão 0.5.0+11. `flutter analyze` sem issues e `flutter test -j 1` 285/285 |
 | 2026-10-31 | Planos detalhados das etapas 1.2 a 1.8 (diagnóstico do código, decisões, copy, arquivos e testes). D1, D2 e D3 viraram decisão a pedido da pessoa. Etapa 1.2 → `em implementação` |
 | 2026-10-31 | Etapa 1.1 feita: adesão real por remédio no WhatsApp, PDF e card; sono e recuperação do período inteiro; tabela de sono sem corte; pré-visualização do PDF com o mesmo recorte do envio. `flutter analyze` sem issues, `flutter test -j 1` 246/246. Etapa 1.2 → `em planejamento` |

@@ -2,7 +2,7 @@
 
 Documento à parte do [GDD.md](GDD.md) e do [FASE_1.md](FASE_1.md). Detalha a **subfase Feedback da Fase 1**: o teste no iPhone de tudo que as etapas 1.1 a 1.8 entregaram, mais o reparo do Conectar ao app Saúde (commit `609a151`). Segue o formato do [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md).
 
-**Build em teste:** Lumen 0.5.0 (build 11), commit `47750cd`, instalado no iPhone 11 com iOS 27.2. O mesmo build vai para o TestFlight quando a pessoa enviar o `Lumen.ipa`.
+**Build em teste:** Lumen 0.5.0 (build 11), commit `47750cd`, instalado no iPhone 11 com iOS 27.2. O mesmo build foi enviado ao TestFlight em 2026-10-31 pelo Organizer do Xcode e entrou em processamento na Apple.
 
 **Roteiro:** 35 itens (V01 a V35), um por coisa a conferir. A lista "Lumen 0.5.0 · Fase 1" do app Lembretes tem os mesmos itens, com o ID no título, para marcar no iPhone durante o teste.
 
@@ -107,4 +107,5 @@ Os 35 itens marcados como ok, ou com a correção feita e o item testado de novo
 
 | Data | Nota |
 |------|------|
+| 2026-10-31 | Build 0.5.0 (11) enviado ao TestFlight; o roteiro vale para o iPhone 11 e para quem instalar pelo TestFlight |
 | 2026-10-31 | Criação: roteiro V01 a V35 a partir das entregas 1.1 a 1.8 e do reparo do Conectar; lista espelhada no app Lembretes; passo 1 → `em andamento` |

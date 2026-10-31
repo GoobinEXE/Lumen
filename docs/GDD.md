@@ -1090,7 +1090,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [ ] G3 CI (analyze + test + gen-l10n check)
 - [x] G4 Política de privacidade revisada em 2026-10-31 (alarme do iPhone, remédios e doses do app Saúde, próxima consulta, pedido de receita). A Nutrition Label no App Store Connect é passo da pessoa
 - [ ] G5 Screenshots App Store / Play
-- [ ] G6 Primeiro TestFlight (primeiro teste prático, depois de B7 e de G4)
+- [x] G6 Primeiro TestFlight: build 0.5.0 (11) enviado pelo Organizer do Xcode em 2026-10-31 e aceito pelo App Store Connect (processamento da Apple em seguida). O envio pela linha de comando (`xcodebuild -exportArchive`) falhou na conta; o Organizer passou
 
 ### Epic H — Calendário e Raio-X (agora)
 
@@ -1169,7 +1169,7 @@ C7 e C8 entram nesse build porque a ponte e os campos já existem. Subir o teste
 | Adesão real e sono do período no export | P0 | E6 | ✅ etapa 1.1 |
 | Vincular remédio ao Saúde | P0 | C8 | ✅ etapa 1.2 |
 | Doses do Saúde sem duplicar | P0 | C7 | ✅ etapa 1.3 |
-| Privacidade + TestFlight | P0 | G4, G6 | 🟡 etapa 1.4: política e versão 0.5.0 prontas; envio do build com a pessoa |
+| Privacidade + TestFlight | P0 | G4, G6 | ✅ etapa 1.4: política, versão 0.5.0 e build 11 enviado ao TestFlight |
 | Unificar medicação tomada | P2 | B5 | ✅ etapa 1.5 |
 | Próxima consulta no perfil do profissional | P2 | E9 | ✅ etapa 1.6 |
 | Mensagem de renovação | P2 | C11 | ✅ etapa 1.7 |

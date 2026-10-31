@@ -86,7 +86,7 @@ Estados da etapa: `não iniciada` → `em planejamento` → `em implementação`
 | 1.1 | feita | A | 2026-10-31 |
 | 1.2 | feita | A | 2026-10-31 |
 | 1.3 | feita | A | 2026-10-31 |
-| 1.4 | em revisão (envio do build com a pessoa) | A | 2026-10-31 |
+| 1.4 | feita | A | 2026-10-31 |
 | 1.5 | feita | B | 2026-10-31 |
 | 1.6 | feita | B | 2026-10-31 |
 | 1.7 | feita | B | 2026-10-31 |
@@ -297,7 +297,7 @@ Política com data nova e sem termo antigo, versão 0.5.0 e build gerado ou erro
 
 ### Entrega (2026-10-31)
 
-Política em `docs/PRIVACY.md` e `site/index.html` com data de 2026-10-31: "Foco do dia" no lugar de "âncora", leitura de remédios e doses do app Saúde com a escolha por objeto e a ausência de escrita, alarme do iPhone (AlarmKit), data da próxima consulta e o pedido de receita. As strings do `Info.plist` já batiam. Versão `0.5.0+11` no `pubspec.yaml` e no GDD §2. O resultado do `flutter build ipa` está no changelog abaixo. Ficam com a pessoa a Nutrition Label no App Store Connect, o envio pelo Transporter ou pelo Xcode e as informações de teste do TestFlight.
+Política em `docs/PRIVACY.md` e `site/index.html` com data de 2026-10-31: "Foco do dia" no lugar de "âncora", leitura de remédios e doses do app Saúde com a escolha por objeto e a ausência de escrita, alarme do iPhone (AlarmKit), data da próxima consulta e o pedido de receita. As strings do `Info.plist` já batiam. Versão `0.5.0+11` no `pubspec.yaml` e no GDD §2. O `flutter build ipa` gerou `build/ios/ipa/Lumen.ipa` (28,6 MB). O envio pela linha de comando (`xcodebuild -exportArchive` com destino upload) falhou duas vezes com `Actor/relationships/providerId` nulo, mesmo depois de a pessoa aceitar os termos e criar o app no App Store Connect. Pelo Organizer do Xcode o envio passou: "UPLOAD SUCCEEDED with no errors" e build em processamento. O Organizer avisou que o archive não traz dSYM do `objective_c.framework` (framework de native assets do Flutter); o aviso não bloqueia o envio, e falhas dentro desse framework ficam sem símbolo nos relatórios. Ficam com a pessoa a Nutrition Label, a resposta de criptografia (só a do sistema) e as informações de teste do TestFlight.
 
 ---
 
@@ -451,6 +451,7 @@ A Fase 1.5 (calendário, timeline, tarefas, checklist de saída, ciclo, cafeína
 
 | Data | Nota |
 |------|------|
+| 2026-10-31 | Etapa 1.4 feita: build 0.5.0 (11) enviado ao TestFlight pelo Organizer do Xcode e em processamento na Apple; aviso de dSYM do `objective_c.framework` registrado |
 | 2026-10-31 | Teste das entregas passa para a subfase Fase 1 Feedback (`FASE_1_FEEDBACK.md`), com roteiro V01 a V35 e lista no app Lembretes |
 | 2026-10-31 | Etapas 1.2, 1.3, 1.5, 1.6, 1.7 e 1.8 feitas e 1.4 em revisão: API de Medicamentos lida pela ponte nativa (iOS 26+), vínculo no editor, merge de doses no domínio com estoque, chip do Check-in ligado às doses, próxima consulta, pedido de receita e aviso de fim da janela; política de privacidade revisada e versão 0.5.0+11. `flutter analyze` sem issues e `flutter test -j 1` 285/285 |
 | 2026-10-31 | Planos detalhados das etapas 1.2 a 1.8 (diagnóstico do código, decisões, copy, arquivos e testes). D1, D2 e D3 viraram decisão a pedido da pessoa. Etapa 1.2 → `em implementação` |

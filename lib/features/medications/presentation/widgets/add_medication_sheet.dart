@@ -15,6 +15,8 @@ import '../providers/medication_providers.dart';
 import 'system_time_picker.dart';
 import '../../../../core/widgets/glass_chip.dart';
 import '../../../../core/widgets/glass_toast.dart';
+import '../../../../core/widgets/reminder_level_picker.dart';
+import '../../../../core/notifications/reminder_level.dart';
 
 class AddMedicationSheet extends ConsumerStatefulWidget {
   const AddMedicationSheet({super.key, this.existing});
@@ -47,6 +49,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
   int _durationHours = 12;
   int _keptTotalStock = 30;
   String _shapeIcon = 'capsule';
+  ReminderLevel _reminderLevel = ReminderLevel.alarm;
   bool _isSaving = false;
 
   bool get _isEditing => widget.existing != null;
@@ -126,6 +129,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     _durationHours = existing.durationHours.clamp(1, 24);
     _keptTotalStock = existing.totalStock;
     _shapeIcon = existing.shapeIcon;
+    _reminderLevel = existing.reminderLevel;
     _times = existing.scheduledTimes.map(_parseTime).toList();
     if (_times.isEmpty) {
       _times = [const TimeOfDay(hour: 8, minute: 0)];
@@ -257,6 +261,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       appleConceptId: existing?.appleConceptId,
       rxNormCode: existing?.rxNormCode,
       source: existing?.source ?? MedicationSource.local,
+      reminderLevel: _reminderLevel,
     );
 
     try {
@@ -517,6 +522,14 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
                     Expanded(child: stockField),
                   ],
                 ),
+
+              const SizedBox(height: AppSpacing.section),
+
+              ReminderLevelPicker(
+                l10n: l10n,
+                value: _reminderLevel,
+                onChanged: (level) => setState(() => _reminderLevel = level),
+              ),
 
               const SizedBox(height: AppSpacing.section),
 

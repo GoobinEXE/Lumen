@@ -61,6 +61,21 @@ class AppColors {
   static const Color surfaceContainerHighDark = Color(0xFF282E2A);
   static const Color surfaceContainerHighestDark = Color(0xFF2E3430);
 
+  /// Marca-mãe Prism (manual Prism / Dark Room, seção 09). Uso restrito à
+  /// assinatura `PrismSignature`; não entra na paleta de UI do Lumen.
+  static const Color prismMarfim = Color(0xFFF2ECE1);
+  static const Color prismInk = Color(0xFF0D0F13);
+
+  /// Feixe espectral na ordem fixa do manual: ciano → oliva → amarelo →
+  /// laranja → magenta. Inverter ou trocar tons invalida a marca.
+  static const List<Color> prismSpectrum = [
+    Color(0xFF01ABE8),
+    Color(0xFFAEB932),
+    Color(0xFFF4E412),
+    Color(0xFFE97635),
+    Color(0xFFDA0082),
+  ];
+
   static Color glassFill(bool isDark) =>
       isDark ? glassFillDark : glassFillLight;
 

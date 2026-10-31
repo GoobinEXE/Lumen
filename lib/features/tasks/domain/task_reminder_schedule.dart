@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'task_item.dart';
+import '../../../core/notifications/reminder_level.dart';
 
 const taskReminderKind = 'task';
 const taskSnoozeKind = 'task_snooze';
@@ -55,7 +55,7 @@ class TaskReminderPayload {
     required this.taskId,
     required this.title,
     required this.periodKey,
-    this.alertStyle = TaskAlertStyle.notification,
+    this.alertStyle = ReminderLevel.notification,
     this.minutes,
   });
 
@@ -63,7 +63,7 @@ class TaskReminderPayload {
   final String taskId;
   final String title;
   final String periodKey;
-  final TaskAlertStyle alertStyle;
+  final ReminderLevel alertStyle;
   final int? minutes;
 
   String encode() {
@@ -72,7 +72,7 @@ class TaskReminderPayload {
       'taskId': taskId,
       'title': title,
       'periodKey': periodKey,
-      'alertStyle': alertStyle.name,
+      'alertStyle': alertStyle.storageKey,
       if (minutes != null) 'minutes': minutes,
     });
   }
@@ -98,7 +98,7 @@ class TaskReminderPayload {
         taskId: taskId,
         title: title,
         periodKey: periodKey,
-        alertStyle: TaskItem.alertStyleFrom(map['alertStyle'] as String?),
+        alertStyle: ReminderLevel.fromStorage(map['alertStyle'] as String?),
         minutes: map['minutes'] is int ? map['minutes'] as int : null,
       );
     } catch (_) {

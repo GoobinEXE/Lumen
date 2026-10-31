@@ -27,6 +27,7 @@ import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../core/widgets/prism_signature.dart';
 
 final systemSettingsProvider = Provider<SystemSettings>((ref) {
   return SystemSettings();
@@ -314,6 +315,8 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.section * 2),
+            const Center(child: PrismSignature()),
           ],
         ),
       ),

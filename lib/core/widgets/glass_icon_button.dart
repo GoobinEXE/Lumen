@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/lumen_glass_style.dart';
+import 'native_glass_backdrop.dart';
 
 /// Botão circular 44×44 — Liquid Glass no iOS; [IconButton] tonal no Android.
 class GlassIconButton extends StatelessWidget {
@@ -68,9 +69,7 @@ class GlassIconButton extends StatelessWidget {
                   role: LumenGlassRole.chip,
                 ),
               ),
-              child: LumenGlass(
-                role: LumenGlassRole.chip,
-                cornerRadius: _radius,
+              child: _ButtonMaterial(
                 interactive: enabled,
                 child: SizedBox(
                   width: _size,
@@ -83,6 +82,38 @@ class GlassIconButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Vidro do sistema (iOS 26+, "Seguir sistema") ou o shader [LumenGlass].
+class _ButtonMaterial extends StatelessWidget {
+  const _ButtonMaterial({required this.interactive, required this.child});
+
+  final bool interactive;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = GlassIconButton._radius;
+    if (!lumenUsesNativeGlass(context)) {
+      return LumenGlass(
+        role: LumenGlassRole.chip,
+        cornerRadius: radius,
+        interactive: interactive,
+        child: child,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: NativeGlassBackdrop(cornerRadius: radius),
+          ),
+          child,
+        ],
       ),
     );
   }

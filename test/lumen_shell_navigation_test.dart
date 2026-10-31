@@ -151,11 +151,19 @@ void main() {
     expect(find.byType(MedicationsScreen), findsNothing);
   });
 
+  /// O card de identidade é a única porta do Início para o Perfil.
+  Finder homeIdentityCard() => find
+      .descendant(
+        of: find.byType(HomeFichaScreen),
+        matching: find.text(l10n.profileNameEmpty).hitTestable(),
+      )
+      .first;
+
   testWidgets('push/pop não remonta a GlassNavBar', (tester) async {
     await pumpShell(tester);
 
     final before = tester.element(find.byType(GlassNavBar));
-    await tester.tap(find.byTooltip(l10n.profileOpenTooltip));
+    await tester.tap(homeIdentityCard());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -163,7 +171,7 @@ void main() {
     expect(identical(before, afterPush), isTrue);
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(onScreen(tester, find.byType(ProfileScreen)), isTrue);
-    expect(find.text(l10n.profileScreenTitle), findsNothing);
+    expect(find.text(l10n.profileScreenTitle), findsOneWidget);
 
     Navigator.of(tester.element(find.byType(ProfileScreen))).pop();
     await tester.pump();
@@ -241,20 +249,41 @@ void main() {
     expect(find.text(l10n.sendWhatsAppTitle), findsWidgets);
   });
 
-  testWidgets('ícone de perfil na Home abre o Meu Perfil', (tester) async {
+  testWidgets('card de identidade na Home abre o Meu Perfil', (tester) async {
     await pumpShell(tester);
 
-    await tester.tap(find.byTooltip(l10n.profileOpenTooltip));
+    for (final tooltip in [
+      l10n.profileOpenTooltip,
+      l10n.settingsOpenTooltip,
+      l10n.profileEditButton,
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(HomeFichaScreen),
+          matching: find.byTooltip(tooltip),
+        ),
+        findsNothing,
+      );
+    }
+
+    await tester.tap(homeIdentityCard());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(onScreen(tester, find.byType(ProfileScreen)), isTrue);
-    expect(find.text(l10n.profileScreenTitle), findsNothing);
+    expect(find.text(l10n.profileScreenTitle), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(ProfileScreen),
         matching: find.byTooltip(l10n.settingsOpenTooltip),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ProfileScreen),
+        matching: find.byTooltip(l10n.profileEditButton),
       ),
       findsOneWidget,
     );
@@ -273,7 +302,7 @@ void main() {
   testWidgets('engrenagem do Perfil abre Configurações', (tester) async {
     await pumpShell(tester);
 
-    await tester.tap(find.byTooltip(l10n.profileOpenTooltip));
+    await tester.tap(homeIdentityCard());
     await settleRoute(tester);
     await tester.tap(profileSettingsGear());
     await settleRoute(tester);
@@ -448,7 +477,7 @@ void main() {
     (tester) async {
       await pumpShell(tester);
 
-      await tester.tap(find.byTooltip(l10n.profileOpenTooltip));
+      await tester.tap(homeIdentityCard());
       await settleRoute(tester);
       await tester.tap(profileSettingsGear());
       await settleRoute(tester);

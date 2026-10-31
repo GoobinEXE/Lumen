@@ -14,6 +14,7 @@ import '../domain/task_period.dart';
 import 'task_editor_sheet.dart';
 import 'task_providers.dart';
 import '../../../core/widgets/glass_app_bar.dart';
+import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/lumen_fab.dart';
 
@@ -31,14 +32,14 @@ class TasksHubScreen extends ConsumerWidget {
       appBar: GlassAppBar(
         title: Text(l10n.tasksHubTitle),
         actions: [
-          IconButton(
+          GlassIconButton(
             tooltip: l10n.taskManageQuietHours,
-            icon: const Icon(Icons.bedtime_outlined),
+            icon: Icons.bedtime_outlined,
             onPressed: () => TaskQuietHoursSheet.show(context),
           ),
-          IconButton(
+          GlassIconButton(
             tooltip: l10n.addMicroHabitButton,
-            icon: const Icon(AppIcons.add),
+            icon: AppIcons.add,
             onPressed: () => TaskEditorSheet.show(context),
           ),
         ],

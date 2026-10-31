@@ -1,3 +1,5 @@
+import '../../../core/notifications/reminder_level.dart';
+
 /// Origem do cadastro do medicamento no Lumen.
 enum MedicationSource { local, appleHealth, linked }
 
@@ -25,6 +27,9 @@ class Medication {
   final String? rxNormCode;
   final MedicationSource source;
 
+  /// Nível do aviso de cada dose. Remédio salvo antes do campo lê [ReminderLevel.alarm].
+  final ReminderLevel reminderLevel;
+
   const Medication({
     required this.id,
     required this.name,
@@ -41,6 +46,7 @@ class Medication {
     this.appleConceptId,
     this.rxNormCode,
     this.source = MedicationSource.local,
+    this.reminderLevel = ReminderLevel.alarm,
   });
 
   bool get needsRefillWarning => remainingStock <= refillWarningThreshold;
@@ -66,6 +72,7 @@ class Medication {
     String? appleConceptId,
     String? rxNormCode,
     MedicationSource? source,
+    ReminderLevel? reminderLevel,
   }) {
     return Medication(
       id: id ?? this.id,
@@ -84,6 +91,7 @@ class Medication {
       appleConceptId: appleConceptId ?? this.appleConceptId,
       rxNormCode: rxNormCode ?? this.rxNormCode,
       source: source ?? this.source,
+      reminderLevel: reminderLevel ?? this.reminderLevel,
     );
   }
 
@@ -106,6 +114,7 @@ class Medication {
       if (appleConceptId != null) 'healthKitMedicationId': appleConceptId,
       if (rxNormCode != null) 'rxNormCode': rxNormCode,
       'source': source.name,
+      'reminderLevel': reminderLevel.storageKey,
     };
   }
 
@@ -154,6 +163,10 @@ class Medication {
         orElse: () => concept != null && concept.isNotEmpty
             ? MedicationSource.appleHealth
             : MedicationSource.local,
+      ),
+      reminderLevel: ReminderLevel.fromStorage(
+        map['reminderLevel'] as String?,
+        fallback: ReminderLevel.alarm,
       ),
     );
   }

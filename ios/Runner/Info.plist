@@ -38,6 +38,8 @@
 	<array>
 		<string>_dartobservatory._tcp</string>
 	</array>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>O Lumen usa o alarme do iPhone para os remédios e tarefas que você marcou como Alarme. Ele toca em tela cheia, mesmo no silencioso, até você tocar em Tomar, Concluir ou Adiar.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>O Lumen grava no Calendário a hora em que você salva a rotina, com a âncora e o que você anotou.</string>
 	<key>NSCalendarsUsageDescription</key>

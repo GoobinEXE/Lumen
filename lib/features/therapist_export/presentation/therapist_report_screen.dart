@@ -11,6 +11,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../../../core/widgets/glass_app_bar.dart';
+import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_toast.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/mood_entry.dart';
@@ -141,22 +142,23 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       appBar: GlassAppBar(
         title: Text(l10n.therapistReportAppBarTitle),
         actions: [
-          IconButton(
+          GlassIconButton(
             tooltip: l10n.sharePdfButton,
-            icon: _sharing
+            icon: AppIcons.share,
+            onPressed: _sharing || isLoading || hasError
+                ? null
+                : () => _shareFromAppBar(l10n),
+            child: _sharing
                 ? const SizedBox(
                     width: 20,
                     height: 20,
                     child: CupertinoActivityIndicator(),
                   )
-                : const Icon(AppIcons.share),
-            onPressed: _sharing || isLoading || hasError
-                ? null
-                : () => _shareFromAppBar(l10n),
+                : null,
           ),
-          IconButton(
+          GlassIconButton(
             tooltip: l10n.privacyInfoTooltip,
-            icon: const Icon(Icons.shield_outlined),
+            icon: Icons.shield_outlined,
             onPressed: () {
               showCupertinoDialog<void>(
                 context: context,

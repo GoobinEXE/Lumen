@@ -20,6 +20,7 @@ import '../domain/user_profile.dart';
 import 'profile_feed_providers.dart';
 import 'profile_labels.dart';
 import '../../../core/widgets/glass_app_bar.dart';
+import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -34,10 +35,16 @@ class ProfileScreen extends ConsumerWidget {
 
     return GlassScaffold(
       appBar: GlassAppBar(
+        title: Text(l10n.profileScreenTitle),
         actions: [
-          IconButton(
+          GlassIconButton(
+            tooltip: l10n.profileEditButton,
+            icon: AppIcons.edit,
+            onPressed: () => _openEditSheet(context, profile),
+          ),
+          GlassIconButton(
             tooltip: l10n.settingsOpenTooltip,
-            icon: const Icon(AppIcons.settings),
+            icon: AppIcons.settings,
             onPressed: () => openSettingsScreen(context),
           ),
         ],
@@ -184,55 +191,77 @@ class _ProfileHeaderCard extends ConsumerWidget {
       label: voiceToneLabel(l10n, profile.voiceToneProfile),
     ));
 
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
+    final initial = displayName.trim().isEmpty
+        ? '?'
+        : displayName.trim().characters.first.toUpperCase();
+
     return GlassSurface(
-      padding: const EdgeInsets.all(AppSpacing.card),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                AppIcons.personFilled,
-                color: isDark ? AppColors.primaryLight : AppColors.primary,
-                size: 24,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.card,
+        AppSpacing.section,
+        AppSpacing.card,
+        AppSpacing.card,
+      ),
+      onTap: () => _openEditSheet(context, profile),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 72,
+                height: 72,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary.withValues(alpha: 0.16),
+                ),
                 child: Text(
-                  displayName,
-                  style: theme.textTheme.headlineSmall?.copyWith(
+                  initial,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: accent,
                     fontWeight: FontWeight.w700,
-                    color: ink,
-                    letterSpacing: -0.4,
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: l10n.profileEditButton,
-                icon: Icon(AppIcons.edit, color: muted),
-                onPressed: () => _openEditSheet(context, profile),
-              ),
-            ],
-          ),
-          if (profile.trimmedName == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
+            ),
+            const SizedBox(height: 12),
+            Semantics(
+              button: true,
+              hint: l10n.profileEditButton,
               child: Text(
-                l10n.profileNameEmpty,
-                style: TextStyle(color: muted, fontSize: 13),
+                displayName,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                  letterSpacing: -0.4,
+                ),
               ),
             ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: chips,
-          ),
-          if (profile.importedFromHealth) ...[
-            const SizedBox(height: 14),
-            _HealthBadge(l10n: l10n),
+            if (profile.trimmedName == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  l10n.profileNameEmpty,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 13),
+                ),
+              ),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: chips,
+            ),
+            if (profile.importedFromHealth) ...[
+              const SizedBox(height: 14),
+              _HealthBadge(l10n: l10n),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

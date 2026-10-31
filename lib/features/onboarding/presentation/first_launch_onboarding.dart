@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../core/widgets/prism_signature.dart';
 import '../../../integrations/calendar/device_calendar.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 import '../../medications/presentation/providers/medication_providers.dart';
@@ -575,6 +576,8 @@ class _WelcomeStep extends StatelessWidget {
           title: l10n.onboardingPrivacyTitle,
           text: l10n.onboardingPrivacyBody,
         ),
+        const SizedBox(height: AppSpacing.section * 2),
+        const Center(child: PrismSignature()),
       ],
     );
   }

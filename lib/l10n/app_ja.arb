@@ -494,13 +494,6 @@
       }
     }
   },
-  "taskAlertStyleLabel": "通知の種類",
-  "taskAlertStyleNotification": "通知",
-  "taskAlertStyleAlarm": "目立つ通知",
-  "taskAlertStyleInsistent": "さらに目立たせる",
-  "taskAlertStyleNotificationHint": "通常のシステム通知です。集中モードやおやすみモード中は静かに届きます。",
-  "taskAlertStyleAlarmHint": "Androidでは画面上部に表示され、アラーム音量を使います。iPhoneでは通常の通知と同じように届きます。",
-  "taskAlertStyleInsistentHint": "Androidではロック中に全画面で開くことがあります。iPhoneでは集中モードを通すよう要求しますが、最終的にはシステムが決めます。",
   "taskWeekdaysLabel": "曜日",
   "taskDayOfMonthLabel": "毎月の日",
   "taskOnceDateLabel": "日",
@@ -1640,6 +1633,9 @@
   "settingsExportLocalShareSubject": "Lumenのローカルバックアップ",
   "settingsClinicalExportTitle": "臨床フォルダ",
   "settingsAboutSection": "このアプリについて",
+  "brandSignatureFrom": "from",
+  "brandSignatureName": "Prism",
+  "brandSignatureSemantics": "Lumen、Prism のアプリ",
   "homeFichaSubtitle": "生きたプロフィール: 今日大事なことを、ひとところに。",
   "homeFichaIdentityHint": "あなたの個人プロフィール",
   "homeOverviewTitle": "今日の概要",
@@ -1678,5 +1674,14 @@
   "careContactLaunchFailed": "開けなかった。番号を確認してみて？",
   "diaUnstuckPrompt": "どこかで止まっちゃった？",
   "diaUnstuckOpen": "アンスタックを開く",
-  "unstuckModeBadge": "レスキューモード"
+  "unstuckModeBadge": "レスキューモード",
+  "reminderLevelLabel": "通知の種類",
+  "reminderLevelNotification": "通知",
+  "reminderLevelHighlighted": "目立つ通知",
+  "reminderLevelAlarm": "アラーム",
+  "reminderLevelNotificationHint": "通常の通知です。集中モードやおやすみモード中は鳴りません。",
+  "reminderLevelHighlightedHint": "サウンド付きで上部に表示されます。Androidではアラーム音量を使い、iPhoneでは集中モードを通過できるか、システムが判断します。",
+  "reminderLevelAlarmHint": "応答するまで全画面で目覚ましのように鳴ります。消音モードでも鳴ります。iPhoneではiOS 26以降が必要です。",
+  "reminderLevelAlarmDenied": "LumenのiPhoneアラームがオフのため、目立つ通知として届きます。設定でオンにできます。",
+  "reminderLevelOpenSettings": "設定を開く"
 }

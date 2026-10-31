@@ -6,6 +6,7 @@ import 'package:noa/l10n/app_localizations.dart';
 
 import '../../features/medications/service/reminder_schedule.dart';
 import '../../features/tasks/domain/task_reminder_schedule.dart';
+import '../../integrations/system/system_alarm.dart';
 
 typedef LocalNotificationHandler = Future<void> Function(
   NotificationResponse response, {
@@ -55,6 +56,45 @@ class LocalNotificationsHost {
     } catch (e) {
       debugPrint('[LocalNotifications] abertura: $e');
     }
+  }
+
+  /// Aplica os toques nos botões do alarme do sistema (Tomar / Concluir /
+  /// Adiar) feitos com o Dart parado. Passa pelo mesmo caminho da ação da
+  /// notificação.
+  static Future<void> consumeSystemAlarmTaps({
+    required bool notifyUi,
+    SystemAlarm? systemAlarm,
+  }) async {
+    try {
+      final taps = await (systemAlarm ?? SystemAlarm()).drainTaps();
+      for (final tap in taps) {
+        final response = systemAlarmTapResponse(tap);
+        if (response != null) await dispatch(response, notifyUi: notifyUi);
+      }
+    } catch (e) {
+      debugPrint('[LocalNotifications] alarme do sistema: $e');
+    }
+  }
+
+  /// Traduz o toque no alarme para a ação equivalente da notificação.
+  @visibleForTesting
+  static NotificationResponse? systemAlarmTapResponse(SystemAlarmTap tap) {
+    final kind = kindFromPayload(tap.payload);
+    final stop = tap.action == SystemAlarmAction.stop;
+    final String actionId;
+    if (kind == medicationDoseKind || kind == medicationSnoozeKind) {
+      actionId = stop ? medicationActionTaken : medicationActionSnooze;
+    } else if (kind == taskReminderKind || kind == taskSnoozeKind) {
+      actionId = stop ? taskActionComplete : taskActionSnooze;
+    } else {
+      return null;
+    }
+    return NotificationResponse(
+      notificationResponseType:
+          NotificationResponseType.selectedNotificationAction,
+      actionId: actionId,
+      payload: tap.payload,
+    );
   }
 
   static Future<void> dispatch(

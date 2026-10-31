@@ -20,6 +20,7 @@
 		C4A100000000000000000002 /* CalendarBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000001 /* CalendarBridge.swift */; };
 		C4A100000000000000000012 /* SystemSettingsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000011 /* SystemSettingsBridge.swift */; };
 		C4A100000000000000000014 /* NativeGlassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000013 /* NativeGlassView.swift */; };
+		C4A100000000000000000016 /* SystemAlarmBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000015 /* SystemAlarmBridge.swift */; };
 		C4E8A1B92F6D4E10A7B3C002 /* Lumen.icon in Resources */ = {isa = PBXBuildFile; fileRef = C4E8A1B92F6D4E10A7B3C001 /* Lumen.icon */; };
 		D9BC3C6F35DCCD24871CA988 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0CF85EBB9196941BFAC36F7B /* Pods_RunnerTests.framework */; };
 /* End PBXBuildFile section */
@@ -76,6 +77,7 @@
 		C4A100000000000000000001 /* CalendarBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalendarBridge.swift; sourceTree = "<group>"; };
 		C4A100000000000000000011 /* SystemSettingsBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemSettingsBridge.swift; sourceTree = "<group>"; };
 		C4A100000000000000000013 /* NativeGlassView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeGlassView.swift; sourceTree = "<group>"; };
+		C4A100000000000000000015 /* SystemAlarmBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemAlarmBridge.swift; sourceTree = "<group>"; };
 		C4E8A1B92F6D4E10A7B3C001 /* Lumen.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Lumen.icon; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -176,6 +178,7 @@
 				C4A100000000000000000001 /* CalendarBridge.swift */,
 				C4A100000000000000000011 /* SystemSettingsBridge.swift */,
 				C4A100000000000000000013 /* NativeGlassView.swift */,
+				C4A100000000000000000015 /* SystemAlarmBridge.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
@@ -400,6 +403,7 @@
 				C4A100000000000000000002 /* CalendarBridge.swift in Sources */,
 				C4A100000000000000000012 /* SystemSettingsBridge.swift in Sources */,
 				C4A100000000000000000014 /* NativeGlassView.swift in Sources */,
+				C4A100000000000000000016 /* SystemAlarmBridge.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 			);

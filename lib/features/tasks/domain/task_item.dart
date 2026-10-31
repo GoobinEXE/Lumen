@@ -1,8 +1,7 @@
+import '../../../core/notifications/reminder_level.dart';
+
 /// Recorrência da tarefa. A obrigação vive só na janela vigente — sem empilhar períodos.
 enum TaskRecurrence { once, daily, weekly, biweekly, monthly }
-
-/// Intensidade do aviso no aparelho.
-enum TaskAlertStyle { notification, alarm, insistent }
 
 /// Item da lista única de Tarefas (rotina).
 class TaskItem {
@@ -12,7 +11,7 @@ class TaskItem {
     this.timeOfDay,
     this.recurrence = TaskRecurrence.daily,
     this.naggingIntervalMinutes = 5,
-    this.alertStyle = TaskAlertStyle.notification,
+    this.alertStyle = ReminderLevel.notification,
     this.weekdays = const [1, 2, 3, 4, 5, 6, 7],
     this.dayOfMonth = 1,
     this.onceDate,
@@ -28,7 +27,7 @@ class TaskItem {
   final String? timeOfDay;
   final TaskRecurrence recurrence;
   final int naggingIntervalMinutes;
-  final TaskAlertStyle alertStyle;
+  final ReminderLevel alertStyle;
 
   /// Dias da semana (1=seg … 7=dom) para weekly/biweekly.
   final List<int> weekdays;
@@ -54,7 +53,7 @@ class TaskItem {
     bool clearTimeOfDay = false,
     TaskRecurrence? recurrence,
     int? naggingIntervalMinutes,
-    TaskAlertStyle? alertStyle,
+    ReminderLevel? alertStyle,
     List<int>? weekdays,
     int? dayOfMonth,
     DateTime? onceDate,
@@ -91,7 +90,7 @@ class TaskItem {
         if (timeOfDay != null) 'timeOfDay': timeOfDay,
         'recurrence': recurrence.name,
         'naggingIntervalMinutes': naggingIntervalMinutes,
-        'alertStyle': alertStyle.name,
+        'alertStyle': alertStyle.storageKey,
         'weekdays': weekdays,
         'dayOfMonth': dayOfMonth,
         if (onceDate != null) 'onceDate': _dateOnly(onceDate!).toIso8601String(),
@@ -112,7 +111,7 @@ class TaskItem {
       recurrence: _recurrenceFrom(map['recurrence'] as String?),
       naggingIntervalMinutes: (map['naggingIntervalMinutes'] as num?)?.toInt() ??
           5,
-      alertStyle: alertStyleFrom(map['alertStyle'] as String?),
+      alertStyle: ReminderLevel.fromStorage(map['alertStyle'] as String?),
       weekdays: (map['weekdays'] as List<dynamic>?)
               ?.map((e) => (e as num).toInt())
               .toList() ??
@@ -132,12 +131,5 @@ class TaskItem {
       if (value.name == raw) return value;
     }
     return TaskRecurrence.daily;
-  }
-
-  static TaskAlertStyle alertStyleFrom(String? raw) {
-    for (final value in TaskAlertStyle.values) {
-      if (value.name == raw) return value;
-    }
-    return TaskAlertStyle.notification;
   }
 }

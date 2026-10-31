@@ -12,6 +12,8 @@ import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../core/widgets/reminder_level_picker.dart';
+import '../../../core/notifications/reminder_level.dart';
 import '../../../integrations/system/system_settings.dart';
 import '../../medications/presentation/widgets/system_time_picker.dart';
 import '../domain/task_item.dart';
@@ -41,7 +43,7 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
   TimeOfDay? _time;
   TaskRecurrence _recurrence = TaskRecurrence.daily;
   int _nagMinutes = 5;
-  TaskAlertStyle _alertStyle = TaskAlertStyle.notification;
+  ReminderLevel _alertStyle = ReminderLevel.notification;
   List<int> _weekdays = const [1, 2, 3, 4, 5, 6, 7];
   int _dayOfMonth = 1;
   DateTime? _onceDate;
@@ -315,24 +317,10 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
               onChanged: (v) => setState(() => _nagMinutes = v.round()),
             ),
             const SizedBox(height: 8),
-            Text(l10n.taskAlertStyleLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final style in TaskAlertStyle.values)
-                  GlassChip(
-                    label: _alertLabel(l10n, style),
-                    selected: _alertStyle == style,
-                    onTap: () => setState(() => _alertStyle = style),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _alertHint(l10n, _alertStyle),
-              style: TextStyle(fontSize: 12, color: muted),
+            ReminderLevelPicker(
+              l10n: l10n,
+              value: _alertStyle,
+              onChanged: (level) => setState(() => _alertStyle = level),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -382,28 +370,6 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
         DateTime.saturday: l10n.weekdaySatShort,
         DateTime.sunday: l10n.weekdaySunShort,
       };
-
-  String _alertLabel(AppLocalizations l10n, TaskAlertStyle style) {
-    switch (style) {
-      case TaskAlertStyle.notification:
-        return l10n.taskAlertStyleNotification;
-      case TaskAlertStyle.alarm:
-        return l10n.taskAlertStyleAlarm;
-      case TaskAlertStyle.insistent:
-        return l10n.taskAlertStyleInsistent;
-    }
-  }
-
-  String _alertHint(AppLocalizations l10n, TaskAlertStyle style) {
-    switch (style) {
-      case TaskAlertStyle.notification:
-        return l10n.taskAlertStyleNotificationHint;
-      case TaskAlertStyle.alarm:
-        return l10n.taskAlertStyleAlarmHint;
-      case TaskAlertStyle.insistent:
-        return l10n.taskAlertStyleInsistentHint;
-    }
-  }
 }
 
 class TaskQuietHoursSheet extends ConsumerStatefulWidget {

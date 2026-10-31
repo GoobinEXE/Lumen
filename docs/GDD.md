@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.13 · **Data:** 2026-10-29  
+> **Versão do doc:** 1.15 · **Data:** 2026-10-30  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -84,8 +84,9 @@ Dois pilares complementares no mesmo app:
 | Metáfora visual | **iOS:** Apple Liquid Glass no chrome (`liquid_glass_renderer` + Impeller; níveis `clear`/`tinted`/`solid`); conteúdo em superfícies sólidas (HIG). **Android:** Material 3 nativo (`MaterialApp`, `NavigationBar`, `Card`, `FilterChip`, `AppBar`, `FAB`, `SnackBar`) com tokens Lumen (teal `#1FAF8A`) — sem FakeGlass / liquid glass no chrome Android |
 | Cores-chave | Organic Biophilic: teal `#1FAF8A` (primária/CTA), sage/terra `#5F7A6C` (acento), coral `#FF8A5C` (Des-Trava); fundo sage-stone `#F2F5F3` / carvão `#141816` |
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
+| Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.3.0` (série 0, antes do lançamento). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
+| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.4.0` (série 0, antes do lançamento). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -291,7 +292,7 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 | ID | Feature | Status | Arquivo-chave |
 |----|---------|--------|---------------|
 | H01 | Saudação + subtítulo “sem pressão” | ✅ | `home_ficha_screen.dart` |
-| H02 | Tema claro/escuro/sistema | ✅ | `SettingsScreen` (engrenagem no Início / Perfil) |
+| H02 | Tema claro/escuro/sistema | ✅ | `SettingsScreen` (engrenagem no Perfil) |
 | H03 | Idioma pelo sistema | ✅ | atalho em Configurações abre o idioma do SO / do app |
 | H04 | CTA Check-in | ✅ | única porta: `CheckInForm` embutido na aba **Dia** |
 | H05 | CTA Des-Trava | ✅ | só na aba **Dia** (linha “Travou…? Abrir Des-Trava” → `UnstuckSheet`) |
@@ -303,8 +304,8 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 | H11 | Insights “padrões do cérebro” | ✅ | no Início |
 | H12 | Lista entradas recentes (mood) | ✅ | no Início; tap abre DayDigest |
 | H13 | Pull-to-refresh | ✅ | Início (sono / recuperação / mood) |
-| H14 | Perfil / nome dinâmico | ✅ | bloco de identidade + ícone → `ProfileScreen` |
-| H15 | Hub de configurações | ✅ | engrenagem no Início e no `ProfileScreen` |
+| H14 | Perfil / nome dinâmico | ✅ | toque no card de identidade → `ProfileScreen`; o lápis de editar fica só no Perfil; o Início não tem ícone de perfil nem engrenagem |
+| H15 | Hub de configurações | ✅ | engrenagem no `ProfileScreen` |
 | H16 | Contatos profissionais (múltiplos) | ✅ | `CareContact` / `noa_care_contacts_v1`; papéis terapeuta/psicólogo/psiquiatra/outro |
 
 ### 6.2 Check-in (mood)
@@ -351,7 +352,7 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | M05 | Alerta de refil | ✅ | threshold |
 | M06 | Importar meds do Apple Health | ✅ | bridge `readMedications` |
 | M07 | Sync dose events Apple ↔ Lumen | 🟡 | read + write na bridge; UX parcial |
-| M08 | Notificações locais | ✅ | um aviso por horário na semana; Tomar e Adiar, inclusive com o app fechado; o toque abre Remédios |
+| M08 | Notificações locais | ✅ | um aviso por horário na semana; Tomar e Adiar, inclusive com o app fechado; o toque abre Remédios. Nível por remédio (`ReminderLevel`, padrão **Alarme**; ver §9.6) |
 | M09 | Vincular med local ↔ concept Apple | 🟡 | campos `appleConceptId` / `rxNormCode` |
 
 ### 6.5 Sono & analytics
@@ -403,7 +404,7 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 
 ### 6.8 Pasta clínica (export)
 
-4ª aba do shell: **Pasta clínica** (`ClinicalFolderScreen`, via `openClinicalFolderScreen`) — só material exportável. O prontuário pessoal vive no **Início** (`HomeFichaScreen`). Perfil biométrico completo continua em `ProfileScreen` (ícone no Início). Atalho em Configurações troca para esta aba (pop-to-root na origem).
+4ª aba do shell: **Pasta clínica** (`ClinicalFolderScreen`, via `openClinicalFolderScreen`) — só material exportável. O prontuário pessoal vive no **Início** (`HomeFichaScreen`). Perfil biométrico completo continua em `ProfileScreen` (card de identidade no Início). Atalho em Configurações troca para esta aba (pop-to-root na origem).
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
@@ -440,9 +441,10 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | P06 | Auth / cloud backup | ❌ | |
 | P07 | Analytics de produto | ❌ | |
 | P08 | Perfis de tom de voz humanizados | 🔮 | sem fase nesta rodada; continua só no backlog |
-| P09 | Onboarding & Perfil Local (opcional) | ✅ | Wizard de 1ª abertura + `ProfileScreen` (ícone no Início); sem tipo sanguíneo e sem aba própria no shell |
-| P10 | Hub de Configurações | ✅ | engrenagem no Início / Perfil; `SystemSettings`; horário silencioso de tarefas; export `noa_*`; Sobre: “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
+| P09 | Onboarding & Perfil Local (opcional) | ✅ | Wizard de 1ª abertura + `ProfileScreen` (card de identidade no Início); sem tipo sanguíneo e sem aba própria no shell |
+| P10 | Hub de Configurações | ✅ | engrenagem no Perfil; `SystemSettings`; horário silencioso de tarefas; export `noa_*`; Sobre: “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
 | P11 | Navegação Início=ficha + Pasta clínica | ✅ | 4 abas inalteradas (Início · Dia · Remédios · Pasta clínica). Início = `HomeFichaScreen`. Tarefas e Meus dias: portas canônicas `openTasksHub` / `openRoutineCalendarScreen` na pilha da aba Início. Pasta clínica: `openClinicalFolderScreen`. Troca de aba: pop-to-root na origem e no destino. Sem `go_router` (FUT-52). `HomeScreen` / `PatientChartScreen` fora da narrativa. Stitch em `Design/Stitch/new/` |
+| P12 | Assinatura “from Prism” | ✅ | `lib/core/widgets/prism_signature.dart`; regra de uso na §2. PNGs da abertura nativa gerados do mesmo vetor, claro e escuro |
 
 ### 6.11 Calendário & Raio-X do Dia (Timeline Diária)
 
@@ -478,7 +480,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | TSK01 | Pacote único integrado de tarefas | ✅ | Central de Tarefas na Ficha via `openTasksHub` (pilha da aba Início: Hoje / Recorrentes / Pontuais); Dia só checklist do período vigente, com o mesmo helper. Avisos locais do app; sem ponte com o app Lembretes nativo (`EKReminder` fora) |
-| TSK02 | Alarme Persistente (Nagging) | ✅ | toca no horário; repete no intervalo escolhido (padrão 5 min) até concluir ou adiar. Estilos (`TaskAlertStyle`): notificação; `alarm` (rótulo de UI: **Em destaque** — Android: canal/volume de alarme, sem som próprio; iPhone: igual à notificação); insistente (Android: pode abrir em tela cheia; iOS: `.timeSensitive`, sem entitlement Time Sensitive nem alerta crítico). Horário silencioso (padrão 22:00–07:00) vale **só para tarefas** — remédios ficam no canal próprio. Permissão negada / exact alarm ausente: CTA via `SystemSettings` (notificações / ficha do app). App fechado: o SO entrega o aviso já agendado; Foco, DND e bateria podem segurar ou atrasar |
+| TSK02 | Alarme Persistente (Nagging) | ✅ | toca no horário; repete no intervalo escolhido (padrão 5 min) até concluir ou adiar. Nível (`ReminderLevel`, o mesmo do remédio; ver §9.6): Notificação, Em destaque, Alarme. Horário silencioso (padrão 22:00–07:00) vale **só para tarefas** — remédios ficam no canal próprio. Permissão negada / exact alarm ausente: CTA via `SystemSettings` (notificações / ficha do app). App fechado: o SO entrega o aviso já agendado; Foco, DND e bateria podem segurar ou atrasar |
 | TSK03 | Recorrência flexível | ✅ | pontual, diária, semanal, quinzenal ou mensal — só a janela vigente, sem empilhar períodos |
 | TSK04 | Modo Foco ("Uma Coisa Só") | 🟡 | Isola a tarefa ativa na tela, ocultando a lista |
 | TSK05 | Fatiador de Tarefas em micro-passos | 🟡 | Quebra em até 3 ações de 2 minutos (extensão do Des-Trava) |
@@ -532,6 +534,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | active | bool | |
 | appleConceptId / rxNormCode | String? | |
 | source | local / appleHealth / linked | |
+| reminderLevel | ReminderLevel | `notification` / `alarm` (Em destaque) / `insistent` (Alarme); ausente no JSON antigo = Alarme |
 
 ### MedicationLog
 
@@ -572,7 +575,7 @@ Persistido em `noa_tasks_v1`. Horário silencioso global em `noa_task_quiet_hour
 | timeOfDay | String? | HH:mm do aviso; sem horário = só checklist |
 | recurrence | TaskRecurrence | `once`, `daily`, `weekly`, `biweekly`, `monthly` |
 | naggingIntervalMinutes | int | Default 5; intervalo até marcar feito ou adiar |
-| alertStyle | TaskAlertStyle | `notification`, `alarm` (rótulo de UI: “Em destaque”; valor JSON inalterado), `insistent` |
+| alertStyle | ReminderLevel | `notification` (Notificação), `alarm` (Em destaque), `insistent` (Alarme); valores JSON de antes |
 | weekdays | List\<int\> | Dias (1–7) para weekly/biweekly |
 | dayOfMonth | int | Dia do mês para monthly |
 | onceDate | DateTime? | Dia civil da tarefa pontual |
@@ -611,7 +614,7 @@ Mapeamento de contexto pessoal para calibragem do app e contexto da futura LLM. 
 | importedFromHealth | bool | Flag indicando se dados foram importados do Health |
 | updatedAt | DateTime | Data da última alteração local |
 
-> **Sem aba própria no shell:** o perfil biométrico vive em `ProfileScreen` (ícone de pessoa na Home / CTA "Ver meu perfil" na Ficha), não numa 5ª aba. Tipo sanguíneo ficou de fora da implementação — decisão de produto, não lacuna técnica. **Sem conta, sem login, sem nuvem do Lumen:** tudo grava em `noa_user_profile_v1`, só no aparelho; o import de altura/peso/nascimento/sexo via `HealthService.readDemographics()` também é 100% on-device (ver §9.1).
+> **Sem aba própria no shell:** o perfil biométrico vive em `ProfileScreen` (toque no card de identidade do Início), não numa 5ª aba. Tipo sanguíneo ficou de fora da implementação — decisão de produto, não lacuna técnica. **Sem conta, sem login, sem nuvem do Lumen:** tudo grava em `noa_user_profile_v1`, só no aparelho; o import de altura/peso/nascimento/sexo via `HealthService.readDemographics()` também é 100% on-device (ver §9.1).
 
 ### Persistência (chaves conceituais)
 
@@ -687,14 +690,14 @@ Primeira abertura, sem dado local ainda → FirstLaunchOnboarding
 ### F7 — Editar o perfil depois da 1ª abertura
 
 ```
-Início (ícone de pessoa / bloco identidade) → ProfileScreen
-  → editar → OnboardingProfileForm → noa_user_profile_v1
+Início (card de identidade) → ProfileScreen
+  → lápis no cabeçalho → editar → OnboardingProfileForm → noa_user_profile_v1
 ```
 
 ### F7b — Configurações
 
 ```
-Início (engrenagem) ou ProfileScreen → SettingsScreen
+Início (card de identidade) → ProfileScreen (engrenagem) → SettingsScreen
   → Tema · Idioma/SO · notificações · Saúde · calendário · horário silencioso (tarefas, não remédios) · export JSON · Pasta clínica (`openClinicalFolderScreen`)
   → Sobre → Mandar feedback → formulário externo (URL só em `FeedbackFormConfig` / dart-define; sem dado de saúde)
 ```
@@ -891,13 +894,17 @@ Abaixo, os dados biométricos e contextuais são classificados por nível de imp
 
 `flutter_local_notifications` com init única (`LocalNotificationsHost`). Sem `Timer` periódico. Permissão negada não inventa aviso: a UI mostra o estado real e o CTA abre `SystemSettings` (sem WebView, sem `MethodChannel` na tela).
 
-**Remédios** — canal `medication_reminders`: cada horário ativo vira um aviso semanal no fuso do aparelho; Tomar grava a dose, Adiar empurra 15 minutos, toque no corpo abre Remédios. Fora do horário silencioso de tarefas.
+**Níveis de aviso** (`ReminderLevel` em `lib/core/notifications/reminder_level.dart`), iguais para remédio e tarefa e escolhidos no `ReminderLevelPicker` da gaveta de cada um. O JSON guarda os valores antigos de `TaskAlertStyle` (`notification` / `alarm` / `insistent`), então tarefa salva não migra; remédio sem o campo lê Alarme.
 
-**Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar, toque abre Rotina. Estilos (`TaskAlertStyle`; o enum/JSON não muda):
+- **Notificação** — aviso comum do sistema. Foco ou Não Perturbe mandam.
+- **Em destaque** — Android: canal de alarme, importância máxima, volume de alarme. iPhone: `.timeSensitive` (sem o entitlement Time Sensitive, quem decide é o sistema).
+- **Alarme** — iPhone com iOS 26+: alarme do sistema (AlarmKit, `ios/Runner/SystemAlarmBridge.swift`, canal `dev.prism.lumen/system_alarm`, `lib/integrations/system/system_alarm.dart`). Tela cheia, toca no silencioso e no Foco, botões Tomar/Concluir e Adiar. A notificação local continua agendada, sem som, para guardar as ações na Central. iOS 17–25 ou permissão negada: chega como Em destaque, e o seletor mostra o aviso com atalho para Ajustes (`NSAlarmKitUsageDescription` no `Info.plist`). Android: alarme exato, tela cheia e som repetindo (`FLAG_INSISTENT`) até a resposta.
 
-- `notification` (UI: Notificação) — aviso comum do sistema. Foco ou Não Perturbe do aparelho mandam.
-- `alarm` (UI: **Em destaque**) — Android: canal de alarme, importância máxima, volume de alarme (sem asset de som próprio). iPhone: igual à notificação (`.active`).
-- `insistent` (UI: Bem chamativo) — Android: pode abrir em tela cheia com o aparelho bloqueado. iPhone: `.timeSensitive` (pede para passar pelo Foco; quem decide é o sistema). Sem entitlement Time Sensitive e sem alerta crítico.
+Alarme do sistema no iPhone: remédio vira um alarme semanal por horário (`weekly` nos dias do remédio); tarefa vira um alarme único no primeiro aviso da janela, e a insistência segue nas notificações. Os botões rodam no processo do app sem o Dart: Adiar reagenda um alarme único na hora (15 min no remédio, o intervalo da tarefa) e os dois botões deixam o toque numa fila que o Dart aplica na abertura e no resume (`LocalNotificationsHost.consumeSystemAlarmTaps`), pelo mesmo caminho da ação da notificação. A dose marcada pelo alarme grava a hora em que o app aplicou o toque, não a hora do toque. O Dart é a fonte da verdade: cada sync troca o grupo inteiro (`med` / `task`).
+
+**Remédios** — canal por nível (`medication_reminders` = Alarme, `medication_reminders_highlight`, `medication_reminders_quiet`): cada horário ativo vira um aviso semanal no fuso do aparelho; Tomar grava a dose, Adiar empurra 15 minutos, toque no corpo abre Remédios. Fora do horário silencioso de tarefas.
+
+**Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar, toque abre Rotina.
 
 Horário silencioso (`noa_task_quiet_hours_v1`, padrão 22:00–07:00) empurra só o aviso de **tarefa** para depois da janela. Remédio continua no horário.
 
@@ -932,7 +939,7 @@ doloc.io a partir de `app_pt.arb` → en/es/ja. Ver [i18n.md](./i18n.md).
   - `AppSpacing.section` 24; raios `card` 24, `sheet` 36, `input` 18 (`button` / `buttonMaterial` inalterados)
   - Nível de vidro: prefs `noa_glass_level_v1` (Seguir sistema / Transparente / Colorido / Sólido, só iOS); senão Reduzir Transparência → `solid`; Aumentar Contraste → `tinted` + borda; padrão `clear`. Sem API pública para Transparente/Colorido do iOS 26.1 (`SystemSettings.accessibilityFlags`). Spec: `docs/DESIGN_LIQUID_GLASS.md`
 - Wrappers: `GlassSurface` = card sólido nas duas plataformas; chrome iOS (`GlassSheet` / `GlassNavBar` / `GlassAppBar` / `GlassChip` / `LumenFab`) usa `liquid_glass_renderer`; Android resolve para M3
-- Vidro nativo: no iOS 26+ com "Seguir sistema", `GlassNavBar` e `GlassAppBar` pintam `UIGlassEffect` (`ios/Runner/NativeGlassView.swift` via `UiKitView`, `NativeGlassBackdrop`), que acompanha o controle Liquid Glass do iOS 27. Transparente/Colorido escolhidos no app, iOS 17–25 e o restante do chrome continuam no `liquid_glass_renderer`; Sólido continua opaco
+- Vidro nativo: no iOS 26+ com "Seguir sistema", `GlassNavBar` e os botões circulares (`GlassIconButton`, inclusive os da `GlassAppBar`) pintam `UIGlassEffect` (`ios/Runner/NativeGlassView.swift` via `UiKitView`, `NativeGlassBackdrop`), que acompanha o controle Liquid Glass do iOS 27. Transparente/Colorido escolhidos no app, iOS 17–25 e o restante do chrome continuam no `liquid_glass_renderer`; Sólido continua opaco
 - Nav ativa usa primary (não acento); empty states com ícone + copy humana em `GlassSurface` sólido
 - iOS glass: `liquid_glass_renderer` (`LiquidGlass` / `FakeGlass` / `GlassGlow` / `LiquidGlassBlendGroup`) + `LumenGlassLite` em chips densos; Impeller + `EnableFlutterGPU` / `FLTEnableFlutterGPU`; `LumenGlassScope` no `CupertinoApp.builder`
 - Responsive: `responsive.dart` (`kMinBodySecondary`, etc.)
@@ -951,7 +958,7 @@ Smoke: iPhone 14/15, Pixel 7/8 (ou S23), um mid-range Android. No iOS o glass pu
 
 ### Navegação atual
 
-Quatro abas no `LumenShell` (`PageView` + `GlassNavBar`), cada uma com `Navigator` aninhado. Sem `go_router` (FUT-52). Sem quinta aba. **iOS:** dock flutuante liquid glass; conteúdo full-bleed atrás da cápsula; inset em `MediaQuery.padding`. **Android:** `Scaffold.bottomNavigationBar` + `NavigationBar` M3 (`extendBody: false`) — body empurrado, sem overlap; `reservedBottom`/`fabClearance` viram folga mínima. O shell e as abas usam `resizeToAvoidBottomInset: false`: teclado **não** sobe a tab bar nem as páginas; só gavetas via `showLumenSheet` / `LumenKeyboardInset` redimensionam. Telas empilhadas usam `GlassScaffold` + `GlassAppBar` (iOS: body abaixo de `reservedTop`; Android: `AppBar` no slot do `Scaffold`). As raízes das abas **não** usam `GlassAppBar`; ações ficam no cabeçalho do corpo via `GlassIconButton`. Bottom sheets: `showLumenSheet` + `useRootNavigator: true` + `GlassSheet` (glass no iOS / superfície M3 no Android).
+Quatro abas no `LumenShell` (`PageView` + `GlassNavBar`), cada uma com `Navigator` aninhado. Sem `go_router` (FUT-52). Sem quinta aba. **iOS:** dock flutuante liquid glass; conteúdo full-bleed atrás da cápsula; inset em `MediaQuery.padding`. **Android:** `Scaffold.bottomNavigationBar` + `NavigationBar` M3 (`extendBody: false`) — body empurrado, sem overlap; `reservedBottom`/`fabClearance` viram folga mínima. O shell e as abas usam `resizeToAvoidBottomInset: false`: teclado **não** sobe a tab bar nem as páginas; só gavetas via `showLumenSheet` / `LumenKeyboardInset` redimensionam. Telas empilhadas usam `GlassScaffold` + `GlassAppBar` (iOS: body abaixo de `reservedTop`; Android: `AppBar` no slot do `Scaffold`). No iOS a `GlassAppBar` não tem cápsula: voltar e ações são `GlassIconButton` circulares e o título fica centralizado, fora do vidro, no mesmo padrão do cabeçalho de Remédios. Tela sem ação não mostra botão de vidro além do voltar. As raízes das abas **não** usam `GlassAppBar`; ações ficam no cabeçalho do corpo via `GlassIconButton`. Bottom sheets: `showLumenSheet` + `useRootNavigator: true` + `GlassSheet` (glass no iOS / superfície M3 no Android).
 
 | Aba | Raiz |
 |-----|------|

@@ -494,13 +494,6 @@
       }
     }
   },
-  "taskAlertStyleLabel": "Tipo de aviso",
-  "taskAlertStyleNotification": "Notificación",
-  "taskAlertStyleAlarm": "Destacado",
-  "taskAlertStyleInsistent": "Muy insistente",
-  "taskAlertStyleNotificationHint": "Un aviso común del sistema. Con Concentración o No molestar activado, queda en silencio.",
-  "taskAlertStyleAlarmHint": "En Android, aparece en la parte superior y usa el volumen de alarma. En iPhone, llega como una notificación.",
-  "taskAlertStyleInsistentHint": "En Android, puede abrirse a pantalla completa con el teléfono bloqueado. En iPhone, pide pasar por Concentración, pero el sistema decide.",
   "taskWeekdaysLabel": "Días de la semana",
   "taskDayOfMonthLabel": "Día del mes",
   "taskOnceDateLabel": "Día",
@@ -1650,6 +1643,9 @@
   "settingsExportLocalShareSubject": "Copia local de Lumen",
   "settingsClinicalExportTitle": "Carpeta clínica",
   "settingsAboutSection": "Acerca de",
+  "brandSignatureFrom": "from",
+  "brandSignatureName": "Prism",
+  "brandSignatureSemantics": "Lumen, una app de Prism",
   "homeFichaSubtitle": "Tu ficha viva: lo que importa hoy, en un solo lugar.",
   "homeFichaIdentityHint": "Tu ficha personal",
   "homeOverviewTitle": "Resumen del día",
@@ -1703,5 +1699,14 @@
   "dayDigestTasksTitle": "Tareas hechas",
   "tasksHubEmptyRecurring": "Ninguna tarea que se repite.",
   "tasksHubOpenFromDay": "Ver todas las tareas",
-  "tasksHubRecurringSection": "Recurrentes"
+  "tasksHubRecurringSection": "Recurrentes",
+  "reminderLevelLabel": "Tipo de aviso",
+  "reminderLevelNotification": "Notificación",
+  "reminderLevelHighlighted": "Destacado",
+  "reminderLevelAlarm": "Alarma",
+  "reminderLevelNotificationHint": "Aviso normal del teléfono. Con Concentración o No molestar activado, se queda en silencio.",
+  "reminderLevelHighlightedHint": "Aparece arriba con sonido. En Android usa el volumen de alarma; en iPhone pide pasar por Concentración, y decide el sistema.",
+  "reminderLevelAlarmHint": "Suena como despertador, a pantalla completa, hasta que respondas, incluso en silencio. En iPhone necesita iOS 26 o posterior.",
+  "reminderLevelAlarmDenied": "Las alarmas del iPhone están desactivadas para Lumen, así que llega como Destacado. Puedes activarlas en Ajustes.",
+  "reminderLevelOpenSettings": "Abrir Ajustes"
 }

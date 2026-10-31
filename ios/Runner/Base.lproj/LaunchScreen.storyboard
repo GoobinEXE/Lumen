@@ -14,8 +14,18 @@
                         <viewControllerLayoutGuide type="bottom" id="xbc-2k-c8Z"/>
                     </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="PrismSignature" translatesAutoresizingMaskIntoConstraints="NO" id="Psg-Im-0a1">
+                                <rect key="frame" x="87.5" y="579" width="200" height="80"/>
+                            </imageView>
+                        </subviews>
                         <color key="backgroundColor" name="LaunchBackground"/>
+                        <constraints>
+                            <constraint firstItem="Psg-Im-0a1" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="Psg-Cx-0a1"/>
+                            <constraint firstItem="xbc-2k-c8Z" firstAttribute="top" secondItem="Psg-Im-0a1" secondAttribute="bottom" constant="8" id="Psg-Bt-0a1"/>
+                        </constraints>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -24,6 +34,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="PrismSignature" width="200" height="80"/>
         <namedColor name="LaunchBackground">
             <color red="0.965" green="0.945" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

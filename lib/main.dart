@@ -36,6 +36,7 @@ void main() async {
             notifyUi: notifyUi,
           );
   await LocalNotificationsHost.consumeLaunch();
+  await LocalNotificationsHost.consumeSystemAlarmTaps(notifyUi: false);
 
   runApp(
     ProviderScope(

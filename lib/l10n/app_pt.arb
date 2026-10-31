@@ -290,6 +290,15 @@
   "settingsFeedbackTile": "Mandar feedback",
   "settingsFeedbackSubtitle": "Achou um bug ou teve uma ideia? Abre um formulário curto",
   "settingsFeedbackOpenFailed": "Não rolou abrir o formulário agora. Tenta de novo",
+  "brandSignatureFrom": "from",
+  "@brandSignatureFrom": {
+    "description": "Assinatura da marca-mãe no formato 'from Meta'. Fica em inglês em todos os idiomas, igual à abertura nativa do app."
+  },
+  "brandSignatureName": "Prism",
+  "@brandSignatureName": {
+    "description": "Nome da marca-mãe. Não traduzir."
+  },
+  "brandSignatureSemantics": "Lumen, um app da Prism",
   "settingsOpenSystemFailed": "Não deu pra abrir os Ajustes. Tenta pelo sistema",
   "okButton": "OK",
   "cancelButton": "Cancelar",
@@ -644,13 +653,6 @@
       }
     }
   },
-  "taskAlertStyleLabel": "Tipo de aviso",
-  "taskAlertStyleNotification": "Notificação",
-  "taskAlertStyleAlarm": "Em destaque",
-  "taskAlertStyleInsistent": "Bem chamativo",
-  "taskAlertStyleNotificationHint": "Aviso comum do sistema. Com Foco ou Não Perturbe ligado, ele fica quieto.",
-  "taskAlertStyleAlarmHint": "No Android, aparece no topo da tela e usa o volume de alarme. No iPhone, chega igual à notificação.",
-  "taskAlertStyleInsistentHint": "No Android, pode abrir em tela cheia com o celular bloqueado. No iPhone, pede pra passar pelo Foco, mas quem decide é o sistema.",
   "taskWeekdaysLabel": "Dias da semana",
   "taskDayOfMonthLabel": "Dia do mês",
   "taskOnceDateLabel": "Dia",
@@ -1707,5 +1709,14 @@
   "careContactCallTooltip": "Ligar",
   "careContactWhatsAppTooltip": "Abrir no WhatsApp",
   "careContactEditTooltip": "Editar contato",
-  "careContactLaunchFailed": "Não consegui abrir. Confere o número?"
+  "careContactLaunchFailed": "Não consegui abrir. Confere o número?",
+  "reminderLevelLabel": "Tipo de aviso",
+  "reminderLevelNotification": "Notificação",
+  "reminderLevelHighlighted": "Em destaque",
+  "reminderLevelAlarm": "Alarme",
+  "reminderLevelNotificationHint": "Aviso comum do celular. Com Foco ou Não Perturbe ligado, ele fica quieto.",
+  "reminderLevelHighlightedHint": "Aparece no topo com som. No Android usa o volume de alarme; no iPhone pede pra passar pelo Foco, e quem decide é o sistema.",
+  "reminderLevelAlarmHint": "Toca como despertador, em tela cheia, até você responder, mesmo no silencioso. No iPhone precisa do iOS 26 ou mais novo.",
+  "reminderLevelAlarmDenied": "O alarme do iPhone tá desligado pro Lumen, então chega como Em destaque. Dá pra ligar nos Ajustes.",
+  "reminderLevelOpenSettings": "Abrir Ajustes"
 }

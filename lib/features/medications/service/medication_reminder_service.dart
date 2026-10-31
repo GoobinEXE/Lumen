@@ -9,6 +9,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/notifications/local_notification_scheduler.dart';
 import '../../../core/notifications/local_notifications_host.dart';
+import '../../../core/notifications/reminder_level.dart';
+import '../../../integrations/system/system_alarm.dart';
 import '../data/medication_repository.dart';
 import '../domain/medication.dart';
 import '../domain/medication_log.dart';
@@ -19,10 +21,19 @@ const _scheduleKey = 'noa_med_reminder_schedule_v1';
 const _exactPromptedKey = 'noa_exact_alarm_prompted';
 const _fullScreenPromptedKey = 'noa_full_screen_intent_prompted';
 
+/// Grupo dos alarmes do sistema (AlarmKit) de dose.
+const medicationSystemAlarmGroup = 'med';
+
+/// Ref do alarme do sistema: um por remédio e horário.
+String medicationSystemAlarmRef(String medicationId, String time) =>
+    '$medicationId|$time';
+
 class MedicationReminderService {
-  MedicationReminderService(this._prefs);
+  MedicationReminderService(this._prefs, {SystemAlarm? systemAlarm})
+      : _systemAlarm = systemAlarm ?? SystemAlarm();
 
   final SharedPreferences _prefs;
+  final SystemAlarm _systemAlarm;
   FlutterLocalNotificationsPlugin get _plugin => LocalNotificationsHost.plugin;
 
   AppLocalizations? _l10n;
@@ -91,6 +102,7 @@ class MedicationReminderService {
     required String medicationName,
     required String time,
     int minutes = 15,
+    ReminderLevel level = ReminderLevel.alarm,
   }) {
     return _locked(() async {
       await initialize(l10n);
@@ -113,7 +125,12 @@ class MedicationReminderService {
         ).encode(),
         mode: mode,
         repeating: false,
-        details: _details(l10n),
+        details: _details(
+          l10n,
+          level,
+          systemAlarmOn: level == ReminderLevel.alarm &&
+              await _systemAlarm.status() == SystemAlarmStatus.authorized,
+        ),
       );
       final stored = _read();
       final snoozes =
@@ -129,6 +146,16 @@ class MedicationReminderService {
       final match = stored.snoozes.where((item) => item.logId == logId);
       for (final item in match) {
         await _plugin.cancel(id: item.id);
+      }
+      final log = await MedicationRepository(_prefs).logById(logId);
+      if (log != null) {
+        await _systemAlarm.cancelSnoozes(
+          group: medicationSystemAlarmGroup,
+          ref: medicationSystemAlarmRef(
+            log.medicationId,
+            _hhmm(log.scheduledTime),
+          ),
+        );
       }
       await _write(
         stored.copyWith(
@@ -177,6 +204,9 @@ class MedicationReminderService {
       await cancelSnooze(log.id);
     } else if (intent == ReminderLaunchIntent.snooze) {
       await repo.snoozeLog(log.id, 15);
+      final med = (await repo.getMedications())
+          .where((item) => item.id == payload.medicationId)
+          .firstOrNull;
       await scheduleSnooze(
         l10n: l10n,
         logId: log.id,
@@ -184,6 +214,7 @@ class MedicationReminderService {
         medicationName: payload.name,
         time: payload.time,
         minutes: 15,
+        level: med?.reminderLevel ?? ReminderLevel.alarm,
       );
     }
 
@@ -198,24 +229,97 @@ class MedicationReminderService {
     await initialize(l10n);
     await _ensureTimeZone();
 
-    final expected = _occurrences(meds, l10n);
+    final wantsSystemAlarm = meds.any(
+      (med) => med.active && med.reminderLevel == ReminderLevel.alarm,
+    );
+    var alarmStatus = await _systemAlarm.status();
+    final expected = _occurrences(
+      meds,
+      l10n,
+      systemAlarmOn: alarmStatus == SystemAlarmStatus.authorized,
+    );
     final peeked = await _androidMode(prompt: false);
-    final peekedSignature = _signature(expected, peeked, l10n.localeName);
+    final peekedSignature =
+        _signature(expected, peeked, l10n.localeName, alarmStatus);
     final stored = _read();
     if (!force && stored.signature == peekedSignature) return;
 
     if (expected.isNotEmpty) {
       await _requestPermissions();
     }
+    if (wantsSystemAlarm && alarmStatus == SystemAlarmStatus.notDetermined) {
+      alarmStatus = await _systemAlarm.requestAuthorization();
+    }
+    final planned = alarmStatus == SystemAlarmStatus.authorized
+        ? _occurrences(meds, l10n, systemAlarmOn: true)
+        : expected;
     final mode = await _androidMode(prompt: expected.isNotEmpty);
     await _apply(
-      expected: expected,
+      expected: planned,
       meds: meds,
       l10n: l10n,
       mode: mode,
       stored: stored,
+      alarmStatus: alarmStatus,
+    );
+    await _syncSystemAlarms(meds, l10n);
+  }
+
+  /// Nível Alarme no iOS 26+: um alarme do sistema por remédio e horário,
+  /// repetindo nos dias da semana do remédio.
+  Future<void> _syncSystemAlarms(
+    List<Medication> meds,
+    AppLocalizations l10n,
+  ) async {
+    final specs = <SystemAlarmSpec>[];
+    for (final med in meds) {
+      if (!med.active || med.reminderLevel != ReminderLevel.alarm) continue;
+      for (final raw in med.scheduledTimes) {
+        final parts = raw.split(':');
+        final hour = int.tryParse(parts.isEmpty ? '' : parts[0]);
+        final minute = int.tryParse(parts.length > 1 ? parts[1] : '');
+        if (hour == null || minute == null) continue;
+        final time =
+            '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+        specs.add(
+          SystemAlarmSpec(
+            ref: medicationSystemAlarmRef(med.id, time),
+            title: l10n.medDoseReminderTitle(med.name),
+            stopLabel: l10n.notificationActionTaken,
+            snoozeLabel: l10n.notificationActionSnooze,
+            payload: ReminderPayload(
+              kind: medicationDoseKind,
+              medicationId: med.id,
+              name: med.name,
+              time: time,
+            ).encode(),
+            hour: hour,
+            minute: minute,
+            weekdays: med.daysOfWeek,
+          ),
+        );
+      }
+    }
+
+    final now = DateTime.now();
+    final logs = await MedicationRepository(_prefs).getLogsForDateReadOnly(now);
+    final snoozedRefs = {
+      for (final log in logs)
+        if (log.takenAt == null &&
+            !log.skipped &&
+            log.snoozedUntil != null &&
+            log.snoozedUntil!.isAfter(now))
+          medicationSystemAlarmRef(log.medicationId, _hhmm(log.scheduledTime)),
+    };
+    await _systemAlarm.replace(
+      group: medicationSystemAlarmGroup,
+      alarms: specs,
+      activeRefs: snoozedRefs,
     );
   }
+
+  static String _hhmm(DateTime at) =>
+      '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
 
   Future<void> _apply({
     required List<_PlannedDose> expected,
@@ -223,8 +327,8 @@ class MedicationReminderService {
     required AppLocalizations l10n,
     required AndroidScheduleMode mode,
     required _StoredSchedule stored,
+    required SystemAlarmStatus alarmStatus,
   }) async {
-    final details = _details(l10n);
     final nextIds = expected.map((item) => item.id).toSet();
     for (final id in stored.ids) {
       if (!nextIds.contains(id)) {
@@ -251,14 +355,14 @@ class MedicationReminderService {
         payload: dose.payload,
         mode: mode,
         repeating: true,
-        details: details,
+        details: dose.details,
       );
     }
 
     await _write(
       _StoredSchedule(
         ids: nextIds.toList(),
-        signature: _signature(expected, mode, l10n.localeName),
+        signature: _signature(expected, mode, l10n.localeName, alarmStatus),
         snoozes: kept,
       ),
     );
@@ -266,12 +370,18 @@ class MedicationReminderService {
 
   List<_PlannedDose> _occurrences(
     List<Medication> meds,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required bool systemAlarmOn,
+  }) {
     final now = tz.TZDateTime.now(tz.local);
     final planned = <_PlannedDose>[];
     for (final med in meds) {
       if (!med.active) continue;
+      final details = _details(
+        l10n,
+        med.reminderLevel,
+        systemAlarmOn: systemAlarmOn,
+      );
       final upcoming = upcomingDoseOccurrences(
         now: now,
         scheduledTimes: med.scheduledTimes,
@@ -301,6 +411,8 @@ class MedicationReminderService {
               name: med.name,
               time: slot.time,
             ).encode(),
+            level: med.reminderLevel,
+            details: details,
           ),
         );
       }
@@ -330,28 +442,48 @@ class MedicationReminderService {
     );
   }
 
-  NotificationDetails _details(AppLocalizations l10n) {
+  /// Aviso local da dose. Com o alarme do sistema ligado ([systemAlarmOn]),
+  /// a notificação do iPhone chega sem som: quem toca é o alarme, e ela fica
+  /// na Central com Tomar e Adiar.
+  NotificationDetails _details(
+    AppLocalizations l10n,
+    ReminderLevel level, {
+    bool systemAlarmOn = false,
+  }) {
     final languageCode = l10n.localeName.split('_').first;
+    final quietOnIos = systemAlarmOn && level == ReminderLevel.alarm;
     final darwin = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
-      presentSound: true,
+      presentSound: !quietOnIos,
       presentBanner: true,
       presentList: true,
-      interruptionLevel: InterruptionLevel.active,
+      interruptionLevel: quietOnIos
+          ? InterruptionLevel.passive
+          : level.atLeastHighlighted
+              ? InterruptionLevel.timeSensitive
+              : InterruptionLevel.active,
       categoryIdentifier: medicationDoseCategoryId(languageCode),
     );
+    final loud = level.atLeastHighlighted;
+    final alarm = level == ReminderLevel.alarm;
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        'medication_reminders',
+        _androidChannelId(level),
         l10n.medReminderChannelName,
         channelDescription: l10n.medReminderChannelDesc,
-        importance: Importance.max,
-        priority: Priority.high,
-        category: AndroidNotificationCategory.alarm,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
+        importance: loud ? Importance.max : Importance.defaultImportance,
+        priority: loud ? Priority.high : Priority.defaultPriority,
+        category: loud
+            ? AndroidNotificationCategory.alarm
+            : AndroidNotificationCategory.reminder,
+        audioAttributesUsage: loud
+            ? AudioAttributesUsage.alarm
+            : AudioAttributesUsage.notification,
         visibility: NotificationVisibility.public,
-        fullScreenIntent: true,
+        fullScreenIntent: alarm,
+        // FLAG_INSISTENT: o som repete até a pessoa responder.
+        additionalFlags: alarm ? Int32List.fromList(const [4]) : null,
         icon: '@mipmap/ic_launcher',
         actions: [
           AndroidNotificationAction(
@@ -372,6 +504,19 @@ class MedicationReminderService {
       iOS: darwin,
       macOS: darwin,
     );
+  }
+
+  /// Canal Android é imutável depois de criado: um por nível.
+  /// `medication_reminders` segue sendo o do alarme (padrão de antes).
+  static String _androidChannelId(ReminderLevel level) {
+    switch (level) {
+      case ReminderLevel.notification:
+        return 'medication_reminders_quiet';
+      case ReminderLevel.highlighted:
+        return 'medication_reminders_highlight';
+      case ReminderLevel.alarm:
+        return 'medication_reminders';
+    }
   }
 
   Future<AndroidScheduleMode> _androidMode({required bool prompt}) async {
@@ -457,9 +602,11 @@ class MedicationReminderService {
     List<_PlannedDose> doses,
     AndroidScheduleMode mode,
     String locale,
+    SystemAlarmStatus alarmStatus,
   ) {
-    final ids = doses.map((dose) => dose.id).toList()..sort();
-    return '${mode.name}|$locale|${ids.join(',')}';
+    final ids = doses.map((dose) => '${dose.id}:${dose.level.storageKey}').toList()
+      ..sort();
+    return '${mode.name}|$locale|${alarmStatus.name}|${ids.join(',')}';
   }
 
   _StoredSchedule _read() {
@@ -531,6 +678,8 @@ class _PlannedDose {
     required this.title,
     required this.body,
     required this.payload,
+    required this.level,
+    required this.details,
   });
 
   final int id;
@@ -538,6 +687,8 @@ class _PlannedDose {
   final String title;
   final String body;
   final String payload;
+  final ReminderLevel level;
+  final NotificationDetails details;
 }
 
 class _Snooze {

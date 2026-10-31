@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: a splash do sistema mostra o ícone no centro e a
+         assinatura "from Prism" no slot de branding do rodapé. -->
+    <style name="LaunchTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/prism_signature</item>
+    </style>
+</resources>

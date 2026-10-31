@@ -494,13 +494,6 @@
       }
     }
   },
-  "taskAlertStyleLabel": "Alert type",
-  "taskAlertStyleNotification": "Notification",
-  "taskAlertStyleAlarm": "Highlighted",
-  "taskAlertStyleInsistent": "Extra insistent",
-  "taskAlertStyleNotificationHint": "A standard system alert. It stays quiet when Focus or Do Not Disturb is on.",
-  "taskAlertStyleAlarmHint": "On Android, it appears at the top of the screen and uses alarm volume. On iPhone, it arrives like a notification.",
-  "taskAlertStyleInsistentHint": "On Android, it may open full screen while the phone is locked. On iPhone, it asks to get through Focus, but the system decides.",
   "taskWeekdaysLabel": "Weekdays",
   "taskDayOfMonthLabel": "Day of month",
   "taskOnceDateLabel": "Day",
@@ -1640,6 +1633,9 @@
   "settingsExportLocalShareSubject": "Lumen local backup",
   "settingsClinicalExportTitle": "Clinical folder",
   "settingsAboutSection": "About",
+  "brandSignatureFrom": "from",
+  "brandSignatureName": "Prism",
+  "brandSignatureSemantics": "Lumen, an app from Prism",
   "homeFichaSubtitle": "Your living profile: what matters today, in one place.",
   "homeFichaIdentityHint": "Your personal profile",
   "homeOverviewTitle": "Day overview",
@@ -1678,5 +1674,14 @@
   "careContactLaunchFailed": "Couldn''t open that. Check the number?",
   "diaUnstuckPrompt": "Stuck on a step?",
   "diaUnstuckOpen": "Open Unstuck",
-  "unstuckModeBadge": "Rescue mode"
+  "unstuckModeBadge": "Rescue mode",
+  "reminderLevelLabel": "Reminder type",
+  "reminderLevelNotification": "Notification",
+  "reminderLevelHighlighted": "Prominent",
+  "reminderLevelAlarm": "Alarm",
+  "reminderLevelNotificationHint": "A regular phone notification. With Focus or Do Not Disturb on, it stays quiet.",
+  "reminderLevelHighlightedHint": "Shows at the top with sound. On Android it uses the alarm volume; on iPhone it asks to break through Focus, and the system decides.",
+  "reminderLevelAlarmHint": "Rings like an alarm clock, full screen, until you respond, even on silent. On iPhone it needs iOS 26 or later.",
+  "reminderLevelAlarmDenied": "iPhone alarms are off for Lumen, so it arrives as Prominent. You can turn them on in Settings.",
+  "reminderLevelOpenSettings": "Open Settings"
 }

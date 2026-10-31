@@ -11,6 +11,7 @@ import '../integrations/health/health_service.dart';
 import '../integrations/health/models/daily_environment_snapshot.dart';
 import '../integrations/health/models/daily_recovery_snapshot.dart';
 import '../integrations/health/models/sleep_record.dart';
+import '../integrations/system/system_alarm.dart';
 import '../features/state_of_mind/domain/state_of_mind_entry.dart';
 import 'localization/correlation_copy.dart';
 import 'localization/locale_provider.dart';
@@ -18,6 +19,15 @@ import 'localization/locale_provider.dart';
 /// Provedor de SharedPreferences (inicializado no main)
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('SharedPreferences precisa ser inicializado no main');
+});
+
+/// Alarme do sistema (AlarmKit, iOS 26+). No-op fora do iPhone.
+final systemAlarmProvider = Provider<SystemAlarm>((ref) => SystemAlarm());
+
+/// Permissão de alarmes do sistema; o seletor de nível mostra quando falta.
+final systemAlarmStatusProvider =
+    FutureProvider.autoDispose<SystemAlarmStatus>((ref) {
+  return ref.watch(systemAlarmProvider).status();
 });
 
 /// Serviço de Saúde (HealthKit / Samsung Health / Health Connect)

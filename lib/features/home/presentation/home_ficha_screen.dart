@@ -28,7 +28,6 @@ import '../../therapist_export/domain/care_contact.dart';
 import '../../therapist_export/presentation/care_contact_editor_sheet.dart';
 import '../../therapist_export/presentation/care_contact_labels.dart';
 import '../../therapist_export/service/whatsapp_text_formatter.dart';
-import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/glass_toast.dart';
 
@@ -71,39 +70,12 @@ class HomeFichaScreen extends ConsumerWidget {
               GlassNavBar.reservedBottom(context),
             ),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _greeting(l10n, displayName),
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.homeFichaSubtitle,
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GlassIconButton(
-                    tooltip: l10n.profileOpenTooltip,
-                    icon: AppIcons.person,
-                    onPressed: () => openProfileScreen(context),
-                  ),
-                  const SizedBox(width: 8),
-                  GlassIconButton(
-                    tooltip: l10n.settingsOpenTooltip,
-                    icon: AppIcons.settings,
-                    onPressed: () => openSettingsScreen(context),
-                  ),
-                ],
+              Text(
+                _greeting(l10n, displayName),
+                style: theme.textTheme.headlineMedium,
               ),
+              const SizedBox(height: 4),
+              Text(l10n.homeFichaSubtitle, style: theme.textTheme.bodyMedium),
               const SizedBox(height: AppSpacing.section),
               RepaintBoundary(
                 child: _IdentityCard(
@@ -219,7 +191,9 @@ class _IdentityCard extends StatelessWidget {
     final chips = <Widget>[];
     final age = profile.ageYears;
     if (age != null) {
-      chips.add(_InfoChip(icon: AppIcons.person, label: l10n.profileAgeYears(age)));
+      chips.add(
+        _InfoChip(icon: AppIcons.person, label: l10n.profileAgeYears(age)),
+      );
     }
     final height = profile.heightCm;
     if (height != null) {
@@ -247,70 +221,72 @@ class _IdentityCard extends StatelessWidget {
       ),
     );
 
-    return GlassSurface(
-      padding: const EdgeInsets.all(AppSpacing.card),
-      onTap: () => openProfileScreen(context),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.16),
-                  ),
-                  child: Text(
-                    initial,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w700,
+    return Semantics(
+      button: true,
+      hint: l10n.profileOpenTooltip,
+      child: GlassSurface(
+        padding: const EdgeInsets.all(AppSpacing.card),
+        onTap: () => openProfileScreen(context),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primary.withValues(alpha: 0.16),
+                    ),
+                    child: Text(
+                      initial,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: ink,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: ink,
+                          ),
                         ),
-                      ),
-                      Text(
-                        profile.trimmedName == null
-                            ? l10n.profileNameEmpty
-                            : l10n.homeFichaIdentityHint,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
-                          fontSize: kMinBodySecondary,
+                        Text(
+                          profile.trimmedName == null
+                              ? l10n.profileNameEmpty
+                              : l10n.homeFichaIdentityHint,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: muted,
+                            fontSize: kMinBodySecondary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: l10n.profileEditButton,
-                  icon: Icon(AppIcons.edit, color: muted),
-                  onPressed: () => openProfileScreen(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: chips),
-          ],
+                  ExcludeSemantics(
+                    child: Icon(AppIcons.forward, size: 18, color: muted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: chips),
+            ],
+          ),
         ),
       ),
     );
@@ -338,16 +314,11 @@ class _InfoChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: highlighted
-            ? Color.alphaBlend(
-                AppColors.primary.withValues(alpha: 0.14),
-                base,
-              )
+            ? Color.alphaBlend(AppColors.primary.withValues(alpha: 0.14), base)
             : base,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         border: Border.all(
-          color: isDark
-              ? AppColors.cardBorderDark
-              : AppColors.cardBorderLight,
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight,
         ),
       ),
       child: Row(
@@ -614,10 +585,7 @@ class _ContactRow extends StatelessWidget {
 }
 
 class _MedWindowCard extends ConsumerWidget {
-  const _MedWindowCard({
-    required this.l10n,
-    required this.onOpen,
-  });
+  const _MedWindowCard({required this.l10n, required this.onOpen});
 
   final AppLocalizations l10n;
   final VoidCallback onOpen;
@@ -678,7 +646,10 @@ class _MedWindowCard extends ConsumerWidget {
           if (logs.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(l10n.homeNoMedsToday, style: theme.textTheme.bodySmall),
+              child: Text(
+                l10n.homeNoMedsToday,
+                style: theme.textTheme.bodySmall,
+              ),
             ),
         ],
       ),
@@ -708,11 +679,7 @@ class _InsightsCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    AppIcons.brain,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
+                  Icon(AppIcons.brain, size: 18, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -820,10 +787,7 @@ class _RecentEntries extends ConsumerWidget {
 }
 
 class _AnchorCard extends ConsumerWidget {
-  const _AnchorCard({
-    required this.l10n,
-    required this.onOpen,
-  });
+  const _AnchorCard({required this.l10n, required this.onOpen});
 
   final AppLocalizations l10n;
   final VoidCallback onOpen;
@@ -934,4 +898,3 @@ class _SurfaceCard extends StatelessWidget {
     );
   }
 }
-

@@ -8,6 +8,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/notifications/local_notification_scheduler.dart';
 import '../../../core/notifications/local_notifications_host.dart';
+import '../../../core/notifications/reminder_level.dart';
+import '../../../integrations/system/system_alarm.dart';
 import '../../medications/service/medication_reminder_service.dart'
     show localeFromSystem;
 import '../data/task_quiet_hours_prefs.dart';
@@ -21,10 +23,15 @@ import 'task_notification_bus.dart';
 const _scheduleKey = 'noa_task_reminder_schedule_v1';
 const _exactPromptedKey = 'noa_exact_alarm_prompted';
 
+/// Grupo dos alarmes do sistema (AlarmKit) de tarefa.
+const taskSystemAlarmGroup = 'task';
+
 class TaskReminderService {
-  TaskReminderService(this._prefs);
+  TaskReminderService(this._prefs, {SystemAlarm? systemAlarm})
+      : _systemAlarm = systemAlarm ?? SystemAlarm();
 
   final SharedPreferences _prefs;
+  final SystemAlarm _systemAlarm;
   FlutterLocalNotificationsPlugin get _plugin => LocalNotificationsHost.plugin;
 
   Future<void> _queue = Future<void>.value();
@@ -172,6 +179,10 @@ class TaskReminderService {
 
     if (intent == TaskReminderLaunchIntent.complete) {
       await repo.markComplete(payload.taskId, now);
+      await _systemAlarm.cancelSnoozes(
+        group: taskSystemAlarmGroup,
+        ref: payload.taskId,
+      );
     } else if (intent == TaskReminderLaunchIntent.snooze) {
       final task = await repo.getById(payload.taskId);
       final minutes = task?.naggingIntervalMinutes ?? payload.minutes ?? 5;
@@ -200,17 +211,96 @@ class TaskReminderService {
     }
 
     final quiet = getTaskQuietHours(_prefs);
-    final expected = _occurrences(tasks, l10n, quiet);
+    final wantsSystemAlarm = tasks.any(
+      (task) => task.hasReminder && task.alertStyle == ReminderLevel.alarm,
+    );
+    var alarmStatus = await _systemAlarm.status();
+    final expected = _occurrences(
+      tasks,
+      l10n,
+      quiet,
+      systemAlarmOn: alarmStatus == SystemAlarmStatus.authorized,
+    );
     final peeked = await _androidMode(prompt: false);
-    final peekedSignature = _signature(expected, peeked, l10n.localeName, quiet);
+    final peekedSignature =
+        _signature(expected, peeked, l10n.localeName, quiet, alarmStatus);
     final stored = _read();
     if (!force && stored.signature == peekedSignature) return;
 
     if (expected.isNotEmpty) {
       await _requestPermissions();
     }
+    if (wantsSystemAlarm && alarmStatus == SystemAlarmStatus.notDetermined) {
+      alarmStatus = await _systemAlarm.requestAuthorization();
+    }
+    final planned = alarmStatus == SystemAlarmStatus.authorized
+        ? _occurrences(tasks, l10n, quiet, systemAlarmOn: true)
+        : expected;
     final mode = await _androidMode(prompt: expected.isNotEmpty);
-    await _apply(expected: expected, mode: mode, stored: stored, quiet: quiet, locale: l10n.localeName);
+    await _apply(
+      expected: planned,
+      mode: mode,
+      stored: stored,
+      quiet: quiet,
+      locale: l10n.localeName,
+      alarmStatus: alarmStatus,
+    );
+    await _syncSystemAlarms(tasks, l10n, quiet);
+  }
+
+  /// Nível Alarme no iOS 26+: o primeiro aviso da janela vira alarme do
+  /// sistema. A insistência seguinte continua nas notificações (sem som).
+  Future<void> _syncSystemAlarms(
+    List<TaskItem> tasks,
+    AppLocalizations l10n,
+    TaskQuietHours quiet,
+  ) async {
+    final now = DateTime.now();
+    final specs = <SystemAlarmSpec>[];
+    final snoozed = <String>{};
+    for (final task in tasks) {
+      if (!task.hasReminder || task.alertStyle != ReminderLevel.alarm) continue;
+      final until = task.snoozedUntil;
+      if (until != null && until.isAfter(now)) {
+        // O botão Adiar já reagendou o alarme no iPhone.
+        snoozed.add(task.id);
+        continue;
+      }
+      final fires = TaskPeriod.upcomingFires(
+        task: task,
+        now: now,
+        quietHours: quiet,
+      );
+      if (fires.isEmpty) continue;
+      final period = TaskPeriod.window(
+        recurrence: task.recurrence,
+        now: now,
+        onceDate: task.onceDate,
+      );
+      specs.add(
+        SystemAlarmSpec(
+          ref: task.id,
+          title: l10n.taskReminderTitle(task.title),
+          stopLabel: l10n.taskNotificationActionComplete,
+          snoozeLabel: l10n.taskNotificationActionSnooze,
+          snoozeMinutes: task.naggingIntervalMinutes,
+          payload: TaskReminderPayload(
+            kind: taskReminderKind,
+            taskId: task.id,
+            title: task.title,
+            periodKey: period.periodKey,
+            alertStyle: task.alertStyle,
+            minutes: task.naggingIntervalMinutes,
+          ).encode(),
+          at: fires.first,
+        ),
+      );
+    }
+    await _systemAlarm.replace(
+      group: taskSystemAlarmGroup,
+      alarms: specs,
+      activeRefs: snoozed,
+    );
   }
 
   Future<void> _apply({
@@ -219,6 +309,7 @@ class TaskReminderService {
     required _StoredSchedule stored,
     required TaskQuietHours quiet,
     required String locale,
+    required SystemAlarmStatus alarmStatus,
   }) async {
     final nextIds = expected.map((item) => item.id).toSet();
     for (final id in stored.ids) {
@@ -242,7 +333,7 @@ class TaskReminderService {
     await _write(
       _StoredSchedule(
         ids: nextIds.toList(),
-        signature: _signature(expected, mode, locale, quiet),
+        signature: _signature(expected, mode, locale, quiet, alarmStatus),
       ),
     );
   }
@@ -250,8 +341,9 @@ class TaskReminderService {
   List<_PlannedTask> _occurrences(
     List<TaskItem> tasks,
     AppLocalizations l10n,
-    TaskQuietHours quiet,
-  ) {
+    TaskQuietHours quiet, {
+    required bool systemAlarmOn,
+  }) {
     final now = DateTime.now();
     final planned = <_PlannedTask>[];
     for (final task in tasks) {
@@ -293,7 +385,12 @@ class TaskReminderService {
               alertStyle: task.alertStyle,
               minutes: task.naggingIntervalMinutes,
             ).encode(),
-            details: _details(l10n, task.alertStyle),
+            level: task.alertStyle,
+            details: _details(
+              l10n,
+              task.alertStyle,
+              systemAlarmOn: systemAlarmOn,
+            ),
           ),
         );
       }
@@ -322,21 +419,29 @@ class TaskReminderService {
     );
   }
 
-  NotificationDetails _details(AppLocalizations l10n, TaskAlertStyle style) {
+  /// Com o alarme do sistema ligado ([systemAlarmOn]), a notificação do
+  /// iPhone chega sem som: quem toca é o alarme.
+  NotificationDetails _details(
+    AppLocalizations l10n,
+    ReminderLevel level, {
+    bool systemAlarmOn = false,
+  }) {
     final languageCode = l10n.localeName.split('_').first;
-    final insistent = style == TaskAlertStyle.insistent;
-    final alarmLike =
-        style == TaskAlertStyle.alarm || style == TaskAlertStyle.insistent;
+    final insistent = level == ReminderLevel.alarm;
+    final alarmLike = level.atLeastHighlighted;
+    final quietOnIos = systemAlarmOn && insistent;
 
     final darwin = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
-      presentSound: true,
+      presentSound: !quietOnIos,
       presentBanner: true,
       presentList: true,
-      interruptionLevel: insistent
-          ? InterruptionLevel.timeSensitive
-          : InterruptionLevel.active,
+      interruptionLevel: quietOnIos
+          ? InterruptionLevel.passive
+          : alarmLike
+              ? InterruptionLevel.timeSensitive
+              : InterruptionLevel.active,
       categoryIdentifier: taskReminderCategoryId(languageCode),
     );
 
@@ -355,6 +460,8 @@ class TaskReminderService {
             : AudioAttributesUsage.notification,
         visibility: NotificationVisibility.public,
         fullScreenIntent: insistent,
+        // FLAG_INSISTENT: o som repete até a pessoa responder.
+        additionalFlags: insistent ? Int32List.fromList(const [4]) : null,
         icon: '@mipmap/ic_launcher',
         actions: [
           AndroidNotificationAction(
@@ -427,10 +534,16 @@ class TaskReminderService {
     AndroidScheduleMode mode,
     String locale,
     TaskQuietHours quiet,
+    SystemAlarmStatus alarmStatus,
   ) {
-    final ids = items.map((item) => '${item.id}@${item.when.toIso8601String()}').toList()
+    final ids = items
+        .map(
+          (item) =>
+              '${item.id}@${item.when.toIso8601String()}:${item.level.storageKey}',
+        )
+        .toList()
       ..sort();
-    return '${mode.name}|$locale|${quiet.startHour}:${quiet.startMinute}-${quiet.endHour}:${quiet.endMinute}|${ids.join(',')}';
+    return '${mode.name}|$locale|${alarmStatus.name}|${quiet.startHour}:${quiet.startMinute}-${quiet.endHour}:${quiet.endMinute}|${ids.join(',')}';
   }
 
   _StoredSchedule _read() {
@@ -469,6 +582,7 @@ class _PlannedTask {
     required this.title,
     required this.body,
     required this.payload,
+    required this.level,
     required this.details,
   });
 
@@ -477,6 +591,7 @@ class _PlannedTask {
   final String title;
   final String body;
   final String payload;
+  final ReminderLevel level;
   final NotificationDetails details;
 }
 

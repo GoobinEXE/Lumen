@@ -19,6 +19,7 @@ import '../../features/therapist_export/presentation/clinical_folder_screen.dart
 import 'package:noa/l10n/app_localizations.dart';
 
 import '../icons/app_icons.dart';
+import '../notifications/local_notifications_host.dart';
 import '../localization/locale_provider.dart';
 import '../theme/lumen_glass_style.dart';
 import 'glass_nav_bar.dart';
@@ -224,6 +225,8 @@ class _LumenShellState extends ConsumerState<LumenShell>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    // Toques no alarme do sistema avisam os buses, que recarregam as telas.
+    LocalNotificationsHost.consumeSystemAlarmTaps(notifyUi: true);
     ref.invalidate(medicationsListProvider);
     ref.read(todayMedicationLogsProvider.notifier).loadTodayLogs();
     ref.read(tasksListProvider.notifier).load();

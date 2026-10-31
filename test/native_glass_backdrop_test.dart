@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/core/theme/lumen_glass_level.dart';
 import 'package:noa/core/theme/lumen_glass_style.dart';
 import 'package:noa/core/widgets/glass_app_bar.dart';
+import 'package:noa/core/widgets/glass_icon_button.dart';
 import 'package:noa/core/widgets/glass_nav_bar.dart';
 import 'package:noa/core/widgets/native_glass_backdrop.dart';
 
@@ -103,7 +104,16 @@ void main() {
             child: Scaffold(
               body: Column(
                 children: [
-                  const GlassAppBar(title: Text('Perfil')),
+                  GlassAppBar(
+                    title: const Text('Perfil'),
+                    actions: [
+                      GlassIconButton(
+                        tooltip: 'Configurações',
+                        icon: Icons.settings,
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
                   const Spacer(),
                   GlassNavBar(
                     position: 0,
@@ -129,7 +139,7 @@ void main() {
       );
     }
 
-    testWidgets('iOS 27 com Seguir sistema pinta app bar e dock nativas',
+    testWidgets('iOS 27 com Seguir sistema pinta botão da app bar e dock nativos',
         (tester) async {
       await pumpChrome(tester, iosMajor: 27);
       expect(find.byType(NativeGlassBackdrop), findsNWidgets(2));

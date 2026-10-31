@@ -33,17 +33,6 @@ class ReminderLevelPicker extends ConsumerWidget {
     }
   }
 
-  static String hint(AppLocalizations l10n, ReminderLevel level) {
-    switch (level) {
-      case ReminderLevel.notification:
-        return l10n.reminderLevelNotificationHint;
-      case ReminderLevel.highlighted:
-        return l10n.reminderLevelHighlightedHint;
-      case ReminderLevel.alarm:
-        return l10n.reminderLevelAlarmHint;
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -68,19 +57,20 @@ class ReminderLevelPicker extends ConsumerWidget {
               ),
           ],
         ),
-        const SizedBox(height: 4),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            denied ? l10n.reminderLevelAlarmDenied : hint(l10n, value),
-            style: TextStyle(fontSize: 12, color: muted),
+        if (denied) ...[
+          const SizedBox(height: 4),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.reminderLevelAlarmDenied,
+              style: TextStyle(fontSize: 12, color: muted),
+            ),
           ),
-        ),
-        if (denied)
           TextButton(
             onPressed: () => SystemSettings().open(SystemSettingsTarget.app),
             child: Text(l10n.reminderLevelOpenSettings),
           ),
+        ],
       ],
     );
   }

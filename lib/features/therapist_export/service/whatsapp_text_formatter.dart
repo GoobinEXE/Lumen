@@ -6,10 +6,12 @@ import 'package:noa/features/routine_mood/domain/mood_entry.dart';
 import 'package:noa/features/sleep_analytics/domain/correlation_engine.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_labels.dart';
 import 'package:noa/features/routine_mood/domain/routine_export.dart';
+import 'package:noa/features/therapist_export/domain/export_adherence.dart';
 import 'package:noa/features/therapist_export/domain/export_tasks.dart';
 import 'package:noa/features/therapist_export/domain/period_export_stats.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
+import 'package:noa/features/therapist_export/service/dose_adherence_copy.dart';
 import 'package:noa/features/therapist_export/service/routine_export_copy.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
@@ -28,6 +30,7 @@ class WhatsappTextFormatter {
     int appleHealthSomCount = 0,
     List<RoutineExportLine> routineLines = const [],
     List<TaskExportLine> taskLines = const [],
+    List<DoseAdherence> doseAdherence = const [],
     String? tasksHeading,
     String? tasksNone,
     String? tasksCompletedMarker,
@@ -114,6 +117,19 @@ class WhatsappTextFormatter {
       buffer.writeln();
     }
 
+    if (doseAdherence.isNotEmpty) {
+      buffer.writeln(l10n.waSectionDoses);
+      for (final dose in doseAdherence) {
+        buffer.writeln(
+          l10n.waDoseLine(
+            dose.medicationName,
+            describeDoseAdherence(l10n, dose),
+          ),
+        );
+      }
+      buffer.writeln();
+    }
+
     buffer.writeln(l10n.waSectionExecutive);
     buffer.writeln(l10n.waParalysisCount(paralyzedCount));
     buffer.writeln(l10n.waScatteredCount(scatteredCount));
@@ -122,7 +138,10 @@ class WhatsappTextFormatter {
     if (sensoryCount > 0) {
       buffer.writeln(l10n.waSensoryCount(sensoryCount));
     }
-    buffer.writeln(l10n.waMedTaken(medCount, moodEntries.length));
+    // Com dose registrada, a seção Doses substitui a contagem do Check-in.
+    if (doseAdherence.isEmpty) {
+      buffer.writeln(l10n.waMedTaken(medCount, moodEntries.length));
+    }
     if (topLabels.isNotEmpty) {
       buffer.writeln(l10n.waTopWordsHeader);
       for (final e in topLabels.take(5)) {

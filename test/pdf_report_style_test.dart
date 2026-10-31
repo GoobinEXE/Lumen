@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/features/routine_mood/domain/mood_entry.dart';
 import 'package:noa/features/therapist_export/data/pdf_style_prefs.dart';
+import 'package:noa/features/therapist_export/domain/export_adherence.dart';
 import 'package:noa/features/therapist_export/domain/pdf_report_style.dart';
 import 'package:noa/features/therapist_export/service/therapist_pdf_generator.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
@@ -74,6 +75,39 @@ void main() {
         // Assinatura PDF
         expect(String.fromCharCodes(bytes.take(4)), '%PDF');
       }
+    });
+
+    test('gera com 30 noites e a tabela de doses do período', () async {
+      final nights = [
+        for (var i = 0; i < 30; i++)
+          SleepRecord(
+            date: DateTime(2026, 10, 7).subtract(Duration(days: i)),
+            bedtime: DateTime(2026, 10, 6, 23, 30).subtract(Duration(days: i)),
+            wakeTime: DateTime(2026, 10, 7, 7).subtract(Duration(days: i)),
+            totalSleep: const Duration(hours: 7),
+            remSleep: const Duration(hours: 1, minutes: 20),
+            deepSleep: const Duration(hours: 1),
+          ),
+      ];
+
+      final bytes = await TherapistPdfGenerator.generateReport(
+        patientName: 'Ana',
+        sleepRecords: nights,
+        moodEntries: [mood()],
+        doseAdherence: const [
+          DoseAdherence(
+            medicationId: 'venvanse',
+            medicationName: 'Venvanse 30 mg',
+            taken: 26,
+            skipped: 2,
+            unmarked: 2,
+          ),
+        ],
+        periodDays: 30,
+        l10n: l10n,
+      );
+
+      expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     });
   });
 }

@@ -1,15 +1,6 @@
 {
   "@@locale": "ja",
-  "appTitle": "Lumen - ADHD & ヘルス",
-  "welcomeUser": "こんにちは、{name}さん",
-  "@welcomeUser": {
-    "description": "Greeting with user name",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "appTitle": "Lumen",
   "greetingMorning": "おはよう、{name}",
   "@greetingMorning": {
     "placeholders": {
@@ -34,20 +25,6 @@
       }
     }
   },
-  "noPressureSubtitle": "急がなくていい。一歩ずつ。",
-  "biorhythmCalm": "ゆるやかなリズム",
-  "routineGuiltLine": "{done} / {total}。今日全部できなくても、明日またで大丈夫。",
-  "@routineGuiltLine": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepTotalLabel": "睡眠時間",
   "navHome": "ホーム",
   "navRoutine": "今日",
   "navMeds": "薬",
@@ -57,76 +34,80 @@
   "exportTasksNone": "この期間のタスクはありません",
   "exportTasksCompletedMarker": "完了:",
   "exportTasksOpenMarker": "未完了:",
-  "checkinDurationHint": "およそ10秒",
-  "unstuckRescueHint": "固まりをほどく",
-  "quickCheckinTitle": "チェックイン",
-  "quickCheckinSubtitle": "今、心と頭はどう感じていますか？",
-  "routineTitle": "日課と気分の記録",
-  "morningFeelingTitle": "目覚めの状態",
+  "exportDosesHeading": "服用",
+  "waSectionDoses": "*服用*",
+  "waDoseLine": "- {name}: {details}",
+  "exportDoseTaken": "{total, plural, other{{total}回中{taken}回服用}}",
+  "exportDoseSkipped": "{count, plural, other{スキップ{count}回}}",
+  "exportDoseUnmarked": "{count, plural, other{記録なし{count}回}}",
+  "pdfColMedication": "薬",
+  "pdfColTaken": "服用",
+  "pdfColSkipped": "スキップ",
+  "pdfColUnmarked": "記録なし",
+  "pdfDosesTakenSubtitle": "{total, plural, other{{total}回中{taken}回服用}}",
+  "weeklyCardDosesTitle": "服用した回数",
+  "weeklyCardDosesValue": "{taken}/{total}",
   "microHabitsTitle": "心身を整える小さなステップ",
-  "waterAndMedsTitle": "水分と服薬のケア",
-  "therapistNotesTitle": "セラピストに相談したいこと",
-  "saveRoutineButton": "日課を保存",
-  "checkinModalTitle": "チェックイン",
-  "checkinModalSubtitle": "今の自分を、そのまま記録してみて。",
+  "waterAndMedsTitle": "水と薬",
+  "therapistNotesTitle": "セラピーで話すこと",
+  "saveRoutineButton": "今日を保存",
+  "checkinModalSubtitle": "今の調子は？",
   "howAreYouFeeling": "今の全体的な気分は？",
-  "mentalFocusState": "現在の集中状態：",
-  "energyBatteryState": "エネルギー残量：",
+  "mentalFocusState": "集中",
+  "energyBatteryState": "エネルギー",
   "tookMedicationChip": "薬を服用した",
   "sensoryOverloadChip": "感覚過負荷（刺激過多）",
-  "optionalNoteHint": "簡単なメモ（例：タスクXで手が止まっている）...",
-  "saveCheckinButton": "チェックインを保存",
+  "optionalNoteHint": "ひとことメモ（任意）",
   "focusFocused": "集中できている",
   "focusHyperfocus": "過集中",
   "focusScattered": "気が散っている",
   "focusParalyzed": "フリーズ / 行動できない",
-  "sleepCardTitle": "睡眠と回復",
+  "sleepCardTitle": "睡眠",
   "syncHealthButton": "同期",
   "totalSleepLabel": "総睡眠時間",
   "stageDeep": "深い睡眠",
-  "stageRem": "レム睡眠（脳の回復）",
+  "stageRem": "REM",
   "stageLight": "浅い睡眠",
   "stageAwake": "覚醒",
-  "remDeficitAlert": "ADHDサポート通知：レム睡眠が不足しています。今日は焦らず、自分に優しく過ごしてください。",
+  "remDeficitAlert": "昨夜はREM睡眠が少なめです。今日は予定を減らしましょう。",
   "@remDeficitAlert": {
     "description": "Clinical alert shown when REM sleep is below ideal"
   },
-  "sleepNoDataTitle": "睡眠データが見つかりません。",
-  "sleepNoDataHint": "「同期」をタップして Apple Health に接続し、実際の睡眠データを取得しましょう。",
-  "healthSyncSheetTitle": "Apple Health と同期",
-  "healthSyncSheetSubtitle": "Lumen は Apple Health と双方向でデータをやり取りします。共有内容はあなたが制御します。",
-  "healthSyncReadTitle": "Apple Health から読み取るもの",
-  "healthSyncReadBody": "睡眠・心拍・HRV・歩数・運動・気分・日照時間・環境音・共有を選んだ薬／服薬記録。回復・気分・過負荷の相関に使います。",
+  "sleepNoDataTitle": "睡眠データがありません。",
+  "sleepNoDataHint": "「同期」をタップして、ヘルスケアから睡眠を読み込みます。",
+  "healthSyncSheetTitle": "ヘルスケアに接続",
+  "healthSyncSheetSubtitle": "Lumenはヘルスケアのデータを読み取り、書き込みます。許可する項目はあなたが選べます。",
+  "healthSyncReadTitle": "Lumenが読み取るもの",
+  "healthSyncReadBody": "睡眠、心拍数、HRV、歩数、運動、心の状態、日光、音への曝露、服薬。回復・気分・過負荷の関係を見るために使います。",
   "@healthSyncReadBody": {
     "description": "Explains which Health metrics Lumen reads"
   },
-  "healthSyncWriteTitle": "Apple Health へ書き込むもの",
-  "healthSyncWriteBody": "水分、呼吸／マインドフルネス（iPhone）、Lumen で記録した感情状態。服薬リマインダーと在庫は Lumen のみです。",
-  "healthSyncMedsNote": "Apple Health で共有を選んだ薬と服薬記録を読み取ります。リマインダーと在庫は Lumen 側のままです。",
-  "healthSyncSystemNote": "次に、Apple Health または Health Connect の公式権限ダイアログが表示されます。",
-  "healthSyncConfirmButton": "接続して同期",
+  "healthSyncWriteTitle": "Lumenが書き込むもの",
+  "healthSyncWriteBody": "水分、マインドフルネス、ここで記録した心の状態。薬のリマインダーと在庫はLumenの中だけに残ります。",
+  "healthSyncMedsNote": "ヘルスケアで許可した薬と服用記録を読み取ります。",
+  "healthSyncSystemNote": "次に、iPhoneの許可画面が表示されます。",
+  "healthSyncConfirmButton": "接続",
   "healthSyncLaterButton": "あとで",
-  "healthSyncSuccessMessage": "Apple Health に接続し、データを同期しました。",
-  "healthSyncDeniedMessage": "許可がありません。設定 → ヘルスケア → データアクセスとデバイス から有効にできます。",
+  "healthSyncSuccessMessage": "ヘルスケアに接続しました。",
+  "healthSyncDeniedMessage": "許可されていません。「設定」›「ヘルスケア」›「データアクセスとデバイス」で許可してください。",
   "healthSyncConnectedLabel": "同期済み",
   "healthSyncSheetTitleAndroid": "ヘルスケアアプリと同期",
-  "healthSyncSheetSubtitleAndroid": "Android では Samsung Health があればそれを使い、なければシステムの Health Connect を使います。",
+  "healthSyncSheetSubtitleAndroid": "Samsung Healthがあればそれを、なければHealth Connectを使います。許可する項目はあなたが選べます。",
   "healthSyncReadTitleAndroid": "読み取るもの",
-  "healthSyncReadBodyAndroid": "許可した睡眠・心拍・HRV・歩数・運動・身長・体重。回復と一日を突き合わせます。",
+  "healthSyncReadBodyAndroid": "睡眠、心拍数、HRV、歩数、運動、身長、体重。回復と一日の関係を見るために使います。",
   "healthSyncWriteTitleAndroid": "書き込むもの",
-  "healthSyncWriteBodyAndroid": "水分とマインドフルネス（瞑想セッションとして）。気分・薬・光・音はこの端末の Lumen のみです。",
-  "healthSyncMedsNoteAndroid": "薬の予定と在庫は Lumen のままです。Health Connect にはまだその型がありません。",
-  "healthSyncSystemNoteAndroid": "次に Health Connect（または Samsung Health）の権限ダイアログが表示されます。",
+  "healthSyncWriteBodyAndroid": "水分とマインドフルネス。気分、薬、光、音はLumenの中だけに残ります。",
+  "healthSyncMedsNoteAndroid": "服薬スケジュールと在庫はLumenの中だけに残ります。",
+  "healthSyncSystemNoteAndroid": "次に、Health Connectの許可画面が表示されます。",
   "healthSyncOemGuideTitle": "睡眠がメーカーアプリにありますか？",
   "healthSyncOemGuideBody": "Mi Fitness、Huawei ヘルスケア、Garmin などは Lumen と直接つながりません。メーカーアプリで Health Connect 同期をオンにし、ここに戻って接続をタップしてください。",
   "healthSyncOpenHealthConnectButton": "Health Connect を開く",
   "healthSyncSuccessMessageAndroid": "接続しました。許可したデータが Lumen に入ります。",
-  "healthSyncDeniedMessageAndroid": "許可がありません。あとで Health Connect かアプリ設定から許可できます。",
-  "sleepNoDataHintAndroid": "「同期」で Health Connect（または Samsung Health）に接続し、読み取りを有効にします。",
+  "healthSyncDeniedMessageAndroid": "許可されていません。Health Connectでいつでも許可できます。",
+  "sleepNoDataHintAndroid": "「同期」をタップして、Health ConnectまたはSamsung Healthから睡眠を読み込みます。",
   "medicationsCardTitle": "今日の薬",
-  "medicationsCardSubtitle": "服薬記録、効果の持続時間、処方箋の管理",
   "dosesTodayTitle": "今日の服薬",
-  "takenTodayAt": "服用完了：{time}",
+  "takenTodayAt": "{time}に服用",
   "@takenTodayAt": {
     "placeholders": {
       "time": {
@@ -134,7 +115,7 @@
       }
     }
   },
-  "snoozedUntilTime": "リマインダー延期中：{time}",
+  "snoozedUntilTime": "{time}に延期",
   "@snoozedUntilTime": {
     "placeholders": {
       "time": {
@@ -142,7 +123,7 @@
       }
     }
   },
-  "pendingScheduled": "予定時刻：{time}",
+  "pendingScheduled": "{time}",
   "@pendingScheduled": {
     "placeholders": {
       "time": {
@@ -150,21 +131,16 @@
       }
     }
   },
-  "takeNowButton": "今すぐ服用",
-  "snooze15mButton": "15分後に通知",
+  "takeNowButton": "飲む",
+  "snooze15mButton": "15分延期",
   "skipButton": "スキップ",
-  "controlledRxAlert": "処方箋残量注意：残りの錠剤が少なくなっています。医師に処方箋を依頼してください。",
-  "@controlledRxAlert": {
-    "description": "Warning when controlled Rx stock is low"
-  },
   "newMedicationButton": "薬を追加",
   "unstuckSheetTitle": "フリーズをほどく",
-  "unstuckSheetSubtitle": "実行機能のフリーズを罪悪感なく解きほぐす。",
-  "startTimerButton": "プレッシャーなしで60秒開始",
-  "finishUnstuckButton": "完了して日常に戻る",
+  "unstuckSheetSubtitle": "固まった状態から抜け出す3つの短いステップ。",
+  "startTimerButton": "60秒スタート",
+  "finishUnstuckButton": "完了",
   "sendWhatsAppButton": "WhatsAppで送信",
   "shareCardButton": "画像を共有",
-  "exportPdfButton": "PDFを見る",
   "sharePdfButton": "PDFを共有",
   "viewPdfButton": "PDFを見る",
   "sharePdfSubject": "Lumen 臨床サマリー",
@@ -172,26 +148,20 @@
   "pdfStyleSectionLabel": "PDFのスタイル",
   "pdfStyleClinicalLabel": "臨床",
   "pdfStyleLumenLabel": "Lumen",
-  "pdfAtAGlanceTitle": "ひと目で",
+  "pdfAtAGlanceTitle": "要約",
   "pdfDeviceFooter": "端末で生成 · Lumen",
-  "pdfKpiParalysisTitle": "麻痺 / 固まり",
+  "pdfKpiParalysisTitle": "固まった",
   "pdfKpiMedicationTitle": "期間の服薬",
   "copyTextButton": "テキストをコピー",
-  "textCopiedMessage": "テキストをクリップボードにコピーしました！",
-  "languageSelectorTitle": "言語を選択",
-  "systemDefault": "自動（端末のシステム設定に同期）",
   "portuguese": "ポルトガル語 (Português)",
   "english": "英語 (English)",
   "japanese": "日本語 (Japanese)",
   "spanish": "スペイン語 (Español)",
-  "themeToggleTooltip": "テーマ切替（ライト / ダーク / システム）",
   "themeLight": "ライト",
   "themeDark": "ダーク",
   "themeSystem": "システム",
-  "okButton": "OK",
   "cancelButton": "キャンセル",
   "saveButton": "保存",
-  "confirmButton": "確認",
   "errorWithDetails": "エラー: {error}",
   "@errorWithDetails": {
     "placeholders": {
@@ -212,7 +182,7 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "homeNoMedsToday": "今日の薬はありません。タップして登録。",
+  "homeNoMedsToday": "今日の薬はありません。タップして追加。",
   "homeTakenTodayCount": "今日 {taken}/{total} 服用済み",
   "@homeTakenTodayCount": {
     "placeholders": {
@@ -224,52 +194,40 @@
       }
     }
   },
-  "homePendingCount": "{count} 件保留",
-  "@homePendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeBrainPatternsTitle": "あなたの脳のパターン",
+  "homeBrainPatternsTitle": "あなたのパターン",
   "homeRecentEntriesTitle": "最近の記録",
   "homeNoEntriesYet": "まだ記録はありません。最初のチェックインは数秒で終わります。",
-  "routineSavedSuccess": "日課を保存しました！",
-  "routineCompassTitle": "今日のコンパス",
-  "routineCompassSubtitle": "このスペースはアプリネイティブで、iPhoneとAndroidで同じく動作し、生体データを自動同期します。",
-  "routineEmotionalStateSubtitle": "Apple Healthと同じ流れ — Androidでも利用可能：",
-  "routineMicroHabitsSubtitle": "ステップの追加・削除 — リストはあなた専用：",
-  "removeTooltip": "削除",
-  "microHabitHint": "例：10分歩く",
+  "routineSavedSuccess": "保存しました。",
+  "routineCompassTitle": "今日",
+  "routineCompassSubtitle": "今日のフォーカス、タスク、水分、メモ。",
   "addMicroHabitButton": "マイクロステップを追加",
-  "routineBioCareSubtitle": "脱水はADHDの散漫症状を悪化させます：",
-  "waterGlassesLabel": "飲んだ水の杯数：",
-  "prescribedMedTakenLabel": "処方薬を服用した",
-  "prescribedMedTakenHint": "セラピストとの集中の相関に役立ちます",
-  "therapistNotesSubtitle": "セッションで忘れないよう、今日あったことをメモ：",
-  "therapistNotesHint": "例：工事の騒音で過負荷になり、罪悪感を感じた...",
+  "routineBioCareSubtitle": "水を何杯飲んだか、薬を飲んだか。",
+  "waterGlassesLabel": "水（杯）",
+  "prescribedMedTakenLabel": "処方薬を飲んだ",
+  "prescribedMedTakenHint": "セラピー用の要約に入ります",
+  "therapistNotesSubtitle": "セッションで話したいこと。",
+  "therapistNotesHint": "例：工事の音がつらかった",
   "microHabitSun": "5分間日光を浴びる",
   "microHabitWater": "起床時に水を一杯",
   "microHabitScreenPause": "昼食後に画面なしの休憩",
   "microHabitStretch": "ストレッチまたは深呼吸",
-  "focusFocusedDesc": "安定した集中",
-  "focusHyperfocusDesc": "特定のことへの深い没入",
-  "focusScatteredDesc": "多くのタブ／タスクを飛び回る心",
-  "focusParalyzedDesc": "実行機能の麻痺、始めるのが極端に難しい",
+  "focusFocusedDesc": "集中できている",
+  "focusHyperfocusDesc": "ひとつのことに没頭して時間を忘れている",
+  "focusScatteredDesc": "あれこれ気が移っている",
+  "focusParalyzedDesc": "取りかかれない",
   "@focusParalyzedDesc": {
     "description": "Clinical description of executive paralysis focus state"
   },
   "energyDrained": "枯渇",
-  "energyDrainedDesc": "社会的・身体的エネルギーがゼロ",
+  "energyDrainedDesc": "まったく力が出ない",
   "energyLow": "低い",
-  "energyLowDesc": "中程度の疲労",
+  "energyLowDesc": "疲れている",
   "energyBalanced": "バランス",
-  "energyBalancedDesc": "一日分の十分なエネルギー",
+  "energyBalancedDesc": "一日もちそう",
   "energyEnergized": "高い",
-  "energyEnergizedDesc": "やる気と活力がある",
+  "energyEnergizedDesc": "やる気がある",
   "energyHyper": "過活動",
-  "energyHyperDesc": "運動性の落ち着きのなさ、または思考の加速",
+  "energyHyperDesc": "落ち着かない、せかせかしている",
   "valenceVeryBad": "とても悪い",
   "valenceHeavy": "重い",
   "valenceNeutral": "普通",
@@ -287,10 +245,9 @@
       }
     }
   },
-  "checkinSavedSuccess": "チェックインを保存しました。",
-  "importFromHealthTooltip": "Apple Healthからインポート",
-  "importHealthUnavailable": "このiOS/SDKではApple Healthからの薬のインポートはまだ利用できません。ローカル登録は引き続き使えます。",
-  "importHealthCount": "Apple Healthから{count}件の薬をインポートしました。",
+  "importFromHealthTooltip": "ヘルスケアアプリから読み込む",
+  "importHealthUnavailable": "この端末ではヘルスケアアプリから薬を読み込めません。Lumenで登録してください。",
+  "importHealthCount": "{count}件の薬を読み込みました。",
   "@importHealthCount": {
     "placeholders": {
       "count": {
@@ -298,10 +255,10 @@
       }
     }
   },
-  "importHealthNone": "インポートする新しい薬はありません。",
+  "importHealthNone": "新しく読み込む薬はありません。",
   "registerMedicationTooltip": "薬を登録",
-  "medsGuiltFreeTitle": "罪悪感のない服薬",
-  "medsGuiltFreeSubtitle": "「飲んだっけ？」の不安を減らし、効果の窓を確認し、処方箋が切れる前にアラートを受け取ります。",
+  "medsGuiltFreeTitle": "あなたの薬",
+  "medsGuiltFreeSubtitle": "今日飲んだ薬と、効果が続く時間を確認できます。",
   "@medsGuiltFreeSubtitle": {
     "description": "Medications screen hero subtitle"
   },
@@ -313,10 +270,10 @@
       }
     }
   },
-  "noMedsScheduledToday": "今日予定されている薬はありません。",
-  "registerFirstMedButton": "最初の薬を登録",
-  "medsStockSectionTitle": "ボトルと処方箋の在庫",
-  "medsRxAlertRemaining": "処方箋アラート：残り{count}カプセルのみ",
+  "noMedsScheduledToday": "今日の服薬はありません。",
+  "registerFirstMedButton": "薬を登録",
+  "medsStockSectionTitle": "在庫",
+  "medsRxAlertRemaining": "残り{count}カプセルです。処方を更新してください。",
   "@medsRxAlertRemaining": {
     "placeholders": {
       "count": {
@@ -324,7 +281,7 @@
       }
     }
   },
-  "medsStockCount": "在庫: {remaining}/{total} カプセル",
+  "medsStockCount": "{total}カプセル中{remaining}",
   "@medsStockCount": {
     "placeholders": {
       "remaining": {
@@ -343,7 +300,7 @@
       }
     }
   },
-  "controlledRxRemainingAlert": "処方箋管理薬：残り{count}回分のみ。医師に相談してください。",
+  "controlledRxRemainingAlert": "残り{count}回分です。処方を更新するために受診を予約してください。",
   "@controlledRxRemainingAlert": {
     "description": "Per-medication controlled Rx low stock alert",
     "placeholders": {
@@ -352,7 +309,7 @@
       }
     }
   },
-  "medTakenRegisteredSnack": "{name} を {time} に記録しました！",
+  "medTakenRegisteredSnack": "{time}に{name}を記録しました。",
   "@medTakenRegisteredSnack": {
     "placeholders": {
       "name": {
@@ -363,7 +320,7 @@
       }
     }
   },
-  "snooze15mSnack": "リマインダーを15分延期しました！",
+  "snooze15mSnack": "15分後にもう一度通知します。",
   "skipDoseTooltip": "{time}の服薬をスキップ",
   "@skipDoseTooltip": {
     "placeholders": {
@@ -385,12 +342,11 @@
     "description": "Skip dose confirmation dialog body"
   },
   "skipDoseConfirmButton": "これをスキップ",
-  "skipReasonVoluntary": "自主的に一時停止",
+  "skipReasonVoluntary": "自分でスキップ",
   "defaultMedInstructions": "食後に水と一緒に服用。",
-  "defaultMedInstructionsShort": "水と一緒に服用。",
-  "newMedicationSheetTitle": "新しい薬",
-  "frequentSuggestionsLabel": "よくある候補：",
-  "medNameLabel": "薬の名前",
+  "newMedicationSheetTitle": "薬を追加",
+  "frequentSuggestionsLabel": "候補",
+  "medNameLabel": "名前",
   "medNameHint": "例：ビバンセ",
   "medDosageLabel": "用量",
   "medDosageHint": "例：30mg",
@@ -402,11 +358,11 @@
       }
     }
   },
-  "medCapsulesInBottleLabel": "ボトル内のカプセル数",
-  "medInstructionsLabel": "指示／注意",
-  "medInstructionsHint": "例：朝食後すぐに服用...",
+  "medCapsulesInBottleLabel": "残りのカプセル",
+  "medInstructionsLabel": "飲み方",
+  "medInstructionsHint": "例：朝食のあと",
   "defaultDoseFallback": "1回分",
-  "medRegisteredSuccess": "{name} を登録しました！",
+  "medRegisteredSuccess": "{name}を登録しました。",
   "@medRegisteredSuccess": {
     "placeholders": {
       "name": {
@@ -416,7 +372,7 @@
   },
   "saveMedicationButton": "薬を保存",
   "defaultInstructionsMorning": "朝、コーヒーの後に服用。",
-  "efficacyWindowTitle": "推定作用ウィンドウ（{hours}時間）",
+  "efficacyWindowTitle": "効果の目安（{hours}時間）",
   "@efficacyWindowTitle": {
     "placeholders": {
       "hours": {
@@ -424,8 +380,8 @@
       }
     }
   },
-  "efficacyPeakNow": "いまピーク作用中",
-  "efficacyEnded": "効果が終了",
+  "efficacyPeakNow": "今がピーク",
+  "efficacyEnded": "効果が切れました",
   "efficacyTakenAt": "服用: {time}",
   "@efficacyTakenAt": {
     "placeholders": {
@@ -453,14 +409,14 @@
       }
     }
   },
-  "efficacyAdhdTip": "ADHDヒント：夕方はリバウンド（ドーパミン低下）が起きやすい時間帯です。一時的なイライラが出ることがあります。要求は控えめに。",
+  "efficacyAdhdTip": "効果が切れるころにイライラや疲れが出ることがあります。重い作業はその前に済ませましょう。",
   "@efficacyAdhdTip": {
     "description": "Clinical tip about stimulant rebound window"
   },
-  "medReminderChannelName": "服薬リマインダー",
-  "medReminderChannelDesc": "ADHD服薬のタイムリーな通知（非難なし）",
+  "medReminderChannelName": "薬のリマインダー",
+  "medReminderChannelDesc": "服薬の時間ごとに通知します",
   "taskReminderChannelName": "タスクのリマインダー",
-  "taskReminderChannelDesc": "タスクリストの通知。自分で決めたペースで",
+  "taskReminderChannelDesc": "タスクの時間ごとに通知します",
   "taskReminderTitle": "そろそろ: {title}",
   "@taskReminderTitle": {
     "placeholders": {
@@ -469,7 +425,7 @@
       }
     }
   },
-  "taskReminderBody": "できたときに完了するか、少しあとで。",
+  "taskReminderBody": "今やるか、延期してください。",
   "taskNotificationActionComplete": "完了",
   "taskNotificationActionSnooze": "あとで",
   "taskEditorTitleNew": "新しいタスク",
@@ -503,7 +459,7 @@
   "taskQuietHoursSubtitle": "この時間に重なったタスク通知は、サイレント時間が終わるまで待ちます。服薬リマインダーは通常どおり鳴ります。",
   "taskQuietHoursStart": "開始",
   "taskQuietHoursEnd": "終了",
-  "taskQuietHoursSave": "サイレントを保存",
+  "taskQuietHoursSave": "保存",
   "taskEmptyTitleError": "タスク名を入れてね",
   "taskReminderChip": "通知 {time}",
   "@taskReminderChip": {
@@ -515,17 +471,15 @@
   },
   "taskManageQuietHours": "サイレント時間",
   "settingsQuietHoursSubtitle": "この時間はタスク通知を静かにします。服薬リマインダーは引き続き通知します。",
-  "taskQuietHoursEditorNote": "サイレント時間中は、このタスクの通知が待機します。服薬リマインダーは対象外です。",
+  "taskQuietHoursEditorNote": "おやすみ時間中は、この通知は待機します。",
   "taskQuietHoursEditorLink": "サイレント時間を調整",
-  "taskReminderClosedAppNote": "通知は端末に予約されるため、Lumenを閉じていても鳴ります。集中モード、おやすみモード、省電力設定によって保留または遅延することがあります。",
+  "taskReminderClosedAppNote": "Lumenを閉じていても通知されます。",
   "taskNotificationsDeniedTitle": "通知がオフです",
   "taskNotificationsDeniedBody": "設定で許可するまで、タスクの通知は表示されません。",
   "taskNotificationsDeniedAction": "設定を開く",
   "taskExactAlarmMissingTitle": "通知が遅れることがあります",
-  "taskExactAlarmMissingBody": "「アラームとリマインダー」の権限がない場合、Androidでは通知が数分遅れることがあります。",
+  "taskExactAlarmMissingBody": "アラームの許可がないと、通知が数分遅れることがあります。",
   "taskExactAlarmMissingAction": "設定で許可",
-  "taskReminderHelpTitle": "通知の届き方",
-  "taskReminderHelpBody": "Lumenは端末の標準通知音を使います。アプリを閉じていても動作します。集中モード、おやすみモード、バッテリー設定によって保留されることがあり、サイレント時間はタスクだけに適用されます。",
   "weekdayMonShort": "月",
   "weekdayTueShort": "火",
   "weekdayWedShort": "水",
@@ -533,7 +487,7 @@
   "weekdayFriShort": "金",
   "weekdaySatShort": "土",
   "weekdaySunShort": "日",
-  "medSnoozeNotificationTitle": "⏰ 延期リマインダー: {name}",
+  "medSnoozeNotificationTitle": "{name}の時間です",
   "@medSnoozeNotificationTitle": {
     "placeholders": {
       "name": {
@@ -549,10 +503,10 @@
       }
     }
   },
-  "medDoseReminderBody": "深呼吸して、できるときに服用してください。",
+  "medDoseReminderBody": "今飲んでください。",
   "notificationActionTaken": "服用",
   "notificationActionSnooze": "延期",
-  "medSnoozeNotificationBody": "{minutes}分のリマインダーです。深呼吸して、できるときに服用してください。",
+  "medSnoozeNotificationBody": "{minutes}分たちました。今飲んでください。",
   "@medSnoozeNotificationBody": {
     "placeholders": {
       "minutes": {
@@ -560,21 +514,21 @@
       }
     }
   },
-  "unstuckStep1Title": "1. すばやい身体リセット",
-  "unstuckStep1Instruction": "水を一口飲んで肩の力を抜く。実行機能の麻痺は体から始まります。",
-  "unstuckStep1Action": "水を飲んで呼吸した",
-  "unstuckStep2Title": "2. ばかばかしいマイクロステップ",
-  "unstuckStep2Instruction": "全部やろうとしなくていい。書類を開くか、ノートを机に置くだけ。本番はあとでいい。",
-  "unstuckStep2Action": "できた — 環境だけ整えた",
-  "unstuckStep3Title": "3. 2分テスト",
-  "unstuckStep3Instruction": "下のタイマーを開始し、60〜120秒なにかする。その後やめても完全にOK。",
-  "unstuckStep3Action": "マイクロ集中ブロックを開始",
-  "unstuckTimerHint": "少しだけでいいから...",
-  "unstuckCongratsSnack": "最初の一歩で十分。ここで止めても大丈夫。",
+  "unstuckStep1Title": "1. 体を動かす",
+  "unstuckStep1Instruction": "水をひと口飲んで、肩の力を抜きましょう。",
+  "unstuckStep1Action": "できた",
+  "unstuckStep2Title": "2. 始める準備",
+  "unstuckStep2Instruction": "ファイルを開くか、ノートを机に置くだけ。まだ始めなくて大丈夫です。",
+  "unstuckStep2Action": "開いた",
+  "unstuckStep3Title": "3. 1分だけ",
+  "unstuckStep3Instruction": "タイマーを押して60秒だけ取り組みます。続けるかはそのあと決めましょう。",
+  "unstuckStep3Action": "タイマーを開始",
+  "unstuckTimerHint": "この1分だけ。",
+  "unstuckCongratsSnack": "1分できました。いけそうなら続けましょう。",
   "recoveryCardTitle": "回復",
-  "recoveryCardSubtitle": "Healthから同期したHRV・歩数・日照・環境音。",
-  "recoveryReadError": "回復シグナルを読めませんでした。",
-  "recoveryNoData": "まだデータがありません。Healthに接続し、数日ウォッチ／スマホを使ってください。",
+  "recoveryCardSubtitle": "HRV、歩数、日光、騒音",
+  "recoveryReadError": "回復データを読み込めませんでした。",
+  "recoveryNoData": "まだデータがありません。ヘルスケアアプリに接続し、数日間ウォッチを着けてください。",
   "labelDaylight": "日照",
   "labelAmbientNoise": "環境音",
   "labelHeadphoneNoise": "イヤホン",
@@ -631,22 +585,21 @@
     }
   },
   "healthSourceUnavailable": "このプラットフォームでは利用不可",
-  "healthSourceApple": "Apple Health (HealthKit)",
-  "healthSourceAndroid": "Health Connect",
+  "healthSourceApple": "ヘルスケア",
   "healthSourceHealthConnect": "Health Connect",
   "healthSourceSamsung": "Samsung Health",
-  "insightCollectingTitle": "パターン収集中",
-  "insightCollectingDescHealth": "日々を記録し続けて。Apple Healthのデータが3〜5日あれば、生体パターンがここに表示されます。",
+  "insightCollectingTitle": "データを集めています",
+  "insightCollectingDescHealth": "3〜5日分の記録とヘルスケアのデータがたまると、ここにパターンが表示されます。",
   "@insightCollectingDescHealth": {
     "description": "Empty-state insight when no Health/mood data yet"
   },
-  "insightCollectingDescGeneric": "日々を記録し続けて。データが3〜5日あれば、生体パターンがここに表示されます。",
-  "insightCollectingAdvice": "昼食後にチェックインしてみて。数秒で終わります。",
-  "insightRemParalysisTitle": "レム睡眠とタスク麻痺",
+  "insightCollectingDescGeneric": "3〜5日分の記録がたまると、ここにパターンが表示されます。",
+  "insightCollectingAdvice": "昼食のあとにチェックインしましょう。",
+  "insightRemParalysisTitle": "REM不足と固まる日",
   "@insightRemParalysisTitle": {
     "description": "Clinical correlation insight title"
   },
-  "insightRemParalysisDesc": "実行機能の麻痺や疲労を感じた場面の{percent}%で、前夜のレム睡眠が理想を下回っていました（< 1時間15分）。",
+  "insightRemParalysisDesc": "固まったり消耗したりしたときの{percent}%で、前の晩のREM睡眠が1時間15分未満でした。",
   "@insightRemParalysisDesc": {
     "description": "REM deficit correlated with executive paralysis",
     "placeholders": {
@@ -655,15 +608,15 @@
       }
     }
   },
-  "insightRemParalysisAdvice": "ADHDではレム睡眠がドーパミン受容体の感度を調節します。不足後の日は決断を減らし、タスクを極小に分けて。",
+  "insightRemParalysisAdvice": "そんな夜のあとは、決めることを減らし、タスクを小さく分けましょう。",
   "@insightRemParalysisAdvice": {
     "description": "Clinical advice after REM deficit"
   },
-  "insightMentalFlowTitle": "メンタルフローの窓",
-  "insightMentalFlowDesc": "集中と気分の最良スコアは、7時間超の睡眠で途中覚醒が少なかった夜と一致します。",
-  "insightMentalFlowAdvice": "ADHDの概日リズムでは、就寝時刻より起床時刻を固定する方が重要です。",
-  "insightSensoryTitle": "刺激への敏感さ",
-  "insightSensoryDesc": "最近{count}回、感覚過負荷を記録しました。騒音や速い画面は認知バッテリーをより早く消耗します。",
+  "insightMentalFlowTitle": "集中できた日",
+  "insightMentalFlowDesc": "集中と気分が良かった日は、7時間以上眠り、途中で目覚めが少なかった夜のあとでした。",
+  "insightMentalFlowAdvice": "毎日同じ時間に起きましょう。",
+  "insightSensoryTitle": "感覚の過負荷",
+  "insightSensoryDesc": "ここ数日で感覚の過負荷を{count}回記録しました。",
   "@insightSensoryDesc": {
     "placeholders": {
       "count": {
@@ -671,12 +624,12 @@
       }
     }
   },
-  "insightSensoryAdvice": "ノイズキャンセリングヘッドホンや3分の呼吸で脳のリセットに役立ちます。",
-  "insightHrvTitle": "HRVと自律神経の過負荷",
+  "insightSensoryAdvice": "始まったら静かな場所に移るか、ノイズキャンセリングのイヤホンを着けましょう。",
+  "insightHrvTitle": "低いHRVとつらい日",
   "@insightHrvTitle": {
     "description": "Clinical correlation: low HRV and hard days"
   },
-  "insightHrvDesc": "フリーズ・疲労・過負荷／ストレスなどの言葉が出た日の{percent}%で、HRVが低かったです（< 40 ms）。",
+  "insightHrvDesc": "固まった・消耗した・ストレスを感じた日の{percent}%で、HRVが40 ms未満でした。",
   "@insightHrvDesc": {
     "placeholders": {
       "percent": {
@@ -684,9 +637,9 @@
       }
     }
   },
-  "insightHrvAdvice": "そうした日は回復日として：決断を減らし、短い休憩と水分補給を。",
-  "insightMovementTitle": "運動とメンタルエネルギー",
-  "insightMovementDesc": "集中／エネルギーのつらい日の{percent}%で、歩数が4,000未満でした。",
+  "insightHrvAdvice": "そんな日は予定を減らし、短い休憩をとりましょう。",
+  "insightMovementTitle": "少ない歩数とつらい日",
+  "insightMovementDesc": "集中やエネルギーが低かった日の{percent}%で、歩数が4,000歩未満でした。",
   "@insightMovementDesc": {
     "placeholders": {
       "percent": {
@@ -694,9 +647,9 @@
       }
     }
   },
-  "insightMovementAdvice": "短い散歩（10分でも）はドーパミンを回復し、ADHDの散漫を減らしやすいです。",
-  "insightDaylightTitle": "日照と気分",
-  "insightDaylightDesc": "気分が低い日の{percent}%で、日照時間が20分未満でした。",
+  "insightMovementAdvice": "10分の散歩でも十分です。",
+  "insightDaylightTitle": "日光不足と気分の落ち込み",
+  "insightDaylightDesc": "気分が低かった日の{percent}%で、日光を浴びた時間が20分未満でした。",
   "@insightDaylightDesc": {
     "placeholders": {
       "percent": {
@@ -704,9 +657,9 @@
       }
     }
   },
-  "insightDaylightAdvice": "朝の自然光はADHDの概日リズムと気分調節に役立ちます。",
-  "insightNoiseTitle": "環境音と過負荷",
-  "insightNoiseDesc": "感覚過負荷の報告の{percent}%で、平均環境音が高かったです（≥ 70 dB）。",
+  "insightDaylightAdvice": "朝、10分でも日光を浴びましょう。",
+  "insightNoiseTitle": "騒音と過負荷",
+  "insightNoiseDesc": "過負荷を記録したときの{percent}%で、周りの音が大きくなっていました（70 dB以上）。",
   "@insightNoiseDesc": {
     "placeholders": {
       "percent": {
@@ -714,9 +667,7 @@
       }
     }
   },
-  "insightNoiseAdvice": "ノイズキャンセリングや静かな場所での休憩が感覚負荷を下げます。",
-  "therapistExportHubTitle": "記録",
-  "configureTherapistPhoneTooltip": "セラピストの電話番号を設定",
+  "insightNoiseAdvice": "ノイズキャンセリングのイヤホンを使うか、静かな場所に移りましょう。",
   "errorLoadingData": "データの読み込みエラー: {error}",
   "@errorLoadingData": {
     "placeholders": {
@@ -725,23 +676,13 @@
       }
     }
   },
-  "errorLoadingMood": "気分の読み込みエラー: {error}",
-  "@errorLoadingMood": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "therapistSendHowTitle": "今日はどう送りますか？",
-  "therapistSendHowSubtitle": "WhatsApp、コンパクト画像、または完全なPDFで。",
   "sendWhatsAppTitle": "WhatsAppで送信",
-  "sendWhatsAppSubtitle": "睡眠・フリーズ・週のハイライト入りの準備済みメッセージ。",
-  "textCopiedWhatsAppHint": "クリップボードにコピーしました！セラピストのWhatsAppに貼り付けて。",
-  "textCopiedSuccessShort": "テキストをコピーしました！",
-  "visualCardTitle": "ビジュアル要約カード",
-  "visualCardSubtitle": "スマホで速読できる高解像度のコンパクトインフォグラフィック。",
-  "shareCardTitleTemplate": "週次臨床サマリー - {name}（Lumen）",
+  "sendWhatsAppSubtitle": "睡眠、気分、期間中の出来事をまとめた文章。",
+  "textCopiedWhatsAppHint": "コピーしました。WhatsAppに貼り付けてください。",
+  "textCopiedSuccessShort": "コピーしました。",
+  "visualCardTitle": "要約カード",
+  "visualCardSubtitle": "スマホで読みやすい要約画像。",
+  "shareCardTitleTemplate": "{name}の要約",
   "@shareCardTitleTemplate": {
     "placeholders": {
       "name": {
@@ -749,29 +690,23 @@
       }
     }
   },
-  "shareCardImageFailed": "いま画像を生成できませんでした。",
-  "pdfReportTitle": "臨床PDFレポート",
-  "pdfReportSubtitle": "セッション用サマリー — 共有・印刷・カルテ保存。",
+  "shareCardImageFailed": "画像を作れませんでした。もう一度お試しください。",
+  "pdfReportTitle": "PDFレポート",
+  "pdfReportSubtitle": "共有、印刷、保存用。",
   "cardPreviewTitle": "カードのプレビュー",
-  "exportablePngBadge": "PNGで書き出し可能",
-  "therapistPhoneDialogTitle": "セラピストのWhatsApp",
-  "therapistPhoneDialogBody": "市外局番付きの番号を保存すると、送信ボタンで直接チャットが開きます：",
-  "therapistPhoneHint": "+81 90 1234 5678",
-  "phoneSavedSuccess": "番号を保存しました！",
-  "therapistReportAppBarTitle": "セラピストレポート",
-  "privacyInfoTooltip": "プライバシー情報",
-  "privacyDialogTitle": "プライバシーとセキュリティ",
-  "privacyDialogBody": "このレポートは100%端末内で生成されます。同意なく健康データや個人記録が外部サーバーに送られることはありません。共有のタイミングと相手はあなたが選びます。",
+  "therapistReportAppBarTitle": "レポート",
+  "privacyInfoTooltip": "プライバシー",
+  "privacyDialogTitle": "プライバシー",
+  "privacyDialogBody": "レポートはこの端末の中で作られます。共有するまで外には出ません。",
   "@privacyDialogBody": {
     "description": "On-device privacy assurance for clinical report"
   },
-  "understoodButton": "了解",
+  "understoodButton": "OK",
   "pdfFileName": "ADHD_Clinical_Report_Lumen.pdf",
-  "compilingMetricsMessage": "睡眠と気分の指標を集計中...",
-  "shareCardSubject": "ADHD臨床サマリー（Lumen）",
-  "weeklyCardHeader": "LUMEN • 臨床サマリー",
-  "weeklyCardLast7Days": "直近7日",
-  "weeklyCardSubtitle": "睡眠トラッキング（Apple Health）と集中（ADHD）",
+  "compilingMetricsMessage": "レポートを作成中…",
+  "shareCardSubject": "Lumenの要約",
+  "weeklyCardHeader": "LUMEN · 要約",
+  "weeklyCardSubtitle": "睡眠と集中",
   "weeklyCardAvgSleep": "平均睡眠",
   "weeklyCardNightsUnder6h": "{count}夜 < 6時間",
   "@weeklyCardNightsUnder6h": {
@@ -781,8 +716,8 @@
       }
     }
   },
-  "weeklyCardParalysis": "実行機能の麻痺",
-  "weeklyCardReportsCount": "{count} 件の報告",
+  "weeklyCardParalysis": "固まった",
+  "weeklyCardReportsCount": "{count}件",
   "@weeklyCardReportsCount": {
     "placeholders": {
       "count": {
@@ -791,10 +726,10 @@
     }
   },
   "weeklyCardStuckMoments": "固まった瞬間",
-  "weeklyCardFluidFocus": "流れる集中",
-  "weeklyCardGoodConcentration": "良い集中",
-  "weeklyCardSyncedFooter": "Apple Health & Lumenと同期",
-  "weeklyCardPersonalUse": "個人の臨床利用",
+  "weeklyCardFluidFocus": "集中できた",
+  "weeklyCardGoodConcentration": "集中良好",
+  "weeklyCardSyncedFooter": "Lumenで作成",
+  "weeklyCardPersonalUse": "個人用",
   "pdfHeaderTitle": "Lumen",
   "pdfHeaderSubtitle": "セッション用サマリー",
   "pdfPatientPeriod": "患者: {name}  ·  直近{days}日",
@@ -816,7 +751,7 @@
       }
     }
   },
-  "pdfSourceLine": "ソース: Apple Health / Health Connect · Lumen",
+  "pdfSourceLine": "出典：Lumenとヘルスケアアプリ",
   "pdfSection1Sleep": "睡眠",
   "pdfAvgSleepTitle": "平均睡眠",
   "pdfAvgSleepValue": "{hours}時間 / 夜",
@@ -827,7 +762,7 @@
       }
     }
   },
-  "pdfDeficitNights": "不足（<6時間）の夜: {count}/{total}",
+  "pdfDeficitNights": "{total}晩中{count}晩が6時間未満",
   "@pdfDeficitNights": {
     "placeholders": {
       "count": {
@@ -839,7 +774,7 @@
     }
   },
   "pdfAvgRemTitle": "平均レム",
-  "pdfRemDeficitAlert": "レム不足",
+  "pdfRemDeficitAlert": "REMが少なめ",
   "pdfRemWithinExpected": "想定範囲内",
   "pdfColDate": "日付",
   "pdfColBedtime": "就寝",
@@ -858,7 +793,7 @@
   "pdfDailyAverage": "日次平均",
   "pdfDaylightTitle": "日照",
   "pdfNoiseTitle": "環境音",
-  "pdfSomFromAppleHealth": "Apple Health の感情状態記録が {count} 件含まれます。",
+  "pdfSomFromAppleHealth": "ヘルスケアの心の状態の記録を{count}件含みます。",
   "@pdfSomFromAppleHealth": {
     "placeholders": {
       "count": {
@@ -909,7 +844,7 @@
       }
     }
   },
-  "pdfSection4Triggers": "記録とトリガー",
+  "pdfSection4Triggers": "メモ",
   "pdfEntryLine": "{date} {time} · 集中: {focus} · 気分: {mood}{labels}",
   "@pdfEntryLine": {
     "placeholders": {
@@ -930,11 +865,11 @@
       }
     }
   },
-  "pdfFooterDisclaimer": "Lumenが端末内で生成した文書です。医療機器ではなく、いかなる病状の診断・治療・治癒・予防もしません。Apple Health / Health Connectのデータは対面評価の代わりにはなりません。健康上の判断は医療専門家に相談してください。",
+  "pdfFooterDisclaimer": "Lumenで作成。Lumenは医療機器ではなく、診断や治療は行いません。データは受診の参考であり、専門家の評価に代わるものではありません。",
   "@pdfFooterDisclaimer": {
     "description": "Legal/clinical disclaimer on PDF footer"
   },
-  "waWeeklyTitle": "*週次臨床サマリー - {name}*",
+  "waWeeklyTitle": "*{name}の要約*",
   "@waWeeklyTitle": {
     "placeholders": {
       "name": {
@@ -942,7 +877,7 @@
       }
     }
   },
-  "waPeriod": "期間: {start}〜{end}",
+  "waPeriod": "期間：{start}〜{end}",
   "@waPeriod": {
     "placeholders": {
       "start": {
@@ -953,9 +888,9 @@
       }
     }
   },
-  "waGeneratedBy": "Lumenアプリ（健康＆ADHD）が生成",
-  "waSectionSleep": "*睡眠バイオメトリクス（Apple Health）：*",
-  "waAvgSleep": "- 平均: 1夜あたり *{hours}時間*",
+  "waGeneratedBy": "Lumenで作成",
+  "waSectionSleep": "*睡眠*",
+  "waAvgSleep": "- 平均：1晩 *{hours}時間*",
   "@waAvgSleep": {
     "placeholders": {
       "hours": {
@@ -963,7 +898,7 @@
       }
     }
   },
-  "waDeficitNights": "- 不足の夜（<6時間）: *{count}*/{total} 夜",
+  "waDeficitNights": "- 6時間未満の夜：{total}晩中 *{count}*晩",
   "@waDeficitNights": {
     "placeholders": {
       "count": {
@@ -974,7 +909,7 @@
       }
     }
   },
-  "waAvgRemAlert": "- 平均レム睡眠: *{hours}時間*（不足アラート）",
+  "waAvgRemAlert": "- 平均REM：*{hours}時間*（少なめ）",
   "@waAvgRemAlert": {
     "placeholders": {
       "hours": {
@@ -982,7 +917,7 @@
       }
     }
   },
-  "waAvgRemOk": "- 平均レム睡眠: *{hours}時間*（適切）",
+  "waAvgRemOk": "- 平均REM：*{hours}時間*（標準的）",
   "@waAvgRemOk": {
     "placeholders": {
       "hours": {
@@ -990,8 +925,8 @@
       }
     }
   },
-  "waSectionRecovery": "*客観サイン（回復）：*",
-  "waHrvAvg": "- 平均HRV: *{value} ms*",
+  "waSectionRecovery": "*回復*",
+  "waHrvAvg": "- 平均HRV：*{value} ms*",
   "@waHrvAvg": {
     "placeholders": {
       "value": {
@@ -999,7 +934,7 @@
       }
     }
   },
-  "waRestingHrAvg": "- 平均安静時心拍: *{value} bpm*",
+  "waRestingHrAvg": "- 平均安静時心拍数：*{value} bpm*",
   "@waRestingHrAvg": {
     "placeholders": {
       "value": {
@@ -1007,7 +942,7 @@
       }
     }
   },
-  "waStepsAvg": "- 平均歩数/日: *{value}*",
+  "waStepsAvg": "- 1日の歩数：*{value}*",
   "@waStepsAvg": {
     "placeholders": {
       "value": {
@@ -1015,7 +950,7 @@
       }
     }
   },
-  "waExerciseAvg": "- 平均運動: *{value} 分/日*",
+  "waExerciseAvg": "- 運動：*1日{value}分*",
   "@waExerciseAvg": {
     "placeholders": {
       "value": {
@@ -1023,7 +958,7 @@
       }
     }
   },
-  "waDaylightAvg": "- 平均日照: *{value} 分/日*",
+  "waDaylightAvg": "- 日光：*1日{value}分*",
   "@waDaylightAvg": {
     "placeholders": {
       "value": {
@@ -1031,7 +966,7 @@
       }
     }
   },
-  "waNoiseAvg": "- 平均環境音: *{value} dB*",
+  "waNoiseAvg": "- 周囲の騒音：*{value} dB*",
   "@waNoiseAvg": {
     "placeholders": {
       "value": {
@@ -1039,7 +974,7 @@
       }
     }
   },
-  "waSomFromAppleHealth": "- State of Mind: Apple Health から *{count}* 日分を取り込み",
+  "waSomFromAppleHealth": "- 心の状態：ヘルスケアから *{count}*日分",
   "@waSomFromAppleHealth": {
     "placeholders": {
       "count": {
@@ -1047,8 +982,8 @@
       }
     }
   },
-  "waSectionExecutive": "*実行機能と気分：*",
-  "waParalysisCount": "- 麻痺／フリーズ: *{count} 件*",
+  "waSectionExecutive": "*集中と気分*",
+  "waParalysisCount": "- 固まった：*{count}件*",
   "@waParalysisCount": {
     "placeholders": {
       "count": {
@@ -1056,7 +991,7 @@
       }
     }
   },
-  "waScatteredCount": "- 散漫／落ち着きのなさ: *{count} 件*",
+  "waScatteredCount": "- 散漫：*{count}件*",
   "@waScatteredCount": {
     "placeholders": {
       "count": {
@@ -1064,7 +999,7 @@
       }
     }
   },
-  "waFocusedCount": "- 流れる集中: *{count} 件*",
+  "waFocusedCount": "- 集中できた：*{count}件*",
   "@waFocusedCount": {
     "placeholders": {
       "count": {
@@ -1072,7 +1007,7 @@
       }
     }
   },
-  "waHyperfocusCount": "- 強い過集中: *{count} 件*",
+  "waHyperfocusCount": "- 過集中：*{count}件*",
   "@waHyperfocusCount": {
     "placeholders": {
       "count": {
@@ -1080,7 +1015,7 @@
       }
     }
   },
-  "waSensoryCount": "- 感覚過負荷: *{count} 回*",
+  "waSensoryCount": "- 感覚の過負荷：*{count}回*",
   "@waSensoryCount": {
     "placeholders": {
       "count": {
@@ -1088,7 +1023,7 @@
       }
     }
   },
-  "waMedTaken": "- 服薬: *{taken}/{total} 記録*",
+  "waMedTaken": "- 服薬：*{total}件中{taken}件*",
   "@waMedTaken": {
     "placeholders": {
       "taken": {
@@ -1111,7 +1046,7 @@
       }
     }
   },
-  "waSectionPatterns": "*セッション向けに観察されたパターン：*",
+  "waSectionPatterns": "*期間中のパターン*",
   "waInsightLine": "- *{title}*: {description}",
   "@waInsightLine": {
     "placeholders": {
@@ -1123,7 +1058,7 @@
       }
     }
   },
-  "waSectionHighlights": "*週のハイライトとトリガー：*",
+  "waSectionHighlights": "*期間中のメモ*",
   "waNoteLine": "- 「{note}」（{date} - {focus}）",
   "@waNoteLine": {
     "placeholders": {
@@ -1138,7 +1073,7 @@
       }
     }
   },
-  "waFooter": "_セラピーセッションでの議論用に送信。_",
+  "waFooter": "_セッションで話すために。_",
   "somKindTitle": "記録の種類",
   "somKindMomentary": "いまの気分",
   "somKindDaily": "その日の全体的な気分",
@@ -1160,11 +1095,8 @@
   "showAllLabels": "すべて表示",
   "showFewerLabels": "少なく表示",
   "medNameRequiredError": "薬の名前を入力してください",
-  "phoneInvalidError": "有効な電話番号を入力（10桁以上）",
-  "habitEmptyError": "追加する前にマイクロステップを入力",
-  "habitDuplicateError": "そのマイクロステップは既にリストにあります",
   "deleteMedConfirmTitle": "薬を削除しますか？",
-  "deleteMedConfirmBody": "{name} をリストから削除します。元に戻せません。",
+  "deleteMedConfirmBody": "{name}がリストから消えます。元に戻せません。",
   "@deleteMedConfirmBody": {
     "placeholders": {
       "name": {
@@ -1293,7 +1225,6 @@
   "presetRitalina": "リタリン",
   "presetRitalinaLa": "リタリンLA",
   "presetVenvanse": "ビバンセ",
-  "routineCalendarDayEmpty": "その日に保存なし。",
   "routineCalendarEventTitle": "ルーティン",
   "routineCalendarNext": "翌月",
   "routineCalendarPrevious": "前月",
@@ -1309,17 +1240,8 @@
       }
     }
   },
-  "stageRemShort": "REM",
   "unitDecibels": "{value} dB",
   "@unitDecibels": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "unitMeters": "{value}m",
-  "@unitMeters": {
     "placeholders": {
       "value": {
         "type": "String"
@@ -1338,9 +1260,9 @@
   "profileSheetTitle": "あなたのシート",
   "profileSheetSubtitle": "Lumenにすでに記録されていること",
   "profileNameLabel": "名前または呼び名",
-  "profileNameHint": "呼ばれたい名前",
+  "profileNameHint": "名前またはニックネーム",
   "profileNameSave": "名前を保存",
-  "profileNameEmpty": "まだ名前なし — タップして編集",
+  "profileNameEmpty": "名前がありません。タップして編集",
   "profileTherapistPhoneLabel": "セラピストのWhatsApp",
   "profileTherapistPhoneEmpty": "番号未保存",
   "profileMedsLabel": "登録済みの薬",
@@ -1369,26 +1291,6 @@
       }
     }
   },
-  "profileSummarySleepEmpty": "期間中の睡眠データなし",
-  "profileSummaryFocus": "スムーズな集中 {focused} · 麻痺 {paralyzed}",
-  "@profileSummaryFocus": {
-    "placeholders": {
-      "focused": {
-        "type": "int"
-      },
-      "paralyzed": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSummaryRoutine": "保存したルーティン {count} 件",
-  "@profileSummaryRoutine": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profileEditNameTitle": "あなたの名前",
   "profileClinicalSectionTitle": "臨床エリア",
   "profileClinicalSectionSubtitle": "セッション用まとめ: WhatsApp、カード、PDF",
@@ -1402,7 +1304,7 @@
   "profileHeightChip": "{cm} cm",
   "profileWeightChip": "{kg} kg",
   "profileFeedTitle": "あなたのタイムライン",
-  "profileFeedEmpty": "まだ何もありません。Lumen を使い始めると記録がここに表示されます。",
+  "profileFeedEmpty": "まだ何もありません。記録はここに表示されます。",
   "profileFeedRoutineTitle": "ルーティンを保存",
   "profileFeedSleepTitle": "睡眠 {hours}時間",
   "profileFeedSleepDetail": "質 {score}%",
@@ -1422,12 +1324,12 @@
   },
   "weeklyCardCheckins": "チェックイン",
   "weeklyCardSensory": "感覚オーバーロード",
-  "weeklyCardMedToggle": "チェックインの服薬",
+  "weeklyCardMedToggle": "チェックインでの服薬",
   "weeklyCardRecoveryHrv": "平均HRV",
   "onboardingWelcomeTitle": "こんにちは、Lumenです",
-  "onboardingWelcomeBody": "ADHDのある人のためのコンパニオン：気分と集中を数秒でチェックインし、日課やリマインダー付きの薬、ヘルスケアアプリの睡眠をまとめて、セッションに持っていけます。",
+  "onboardingWelcomeBody": "ADHDのある人のために。気分と集中を記録し、一日を整え、薬を忘れず、セッションに要約を持っていけます。",
   "onboardingPrivacyTitle": "すべてこの端末の中に",
-  "onboardingPrivacyBody": "アカウントもログインもLumenのクラウドもありません。記録はこのスマートフォンだけに保存されます。希望すれば、ヘルス同期はApple HealthまたはHealth Connectと端末内で直接やり取りします。Lumenは医療機器ではなく、いかなる病状の診断・治療・治癒・予防もしません。迷ったら、あなたを支える専門家に相談してください。",
+  "onboardingPrivacyBody": "アカウントもクラウドもありません。記録はこの端末だけに残り、ヘルスケアアプリとの連携も端末の中で行われます。Lumenは医療機器ではなく、診断や治療は行いません。",
   "onboardingStepLabel": "ステップ {current} / {total}",
   "@onboardingStepLabel": {
     "placeholders": {
@@ -1440,8 +1342,8 @@
     }
   },
   "onboardingHealthTitle": "ヘルスケアアプリからデータを取り込む？",
-  "onboardingHealthBody": "Apple HealthやHealth Connectの睡眠と回復のデータで、短い夜と散漫な一日のつながりが見えてきます。そこに保存済みの身長・体重・生年月日・生物学的性別も使うので、入力し直す手間がありません。",
-  "onboardingHealthNote": "やり取りは2つのアプリの間、端末の中だけで行われます。外には何も出ません。",
+  "onboardingHealthBody": "ヘルスケアアプリの睡眠と回復のデータで、夜の過ごし方が一日にどう影響するかを表示します。身長、体重、生年月日、生物学的性別は自動で入ります。",
+  "onboardingHealthNote": "データは端末の外に出ません。",
   "onboardingHealthYes": "はい、同期する",
   "onboardingHealthImported": "{count, plural, =0{ヘルスケアアプリと接続しました。プロフィールのデータはまだ届いていません。} =1{ヘルスケアアプリと接続しました。1項目がプロフィールに入りました。} other{ヘルスケアアプリと接続しました。{count}項目がプロフィールに入りました。}}",
   "@onboardingHealthImported": {
@@ -1453,8 +1355,8 @@
   },
   "onboardingHealthDenied": "今はヘルスケアアプリにアクセスできません。あとで睡眠カードからオンにできます。",
   "onboardingPermissionsTitle": "通知とカレンダー",
-  "onboardingPermissionsBody": "服薬リマインダーを時間どおり届けるため、Lumenはシステムの通知を使います。カレンダーは日課を書き込むために使います。許可するものは自分で選べて、設定からいつでも変えられます。",
-  "onboardingPermissionsNote": "拒否しても何も止まりません。オンになっているものだけでアプリは動き続けます。",
+  "onboardingPermissionsBody": "通知は薬とタスクのリマインダーに、カレンダーは保存した日の記録に使います。あとから設定で変更できます。",
+  "onboardingPermissionsNote": "許可しなくてもアプリは使えます。通知とカレンダーが使えないだけです。",
   "onboardingContinue": "アクセスを許可",
   "onboardingSkip": "今はしない",
   "onboardingBack": "戻る",
@@ -1472,7 +1374,7 @@
   "onboardingBirthDateLabel": "生年月日",
   "onboardingBirthDatePick": "日付を選ぶ",
   "onboardingVoiceToneLabel": "話しかけ方",
-  "onboardingVoiceToneHint": "Lumenのメッセージのトーンを決めます。あとで変えられます。",
+  "onboardingVoiceToneHint": "あとから変更できます。",
   "voiceToneRelaxed": "ゆるめ",
   "voiceToneCasual": "カジュアル",
   "voiceToneNeutral": "率直",
@@ -1506,13 +1408,6 @@
     }
   },
   "onboardingNext": "続ける",
-  "chartAppBarTitle": "記録",
-  "chartMyDaysTitle": "これまでの日",
-  "chartMyDaysSubtitle": "記録したことがひとところに",
-  "chartOpenCalendar": "カレンダーを開く",
-  "chartTasksTitle": "タスク",
-  "chartTasksSubtitle": "今日・繰り返し・単発",
-  "chartOpenTasks": "すべてのタスク",
   "dayDigestTitle": "その日",
   "dayDigestEmpty": "その日の記録はありません。",
   "dayDigestCheckInsTitle": "チェックイン",
@@ -1553,7 +1448,6 @@
       }
     }
   },
-  "routineAppBarTitleShort": "今日",
   "checkinSectionTitle": "チェックイン",
   "checkinSectionSubtitle": "今の気分、集中、エネルギー",
   "taskDayAnchorTooltip": "今日のフォーカスに固定",
@@ -1580,12 +1474,12 @@
     }
   },
   "settingsPrivacyTitle": "プライバシー",
-  "settingsPrivacySubtitle": "アカウントもログインもLumenのクラウドもなく、すべてはこの端末の中",
-  "settingsPrivacyOpenFailed": "今はプライバシーポリシーを開けませんでした。もう一度試してください",
+  "settingsPrivacySubtitle": "データはこの端末だけに残ります。アカウントもクラウドもありません。",
+  "settingsPrivacyOpenFailed": "ポリシーを開けませんでした。もう一度お試しください。",
   "settingsFeedbackTile": "フィードバックを送る",
-  "settingsFeedbackSubtitle": "不具合やアイデアはこちら。短いフォームが開きます",
-  "settingsFeedbackOpenFailed": "今はフォームを開けませんでした。もう一度試してください",
-  "settingsClinicalExportSubtitle": "「臨床フォルダ」タブを開き、セッション用のまとめを表示",
+  "settingsFeedbackSubtitle": "不具合やアイデアを送る",
+  "settingsFeedbackOpenFailed": "フォームを開けませんでした。もう一度お試しください。",
+  "settingsClinicalExportSubtitle": "セッションに持っていく要約",
   "navOpensTabHint": "{tab}タブを開きます",
   "@navOpensTabHint": {
     "placeholders": {
@@ -1595,7 +1489,6 @@
     }
   },
   "navClinicalFolder": "臨床フォルダ",
-  "clinicalFolderTitle": "臨床フォルダ",
   "settingsScreenTitle": "設定",
   "settingsOpenTooltip": "設定",
   "settingsAppearanceSection": "見た目",
@@ -1603,7 +1496,7 @@
   "settingsThemeSubtitle": "ライト、ダーク、または端末に合わせる",
   "settingsLanguageSection": "言語",
   "settingsLanguageTitle": "アプリの言語",
-  "settingsLanguageSubtitle": "いま: {current}。システムの選択画面を開きます",
+  "settingsLanguageSubtitle": "{current}。端末の設定で変更できます",
   "@settingsLanguageSubtitle": {
     "placeholders": {
       "current": {
@@ -1613,37 +1506,37 @@
   },
   "settingsAccessSection": "アクセス",
   "settingsNotificationsTitle": "通知",
-  "settingsNotificationsSubtitle": "服薬とタスクのリマインダーをシステムで",
+  "settingsNotificationsSubtitle": "薬とタスクの通知",
   "settingsHealthTitle": "ヘルスケア",
-  "settingsHealthConnected": "接続中 — タップでミラーをオフ",
-  "settingsHealthDisconnected": "オフ — タップで再接続",
+  "settingsHealthConnected": "接続中。タップでオフ",
+  "settingsHealthDisconnected": "オフ。タップで接続",
   "settingsCalendarTitle": "端末のカレンダー",
-  "settingsCalendarSubtitle": "ルーチンの予定をネイティブカレンダーへ",
+  "settingsCalendarSubtitle": "保存した日が端末のカレンダーに予定として入ります",
   "settingsCalendarGranted": "カレンダーを許可済み",
-  "settingsCalendarDenied": "カレンダーにアクセスできません。設定で許可できます",
+  "settingsCalendarDenied": "カレンダーへのアクセスがありません。設定で許可してください。",
   "settingsQuietHoursTitle": "サイレント時間",
   "settingsSystemPermissionsTitle": "システムの権限",
   "settingsSystemPermissionsSubtitle": "設定でLumenのページを開きます",
-  "settingsOpenSystemFailed": "設定を開けませんでした。システムから試してください",
+  "settingsOpenSystemFailed": "設定を開けませんでした。端末から直接開いてください。",
   "settingsDataSection": "データと保存",
   "settingsExportLocalTitle": "ストレージを書き出す",
-  "settingsExportLocalSubtitle": "ローカルのキーをJSONにコピーして保存",
-  "settingsExportLocalDone": "できた — 保存先を選んでね",
-  "settingsExportLocalFailed": "いまは書き出せなかった。もう一度試して",
+  "settingsExportLocalSubtitle": "データのコピーをファイルに保存します",
+  "settingsExportLocalDone": "保存先を選んでください。",
+  "settingsExportLocalFailed": "書き出せませんでした。もう一度お試しください。",
   "settingsExportLocalShareSubject": "Lumenのローカルバックアップ",
   "settingsClinicalExportTitle": "臨床フォルダ",
   "settingsAboutSection": "このアプリについて",
   "brandSignatureFrom": "from",
   "brandSignatureName": "Prism",
   "brandSignatureSemantics": "Lumen、Prism のアプリ",
-  "homeFichaSubtitle": "生きたプロフィール: 今日大事なことを、ひとところに。",
-  "homeFichaIdentityHint": "あなたの個人プロフィール",
+  "homeFichaSubtitle": "今日のことをひとまとめに。",
+  "homeFichaIdentityHint": "プロフィールを見る",
   "homeOverviewTitle": "今日の概要",
   "homeTasksTitle": "タスク",
-  "homeTasksSubtitle": "リマインダーと、自分との約束",
+  "homeTasksSubtitle": "リマインダーとリスト",
   "careContactsSectionTitle": "かかわりのある専門家",
   "careContactsSectionHint": "サポートのつながり",
-  "careContactsEmpty": "まだ誰もいないよ。一緒に歩いてくれる人の連絡先を残しておこう。",
+  "careContactsEmpty": "連絡先はまだありません。サポートしてくれる人を登録しましょう。",
   "careContactAdd": "専門家を追加",
   "careContactEditorTitleNew": "新しい専門家",
   "careContactEditorTitleEdit": "専門家を編集",
@@ -1679,9 +1572,14 @@
   "reminderLevelNotification": "通知",
   "reminderLevelHighlighted": "目立つ通知",
   "reminderLevelAlarm": "アラーム",
-  "reminderLevelNotificationHint": "通常の通知です。集中モードやおやすみモード中は鳴りません。",
-  "reminderLevelHighlightedHint": "サウンド付きで上部に表示されます。Androidではアラーム音量を使い、iPhoneでは集中モードを通過できるか、システムが判断します。",
-  "reminderLevelAlarmHint": "応答するまで全画面で目覚ましのように鳴ります。消音モードでも鳴ります。iPhoneではiOS 26以降が必要です。",
-  "reminderLevelAlarmDenied": "LumenのiPhoneアラームがオフのため、目立つ通知として届きます。設定でオンにできます。",
-  "reminderLevelOpenSettings": "設定を開く"
+  "reminderLevelAlarmDenied": "Lumenのアラームがオフです。設定で許可してください。",
+  "reminderLevelOpenSettings": "設定を開く",
+  "settingsGlassSubtitle": "ガラスのバーとボタンの見た目。",
+  "settingsGlassOpenSystemHint": "「画面表示と明るさ」›「Liquid Glass」と「アクセシビリティ」›「透明度を下げる」",
+  "settingsGlassTitle": "ガラスの見た目",
+  "settingsGlassSystem": "システムに合わせる",
+  "settingsGlassClear": "クリア",
+  "settingsGlassTinted": "色付き",
+  "settingsGlassSolid": "不透明",
+  "settingsGlassOpenSystem": "iPhoneの設定を開く"
 }

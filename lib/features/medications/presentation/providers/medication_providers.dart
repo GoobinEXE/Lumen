@@ -28,6 +28,15 @@ final medicationsListProvider = FutureProvider<List<Medication>>((ref) async {
   return repo.getMedications();
 });
 
+/// Todos os logs de dose, para o export do período. Recarrega quando as doses
+/// de hoje mudam (tomar, pular, adiar, ação da notificação).
+final medicationLogsHistoryProvider = FutureProvider<List<MedicationLog>>((
+  ref,
+) async {
+  ref.watch(todayMedicationLogsProvider);
+  return ref.watch(medicationRepositoryProvider).getAllLogs();
+});
+
 final appleHealthMedsAvailableProvider = FutureProvider<bool>((ref) async {
   final health = ref.watch(healthServiceProvider);
   await health.initialize();

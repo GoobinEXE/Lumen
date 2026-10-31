@@ -7,6 +7,7 @@ import 'package:noa/core/localization/correlation_copy.dart';
 import 'package:noa/core/localization/l10n_labels.dart';
 import 'package:noa/features/routine_mood/domain/mood_entry.dart';
 import 'package:noa/features/routine_mood/domain/routine_export.dart';
+import 'package:noa/features/therapist_export/domain/export_adherence.dart';
 import 'package:noa/features/therapist_export/domain/export_tasks.dart';
 import 'package:noa/features/therapist_export/domain/period_export_stats.dart';
 import 'package:noa/features/therapist_export/domain/pdf_report_style.dart';
@@ -113,6 +114,7 @@ class TherapistPdfGenerator {
     int appleHealthSomCount = 0,
     List<RoutineExportLine> routineLines = const [],
     List<TaskExportLine> taskLines = const [],
+    List<DoseAdherence> doseAdherence = const [],
     String? tasksHeading,
     String? tasksNone,
     String? tasksCompletedMarker,
@@ -166,7 +168,7 @@ class TherapistPdfGenerator {
       copy: L10nCorrelationCopy(l10n),
     );
 
-    final List<List<dynamic>> tableData = sleepRecords.take(7).map((s) {
+    final List<List<dynamic>> tableData = sleepRecords.map((s) {
       return <dynamic>[
         dateFormat.format(s.date),
         timeFormat.format(s.bedtime),
@@ -284,15 +286,28 @@ class TherapistPdfGenerator {
                       : palette.cardFill,
                 ),
                 pw.SizedBox(width: 8),
-                _kpiTile(
-                  palette: palette,
-                  title: l10n.pdfKpiMedicationTitle,
-                  value: '$medCount / ${moodEntries.length}',
-                  subtitle: l10n.pdfMedicationTaken(
-                    medCount,
-                    moodEntries.length,
-                  ),
-                ),
+                // Com dose registrada, o KPI usa a adesão real; sem ela, a
+                // contagem do Check-in.
+                doseAdherence.isNotEmpty
+                    ? _kpiTile(
+                        palette: palette,
+                        title: l10n.pdfKpiMedicationTitle,
+                        value:
+                            '${doseAdherence.totalTaken} / ${doseAdherence.totalDoses}',
+                        subtitle: l10n.pdfDosesTakenSubtitle(
+                          doseAdherence.totalTaken,
+                          doseAdherence.totalDoses,
+                        ),
+                      )
+                    : _kpiTile(
+                        palette: palette,
+                        title: l10n.pdfKpiMedicationTitle,
+                        value: '$medCount / ${moodEntries.length}',
+                        subtitle: l10n.pdfMedicationTaken(
+                          medCount,
+                          moodEntries.length,
+                        ),
+                      ),
               ],
             ),
             pw.SizedBox(height: 18),
@@ -368,6 +383,48 @@ class TherapistPdfGenerator {
               _sectionTitle(l10n.pdfSection1bRecovery, palette),
               pw.SizedBox(height: 8),
               ..._chunkRows(recoveryCards, perRow: 3),
+            ],
+            if (doseAdherence.isNotEmpty) ...[
+              pw.SizedBox(height: 18),
+              _sectionTitle(l10n.exportDosesHeading, palette),
+              pw.SizedBox(height: 8),
+              pw.TableHelper.fromTextArray(
+                headers: [
+                  l10n.pdfColMedication,
+                  l10n.pdfColTaken,
+                  l10n.pdfColSkipped,
+                  l10n.pdfColUnmarked,
+                ],
+                data: [
+                  for (final dose in doseAdherence)
+                    <dynamic>[
+                      dose.medicationName,
+                      '${dose.taken} / ${dose.total}',
+                      '${dose.skipped}',
+                      '${dose.unmarked}',
+                    ],
+                ],
+                headerStyle: pw.TextStyle(
+                  font: bold,
+                  fontSize: 8,
+                  color: palette.ink,
+                ),
+                cellStyle: pw.TextStyle(
+                  font: base,
+                  fontSize: 8,
+                  color: palette.ink,
+                ),
+                headerDecoration: pw.BoxDecoration(color: palette.accentSoft),
+                border: pw.TableBorder.all(
+                  color: palette.cardBorder,
+                  width: 0.4,
+                ),
+                cellAlignment: pw.Alignment.centerLeft,
+                cellPadding: const pw.EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 5,
+                ),
+              ),
             ],
             pw.SizedBox(height: 18),
             _sectionTitle(l10n.pdfSection2Executive, palette),

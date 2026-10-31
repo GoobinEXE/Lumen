@@ -1,15 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Lumen - ADHD & Health",
-  "welcomeUser": "Hello, {name}",
-  "@welcomeUser": {
-    "description": "Greeting with user name",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "appTitle": "Lumen",
   "greetingMorning": "Good morning, {name}",
   "@greetingMorning": {
     "placeholders": {
@@ -34,20 +25,6 @@
       }
     }
   },
-  "noPressureSubtitle": "No rush. One step at a time.",
-  "biorhythmCalm": "Calm biorhythm",
-  "routineGuiltLine": "{done} of {total}. If you don''t finish them today, continue tomorrow without guilt.",
-  "@routineGuiltLine": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepTotalLabel": "Time asleep",
   "navHome": "Home",
   "navRoutine": "Day",
   "navMeds": "Meds",
@@ -57,76 +34,80 @@
   "exportTasksNone": "No tasks on those days",
   "exportTasksCompletedMarker": "Done:",
   "exportTasksOpenMarker": "Open:",
-  "checkinDurationHint": "About 10 seconds",
-  "unstuckRescueHint": "Break the freeze",
-  "quickCheckinTitle": "Check-in",
-  "quickCheckinSubtitle": "How is your mind feeling right now?",
-  "routineTitle": "Daily Routine & Feelings",
-  "morningFeelingTitle": "How Your Mind Woke Up",
+  "exportDosesHeading": "Doses",
+  "waSectionDoses": "*Doses*",
+  "waDoseLine": "- {name}: {details}",
+  "exportDoseTaken": "{total, plural, =1{{taken} of 1 taken} other{{taken} of {total} taken}}",
+  "exportDoseSkipped": "{count, plural, =1{1 skipped} other{{count} skipped}}",
+  "exportDoseUnmarked": "{count, plural, =1{1 not logged} other{{count} not logged}}",
+  "pdfColMedication": "Medication",
+  "pdfColTaken": "Taken",
+  "pdfColSkipped": "Skipped",
+  "pdfColUnmarked": "Not logged",
+  "pdfDosesTakenSubtitle": "{total, plural, =1{{taken} of 1 dose taken} other{{taken} of {total} doses taken}}",
+  "weeklyCardDosesTitle": "Doses taken",
+  "weeklyCardDosesValue": "{taken} of {total}",
   "microHabitsTitle": "Restorative Micro-Steps",
-  "waterAndMedsTitle": "Biological Self-Care",
-  "therapistNotesTitle": "Topics for My Therapist",
-  "saveRoutineButton": "Save Daily Routine",
-  "checkinModalTitle": "Check-in",
-  "checkinModalSubtitle": "How are you right now, whatever that looks like.",
+  "waterAndMedsTitle": "Water and meds",
+  "therapistNotesTitle": "For therapy",
+  "saveRoutineButton": "Save the day",
+  "checkinModalSubtitle": "How are you right now?",
   "howAreYouFeeling": "How are you feeling overall?",
-  "mentalFocusState": "Your mental focus state:",
-  "energyBatteryState": "Energy battery level:",
+  "mentalFocusState": "Focus",
+  "energyBatteryState": "Energy",
   "tookMedicationChip": "Took medication",
   "sensoryOverloadChip": "Sensory overload",
-  "optionalNoteHint": "Optional quick note (e.g.: stuck on task X)...",
-  "saveCheckinButton": "Save check-in",
+  "optionalNoteHint": "Quick note (optional)",
   "focusFocused": "Focused",
   "focusHyperfocus": "Hyperfocus",
   "focusScattered": "Scattered",
   "focusParalyzed": "Stuck / Paralyzed",
-  "sleepCardTitle": "Sleep & Recovery",
+  "sleepCardTitle": "Sleep",
   "syncHealthButton": "Sync",
   "totalSleepLabel": "of total sleep",
   "stageDeep": "Deep",
-  "stageRem": "REM (Mind)",
+  "stageRem": "REM",
   "stageLight": "Light",
   "stageAwake": "Awake",
-  "remDeficitAlert": "ADHD Alert: Reduced REM sleep. Your frustration tolerance might be lower today. Be gentle with yourself.",
+  "remDeficitAlert": "Little REM last night. Plan fewer things for today.",
   "@remDeficitAlert": {
     "description": "Clinical alert shown when REM sleep is below ideal"
   },
-  "sleepNoDataTitle": "No sleep data found.",
-  "sleepNoDataHint": "Tap Sync to connect Apple Health and unlock your real sleep data.",
-  "healthSyncSheetTitle": "Sync with Apple Health",
-  "healthSyncSheetSubtitle": "Lumen exchanges data with Apple Health both ways — you stay in control of what is shared.",
-  "healthSyncReadTitle": "What we read from Apple Health",
-  "healthSyncReadBody": "Sleep, heart rate, HRV, steps, exercise, state of mind, time in daylight, environmental sound and medications/doses you choose to share — to correlate recovery, mood and overload.",
+  "sleepNoDataTitle": "No sleep data.",
+  "sleepNoDataHint": "Tap Sync to read your sleep from the Health app.",
+  "healthSyncSheetTitle": "Connect to Health",
+  "healthSyncSheetSubtitle": "Lumen reads from and writes to the Health app. You choose what to allow.",
+  "healthSyncReadTitle": "What Lumen reads",
+  "healthSyncReadBody": "Sleep, heart rate, HRV, steps, exercise, state of mind, daylight, sound exposure and medications. Lumen uses them to compare recovery, mood and overload.",
   "@healthSyncReadBody": {
     "description": "Explains which Health metrics Lumen reads"
   },
-  "healthSyncWriteTitle": "What we send to Apple Health",
-  "healthSyncWriteBody": "Water, breathing/mindfulness pauses (iPhone) and emotional states you log in Lumen. Medication reminders and stock stay in Lumen only.",
-  "healthSyncMedsNote": "We read medications and doses you choose to share in Apple Health; reminders and stock stay in Lumen.",
-  "healthSyncSystemNote": "Next, the system will show the official Apple Health or Health Connect permission dialog.",
-  "healthSyncConfirmButton": "Connect and sync",
+  "healthSyncWriteTitle": "What Lumen writes",
+  "healthSyncWriteBody": "Water, mindful sessions and the state of mind you log here. Med reminders and stock stay in Lumen.",
+  "healthSyncMedsNote": "Lumen reads the medications and doses you allow in Health.",
+  "healthSyncSystemNote": "Next, your iPhone shows the permissions screen.",
+  "healthSyncConfirmButton": "Connect",
   "healthSyncLaterButton": "Not now",
-  "healthSyncSuccessMessage": "Connected to Apple Health. Data synced.",
-  "healthSyncDeniedMessage": "Permission not granted. You can enable it in Settings → Health → Data Access & Devices.",
+  "healthSyncSuccessMessage": "Health connected.",
+  "healthSyncDeniedMessage": "No permission. Allow it in Settings › Health › Data Access & Devices.",
   "healthSyncConnectedLabel": "Synced",
   "healthSyncSheetTitleAndroid": "Sync with your health app",
-  "healthSyncSheetSubtitleAndroid": "On Android, Lumen uses Samsung Health when it is available; otherwise Health Connect — the system hub.",
+  "healthSyncSheetSubtitleAndroid": "Lumen uses Samsung Health if it''s installed, or Health Connect. You choose what to allow.",
   "healthSyncReadTitleAndroid": "What we read",
-  "healthSyncReadBodyAndroid": "Sleep, heart rate, HRV, steps, exercise, height and weight you allow — to cross recovery with your day.",
+  "healthSyncReadBodyAndroid": "Sleep, heart rate, HRV, steps, exercise, height and weight. Lumen uses them to compare recovery with your day.",
   "healthSyncWriteTitleAndroid": "What we send",
-  "healthSyncWriteBodyAndroid": "Water and mindfulness pauses (as a meditation session). Mood, meds, light and audio stay in Lumen on this device.",
-  "healthSyncMedsNoteAndroid": "Medication schedule and stock stay in Lumen — Health Connect does not have that type yet.",
-  "healthSyncSystemNoteAndroid": "Next, the system asks for permissions in the Health Connect (or Samsung Health) dialog.",
+  "healthSyncWriteBodyAndroid": "Water and mindful sessions. Mood, meds, light and sound stay in Lumen.",
+  "healthSyncMedsNoteAndroid": "Med schedule and stock stay in Lumen.",
+  "healthSyncSystemNoteAndroid": "Next, Health Connect shows the permissions screen.",
   "healthSyncOemGuideTitle": "Is your sleep in a brand app?",
   "healthSyncOemGuideBody": "Mi Fitness, Huawei Health, Garmin and similar apps do not talk to Lumen directly. In the brand app, turn on sync with Health Connect. Then come back here and tap Connect.",
   "healthSyncOpenHealthConnectButton": "Open Health Connect",
   "healthSyncSuccessMessageAndroid": "Connected. The data you allowed is in Lumen now.",
-  "healthSyncDeniedMessageAndroid": "No permission. You can allow it later in Health Connect or app settings.",
-  "sleepNoDataHintAndroid": "Tap Sync to connect Health Connect (or Samsung Health) and unlock the reading.",
+  "healthSyncDeniedMessageAndroid": "No permission. Allow it in Health Connect whenever you want.",
+  "sleepNoDataHintAndroid": "Tap Sync to read your sleep from Health Connect or Samsung Health.",
   "medicationsCardTitle": "Today''s meds",
-  "medicationsCardSubtitle": "Daily dose tracking, efficacy curve and prescription safety",
-  "dosesTodayTitle": "Today''s Doses",
-  "takenTodayAt": "Taken today at {time}",
+  "dosesTodayTitle": "Today''s doses",
+  "takenTodayAt": "Taken at {time}",
   "@takenTodayAt": {
     "placeholders": {
       "time": {
@@ -134,7 +115,7 @@
       }
     }
   },
-  "snoozedUntilTime": "Reminder snoozed until {time}",
+  "snoozedUntilTime": "Snoozed until {time}",
   "@snoozedUntilTime": {
     "placeholders": {
       "time": {
@@ -142,7 +123,7 @@
       }
     }
   },
-  "pendingScheduled": "Scheduled for {time}",
+  "pendingScheduled": "At {time}",
   "@pendingScheduled": {
     "placeholders": {
       "time": {
@@ -150,21 +131,16 @@
       }
     }
   },
-  "takeNowButton": "Take Now",
-  "snooze15mButton": "Snooze 15m",
+  "takeNowButton": "Take",
+  "snooze15mButton": "Snooze 15 min",
   "skipButton": "Skip",
-  "controlledRxAlert": "Controlled medication: few doses left. Request a refill with your doctor.",
-  "@controlledRxAlert": {
-    "description": "Warning when controlled Rx stock is low"
-  },
-  "newMedicationButton": "New Medication",
+  "newMedicationButton": "New med",
   "unstuckSheetTitle": "Unstuck",
-  "unstuckSheetSubtitle": "Break executive dysfunction paralysis with zero shame.",
-  "startTimerButton": "Start 60s Without Pressure",
-  "finishUnstuckButton": "Complete & Return to Day",
+  "unstuckSheetSubtitle": "Three short steps to get unstuck.",
+  "startTimerButton": "Start 60 seconds",
+  "finishUnstuckButton": "Done",
   "sendWhatsAppButton": "Open in WhatsApp",
-  "shareCardButton": "Share Image",
-  "exportPdfButton": "View PDF",
+  "shareCardButton": "Share image",
   "sharePdfButton": "Share PDF",
   "viewPdfButton": "View PDF",
   "sharePdfSubject": "Lumen clinical summary",
@@ -172,26 +148,20 @@
   "pdfStyleSectionLabel": "PDF style",
   "pdfStyleClinicalLabel": "Clinical",
   "pdfStyleLumenLabel": "Lumen",
-  "pdfAtAGlanceTitle": "At a glance",
+  "pdfAtAGlanceTitle": "Summary",
   "pdfDeviceFooter": "Generated on device · Lumen",
-  "pdfKpiParalysisTitle": "Paralysis / stuck",
+  "pdfKpiParalysisTitle": "Stuck",
   "pdfKpiMedicationTitle": "Medication in period",
-  "copyTextButton": "Copy Text",
-  "textCopiedMessage": "Text copied to clipboard!",
-  "languageSelectorTitle": "Select Language",
-  "systemDefault": "Automatic (System Default)",
+  "copyTextButton": "Copy text",
   "portuguese": "Português (Portuguese)",
   "english": "English (US)",
   "japanese": "日本語 (Japanese)",
   "spanish": "Español (Spanish)",
-  "themeToggleTooltip": "Toggle theme (light / dark / system)",
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
-  "okButton": "OK",
   "cancelButton": "Cancel",
   "saveButton": "Save",
-  "confirmButton": "Confirm",
   "errorWithDetails": "Error: {error}",
   "@errorWithDetails": {
     "placeholders": {
@@ -212,7 +182,7 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "homeNoMedsToday": "No meds for today. Tap to add one.",
+  "homeNoMedsToday": "No meds today. Tap to add one.",
   "homeTakenTodayCount": "{taken} of {total} taken today",
   "@homeTakenTodayCount": {
     "placeholders": {
@@ -224,52 +194,40 @@
       }
     }
   },
-  "homePendingCount": "{count} pending",
-  "@homePendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeBrainPatternsTitle": "Patterns of Your Brain",
-  "homeRecentEntriesTitle": "Recent Entries",
+  "homeBrainPatternsTitle": "Your patterns",
+  "homeRecentEntriesTitle": "Recent entries",
   "homeNoEntriesYet": "Nothing logged yet. Your first check-in only takes a few seconds.",
-  "routineSavedSuccess": "Routine saved successfully!",
-  "routineCompassTitle": "Your Daily Compass",
-  "routineCompassSubtitle": "This space is 100% native to the app, working the same on iPhone and Android, with automatic biometric sync.",
-  "routineEmotionalStateSubtitle": "Same flow as Apple Health — also available on Android:",
-  "routineMicroHabitsSubtitle": "Add or remove steps — the list is yours alone:",
-  "removeTooltip": "Remove",
-  "microHabitHint": "E.g.: Walk 10 minutes",
+  "routineSavedSuccess": "Day saved.",
+  "routineCompassTitle": "Your day",
+  "routineCompassSubtitle": "Today''s focus, tasks, water and notes.",
   "addMicroHabitButton": "Add micro-step",
-  "routineBioCareSubtitle": "Dehydration worsens ADHD distraction symptoms:",
-  "waterGlassesLabel": "Glasses of Water Drunk:",
-  "prescribedMedTakenLabel": "Prescribed Medication Taken",
-  "prescribedMedTakenHint": "Helps correlate focus with your therapist",
-  "therapistNotesSubtitle": "Note something that happened today so you don''t forget in session:",
-  "therapistNotesHint": "E.g.: I had an overload crisis with construction noise and felt guilty...",
+  "routineBioCareSubtitle": "How much water and whether you took your meds.",
+  "waterGlassesLabel": "Glasses of water",
+  "prescribedMedTakenLabel": "I took my prescribed meds",
+  "prescribedMedTakenHint": "Goes into your therapy summary",
+  "therapistNotesSubtitle": "What you want to bring up in session.",
+  "therapistNotesHint": "E.g. the construction noise overwhelmed me",
   "microHabitSun": "Get sunlight for 5 minutes",
   "microHabitWater": "Glass of water on waking",
   "microHabitScreenPause": "Screen-free pause after lunch",
   "microHabitStretch": "Stretch or take a deep breath",
-  "focusFocusedDesc": "Stable, fluid concentration",
-  "focusHyperfocusDesc": "Deep, intense immersion in something specific",
-  "focusScatteredDesc": "Mind jumping between many tabs/tasks",
-  "focusParalyzedDesc": "Executive paralysis, extreme difficulty starting",
+  "focusFocusedDesc": "I can concentrate",
+  "focusHyperfocusDesc": "Locked on one thing, losing track of time",
+  "focusScatteredDesc": "Jumping from one thing to another",
+  "focusParalyzedDesc": "I can''t get started",
   "@focusParalyzedDesc": {
     "description": "Clinical description of executive paralysis focus state"
   },
   "energyDrained": "Drained",
-  "energyDrainedDesc": "Social and physical battery at zero",
+  "energyDrainedDesc": "Nothing left",
   "energyLow": "Low",
-  "energyLowDesc": "Moderate tiredness",
+  "energyLowDesc": "Tired",
   "energyBalanced": "Balanced",
-  "energyBalancedDesc": "Enough energy for the day",
+  "energyBalancedDesc": "Enough for the day",
   "energyEnergized": "High",
-  "energyEnergizedDesc": "Motivation and vigor present",
+  "energyEnergizedDesc": "Up for things",
   "energyHyper": "Hyperactive",
-  "energyHyperDesc": "Motor restlessness or racing mind",
+  "energyHyperDesc": "Restless, wired",
   "valenceVeryBad": "Very bad",
   "valenceHeavy": "Heavy",
   "valenceNeutral": "Neutral",
@@ -287,10 +245,9 @@
       }
     }
   },
-  "checkinSavedSuccess": "Check-in saved.",
-  "importFromHealthTooltip": "Import from Apple Health",
-  "importHealthUnavailable": "Medication import from Apple Health is not yet available on this iOS/SDK. Local entry still works.",
-  "importHealthCount": "{count} medication(s) imported from Apple Health.",
+  "importFromHealthTooltip": "Import from your health app",
+  "importHealthUnavailable": "This phone can''t import meds from your health app. Add them in Lumen.",
+  "importHealthCount": "{count} med(s) imported.",
   "@importHealthCount": {
     "placeholders": {
       "count": {
@@ -298,10 +255,10 @@
       }
     }
   },
-  "importHealthNone": "No new medications to import.",
-  "registerMedicationTooltip": "Register Medication",
-  "medsGuiltFreeTitle": "Guilt-Free Adherence",
-  "medsGuiltFreeSubtitle": "Fight the \"did I take it?\" doubt, see your efficacy window, and get alerts before the controlled Rx runs out.",
+  "importHealthNone": "No new meds to import.",
+  "registerMedicationTooltip": "Add med",
+  "medsGuiltFreeTitle": "Your meds",
+  "medsGuiltFreeSubtitle": "See what you''ve taken today and how long the effect lasts.",
   "@medsGuiltFreeSubtitle": {
     "description": "Medications screen hero subtitle"
   },
@@ -313,10 +270,10 @@
       }
     }
   },
-  "noMedsScheduledToday": "No medications scheduled for today.",
-  "registerFirstMedButton": "Register First Medication",
-  "medsStockSectionTitle": "Bottles & Prescription Stock",
-  "medsRxAlertRemaining": "Rx alert: only {count} capsules left",
+  "noMedsScheduledToday": "No doses today.",
+  "registerFirstMedButton": "Add a med",
+  "medsStockSectionTitle": "Stock",
+  "medsRxAlertRemaining": "{count} capsules left. Renew your prescription.",
   "@medsRxAlertRemaining": {
     "placeholders": {
       "count": {
@@ -324,7 +281,7 @@
       }
     }
   },
-  "medsStockCount": "Stock: {remaining} of {total} capsules",
+  "medsStockCount": "{remaining} of {total} capsules",
   "@medsStockCount": {
     "placeholders": {
       "remaining": {
@@ -343,7 +300,7 @@
       }
     }
   },
-  "controlledRxRemainingAlert": "Controlled Rx: only {count} doses left. Schedule with your doctor.",
+  "controlledRxRemainingAlert": "{count} doses left. Book an appointment to renew your prescription.",
   "@controlledRxRemainingAlert": {
     "description": "Per-medication controlled Rx low stock alert",
     "placeholders": {
@@ -352,7 +309,7 @@
       }
     }
   },
-  "medTakenRegisteredSnack": "{name} logged at {time}!",
+  "medTakenRegisteredSnack": "{name} logged at {time}.",
   "@medTakenRegisteredSnack": {
     "placeholders": {
       "name": {
@@ -363,7 +320,7 @@
       }
     }
   },
-  "snooze15mSnack": "Reminder snoozed for 15 minutes!",
+  "snooze15mSnack": "Reminding you again in 15 minutes.",
   "skipDoseTooltip": "Skip the {time} dose",
   "@skipDoseTooltip": {
     "placeholders": {
@@ -385,12 +342,11 @@
     "description": "Skip dose confirmation dialog body"
   },
   "skipDoseConfirmButton": "Skip this one",
-  "skipReasonVoluntary": "Paused voluntarily",
+  "skipReasonVoluntary": "Skipped by you",
   "defaultMedInstructions": "Take with water after a meal.",
-  "defaultMedInstructionsShort": "Take with water.",
-  "newMedicationSheetTitle": "New Medication",
-  "frequentSuggestionsLabel": "Frequent Suggestions:",
-  "medNameLabel": "Medication Name",
+  "newMedicationSheetTitle": "New med",
+  "frequentSuggestionsLabel": "Suggestions",
+  "medNameLabel": "Name",
   "medNameHint": "E.g.: Vyvanse",
   "medDosageLabel": "Dosage",
   "medDosageHint": "E.g.: 30mg",
@@ -402,11 +358,11 @@
       }
     }
   },
-  "medCapsulesInBottleLabel": "Capsules in Bottle",
-  "medInstructionsLabel": "Instructions / Care",
-  "medInstructionsHint": "E.g.: Take right after breakfast...",
+  "medCapsulesInBottleLabel": "Capsules left",
+  "medInstructionsLabel": "Instructions",
+  "medInstructionsHint": "E.g. after breakfast",
   "defaultDoseFallback": "1 dose",
-  "medRegisteredSuccess": "{name} registered successfully!",
+  "medRegisteredSuccess": "{name} added.",
   "@medRegisteredSuccess": {
     "placeholders": {
       "name": {
@@ -414,9 +370,9 @@
       }
     }
   },
-  "saveMedicationButton": "Save Medication",
+  "saveMedicationButton": "Save med",
   "defaultInstructionsMorning": "Take in the morning after coffee.",
-  "efficacyWindowTitle": "Estimated Action Window ({hours} h)",
+  "efficacyWindowTitle": "Estimated effect ({hours} h)",
   "@efficacyWindowTitle": {
     "placeholders": {
       "hours": {
@@ -424,8 +380,8 @@
       }
     }
   },
-  "efficacyPeakNow": "Peak Action Now",
-  "efficacyEnded": "Effect Ended",
+  "efficacyPeakNow": "Peak now",
+  "efficacyEnded": "Effect has worn off",
   "efficacyTakenAt": "Taken: {time}",
   "@efficacyTakenAt": {
     "placeholders": {
@@ -453,14 +409,14 @@
       }
     }
   },
-  "efficacyAdhdTip": "ADHD tip: Late afternoon is a common rebound window (dopamine drop). Temporary irritability may occur. Go easy on demands.",
+  "efficacyAdhdTip": "Irritability and tiredness can show up as the effect wears off. Do the heavy tasks before then.",
   "@efficacyAdhdTip": {
     "description": "Clinical tip about stimulant rebound window"
   },
-  "medReminderChannelName": "Medication Reminders",
-  "medReminderChannelDesc": "Timely ADHD medication alerts without judgment",
-  "taskReminderChannelName": "Task Reminders",
-  "taskReminderChannelDesc": "Task list alerts, at the pace you chose",
+  "medReminderChannelName": "Med reminders",
+  "medReminderChannelDesc": "A reminder at each dose time",
+  "taskReminderChannelName": "Task reminders",
+  "taskReminderChannelDesc": "A reminder at each task''s time",
   "taskReminderTitle": "It''s time: {title}",
   "@taskReminderTitle": {
     "placeholders": {
@@ -469,7 +425,7 @@
       }
     }
   },
-  "taskReminderBody": "When you can, mark it done or snooze a bit.",
+  "taskReminderBody": "Do it now or snooze.",
   "taskNotificationActionComplete": "Done",
   "taskNotificationActionSnooze": "Snooze",
   "taskEditorTitleNew": "New task",
@@ -503,7 +459,7 @@
   "taskQuietHoursSubtitle": "Task alerts that fall in this window wait until quiet hours end. Medication reminders still sound as usual.",
   "taskQuietHoursStart": "Starts",
   "taskQuietHoursEnd": "Ends",
-  "taskQuietHoursSave": "Save quiet hours",
+  "taskQuietHoursSave": "Save",
   "taskEmptyTitleError": "Give the task a name",
   "taskReminderChip": "Alert {time}",
   "@taskReminderChip": {
@@ -515,17 +471,15 @@
   },
   "taskManageQuietHours": "Quiet hours",
   "settingsQuietHoursSubtitle": "Tasks stay quiet in this window. Medication reminders still alert you.",
-  "taskQuietHoursEditorNote": "During quiet hours, this task alert waits. Medication reminders are not included.",
+  "taskQuietHoursEditorNote": "During quiet hours, this reminder waits.",
   "taskQuietHoursEditorLink": "Adjust quiet hours",
-  "taskReminderClosedAppNote": "The alert is scheduled on your device and sounds even when Lumen is closed. Focus, Do Not Disturb, or battery saving may still hold it back or delay it.",
+  "taskReminderClosedAppNote": "The reminder goes off even with Lumen closed.",
   "taskNotificationsDeniedTitle": "Notifications are off",
   "taskNotificationsDeniedBody": "Task alerts will not appear until you allow them in Settings.",
   "taskNotificationsDeniedAction": "Open Settings",
   "taskExactAlarmMissingTitle": "The alert may be delayed",
-  "taskExactAlarmMissingBody": "Without the Alarms & reminders permission, Android may deliver the alert a few minutes later.",
+  "taskExactAlarmMissingBody": "Without the alarms permission, the reminder may arrive a few minutes late.",
   "taskExactAlarmMissingAction": "Allow in Settings",
-  "taskReminderHelpTitle": "How the alert arrives",
-  "taskReminderHelpBody": "Lumen uses your device notifications with the standard system sound. It works while the app is closed. Focus, Do Not Disturb, and battery settings may hold it back, and quiet hours apply only to tasks.",
   "weekdayMonShort": "Mon",
   "weekdayTueShort": "Tue",
   "weekdayWedShort": "Wed",
@@ -533,7 +487,7 @@
   "weekdayFriShort": "Fri",
   "weekdaySatShort": "Sat",
   "weekdaySunShort": "Sun",
-  "medSnoozeNotificationTitle": "⏰ Snoozed Reminder: {name}",
+  "medSnoozeNotificationTitle": "Time for {name}",
   "@medSnoozeNotificationTitle": {
     "placeholders": {
       "name": {
@@ -549,10 +503,10 @@
       }
     }
   },
-  "medDoseReminderBody": "Take a breath and take it when you can.",
+  "medDoseReminderBody": "Take it now.",
   "notificationActionTaken": "Take",
   "notificationActionSnooze": "Snooze",
-  "medSnoozeNotificationBody": "Your {minutes}-minute reminder is here. Take a breath and take it when you can.",
+  "medSnoozeNotificationBody": "{minutes} minutes are up. Take it now.",
   "@medSnoozeNotificationBody": {
     "placeholders": {
       "minutes": {
@@ -560,21 +514,21 @@
       }
     }
   },
-  "unstuckStep1Title": "1. Quick Physical Reset",
-  "unstuckStep1Instruction": "Take 1 sip of water and drop your shoulders. Executive paralysis starts in the body.",
-  "unstuckStep1Action": "I drank water and breathed",
-  "unstuckStep2Title": "2. The Ridiculous Micro-Step",
-  "unstuckStep2Instruction": "Don''t try to do the whole job. Just open the document or put the notebook on the desk. Starting for real can wait.",
-  "unstuckStep2Action": "Done — I just prepared the environment",
-  "unstuckStep3Title": "3. The 2-Minute Test",
-  "unstuckStep3Instruction": "Start the timer below and do ANYTHING for 60 to 120 seconds. If you want to stop after, you have full permission.",
-  "unstuckStep3Action": "Start micro focus block",
-  "unstuckTimerHint": "Just do a little bit...",
-  "unstuckCongratsSnack": "First step done. Stopping here is fine too.",
+  "unstuckStep1Title": "1. Move your body",
+  "unstuckStep1Instruction": "Take a sip of water and drop your shoulders.",
+  "unstuckStep1Action": "Done",
+  "unstuckStep2Title": "2. Set up the start",
+  "unstuckStep2Instruction": "Just open the file or put the notebook on the desk. You don''t have to start yet.",
+  "unstuckStep2Action": "Opened it",
+  "unstuckStep3Title": "3. One minute",
+  "unstuckStep3Instruction": "Start the timer and work on it for 60 seconds. Then decide whether to keep going.",
+  "unstuckStep3Action": "Start the timer",
+  "unstuckTimerHint": "Just this minute.",
+  "unstuckCongratsSnack": "One minute done. Keep going if you can.",
   "recoveryCardTitle": "Recovery",
-  "recoveryCardSubtitle": "HRV, steps, daylight and ambient noise synced from Health.",
-  "recoveryReadError": "Could not read recovery signals.",
-  "recoveryNoData": "No data yet. Connect Health and use your watch/phone for a few days.",
+  "recoveryCardSubtitle": "HRV, steps, daylight and noise",
+  "recoveryReadError": "Couldn''t read recovery data.",
+  "recoveryNoData": "No data yet. Connect your health app and wear your watch for a few days.",
   "labelDaylight": "Daylight",
   "labelAmbientNoise": "Amb. noise",
   "labelHeadphoneNoise": "Headphones",
@@ -631,22 +585,21 @@
     }
   },
   "healthSourceUnavailable": "Not available on this platform",
-  "healthSourceApple": "Apple Health (HealthKit)",
-  "healthSourceAndroid": "Health Connect",
+  "healthSourceApple": "Apple Health",
   "healthSourceHealthConnect": "Health Connect",
   "healthSourceSamsung": "Samsung Health",
-  "insightCollectingTitle": "Collecting Patterns",
-  "insightCollectingDescHealth": "Keep logging your day. With 3–5 days of Apple Health data, your biological patterns will show up here.",
+  "insightCollectingTitle": "Still collecting data",
+  "insightCollectingDescHealth": "After 3 to 5 days of entries and health app data, your patterns show up here.",
   "@insightCollectingDescHealth": {
     "description": "Empty-state insight when no Health/mood data yet"
   },
-  "insightCollectingDescGeneric": "Keep logging your day. With 3–5 days of data, your biological patterns will show up here.",
-  "insightCollectingAdvice": "Try a check-in after lunch — it only takes a few seconds.",
-  "insightRemParalysisTitle": "REM Sleep & Task Paralysis",
+  "insightCollectingDescGeneric": "After 3 to 5 days of entries, your patterns show up here.",
+  "insightCollectingAdvice": "Do a check-in after lunch.",
+  "insightRemParalysisTitle": "Little REM and stuck days",
   "@insightRemParalysisTitle": {
     "description": "Clinical correlation insight title"
   },
-  "insightRemParalysisDesc": "In {percent}% of moments when you felt executive paralysis or exhaustion, your REM sleep the night before was below ideal (< 1h15m).",
+  "insightRemParalysisDesc": "{percent}% of the times you got stuck or drained, the night before had under 1h15 of REM.",
   "@insightRemParalysisDesc": {
     "description": "REM deficit correlated with executive paralysis",
     "placeholders": {
@@ -655,15 +608,15 @@
       }
     }
   },
-  "insightRemParalysisAdvice": "In ADHD, REM sleep regulates dopamine receptor sensitivity. On post-deficit days, reduce decisions and break tasks into tiny pieces.",
+  "insightRemParalysisAdvice": "After a night like that, leave fewer decisions for the day and split tasks into small parts.",
   "@insightRemParalysisAdvice": {
     "description": "Clinical advice after REM deficit"
   },
-  "insightMentalFlowTitle": "Mental Flow Window",
-  "insightMentalFlowDesc": "Your best concentration and mood scores coincide with nights when you slept over 7 hours and woke without frequent interruptions.",
-  "insightMentalFlowAdvice": "Keeping a fixed wake time matters more for the ADHD circadian cycle than the exact bedtime.",
-  "insightSensoryTitle": "Stimulus Sensitivity",
-  "insightSensoryDesc": "You logged sensory overload on {count} recent occasions. Noisy environments or fast screens drain cognitive battery faster.",
+  "insightMentalFlowTitle": "Good focus days",
+  "insightMentalFlowDesc": "Your best focus and mood days came after nights of 7+ hours with few wake-ups.",
+  "insightMentalFlowAdvice": "Wake up at the same time every day.",
+  "insightSensoryTitle": "Sensory overload",
+  "insightSensoryDesc": "You marked sensory overload {count} times in recent days.",
   "@insightSensoryDesc": {
     "placeholders": {
       "count": {
@@ -671,12 +624,12 @@
       }
     }
   },
-  "insightSensoryAdvice": "Breaks with noise-cancelling headphones or 3 minutes of breathing help the brain reset.",
-  "insightHrvTitle": "HRV & Autonomic Overload",
+  "insightSensoryAdvice": "When it starts, go somewhere quiet or put on noise-cancelling headphones.",
+  "insightHrvTitle": "Low HRV and heavy days",
   "@insightHrvTitle": {
     "description": "Clinical correlation: low HRV and hard days"
   },
-  "insightHrvDesc": "On {percent}% of days with freeze, exhaustion, or words like overwhelmed/stressed, your HRV was low (< 40 ms).",
+  "insightHrvDesc": "On {percent}% of the days you got stuck, drained or said you were stressed, your HRV was under 40 ms.",
   "@insightHrvDesc": {
     "placeholders": {
       "percent": {
@@ -684,9 +637,9 @@
       }
     }
   },
-  "insightHrvAdvice": "Treat those days as recovery: fewer decisions, more short breaks and hydration.",
-  "insightMovementTitle": "Movement & Mental Energy",
-  "insightMovementDesc": "On {percent}% of hard focus/energy days, you walked fewer than 4,000 steps.",
+  "insightHrvAdvice": "On those days, cut commitments and take short breaks.",
+  "insightMovementTitle": "Few steps and hard days",
+  "insightMovementDesc": "On {percent}% of low-focus or low-energy days, you walked fewer than 4,000 steps.",
   "@insightMovementDesc": {
     "placeholders": {
       "percent": {
@@ -694,9 +647,9 @@
       }
     }
   },
-  "insightMovementAdvice": "A short walk (even 10 minutes) often restores dopamine and reduces ADHD scatter.",
-  "insightDaylightTitle": "Daylight & Mood",
-  "insightDaylightDesc": "On {percent}% of lower-mood days, time in daylight was under 20 minutes.",
+  "insightMovementAdvice": "A 10-minute walk counts.",
+  "insightDaylightTitle": "Little daylight and low mood",
+  "insightDaylightDesc": "On {percent}% of your lower-mood days, you got under 20 minutes of daylight.",
   "@insightDaylightDesc": {
     "placeholders": {
       "percent": {
@@ -704,9 +657,9 @@
       }
     }
   },
-  "insightDaylightAdvice": "Morning natural light exposure helps circadian rhythm and mood regulation in ADHD.",
-  "insightNoiseTitle": "Ambient Noise & Overload",
-  "insightNoiseDesc": "In {percent}% of sensory overload reports, average ambient sound exposure was high (≥ 70 dB).",
+  "insightDaylightAdvice": "Get some morning sun, even for 10 minutes.",
+  "insightNoiseTitle": "Noise and overload",
+  "insightNoiseDesc": "{percent}% of the times you marked overload, the surrounding noise was loud (70 dB or more).",
   "@insightNoiseDesc": {
     "placeholders": {
       "percent": {
@@ -714,9 +667,7 @@
       }
     }
   },
-  "insightNoiseAdvice": "Noise-cancelling headphones or quiet-space breaks help lower sensory load.",
-  "therapistExportHubTitle": "Chart",
-  "configureTherapistPhoneTooltip": "Configure Therapist Phone",
+  "insightNoiseAdvice": "Use noise-cancelling headphones or find a quiet spot.",
   "errorLoadingData": "Error loading data: {error}",
   "@errorLoadingData": {
     "placeholders": {
@@ -725,23 +676,13 @@
       }
     }
   },
-  "errorLoadingMood": "Error loading mood: {error}",
-  "@errorLoadingMood": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "therapistSendHowTitle": "How do you want to send today?",
-  "therapistSendHowSubtitle": "Directly via WhatsApp, as a compact image, or as a full PDF document.",
   "sendWhatsAppTitle": "Send via WhatsApp",
-  "sendWhatsAppSubtitle": "Ready message with sleep, freezes and weekly highlights.",
-  "textCopiedWhatsAppHint": "Text copied to clipboard! Paste it in your therapist''s WhatsApp.",
-  "textCopiedSuccessShort": "Text copied successfully!",
-  "visualCardTitle": "Visual Summary Card",
-  "visualCardSubtitle": "High-res compact infographic for quick reading on the phone.",
-  "shareCardTitleTemplate": "Weekly Clinical Summary - {name} (Lumen)",
+  "sendWhatsAppSubtitle": "Ready-made text with sleep, mood and what stood out.",
+  "textCopiedWhatsAppHint": "Text copied. Paste it into WhatsApp.",
+  "textCopiedSuccessShort": "Text copied.",
+  "visualCardTitle": "Summary card",
+  "visualCardSubtitle": "An image with the summary, easy to read on a phone.",
+  "shareCardTitleTemplate": "{name}''s summary",
   "@shareCardTitleTemplate": {
     "placeholders": {
       "name": {
@@ -749,30 +690,24 @@
       }
     }
   },
-  "shareCardImageFailed": "Could not generate the image right now.",
-  "pdfReportTitle": "Clinical PDF report",
-  "pdfReportSubtitle": "Session-ready summary — share, print, or keep in the chart.",
-  "cardPreviewTitle": "Card Preview",
-  "exportablePngBadge": "Exportable as PNG",
-  "therapistPhoneDialogTitle": "Therapist WhatsApp",
-  "therapistPhoneDialogBody": "Save the number (with area code) so the send button opens her chat directly:",
-  "therapistPhoneHint": "+1 555 123-4567",
-  "phoneSavedSuccess": "Number saved successfully!",
-  "therapistReportAppBarTitle": "Therapist Report",
-  "privacyInfoTooltip": "Privacy Information",
-  "privacyDialogTitle": "Privacy & Security",
-  "privacyDialogBody": "This report is generated 100% on your device. No health data or personal logs are sent to external servers without your consent. You choose when and with whom to share.",
+  "shareCardImageFailed": "Couldn''t create the image. Try again.",
+  "pdfReportTitle": "PDF report",
+  "pdfReportSubtitle": "To share, print or keep.",
+  "cardPreviewTitle": "Card preview",
+  "therapistReportAppBarTitle": "Report",
+  "privacyInfoTooltip": "Privacy",
+  "privacyDialogTitle": "Privacy",
+  "privacyDialogBody": "The report is made on your phone. Nothing leaves it until you share.",
   "@privacyDialogBody": {
     "description": "On-device privacy assurance for clinical report"
   },
-  "understoodButton": "Got it",
+  "understoodButton": "OK",
   "pdfFileName": "ADHD_Clinical_Report_Lumen.pdf",
-  "compilingMetricsMessage": "Compiling sleep and mood metrics...",
-  "shareCardSubject": "ADHD Clinical Summary (Lumen)",
-  "weeklyCardHeader": "LUMEN • CLINICAL SUMMARY",
-  "weeklyCardLast7Days": "Last 7 days",
-  "weeklyCardSubtitle": "Sleep Tracking (Apple Health) & Focus (ADHD)",
-  "weeklyCardAvgSleep": "Avg Sleep",
+  "compilingMetricsMessage": "Building the report…",
+  "shareCardSubject": "Lumen summary",
+  "weeklyCardHeader": "LUMEN · SUMMARY",
+  "weeklyCardSubtitle": "Sleep and focus",
+  "weeklyCardAvgSleep": "Average sleep",
   "weeklyCardNightsUnder6h": "{count} nights < 6h",
   "@weeklyCardNightsUnder6h": {
     "placeholders": {
@@ -781,8 +716,8 @@
       }
     }
   },
-  "weeklyCardParalysis": "Executive Paralysis",
-  "weeklyCardReportsCount": "{count} reports",
+  "weeklyCardParalysis": "Stuck",
+  "weeklyCardReportsCount": "{count} entries",
   "@weeklyCardReportsCount": {
     "placeholders": {
       "count": {
@@ -791,10 +726,10 @@
     }
   },
   "weeklyCardStuckMoments": "Stuck moments",
-  "weeklyCardFluidFocus": "Fluid Focus",
-  "weeklyCardGoodConcentration": "Good concentration",
-  "weeklyCardSyncedFooter": "Synced with Apple Health & Lumen",
-  "weeklyCardPersonalUse": "Personal Clinical Use",
+  "weeklyCardFluidFocus": "Good focus",
+  "weeklyCardGoodConcentration": "Concentration was good",
+  "weeklyCardSyncedFooter": "Made in Lumen",
+  "weeklyCardPersonalUse": "Personal use",
   "pdfHeaderTitle": "Lumen",
   "pdfHeaderSubtitle": "Session summary",
   "pdfPatientPeriod": "Patient: {name}  ·  Last {days} days",
@@ -816,7 +751,7 @@
       }
     }
   },
-  "pdfSourceLine": "Source: Apple Health / Health Connect · Lumen",
+  "pdfSourceLine": "Source: Lumen and health app",
   "pdfSection1Sleep": "Sleep",
   "pdfAvgSleepTitle": "Avg sleep",
   "pdfAvgSleepValue": "{hours}h / night",
@@ -827,7 +762,7 @@
       }
     }
   },
-  "pdfDeficitNights": "{count} of {total} nights in deficit (<6h)",
+  "pdfDeficitNights": "{count} of {total} nights under 6h",
   "@pdfDeficitNights": {
     "placeholders": {
       "count": {
@@ -839,7 +774,7 @@
     }
   },
   "pdfAvgRemTitle": "Avg REM",
-  "pdfRemDeficitAlert": "REM deficit",
+  "pdfRemDeficitAlert": "REM below expected",
   "pdfRemWithinExpected": "Within expected range",
   "pdfColDate": "Date",
   "pdfColBedtime": "Bedtime",
@@ -858,7 +793,7 @@
   "pdfDailyAverage": "Daily average",
   "pdfDaylightTitle": "Daylight",
   "pdfNoiseTitle": "Ambient noise",
-  "pdfSomFromAppleHealth": "Includes {count} state of mind record(s) from Apple Health.",
+  "pdfSomFromAppleHealth": "Includes {count} state of mind entr(ies) from Apple Health.",
   "@pdfSomFromAppleHealth": {
     "placeholders": {
       "count": {
@@ -909,7 +844,7 @@
       }
     }
   },
-  "pdfSection4Triggers": "Logs and triggers",
+  "pdfSection4Triggers": "Notes",
   "pdfEntryLine": "{date} at {time} · Focus: {focus} · Mood: {mood}{labels}",
   "@pdfEntryLine": {
     "placeholders": {
@@ -930,11 +865,11 @@
       }
     }
   },
-  "pdfFooterDisclaimer": "Document generated by Lumen. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Data from Apple Health / Health Connect does not replace in-person evaluation — consult a healthcare professional.",
+  "pdfFooterDisclaimer": "Made by Lumen. Lumen is not a medical device and does not diagnose or treat. The data supports your appointment and does not replace a professional''s assessment.",
   "@pdfFooterDisclaimer": {
     "description": "Legal/clinical disclaimer on PDF footer"
   },
-  "waWeeklyTitle": "*WEEKLY CLINICAL SUMMARY - {name}*",
+  "waWeeklyTitle": "*{name}''s summary*",
   "@waWeeklyTitle": {
     "placeholders": {
       "name": {
@@ -953,9 +888,9 @@
       }
     }
   },
-  "waGeneratedBy": "Generated by Lumen app (Health & ADHD)",
-  "waSectionSleep": "*SLEEP BIOMETRICS (Apple Health):*",
-  "waAvgSleep": "- Average: *{hours}h* per night",
+  "waGeneratedBy": "Made in Lumen",
+  "waSectionSleep": "*Sleep*",
+  "waAvgSleep": "- Average: *{hours}h* a night",
   "@waAvgSleep": {
     "placeholders": {
       "hours": {
@@ -963,7 +898,7 @@
       }
     }
   },
-  "waDeficitNights": "- Deficit nights (<6h): *{count}* of {total} nights",
+  "waDeficitNights": "- Nights under 6h: *{count}* of {total}",
   "@waDeficitNights": {
     "placeholders": {
       "count": {
@@ -974,7 +909,7 @@
       }
     }
   },
-  "waAvgRemAlert": "- Avg REM sleep: *{hours}h* (deficit alert)",
+  "waAvgRemAlert": "- Average REM: *{hours}h* (below expected)",
   "@waAvgRemAlert": {
     "placeholders": {
       "hours": {
@@ -982,7 +917,7 @@
       }
     }
   },
-  "waAvgRemOk": "- Avg REM sleep: *{hours}h* (adequate)",
+  "waAvgRemOk": "- Average REM: *{hours}h* (as expected)",
   "@waAvgRemOk": {
     "placeholders": {
       "hours": {
@@ -990,8 +925,8 @@
       }
     }
   },
-  "waSectionRecovery": "*OBJECTIVE SIGNALS (Recovery):*",
-  "waHrvAvg": "- Avg HRV: *{value} ms*",
+  "waSectionRecovery": "*Recovery*",
+  "waHrvAvg": "- Average HRV: *{value} ms*",
   "@waHrvAvg": {
     "placeholders": {
       "value": {
@@ -999,7 +934,7 @@
       }
     }
   },
-  "waRestingHrAvg": "- Avg resting HR: *{value} bpm*",
+  "waRestingHrAvg": "- Average resting HR: *{value} bpm*",
   "@waRestingHrAvg": {
     "placeholders": {
       "value": {
@@ -1007,7 +942,7 @@
       }
     }
   },
-  "waStepsAvg": "- Avg steps/day: *{value}*",
+  "waStepsAvg": "- Steps per day: *{value}*",
   "@waStepsAvg": {
     "placeholders": {
       "value": {
@@ -1015,7 +950,7 @@
       }
     }
   },
-  "waExerciseAvg": "- Avg exercise: *{value} min/day*",
+  "waExerciseAvg": "- Exercise: *{value} min/day*",
   "@waExerciseAvg": {
     "placeholders": {
       "value": {
@@ -1023,7 +958,7 @@
       }
     }
   },
-  "waDaylightAvg": "- Avg daylight: *{value} min/day*",
+  "waDaylightAvg": "- Daylight: *{value} min/day*",
   "@waDaylightAvg": {
     "placeholders": {
       "value": {
@@ -1031,7 +966,7 @@
       }
     }
   },
-  "waNoiseAvg": "- Avg ambient noise: *{value} dB*",
+  "waNoiseAvg": "- Surrounding noise: *{value} dB*",
   "@waNoiseAvg": {
     "placeholders": {
       "value": {
@@ -1039,7 +974,7 @@
       }
     }
   },
-  "waSomFromAppleHealth": "- State of Mind: *{count}* day(s) imported from Apple Health",
+  "waSomFromAppleHealth": "- State of mind: *{count}* day(s) from Health",
   "@waSomFromAppleHealth": {
     "placeholders": {
       "count": {
@@ -1047,8 +982,8 @@
       }
     }
   },
-  "waSectionExecutive": "*EXECUTIVE FUNCTIONING & MOOD:*",
-  "waParalysisCount": "- Paralysis/Stuck: *{count} reports*",
+  "waSectionExecutive": "*Focus and mood*",
+  "waParalysisCount": "- Stuck: *{count} entries*",
   "@waParalysisCount": {
     "placeholders": {
       "count": {
@@ -1056,7 +991,7 @@
       }
     }
   },
-  "waScatteredCount": "- Scatter/Restlessness: *{count} reports*",
+  "waScatteredCount": "- Scattered: *{count} entries*",
   "@waScatteredCount": {
     "placeholders": {
       "count": {
@@ -1064,7 +999,7 @@
       }
     }
   },
-  "waFocusedCount": "- Fluid Focus: *{count} reports*",
+  "waFocusedCount": "- Good focus: *{count} entries*",
   "@waFocusedCount": {
     "placeholders": {
       "count": {
@@ -1072,7 +1007,7 @@
       }
     }
   },
-  "waHyperfocusCount": "- Intense Hyperfocus: *{count} reports*",
+  "waHyperfocusCount": "- Hyperfocus: *{count} entries*",
   "@waHyperfocusCount": {
     "placeholders": {
       "count": {
@@ -1080,7 +1015,7 @@
       }
     }
   },
-  "waSensoryCount": "- Sensory Overload: *{count} times*",
+  "waSensoryCount": "- Sensory overload: *{count} times*",
   "@waSensoryCount": {
     "placeholders": {
       "count": {
@@ -1088,7 +1023,7 @@
       }
     }
   },
-  "waMedTaken": "- Medication Taken: *{taken} of {total} entries*",
+  "waMedTaken": "- Meds taken: *{taken} of {total} entries*",
   "@waMedTaken": {
     "placeholders": {
       "taken": {
@@ -1111,7 +1046,7 @@
       }
     }
   },
-  "waSectionPatterns": "*PATTERNS OBSERVED FOR SESSION:*",
+  "waSectionPatterns": "*Patterns in this period*",
   "waInsightLine": "- *{title}*: {description}",
   "@waInsightLine": {
     "placeholders": {
@@ -1123,7 +1058,7 @@
       }
     }
   },
-  "waSectionHighlights": "*WEEKLY HIGHLIGHTS & TRIGGERS:*",
+  "waSectionHighlights": "*Notes from this period*",
   "waNoteLine": "- \"{note}\" ({date} - {focus})",
   "@waNoteLine": {
     "placeholders": {
@@ -1138,7 +1073,7 @@
       }
     }
   },
-  "waFooter": "_Sent for discussion in the therapy session._",
+  "waFooter": "_To talk about in session._",
   "somKindTitle": "Entry type",
   "somKindMomentary": "How I feel now",
   "somKindDaily": "Overall mood of the day",
@@ -1160,11 +1095,8 @@
   "showAllLabels": "Show all",
   "showFewerLabels": "Show less",
   "medNameRequiredError": "Enter the medication name",
-  "phoneInvalidError": "Enter a valid phone number (min. 10 digits)",
-  "habitEmptyError": "Enter a micro-step before adding",
-  "habitDuplicateError": "That micro-step is already on the list",
-  "deleteMedConfirmTitle": "Remove medication?",
-  "deleteMedConfirmBody": "This removes {name} from your list. This cannot be undone.",
+  "deleteMedConfirmTitle": "Remove med?",
+  "deleteMedConfirmBody": "{name} will be removed from your list. This can''t be undone.",
   "@deleteMedConfirmBody": {
     "placeholders": {
       "name": {
@@ -1182,7 +1114,7 @@
       }
     }
   },
-  "editMedicationSheetTitle": "Edit medication",
+  "editMedicationSheetTitle": "Edit med",
   "editMedicationTooltip": "Edit",
   "eveningReflectionHint": "E.g. Stuck on the list and came back late afternoon.",
   "eveningReflectionSubtitle": "One line about what stuck, if you want.",
@@ -1293,7 +1225,6 @@
   "presetRitalina": "Ritalin",
   "presetRitalinaLa": "Ritalin LA",
   "presetVenvanse": "Vyvanse",
-  "routineCalendarDayEmpty": "Nothing saved that day.",
   "routineCalendarEventTitle": "Routine",
   "routineCalendarNext": "Next month",
   "routineCalendarPrevious": "Previous month",
@@ -1309,17 +1240,8 @@
       }
     }
   },
-  "stageRemShort": "REM",
   "unitDecibels": "{value} dB",
   "@unitDecibels": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "unitMeters": "{value}m",
-  "@unitMeters": {
     "placeholders": {
       "value": {
         "type": "String"
@@ -1338,9 +1260,9 @@
   "profileSheetTitle": "Your sheet",
   "profileSheetSubtitle": "What Lumen already has on you",
   "profileNameLabel": "Name or nickname",
-  "profileNameHint": "What you prefer to be called",
+  "profileNameHint": "Your name or nickname",
   "profileNameSave": "Save name",
-  "profileNameEmpty": "No name yet — tap to edit",
+  "profileNameEmpty": "No name yet. Tap to edit",
   "profileTherapistPhoneLabel": "Therapist''s WhatsApp",
   "profileTherapistPhoneEmpty": "No number saved",
   "profileMedsLabel": "Medications on file",
@@ -1369,26 +1291,6 @@
       }
     }
   },
-  "profileSummarySleepEmpty": "No sleep data in the period",
-  "profileSummaryFocus": "Fluid focus {focused} · Paralysis {paralyzed}",
-  "@profileSummaryFocus": {
-    "placeholders": {
-      "focused": {
-        "type": "int"
-      },
-      "paralyzed": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSummaryRoutine": "{count} saved routines",
-  "@profileSummaryRoutine": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profileEditNameTitle": "Your name",
   "profileClinicalSectionTitle": "Clinical area",
   "profileClinicalSectionSubtitle": "Session summary: WhatsApp, card, or PDF",
@@ -1402,7 +1304,7 @@
   "profileHeightChip": "{cm} cm",
   "profileWeightChip": "{kg} kg",
   "profileFeedTitle": "Your timeline",
-  "profileFeedEmpty": "Nothing here yet. Your entries show up as soon as you start using Lumen.",
+  "profileFeedEmpty": "Nothing here yet. Your entries show up here.",
   "profileFeedRoutineTitle": "Routine saved",
   "profileFeedSleepTitle": "Slept {hours}h",
   "profileFeedSleepDetail": "Quality {score}%",
@@ -1422,12 +1324,12 @@
   },
   "weeklyCardCheckins": "Check-ins",
   "weeklyCardSensory": "Sensory overload",
-  "weeklyCardMedToggle": "Med in check-in",
+  "weeklyCardMedToggle": "Meds in check-in",
   "weeklyCardRecoveryHrv": "Avg HRV",
   "onboardingWelcomeTitle": "Hi, this is Lumen",
-  "onboardingWelcomeBody": "A companion for people with ADHD: a mood and focus check-in in seconds, daily routine, meds with reminders, sleep from your health app, and a summary ready for your session.",
+  "onboardingWelcomeBody": "For people with ADHD: log mood and focus, plan your day, remember your meds and bring a summary to your session.",
   "onboardingPrivacyTitle": "Everything stays on your device",
-  "onboardingPrivacyBody": "No account, no login, no Lumen cloud. What you log lives only on this phone. If you want, health sync talks directly to Apple Health or Health Connect, also on the device. Lumen is not a medical device and does not diagnose, treat, cure, or prevent any medical condition — if you are unsure, talk to whoever supports your care.",
+  "onboardingPrivacyBody": "No account, no cloud. What you log stays on this phone, and the health app connection happens here too. Lumen is not a medical device and does not diagnose or treat.",
   "onboardingStepLabel": "Step {current} of {total}",
   "@onboardingStepLabel": {
     "placeholders": {
@@ -1440,8 +1342,8 @@
     }
   },
   "onboardingHealthTitle": "Pull data from your health app?",
-  "onboardingHealthBody": "With sleep and recovery from Apple Health or Health Connect, Lumen links a short night to a scattered day. It also reuses height, weight, birth date and biological sex already stored there, so you don''t type them again.",
-  "onboardingHealthNote": "The exchange happens between the two apps, inside the phone. Nothing leaves the device.",
+  "onboardingHealthBody": "With sleep and recovery from your health app, Lumen shows how the night affects your day. Height, weight, birth date and biological sex come pre-filled.",
+  "onboardingHealthNote": "Nothing leaves your phone.",
   "onboardingHealthYes": "Yes, sync",
   "onboardingHealthImported": "{count, plural, =0{Health app connected. No profile data came from it yet.} =1{Health app connected. 1 field already went into your profile.} other{Health app connected. {count} fields already went into your profile.}}",
   "@onboardingHealthImported": {
@@ -1453,8 +1355,8 @@
   },
   "onboardingHealthDenied": "No access to the health app for now. You can turn it on later from the sleep card.",
   "onboardingPermissionsTitle": "Alerts and calendar",
-  "onboardingPermissionsBody": "For dose reminders to arrive on time, Lumen uses system notifications. Calendar is used to mark your daily routine. You choose what to allow and can change it in Settings anytime.",
-  "onboardingPermissionsNote": "Denying blocks nothing: the app keeps working with whatever is on.",
+  "onboardingPermissionsBody": "Notifications for med and task reminders. Calendar to mark the days you save. You can change this in Settings later.",
+  "onboardingPermissionsNote": "Without these, the app still works, just without reminders and the calendar.",
   "onboardingContinue": "Allow access",
   "onboardingSkip": "Not now",
   "onboardingBack": "Back",
@@ -1472,7 +1374,7 @@
   "onboardingBirthDateLabel": "Birth date",
   "onboardingBirthDatePick": "Pick a date",
   "onboardingVoiceToneLabel": "How to talk to you",
-  "onboardingVoiceToneHint": "Sets the tone of Lumen''s messages. You can change it later.",
+  "onboardingVoiceToneHint": "You can change it later.",
   "voiceToneRelaxed": "Laid-back",
   "voiceToneCasual": "Casual",
   "voiceToneNeutral": "Straight to the point",
@@ -1506,13 +1408,6 @@
     }
   },
   "onboardingNext": "Continue",
-  "chartAppBarTitle": "Chart",
-  "chartMyDaysTitle": "My days",
-  "chartMyDaysSubtitle": "Everything you logged, in one place",
-  "chartOpenCalendar": "Open calendar",
-  "chartTasksTitle": "Tasks",
-  "chartTasksSubtitle": "Full list: today, recurring and one-offs",
-  "chartOpenTasks": "See all tasks",
   "dayDigestTitle": "That day",
   "dayDigestEmpty": "Nothing logged that day.",
   "dayDigestCheckInsTitle": "Check-ins",
@@ -1553,7 +1448,6 @@
       }
     }
   },
-  "routineAppBarTitleShort": "Day",
   "checkinSectionTitle": "Check-in",
   "checkinSectionSubtitle": "Your mood, focus, and energy right now",
   "taskDayAnchorTooltip": "Pin as Day Focus",
@@ -1580,12 +1474,12 @@
     }
   },
   "settingsPrivacyTitle": "Privacy",
-  "settingsPrivacySubtitle": "No account, no login, no Lumen cloud — everything stays on this device",
-  "settingsPrivacyOpenFailed": "Couldn''t open the privacy policy right now. Try again",
+  "settingsPrivacySubtitle": "Your data stays on this phone. No account, no cloud.",
+  "settingsPrivacyOpenFailed": "Couldn''t open the policy. Try again.",
   "settingsFeedbackTile": "Send feedback",
-  "settingsFeedbackSubtitle": "Found a bug or had an idea? Opens a short form",
-  "settingsFeedbackOpenFailed": "Couldn''t open the form just now. Try again",
-  "settingsClinicalExportSubtitle": "Opens the Clinical folder tab with your session summary",
+  "settingsFeedbackSubtitle": "Report a problem or share an idea",
+  "settingsFeedbackOpenFailed": "Couldn''t open the form. Try again.",
+  "settingsClinicalExportSubtitle": "Summary to take to your session",
   "navOpensTabHint": "Opens the {tab} tab",
   "@navOpensTabHint": {
     "placeholders": {
@@ -1595,7 +1489,6 @@
     }
   },
   "navClinicalFolder": "Clinical folder",
-  "clinicalFolderTitle": "Clinical folder",
   "settingsScreenTitle": "Settings",
   "settingsOpenTooltip": "Settings",
   "settingsAppearanceSection": "Appearance",
@@ -1603,7 +1496,7 @@
   "settingsThemeSubtitle": "Light, dark, or match the device",
   "settingsLanguageSection": "Language",
   "settingsLanguageTitle": "App language",
-  "settingsLanguageSubtitle": "Now: {current}. Opens the system picker",
+  "settingsLanguageSubtitle": "{current}. Change it in your phone''s settings",
   "@settingsLanguageSubtitle": {
     "placeholders": {
       "current": {
@@ -1613,37 +1506,37 @@
   },
   "settingsAccessSection": "Access",
   "settingsNotificationsTitle": "Notifications",
-  "settingsNotificationsSubtitle": "Dose and task reminders in the system",
+  "settingsNotificationsSubtitle": "Med and task reminders",
   "settingsHealthTitle": "Health",
-  "settingsHealthConnected": "Connected — tap to turn the mirror off",
-  "settingsHealthDisconnected": "Off — tap to connect again",
+  "settingsHealthConnected": "Connected. Tap to turn off",
+  "settingsHealthDisconnected": "Off. Tap to connect",
   "settingsCalendarTitle": "Device calendar",
-  "settingsCalendarSubtitle": "Routine events in the native calendar",
+  "settingsCalendarSubtitle": "Each saved day becomes an event in your phone''s calendar",
   "settingsCalendarGranted": "Calendar allowed",
-  "settingsCalendarDenied": "No calendar access. You can turn it on in Settings",
+  "settingsCalendarDenied": "No calendar access. Allow it in Settings.",
   "settingsQuietHoursTitle": "Quiet hours",
   "settingsSystemPermissionsTitle": "System permissions",
   "settingsSystemPermissionsSubtitle": "Opens the Lumen page in Settings",
-  "settingsOpenSystemFailed": "Couldn''t open Settings. Try from the system",
+  "settingsOpenSystemFailed": "Couldn''t open Settings. Open them on your phone.",
   "settingsDataSection": "Data and storage",
   "settingsExportLocalTitle": "Export storage",
-  "settingsExportLocalSubtitle": "Copies local keys into a JSON you can keep",
-  "settingsExportLocalDone": "Done — pick where to save the file",
-  "settingsExportLocalFailed": "Couldn''t export right now. Try again",
+  "settingsExportLocalSubtitle": "Saves a copy of your data to a file",
+  "settingsExportLocalDone": "Choose where to save the file.",
+  "settingsExportLocalFailed": "Couldn''t export. Try again.",
   "settingsExportLocalShareSubject": "Lumen local backup",
   "settingsClinicalExportTitle": "Clinical folder",
   "settingsAboutSection": "About",
   "brandSignatureFrom": "from",
   "brandSignatureName": "Prism",
   "brandSignatureSemantics": "Lumen, an app from Prism",
-  "homeFichaSubtitle": "Your living profile: what matters today, in one place.",
-  "homeFichaIdentityHint": "Your personal profile",
+  "homeFichaSubtitle": "Your day in one place.",
+  "homeFichaIdentityHint": "View profile",
   "homeOverviewTitle": "Day overview",
   "homeTasksTitle": "Tasks",
-  "homeTasksSubtitle": "Reminders and what you lined up for yourself",
+  "homeTasksSubtitle": "Reminders and lists",
   "careContactsSectionTitle": "My care team",
   "careContactsSectionHint": "Support network",
-  "careContactsEmpty": "Nobody here yet. Save the contact of who walks with you so it''s handy.",
+  "careContactsEmpty": "No contacts yet. Save the people who support you.",
   "careContactAdd": "Add professional",
   "careContactEditorTitleNew": "New professional",
   "careContactEditorTitleEdit": "Edit professional",
@@ -1679,9 +1572,14 @@
   "reminderLevelNotification": "Notification",
   "reminderLevelHighlighted": "Prominent",
   "reminderLevelAlarm": "Alarm",
-  "reminderLevelNotificationHint": "A regular phone notification. With Focus or Do Not Disturb on, it stays quiet.",
-  "reminderLevelHighlightedHint": "Shows at the top with sound. On Android it uses the alarm volume; on iPhone it asks to break through Focus, and the system decides.",
-  "reminderLevelAlarmHint": "Rings like an alarm clock, full screen, until you respond, even on silent. On iPhone it needs iOS 26 or later.",
-  "reminderLevelAlarmDenied": "iPhone alarms are off for Lumen, so it arrives as Prominent. You can turn them on in Settings.",
-  "reminderLevelOpenSettings": "Open Settings"
+  "reminderLevelAlarmDenied": "Alarms are off for Lumen. Allow them in Settings.",
+  "reminderLevelOpenSettings": "Open Settings",
+  "settingsGlassSubtitle": "How the glass bars and buttons look.",
+  "settingsGlassOpenSystemHint": "In Display & Brightness › Liquid Glass and Accessibility › Reduce Transparency",
+  "settingsGlassTitle": "Glass look",
+  "settingsGlassSystem": "Match system",
+  "settingsGlassClear": "Clear",
+  "settingsGlassTinted": "Tinted",
+  "settingsGlassSolid": "Solid",
+  "settingsGlassOpenSystem": "Open iPhone Settings"
 }

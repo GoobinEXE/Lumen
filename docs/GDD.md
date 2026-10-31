@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.15 · **Data:** 2026-10-30  
+> **Versão do doc:** 1.17 · **Data:** 2026-10-31  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -86,7 +86,7 @@ Dois pilares complementares no mesmo app:
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.4.0` (série 0, antes do lançamento). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
+| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.4.1` (série 0, antes do lançamento). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -101,6 +101,8 @@ O Lumen elimina qualquer tom robótico, jargões terapêuticos engessados ou pos
 7. **Voltado para meninos:** Jovem masculino, direto, prático e motivador.
 
 > **Regra de Ouro:** Nenhuma frase do app deve parecer gerada por IA ("Seu ritmo é seguro e acolhedor") ou professoral. Comunicação humana de par.
+
+> **Fase 0.2 (copy):** a referência é o guia `WP:AISIGNS` da Wikipédia. Aviso de ação (dose, tarefa, permissão) diz o que fazer, sem "respire fundo" nem "quando puder" (ex.: *"Tome agora."*, *"Faça agora ou adie."*). A copy não explica diferença entre plataformas nem detalhe de sistema: cada aparelho vê só o seu caso, e o seletor de nível de aviso mostra só os nomes (Notificação, Em destaque, Alarme), com texto extra apenas quando a permissão falta. Insight descreve o padrão encontrado e uma ação concreta, sem afirmação sobre dopamina ou receptor. Texto em pt-BR usa caixa de frase, não Title Case.
 
 ### Nome no código vs. produto
 
@@ -415,7 +417,8 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
 | T06 | Incluir sono, mood, recovery, insights | ✅ | PDF, WhatsApp e card |
 | T07 | Nome do paciente configurável | ✅ | `UserProfile.name` |
-| T08 | Período custom (7/14/30) | ✅ | chips na Pasta clínica |
+| T08 | Período custom (7/14/30) | ✅ | chips na Pasta clínica; sono e recuperação leem o período inteiro (30 dias pede de novo ao app de saúde) |
+| T09 | Adesão real de dose no export | ✅ | `doseAdherenceForPeriod` conta tomadas, puladas e sem registro por remédio a partir de `MedicationLog`; dose futura e dia sem log não entram. WhatsApp e PDF ganham a seção Doses, o card mostra o total; com dose registrada, a contagem do Check-in sai do export (Fase 1, etapa 1.1) |
 
 ### 6.9 Des-Trava (Unstuck)
 
@@ -894,7 +897,7 @@ Abaixo, os dados biométricos e contextuais são classificados por nível de imp
 
 `flutter_local_notifications` com init única (`LocalNotificationsHost`). Sem `Timer` periódico. Permissão negada não inventa aviso: a UI mostra o estado real e o CTA abre `SystemSettings` (sem WebView, sem `MethodChannel` na tela).
 
-**Níveis de aviso** (`ReminderLevel` em `lib/core/notifications/reminder_level.dart`), iguais para remédio e tarefa e escolhidos no `ReminderLevelPicker` da gaveta de cada um. O JSON guarda os valores antigos de `TaskAlertStyle` (`notification` / `alarm` / `insistent`), então tarefa salva não migra; remédio sem o campo lê Alarme.
+**Níveis de aviso** (`ReminderLevel` em `lib/core/notifications/reminder_level.dart`), iguais para remédio e tarefa e escolhidos no `ReminderLevelPicker` da gaveta de cada um. O JSON guarda os valores antigos de `TaskAlertStyle` (`notification` / `alarm` / `insistent`), então tarefa salva não migra; remédio sem o campo lê Alarme. O seletor mostra só os nomes dos níveis; texto extra aparece apenas quando a permissão de alarmes foi negada.
 
 - **Notificação** — aviso comum do sistema. Foco ou Não Perturbe mandam.
 - **Em destaque** — Android: canal de alarme, importância máxima, volume de alarme. iPhone: `.timeSensitive` (sem o entitlement Time Sensitive, quem decide é o sistema).
@@ -1015,8 +1018,8 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] B2 Quick check-in modal completo
 - [x] B3 Daily routine screen + save
 - [x] B4 State of Mind editor + labels
-- [ ] B5 Unificar flag “med tomada” (check-in × rotina × MedicationLog) — segue aberta. A Fase 0.6 (multi-dose, M02) deixou a adesão real por slot em `MedicationLog`, mas o toggle “Tomei medicação” do check-in (`MoodEntry.tookMedication`) continua um resumo subjetivo solto, sem `medicationId`/`logId`
-- [ ] B6 Nome do usuário dinâmico (remover hardcode)
+- [ ] B5 Unificar flag “med tomada” (check-in × rotina × MedicationLog) — Fase 1, etapa 1.5 ([FASE_1.md](FASE_1.md)). A Fase 0.6 (multi-dose, M02) deixou a adesão real por slot em `MedicationLog`, mas o toggle “Tomei medicação” do check-in (`MoodEntry.tookMedication`) continua um resumo subjetivo solto, sem `medicationId`/`logId`
+- [x] B6 Nome do usuário dinâmico: vem de `UserProfile.name` (`profileDisplayName`); nenhum nome fixo em `lib/` (auditoria da Fase 1, 2026-10-31)
 - [x] B7 Check-in grava State of Mind sozinho (espelho HealthKit iOS 18+; cópia local sempre). Fase 0.4: nome único Check-in; o caminho rápido grava `MoodEntry` e funde o SoM no snapshot do dia (`mergeTodayStateOfMind`, sem N snapshots); `DayDigest` lê SoM só dos snapshots
 
 ### Epic C — Medicações
@@ -1027,11 +1030,11 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] C4 Import Apple meds
 - [x] C5 Agendar notificações recorrentes por horário
 - [x] C6 Deep link notificação → tela meds / ação tomada
-- [ ] C7 Escrita consistente de dose events no Health
-- [ ] C8 UI de vincular med local ↔ Apple concept
+- [ ] C7 Dose events no Health: a API de Medicamentos do HealthKit é só leitura para apps de terceiros, então o item vira leitura e merge consistentes das doses do Saúde (Fase 1, etapa 1.3)
+- [ ] C8 UI de vincular med local ↔ Apple concept (Fase 1, etapa 1.2)
 - [ ] C9 Histórico multi-dia de adesão (gráficos)
-- [ ] C10 Aviso gentil de rebote perto do fim da janela (lanche leve e água)
-- [ ] C11 Atalho de mensagem para renovar a receita quando o estoque está baixo
+- [ ] C10 Aviso gentil de rebote perto do fim da janela (lanche leve e água) — Fase 1, etapa 1.8, espera a decisão D2
+- [ ] C11 Atalho de mensagem para renovar a receita quando o estoque está baixo (Fase 1, etapa 1.7)
 
 ### Epic D — Health & insights
 
@@ -1051,8 +1054,8 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] E2 Share card PNG
 - [x] E3 PDF generator rico
 - [x] E4 Perfil paciente (nome) — idade/diagnóstico ainda abertos
-- [ ] E5 Seletor de período 7/14/30 na UI
-- [ ] E6 Export mais completo no primeiro teste: PDF, WhatsApp e card já levam os salvamentos da rotina (hora, Foco do dia, água, hábitos, medicação, reflexão e notas; o toggle esconde reflexão e pauta). Ainda falta a adesão real de dose (tomou / pulou) e a tabela de sono no período inteiro, sem cortar em 7 noites. Fase 0.3 (feedback) entregou o resto do item:
+- [x] E5 Seletor de período 7/14/30 na UI: chips na Pasta clínica (T08)
+- [x] E6 Export mais completo no primeiro teste: PDF, WhatsApp e card levam os salvamentos da rotina (hora, Foco do dia, água, hábitos, medicação, reflexão e notas; o toggle esconde reflexão e pauta). A Fase 1 (etapa 1.1) fechou a adesão real de dose e o sono do período inteiro. Fase 0.3 (feedback) entregou o resto do item:
 
   | Ponto | Estado |
   |-------|--------|
@@ -1060,7 +1063,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
   | Tarefas do período | ✅ bloco "Lista de tarefas" (feita / aberta) em WhatsApp e PDF, via `taskExportLines` |
   | Humor / SoM | ✅ `MoodEntry` e/ou labels SoM do snapshot contam no estado emocional; legível com uma fonte só |
   | Card visual | ✅ nunca leva pauta nem fechamento, mesmo com o toggle desligado |
-  | Adesão real de dose, sono do período inteiro | ⏳ aberto
+  | Adesão real de dose, sono do período inteiro | ✅ Fase 1, etapa 1.1: seção Doses (T09), sono e recuperação do período escolhido, tabela de sono sem corte em 7 noites; a pré-visualização do PDF passou a usar o mesmo recorte de período e o Check-in sem nota livre, como o envio da Pasta clínica |
 - [x] E7 Export JSON das chaves locais (`noa_*`) em Configurações; CSV clínico ainda fora
 - [x] E8 Toggle para ocultar notas íntimas na exportação (PRD §4.6)
 
@@ -1071,7 +1074,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
   | Desligado | WhatsApp, PDF e `TherapistReportScreen` incluem pauta e fechamento; a seção "Para a terapia" mostra o período na pasta |
   | Ligado | pauta e fechamento ficam fora de todos os formatos |
   | Card | sempre sem notas íntimas, independente do toggle |
-- [ ] E9 Data da próxima consulta no perfil do profissional
+- [ ] E9 Data da próxima consulta no perfil do profissional (Fase 1, etapa 1.6)
 
 ### Epic F — Des-Trava
 
@@ -1118,17 +1121,17 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 
 ## 12. Roadmap
 
-### Fase 0 — MVP interno (atual) ✅
+### Fase 0 — MVP interno ✅ (concluída em 2026-10-31)
 
 App usável localmente no iPhone do usuário-alvo: check-in, rotina, meds, sono, insights, export. O protótipo visual desta fase está em `Design/` e o recorte de requisitos em [PRD.md](PRD.md).
 
-**Critério de saída:** uso diário real por ≥1 semana sem crash bloqueante.
+**Critério de saída:** uso diário real por ≥1 semana sem crash bloqueante. Cumprido: a semana de uso começou em 2026-10-08 e a fase fechou no commit `998b8c7` (chrome com botões circulares de vidro, níveis de aviso Notificação / Em destaque / Alarme, AlarmKit no iOS 26+, assinatura "from Prism").
 
 ### Fase Feedback (subfase da Fase 0)
 
 Correções e melhorias da análise de uso real (confiança do dia, export clínico, check-in, navegação), com canal de feedback primeiro. Plano detalhado por etapas **0.1–0.8:** [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md). Princípio: ferramentas de funcionamento pessoal locais antes de trabalho novo de SDK.
 
-**Status (2026-10-08):** 0.1–0.8 **feitas**. Em seguida: ~1 semana de uso diário real coletando feedback (Sobre → Mandar feedback). Só depois disso decide-se se abre uma **Feedback 2**, se vai direto à **Fase 1**, ou um híbrido (hotfixes + Fase 1). Detalhe do gate: [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md) § “Semana de uso”.
+**Status (2026-10-31):** 0.1–0.8 **feitas**, semana de uso cumprida. O gate escolheu o **híbrido**: os ajustes da semana (chrome iOS, níveis de aviso, copy pelo guia `WP:AISIGNS`) entraram como hotfix da Fase 0, sem abrir uma Feedback 2, e o restante segue na Fase 1. Detalhe do gate: [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md) § “Semana de uso”.
 
 ### Primeiro teste — TestFlight
 
@@ -1144,9 +1147,11 @@ O primeiro uso prático é um TestFlight. O build sobe depois do check-in espelh
 | Upload do TestFlight | P0 | G6 |
 | Notificações recorrentes de dose | P0 | C5–C6 |
 
-O export cobre sono, humor, recuperação, insights e os salvamentos da rotina (hora, Foco do dia, água, hábitos, medicação do toggle, reflexão e notas). Com "Ocultar notas íntimas", reflexão e pauta ficam de fora. A medicação de dose (tomou ou pulou) ainda entra só como a contagem do check-in, e a tabela de sono continua cortando em 7 noites.
+O export cobre sono, humor, recuperação, insights e os salvamentos da rotina (hora, Foco do dia, água, hábitos, medicação do toggle, reflexão e notas). Com "Ocultar notas íntimas", reflexão e pauta ficam de fora. Desde a Fase 1 (etapa 1.1), a dose entra pela adesão real de `MedicationLog` (tomadas, puladas, sem registro por remédio) e a tabela de sono lista todas as noites do período.
 
 C7 e C8 entram nesse build porque a ponte e os campos já existem. Subir o teste com a dose pela metade é o tipo de furo que aparece no primeiro uso. O lembrete também entra: um aviso por horário, Tomar e Adiar, inclusive com o app fechado, e o toque no corpo abre Remédios.
+
+**Estado em 2026-10-31:** B7, C5 e C6 feitos. E6 (adesão real e sono do período), C8, C7 (agora leitura e merge, porque a API de Medicamentos não aceita escrita de terceiros), G4 e G6 viraram o Bloco A da Fase 1 ([FASE_1.md](FASE_1.md), etapas 1.1–1.4). O build sobe no fim desse bloco.
 
 **No mesmo período, sem travar o upload:** histórico semanal do Des-Trava (F3), micro-hábito criado a partir de um passo (F4), teste só do que esse build toca (G1, G2) e CI quando o upload for repetível (G3).
 
@@ -1154,16 +1159,21 @@ C7 e C8 entram nesse build porque a ponte e os campos já existem. Subir o teste
 
 ### Fase 1 — Polish clínico & meds
 
-**Objetivo:** adesão e export “prontos para sessão”. Continua em aberto. Não bloqueia a prótese da fase 1.5.
+**Objetivo:** adesão e export “prontos para sessão”. **Em andamento desde 2026-10-31.** Plano por etapas, auditoria de partida e decisões pendentes em [FASE_1.md](FASE_1.md). Não bloqueia a prótese da fase 1.5.
 
-| Item | Prioridade | Epic |
-|------|------------|------|
-| Perfil paciente (nome) | P0 | B6, E4 |
-| Período no export | P1 | E5 |
-| Próxima consulta no perfil do profissional | P2 | E9 |
-| Aviso de rebote + mensagem de renovação | P2 | C10–C11 |
-| Onboarding Health + permissões | P1 | D8 |
-| Unificar medicação tomada | P2 | B5 |
+| Item | Prioridade | Epic | Estado |
+|------|------------|------|--------|
+| Perfil paciente (nome) | P0 | B6, E4 | ✅ já entregue (auditoria) |
+| Período no export | P1 | E5 | ✅ já entregue (T08) |
+| Onboarding Health + permissões | P1 | D8 | ✅ já entregue |
+| Adesão real e sono do período no export | P0 | E6 | ✅ etapa 1.1 |
+| Vincular remédio ao Saúde | P0 | C8 | etapa 1.2 |
+| Doses do Saúde sem duplicar | P0 | C7 | etapa 1.3 |
+| Privacidade + TestFlight | P0 | G4, G6 | etapa 1.4 |
+| Unificar medicação tomada | P2 | B5 | etapa 1.5, decisão D1 |
+| Próxima consulta no perfil do profissional | P2 | E9 | etapa 1.6 |
+| Mensagem de renovação | P2 | C11 | etapa 1.7 |
+| Aviso de rebote | P2 | C10 | etapa 1.8, decisão D2 |
 
 ### Fase 1.5 — Prótese executiva (agora)
 
@@ -1221,10 +1231,14 @@ Crash predictor e bateria biológica foram para Pesquisar mais. O alerta sonoro 
 Ver §13. Só após validar retenção local.
 
 ```
-TestFlight (B7 + E6 + G4 + C7 + C8)
+Fase 0 ✅ (2026-10-31)
         │
         ▼
-Fase 1 (meds+export) ──► Fase 1.5 (calendário, timeline, tarefas)
+Fase 1: Bloco A = TestFlight (E6 + C8 + C7 leitura + G4 + G6)
+        Bloco B = B5 + E9 + C11 + C10
+        │
+        ▼
+Fase 1.5 (calendário, timeline, tarefas)
         │
         ▼
 Fase 2 (ponte de saúde) ──► Fase 3 (insights) ──► Fase 4 (conta)
@@ -1440,4 +1454,4 @@ flutter analyze
 
 ---
 
-*Fim do GDD v1.11 — Lumen*
+*Fim do GDD v1.17 — Lumen*

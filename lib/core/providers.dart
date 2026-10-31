@@ -39,7 +39,20 @@ final healthServiceProvider = Provider<HealthService>((ref) {
 final sleepHistoryProvider = FutureProvider<List<SleepRecord>>((ref) async {
   final healthService = ref.watch(healthServiceProvider);
   await healthService.initialize();
-  return healthService.getSleepHistory(days: 14);
+  return healthService.getSleepHistory(days: kHealthHistoryDays);
+});
+
+/// Dias lidos do app de saúde para os cards e insights da Início.
+const int kHealthHistoryDays = 14;
+
+/// Sono do período do export (7, 14 ou 30 dias). Até [kHealthHistoryDays]
+/// reaproveita o histórico da Início; acima disso lê de novo. Recarrega junto
+/// com o histórico (pull-to-refresh, consent do Health).
+final exportSleepHistoryProvider =
+    FutureProvider.family<List<SleepRecord>, int>((ref, days) async {
+  final base = await ref.watch(sleepHistoryProvider.future);
+  if (days <= kHealthHistoryDays) return base;
+  return ref.watch(healthServiceProvider).getSleepHistory(days: days);
 });
 
 /// Histórico de recuperação (HRV, FC repouso, passos, exercício)
@@ -47,7 +60,15 @@ final recoveryHistoryProvider =
     FutureProvider<List<DailyRecoverySnapshot>>((ref) async {
   final healthService = ref.watch(healthServiceProvider);
   await healthService.initialize();
-  return healthService.getRecoveryHistory(days: 14);
+  return healthService.getRecoveryHistory(days: kHealthHistoryDays);
+});
+
+/// Recuperação do período do export, com a mesma regra do sono.
+final exportRecoveryHistoryProvider =
+    FutureProvider.family<List<DailyRecoverySnapshot>, int>((ref, days) async {
+  final base = await ref.watch(recoveryHistoryProvider.future);
+  if (days <= kHealthHistoryDays) return base;
+  return ref.watch(healthServiceProvider).getRecoveryHistory(days: days);
 });
 
 /// Histórico de ambiente (luz + áudio ambiental/fones) — iOS bridge.

@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_placeholders.dart';
+import '../../medications/presentation/providers/medication_providers.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/domain/routine_export.dart';
@@ -21,6 +22,8 @@ import '../../../integrations/health/models/sleep_record.dart';
 import '../data/pdf_style_prefs.dart';
 import '../data/therapist_contact_repository.dart';
 import '../domain/care_contact.dart';
+import '../domain/export_adherence.dart';
+import '../domain/export_period.dart';
 import '../domain/export_tasks.dart';
 import '../domain/pdf_report_style.dart';
 import '../service/share_card_exporter.dart';
@@ -150,6 +153,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     required List<DailyRecoverySnapshot> recoverySnapshots,
     required List<RoutineExportLine> routineLines,
     required List<TaskExportLine> taskLines,
+    required List<DoseAdherence> doseAdherence,
     required int appleSomCount,
   }) async {
     if (_busySharePdf) return;
@@ -164,6 +168,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
         appleHealthSomCount: appleSomCount,
         routineLines: routineLines,
         taskLines: taskLines,
+        doseAdherence: doseAdherence,
         tasksHeading: l10n.exportTasksHeading,
         tasksNone: l10n.exportTasksNone,
         tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -188,8 +193,12 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
   }
 
   List<T> _datedInPeriod<T>(List<T> items, DateTime Function(T item) dateOf) {
-    final start = DateTime.now().subtract(Duration(days: _periodDays));
-    return items.where((item) => !dateOf(item).isBefore(start)).toList();
+    return datedInPeriod(
+      items,
+      dateOf,
+      now: DateTime.now(),
+      periodDays: _periodDays,
+    );
   }
 
   @override
@@ -201,8 +210,18 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     final sleepAsync = ref.watch(sleepHistoryProvider);
     final moodAsync = ref.watch(moodEntriesProvider);
     final recoveryAsync = ref.watch(recoveryHistoryProvider);
+    // O período de 30 dias lê de novo do app de saúde; até chegar, a tela
+    // mostra o histórico da Início e os botões de envio esperam.
+    final periodSleepAsync = ref.watch(exportSleepHistoryProvider(_periodDays));
+    final periodRecoveryAsync = ref.watch(
+      exportRecoveryHistoryProvider(_periodDays),
+    );
+    final periodLoading =
+        periodSleepAsync.isLoading || periodRecoveryAsync.isLoading;
     final routineAsync = ref.watch(recentRoutineSnapshotsProvider);
     final tasksAsync = ref.watch(tasksListProvider);
+    final doseLogs =
+        ref.watch(medicationLogsHistoryProvider).valueOrNull ?? const [];
     final appleSomCount =
         ref.watch(appleHealthStateOfMindCountProvider).value ?? 0;
     final pdfStyle = ref.watch(pdfReportStyleProvider);
@@ -236,10 +255,14 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                 key: const ValueKey('export-data'),
                 builder: (context) {
                   final List<SleepRecord> allSleep =
-                      sleepAsync.value ?? const [];
+                      periodSleepAsync.valueOrNull ??
+                      sleepAsync.value ??
+                      const [];
                   final List<MoodEntry> allMood = moodAsync.value ?? const [];
                   final List<DailyRecoverySnapshot> allRecovery =
-                      recoveryAsync.asData?.value ?? const [];
+                      periodRecoveryAsync.valueOrNull ??
+                      recoveryAsync.asData?.value ??
+                      const [];
                   final sleepRecords = _datedInPeriod(
                     allSleep,
                     (record) => record.date,
@@ -247,7 +270,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                   final moodEntries = _datedInPeriod(
                     allMood,
                     (entry) => entry.timestamp,
-                  ).map(_withoutIntimateNotes).toList();
+                  ).map(moodEntryForExport).toList();
                   final recoverySnapshots = _datedInPeriod(
                     allRecovery,
                     (record) => record.date,
@@ -285,6 +308,11 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                     now: DateTime.now(),
                     periodDays: _periodDays,
                   );
+                  final doseAdherence = doseAdherenceForPeriod(
+                    logs: doseLogs,
+                    now: DateTime.now(),
+                    periodDays: _periodDays,
+                  );
                   final formattedText = WhatsappTextFormatter.formatSummary(
                     patientName: patientName,
                     sleepRecords: sleepRecords,
@@ -294,6 +322,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                     periodDays: _periodDays,
                     routineLines: routineLines,
                     taskLines: taskLines,
+                    doseAdherence: doseAdherence,
                     tasksHeading: l10n.exportTasksHeading,
                     tasksNone: l10n.exportTasksNone,
                     tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -393,10 +422,10 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                           title: l10n.sendWhatsAppTitle,
                           subtitle: l10n.sendWhatsAppSubtitle,
                           buttonLabel: l10n.sendWhatsAppButton,
-                          busy: _busyWhatsApp,
+                          busy: _busyWhatsApp || periodLoading,
                           onPressed: () => _sendWhatsApp(l10n, formattedText),
                           secondaryAction: TextButton.icon(
-                            onPressed: _busyWhatsApp
+                            onPressed: _busyWhatsApp || periodLoading
                                 ? null
                                 : () async {
                                     await Clipboard.setData(
@@ -419,7 +448,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                           title: l10n.visualCardTitle,
                           subtitle: l10n.visualCardSubtitle,
                           buttonLabel: l10n.shareCardButton,
-                          busy: _busyShareCard,
+                          busy: _busyShareCard || periodLoading,
                           onPressed: () => _shareCard(l10n, patientName),
                         ),
                         const SizedBox(height: AppSpacing.section),
@@ -429,7 +458,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                           title: l10n.pdfReportTitle,
                           subtitle: l10n.pdfReportSubtitle,
                           buttonLabel: l10n.sharePdfButton,
-                          busy: _busySharePdf,
+                          busy: _busySharePdf || periodLoading,
                           onPressed: () => _sharePdf(
                             l10n: l10n,
                             patientName: patientName,
@@ -438,10 +467,11 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                             recoverySnapshots: recoverySnapshots,
                             routineLines: routineLines,
                             taskLines: taskLines,
+                            doseAdherence: doseAdherence,
                             appleSomCount: appleSomCount,
                           ),
                           secondaryAction: TextButton.icon(
-                            onPressed: _busySharePdf
+                            onPressed: _busySharePdf || periodLoading
                                 ? null
                                 : () {
                                     Navigator.push(
@@ -493,6 +523,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                           moodEntries: moodEntries,
                           recoverySnapshots: recoverySnapshots,
                           routineLines: cardRoutineLines,
+                          doseAdherence: doseAdherence,
                           periodDays: _periodDays,
                         ),
                         const SizedBox(height: 32),
@@ -506,19 +537,6 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     );
   }
 
-  MoodEntry _withoutIntimateNotes(MoodEntry entry) {
-    return MoodEntry(
-      id: entry.id,
-      timestamp: entry.timestamp,
-      valence: entry.valence,
-      energy: entry.energy,
-      focus: entry.focus,
-      tookMedication: entry.tookMedication,
-      sensoryOverload: entry.sensoryOverload,
-      emotionLabels: entry.emotionLabels,
-      emotionSource: entry.emotionSource,
-    );
-  }
 }
 
 /// Lista de pauta/fechamento do período, visível só quando o toggle de notas

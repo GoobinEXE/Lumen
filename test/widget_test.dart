@@ -69,7 +69,7 @@ void main() {
       );
 
       expect(insights, isNotEmpty);
-      expect(insights.first.title, contains('Sono REM & Paralisia'));
+      expect(insights.first.title, contains('Pouco REM e dias travados'));
     });
 
     test('CorrelationEngine links low HRV with overwhelmed labels', () {
@@ -420,9 +420,9 @@ void main() {
         periodDays: 7,
       );
 
-      expect(message, contains('*RESUMO CLINICO SEMANAL - Marcelo P.*'));
-      expect(message, contains('*BIOMETRIA DE SONO (Apple Health):*'));
-      expect(message, contains('Paralisia/Travado:'));
+      expect(message, contains('*Resumo de Marcelo P.*'));
+      expect(message, contains('*Sono*'));
+      expect(message, contains('- Travado:'));
       expect(message, contains('Dificuldade de transição'));
       expect(message, contains('Frustrado'));
     });
@@ -526,7 +526,7 @@ void main() {
       for (final locale in locales) {
         final l10n = lookupAppLocalizations(locale);
         expect(l10n.appTitle.isNotEmpty, isTrue);
-        expect(l10n.quickCheckinTitle.isNotEmpty, isTrue);
+        expect(l10n.checkinSectionTitle.isNotEmpty, isTrue);
         expect(l10n.medicationsCardTitle.isNotEmpty, isTrue);
         expect(l10n.focusParalyzed.isNotEmpty, isTrue);
         expect(

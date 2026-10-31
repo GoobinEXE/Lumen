@@ -13,6 +13,7 @@ import '../../../core/widgets/async_placeholders.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../medications/presentation/providers/medication_providers.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/domain/routine_export.dart';
@@ -22,6 +23,8 @@ import '../../tasks/presentation/task_providers.dart';
 import '../../../integrations/health/models/daily_recovery_snapshot.dart';
 import '../../../integrations/health/models/sleep_record.dart';
 import '../data/pdf_style_prefs.dart';
+import '../domain/export_adherence.dart';
+import '../domain/export_period.dart';
 import '../domain/export_tasks.dart';
 import '../domain/pdf_report_style.dart';
 import '../service/therapist_pdf_generator.dart';
@@ -54,6 +57,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     required int appleSomCount,
     required List<RoutineExportLine> routineLines,
     required List<TaskExportLine> taskLines,
+    required List<DoseAdherence> doseAdherence,
     required PdfReportStyle style,
     required AppLocalizations l10n,
   }) async {
@@ -65,6 +69,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       appleHealthSomCount: appleSomCount,
       routineLines: routineLines,
       taskLines: taskLines,
+      doseAdherence: doseAdherence,
       tasksHeading: l10n.exportTasksHeading,
       tasksNone: l10n.exportTasksNone,
       tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -106,9 +111,13 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       ref.watch(userProfileProvider),
       l10n.patientDisplayName,
     );
-    final sleepAsync = ref.watch(sleepHistoryProvider);
+    final sleepAsync = ref.watch(exportSleepHistoryProvider(widget.periodDays));
     final moodAsync = ref.watch(moodEntriesProvider);
-    final recoveryAsync = ref.watch(recoveryHistoryProvider);
+    final recoveryAsync = ref.watch(
+      exportRecoveryHistoryProvider(widget.periodDays),
+    );
+    final doseLogs =
+        ref.watch(medicationLogsHistoryProvider).valueOrNull ?? const [];
     final routineAsync = ref.watch(recentRoutineSnapshotsProvider);
     final tasksAsync = ref.watch(tasksListProvider);
     final appleSomCount =
@@ -124,6 +133,19 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     final tasks = tasksAsync.value ?? const <TaskItem>[];
     final taskLines = taskExportLines(
       tasks: tasks,
+      now: DateTime.now(),
+      periodDays: widget.periodDays,
+    );
+    // Mesmo recorte da Pasta clínica: período escolhido e Check-in sem nota.
+    List<T> inPeriod<T>(List<T> items, DateTime Function(T item) dateOf) =>
+        datedInPeriod(
+          items,
+          dateOf,
+          now: DateTime.now(),
+          periodDays: widget.periodDays,
+        );
+    final doseAdherence = doseAdherenceForPeriod(
+      logs: doseLogs,
       now: DateTime.now(),
       periodDays: widget.periodDays,
     );
@@ -255,12 +277,23 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
                 ],
                 build: (format) => _buildPdf(
                   patientName: patientName,
-                  sleepRecords: sleepAsync.value ?? const [],
-                  moodEntries: moodAsync.value ?? const [],
-                  recoverySnapshots: recoveryAsync.asData?.value ?? const [],
+                  sleepRecords: inPeriod(
+                    sleepAsync.value ?? const <SleepRecord>[],
+                    (record) => record.date,
+                  ),
+                  moodEntries: inPeriod(
+                    moodAsync.value ?? const <MoodEntry>[],
+                    (entry) => entry.timestamp,
+                  ).map(moodEntryForExport).toList(),
+                  recoverySnapshots: inPeriod(
+                    recoveryAsync.asData?.value ??
+                        const <DailyRecoverySnapshot>[],
+                    (record) => record.date,
+                  ),
                   appleSomCount: appleSomCount,
                   routineLines: routineLines,
                   taskLines: taskLines,
+                  doseAdherence: doseAdherence,
                   style: pdfStyle,
                   l10n: l10n,
                 ),

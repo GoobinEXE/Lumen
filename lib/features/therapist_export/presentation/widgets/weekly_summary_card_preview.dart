@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../routine_mood/domain/mood_entry.dart';
 import '../../../routine_mood/domain/routine_export.dart';
 import '../../../sleep_analytics/domain/correlation_engine.dart';
+import '../../domain/export_adherence.dart';
 import '../../domain/period_export_stats.dart';
 import '../../../../integrations/health/models/daily_recovery_snapshot.dart';
 import '../../../../integrations/health/models/sleep_record.dart';
@@ -19,6 +20,7 @@ class WeeklySummaryCardPreview extends StatelessWidget {
   final List<MoodEntry> moodEntries;
   final List<DailyRecoverySnapshot> recoverySnapshots;
   final List<RoutineExportLine> routineLines;
+  final List<DoseAdherence> doseAdherence;
   final int periodDays;
 
   const WeeklySummaryCardPreview({
@@ -29,6 +31,7 @@ class WeeklySummaryCardPreview extends StatelessWidget {
     required this.moodEntries,
     this.recoverySnapshots = const [],
     this.routineLines = const [],
+    this.doseAdherence = const [],
     this.periodDays = 7,
   });
 
@@ -231,7 +234,26 @@ class WeeklySummaryCardPreview extends StatelessWidget {
                           border: border,
                         ),
                       ),
-                    if (medCount > 0)
+                    // Com dose registrada, o card mostra a adesão real no lugar
+                    // da contagem do Check-in.
+                    if (doseAdherence.isNotEmpty)
+                      SizedBox(
+                        width: tileWidth,
+                        child: _MetricTile(
+                          label: l10n.weeklyCardDosesTitle,
+                          value: l10n.weeklyCardDosesValue(
+                            doseAdherence.totalTaken,
+                            doseAdherence.totalDoses,
+                          ),
+                          subtitle: l10n.weeklyCardLastNDays(periodDays),
+                          icon: AppIcons.medication,
+                          isDark: isDark,
+                          ink: ink,
+                          muted: muted,
+                          border: border,
+                        ),
+                      )
+                    else if (medCount > 0)
                       SizedBox(
                         width: tileWidth,
                         child: _MetricTile(

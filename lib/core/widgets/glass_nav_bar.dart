@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/lumen_glass_level.dart';
 import '../theme/lumen_glass_style.dart';
+import 'native_glass_backdrop.dart';
 
 /// Destino de uma aba na [GlassNavBar].
 class GlassNavDestination {
@@ -217,6 +218,7 @@ class _NavDockChrome extends StatelessWidget {
         ? (isDark ? 0.28 : 0.55)
         : (isDark ? 0.10 : 0.42);
     final rimWidth = contrast ? 1.0 : 0.75;
+    final native = lumenUsesNativeGlass(level);
 
     final indicator = Positioned(
       key: GlassNavBar.lensKey,
@@ -224,7 +226,7 @@ class _NavDockChrome extends StatelessWidget {
       top: (height - lensHeight) / 2,
       width: lensWidth,
       height: lensHeight,
-      child: useFake
+      child: useFake || native
           ? DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(lensRadius),
@@ -263,6 +265,25 @@ class _NavDockChrome extends StatelessWidget {
     );
 
     final items = Positioned.fill(child: child);
+
+    if (native) {
+      // Vidro do sistema: acompanha o controle Liquid Glass do iOS 27.
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: NativeGlassBackdrop(cornerRadius: radius),
+            ),
+            indicator,
+            rim,
+            items,
+          ],
+        ),
+      );
+    }
+
     final shape = LiquidRoundedSuperellipse(borderRadius: radius);
     final stack = Stack(
       clipBehavior: Clip.none,

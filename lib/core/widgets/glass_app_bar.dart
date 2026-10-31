@@ -6,6 +6,7 @@ import '../theme/app_spacing.dart';
 import '../theme/lumen_glass_level.dart';
 import '../theme/lumen_glass_style.dart';
 import 'glass_nav_bar.dart';
+import 'native_glass_backdrop.dart';
 
 /// App bar: cápsula Liquid Glass no iOS; [AppBar] Material 3 no Android.
 ///
@@ -87,9 +88,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
               role: LumenGlassRole.appBar,
             ),
           ),
-          child: LumenGlass(
-            role: LumenGlassRole.appBar,
-            cornerRadius: AppRadii.button,
+          child: _AppBarMaterial(
             child: SizedBox(
               height: capsuleHeight,
               child: NavigationToolbar(
@@ -128,6 +127,36 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Material da cápsula iOS: vidro do sistema (iOS 26+, "Seguir sistema") ou
+/// o shader [LumenGlass].
+class _AppBarMaterial extends StatelessWidget {
+  const _AppBarMaterial({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!lumenUsesNativeGlass(context)) {
+      return LumenGlass(
+        role: LumenGlassRole.appBar,
+        cornerRadius: AppRadii.button,
+        child: child,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadii.button),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: NativeGlassBackdrop(cornerRadius: AppRadii.button),
+          ),
+          child,
+        ],
       ),
     );
   }

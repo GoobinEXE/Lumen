@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -5,19 +7,45 @@ import 'package:flutter/widgets.dart';
 import '../theme/lumen_glass_level.dart';
 import '../theme/lumen_glass_style.dart';
 
-/// Teste técnico (PLANO_LIQUID_GLASS etapa 10): liga o vidro nativo na dock.
-///
-/// `flutter run --profile --dart-define=LUMEN_NATIVE_GLASS=true`
-const bool lumenNativeGlassSpike = bool.fromEnvironment('LUMEN_NATIVE_GLASS');
+/// Força a versão do iOS em testes (`null` = ler do aparelho).
+int? debugLumenIosMajorVersionOverride;
 
-/// Se a dock iOS usa o `UIGlassEffect` nativo no lugar do shader Flutter.
+/// Versão principal do iOS em execução, ou `null` fora do iPhone.
 ///
-/// Só no iOS, só com a flag, e nunca em [LumenGlassLevel.solid] (Reduzir
-/// Transparência ou escolha "Sólido"): aí o caminho atual já pinta opaco.
-bool lumenUsesNativeGlass(LumenGlassLevel level) {
-  return lumenNativeGlassSpike &&
-      lumenUsesLiquidGlass() &&
+/// Lê o sistema real ([Platform.isIOS]), não o `defaultTargetPlatform`
+/// forçado nos testes, para o host (macOS) nunca criar a view nativa.
+int? lumenIosMajorVersion() {
+  final override = debugLumenIosMajorVersionOverride;
+  if (override != null) return override;
+  if (kIsWeb || !Platform.isIOS) return null;
+  final match = RegExp(r'(\d+)\.').firstMatch(Platform.operatingSystemVersion);
+  return match == null ? null : int.tryParse(match.group(1)!);
+}
+
+/// Regra pura do vidro nativo (testável sem aparelho).
+///
+/// `UIGlassEffect` existe do iOS 26 em diante e acompanha o controle Liquid
+/// Glass do sistema. Só entra com "Seguir sistema": Transparente/Colorido
+/// escolhidos no app ficam no shader, e [LumenGlassLevel.solid] no opaco.
+bool lumenNativeGlassEligible({
+  required int? iosMajorVersion,
+  required bool followsSystem,
+  required LumenGlassLevel level,
+}) {
+  return iosMajorVersion != null &&
+      iosMajorVersion >= 26 &&
+      followsSystem &&
       level != LumenGlassLevel.solid;
+}
+
+/// Se o chrome iOS usa o vidro do sistema no lugar do shader Flutter.
+bool lumenUsesNativeGlass(BuildContext context) {
+  if (!lumenUsesLiquidGlass()) return false;
+  return lumenNativeGlassEligible(
+    iosMajorVersion: lumenIosMajorVersion(),
+    followsSystem: LumenGlassScope.followsSystemOf(context),
+    level: LumenGlassScope.levelOf(context),
+  );
 }
 
 /// Material de vidro do sistema atrás de conteúdo Flutter.

@@ -155,6 +155,8 @@ class _LumenAppState extends ConsumerState<LumenApp>
             child: LumenGlassScope(
               level: level,
               reduceTransparency: glassA11y.reduceTransparency,
+              followsSystem:
+                  glassPreference == LumenGlassPreference.system,
               child: DefaultTextStyle(
                 style: materialTheme.textTheme.bodyMedium!,
                 child: Material(

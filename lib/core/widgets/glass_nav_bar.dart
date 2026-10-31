@@ -218,7 +218,7 @@ class _NavDockChrome extends StatelessWidget {
         ? (isDark ? 0.28 : 0.55)
         : (isDark ? 0.10 : 0.42);
     final rimWidth = contrast ? 1.0 : 0.75;
-    final native = lumenUsesNativeGlass(level);
+    final native = lumenUsesNativeGlass(context);
 
     final indicator = Positioned(
       key: GlassNavBar.lensKey,

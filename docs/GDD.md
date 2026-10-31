@@ -932,6 +932,7 @@ doloc.io a partir de `app_pt.arb` → en/es/ja. Ver [i18n.md](./i18n.md).
   - `AppSpacing.section` 24; raios `card` 24, `sheet` 36, `input` 18 (`button` / `buttonMaterial` inalterados)
   - Nível de vidro: prefs `noa_glass_level_v1` (Seguir sistema / Transparente / Colorido / Sólido, só iOS); senão Reduzir Transparência → `solid`; Aumentar Contraste → `tinted` + borda; padrão `clear`. Sem API pública para Transparente/Colorido do iOS 26.1 (`SystemSettings.accessibilityFlags`). Spec: `docs/DESIGN_LIQUID_GLASS.md`
 - Wrappers: `GlassSurface` = card sólido nas duas plataformas; chrome iOS (`GlassSheet` / `GlassNavBar` / `GlassAppBar` / `GlassChip` / `LumenFab`) usa `liquid_glass_renderer`; Android resolve para M3
+- Vidro nativo: no iOS 26+ com "Seguir sistema", `GlassNavBar` e `GlassAppBar` pintam `UIGlassEffect` (`ios/Runner/NativeGlassView.swift` via `UiKitView`, `NativeGlassBackdrop`), que acompanha o controle Liquid Glass do iOS 27. Transparente/Colorido escolhidos no app, iOS 17–25 e o restante do chrome continuam no `liquid_glass_renderer`; Sólido continua opaco
 - Nav ativa usa primary (não acento); empty states com ícone + copy humana em `GlassSurface` sólido
 - iOS glass: `liquid_glass_renderer` (`LiquidGlass` / `FakeGlass` / `GlassGlow` / `LiquidGlassBlendGroup`) + `LumenGlassLite` em chips densos; Impeller + `EnableFlutterGPU` / `FLTEnableFlutterGPU`; `LumenGlassScope` no `CupertinoApp.builder`
 - Responsive: `responsive.dart` (`kMinBodySecondary`, etc.)

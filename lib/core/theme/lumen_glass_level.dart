@@ -123,11 +123,15 @@ class LumenGlassScope extends InheritedWidget {
     super.key,
     required this.level,
     required this.reduceTransparency,
+    this.followsSystem = true,
     required super.child,
   });
 
   final LumenGlassLevel level;
   final bool reduceTransparency;
+
+  /// Preferência "Seguir sistema" (sem Transparente/Colorido/Sólido forçado).
+  final bool followsSystem;
 
   static LumenGlassScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<LumenGlassScope>();
@@ -139,9 +143,14 @@ class LumenGlassScope extends InheritedWidget {
     return lumenGlassLevelFromMedia(context: context);
   }
 
+  static bool followsSystemOf(BuildContext context) {
+    return maybeOf(context)?.followsSystem ?? true;
+  }
+
   @override
   bool updateShouldNotify(LumenGlassScope oldWidget) {
     return level != oldWidget.level ||
-        reduceTransparency != oldWidget.reduceTransparency;
+        reduceTransparency != oldWidget.reduceTransparency ||
+        followsSystem != oldWidget.followsSystem;
   }
 }

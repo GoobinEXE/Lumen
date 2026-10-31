@@ -122,6 +122,21 @@ class HealthKitBridge {
     }
   }
 
+  /// Folha do app Saúde para liberar remédios ao Lumen (iOS 26+). O iOS mostra
+  /// a folha a cada chamada; só chamar por toque da pessoa.
+  static Future<bool> requestMedicationsAccess() async {
+    if (!isSupported) return false;
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        'requestMedicationsAccess',
+      );
+      return result ?? false;
+    } catch (e) {
+      debugPrint('[HealthKitBridge] requestMedicationsAccess: $e');
+      return false;
+    }
+  }
+
   static Future<List<HealthKitMedicationInfo>> readMedications() async {
     if (!isSupported) return const [];
     try {
@@ -161,28 +176,22 @@ class HealthKitBridge {
       if (raw == null) return const [];
       return raw.map((e) {
         final map = Map<String, dynamic>.from(e as Map);
+        final scheduledMs = map['scheduledMs'] as num?;
         return HealthKitDoseEvent(
           appleConceptId: appleConceptId,
           status: map['status']?.toString() ?? 'unknown',
           loggedAt: DateTime.fromMillisecondsSinceEpoch(
             (map['timestampMs'] as num).toInt(),
           ),
+          scheduledAt: scheduledMs == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(scheduledMs.toInt()),
         );
       }).toList();
     } catch (e) {
       debugPrint('[HealthKitBridge] readDoseEvents: $e');
       return const [];
     }
-  }
-
-  /// Escrita de dose não faz parte do escopo público atual (somente leitura).
-  @Deprecated('Medications API is read-only for third-party apps')
-  static Future<bool> writeDoseEvent({
-    required String healthKitMedicationId,
-    required DateTime when,
-    String status = 'taken',
-  }) async {
-    return false;
   }
 
   static Future<bool> isMedicationsApiAvailable() async {
@@ -218,15 +227,21 @@ class HealthKitMedicationInfo {
   String get healthKitMedicationId => appleConceptId;
 }
 
+/// Dose marcada no app Saúde. A API de Medicamentos é só leitura para apps de
+/// terceiros: o Lumen lê esses eventos e não grava os seus de volta.
 class HealthKitDoseEvent {
   final String appleConceptId;
   final String status;
   final DateTime loggedAt;
 
+  /// Horário agendado da dose no app Saúde; dose avulsa vem sem ele.
+  final DateTime? scheduledAt;
+
   const HealthKitDoseEvent({
     required this.appleConceptId,
     required this.status,
     required this.loggedAt,
+    this.scheduledAt,
   });
 
   String get healthKitMedicationId => appleConceptId;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:noa/l10n/app_localizations.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
@@ -126,7 +127,7 @@ class DayDigestSheet extends ConsumerWidget {
                             : Column(
                                 children: [
                                   for (final log in digest.medicationLogs)
-                                    _MedTile(log: log, isDark: isDark),
+                                    _MedTile(log: log, isDark: isDark, l10n: l10n),
                                 ],
                               ),
                       ),
@@ -287,10 +288,11 @@ class _SomBlock extends StatelessWidget {
 }
 
 class _MedTile extends StatelessWidget {
-  const _MedTile({required this.log, required this.isDark});
+  const _MedTile({required this.log, required this.isDark, required this.l10n});
 
   final MedicationLog log;
   final bool isDark;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -311,6 +313,17 @@ class _MedTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(log.medicationName)),
+          if (log.source == MedicationLogSource.appleHealth) ...[
+            Semantics(
+              label: l10n.doseFromHealthLabel,
+              child: Icon(
+                AppIcons.health,
+                size: 14,
+                color: isDark ? AppColors.textMutedDark : AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
           Text(status, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),

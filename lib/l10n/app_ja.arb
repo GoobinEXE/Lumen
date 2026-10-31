@@ -300,7 +300,7 @@
       }
     }
   },
-  "controlledRxRemainingAlert": "残り{count}回分です。処方を更新するために受診を予約してください。",
+  "controlledRxRemainingAlert": "{count, plural, =0{在庫がなくなりました。} other{残り{count}回分です。}}",
   "@controlledRxRemainingAlert": {
     "description": "Per-medication controlled Rx low stock alert",
     "placeholders": {
@@ -1581,5 +1581,29 @@
   "settingsGlassClear": "クリア",
   "settingsGlassTinted": "色付き",
   "settingsGlassSolid": "不透明",
-  "settingsGlassOpenSystem": "iPhoneの設定を開く"
+  "settingsGlassOpenSystem": "iPhoneの設定を開く",
+  "medHealthLinkTitle": "ヘルスケア",
+  "medHealthLinkNone": "未連携です。ヘルスケアで記録した服用はここに表示されません。",
+  "medHealthLinkLinked": "ヘルスケアの{name}と連携中",
+  "medHealthLinkLinkedGeneric": "ヘルスケアと連携中",
+  "medHealthLinkChoose": "ヘルスケアから選ぶ",
+  "medHealthLinkChange": "変更",
+  "medHealthLinkRemove": "連携を解除",
+  "medHealthPickerTitle": "ヘルスケアの薬",
+  "medHealthPickerEmpty": "Lumenに共有された薬はまだありません。「薬を共有」をタップしてヘルスケアで選んでください。",
+  "medHealthPickerShare": "薬を共有",
+  "medHealthPickerInUse": "{name}と連携済み",
+  "takenInHealthAt": "{time}にヘルスケアで服用",
+  "doseSkippedInHealth": "ヘルスケアでスキップ",
+  "doseFromHealthLabel": "ヘルスケアで記録",
+  "checkInDoseWillMark": "保存すると、{time}の{name}は服用済みになります。",
+  "careContactAppointmentLabel": "次の受診",
+  "careContactAppointmentPick": "日付を選ぶ",
+  "careContactAppointmentClear": "日付を消す",
+  "careContactAppointmentShort": "受診 {date}",
+  "clinicalFolderNextAppointment": "次の受診：{date}（{name}）",
+  "refillRequestButton": "処方を頼む",
+  "refillRequestMessage": "{count, plural, =0{こんにちは。{name}がなくなりました。新しい処方箋をお願いできますか？} other{こんにちは。{name}が残り{count}回分になりました。新しい処方箋をお願いできますか？}}",
+  "refillRequestShareSubject": "処方の依頼",
+  "efficacyEndingSoon": "{time}に終わります。今のうちに軽く食べて水を飲みましょう。"
 }

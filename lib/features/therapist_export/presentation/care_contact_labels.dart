@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
 import '../domain/care_contact.dart';
@@ -21,4 +22,9 @@ String careContactDisplayName(AppLocalizations l10n, CareContact contact) {
   final name = contact.displayName?.trim();
   if (name != null && name.isNotEmpty) return name;
   return careContactRoleLabel(l10n, contact.role);
+}
+
+/// Data e hora da consulta no formato do idioma ativo ("qui., 6 de nov. 14:00").
+String careContactAppointmentText(AppLocalizations l10n, DateTime when) {
+  return DateFormat.MMMEd(l10n.localeName).add_Hm().format(when);
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/core/localization/correlation_copy.dart';
 import 'package:noa/core/localization/locale_provider.dart';
+import 'package:noa/features/medications/domain/dose_event_merge.dart';
 import 'package:noa/features/medications/domain/medication.dart';
 import 'package:noa/features/medications/domain/medication_log.dart';
-import 'package:noa/features/medications/presentation/providers/medication_providers.dart';
 import 'package:noa/features/routine_mood/data/micro_habits_prefs.dart';
 import 'package:noa/features/routine_mood/domain/daily_routine_state.dart';
 import 'package:noa/features/routine_mood/domain/mood_entry.dart';
@@ -260,7 +260,7 @@ void main() {
       expect(restored.headphoneAudioDb, 85);
     });
 
-    test('mergeDoseEventsIntoLogs dedupes Apple Health doses', () {
+    test('mergeHealthDoses ignora evento repetido do app Saúde', () {
       final existing = [
         MedicationLog(
           id: 'local-1',
@@ -271,29 +271,18 @@ void main() {
         ),
       ];
       final when = DateTime(2026, 9, 24, 12);
-      final events = [
-        HealthKitDoseEvent(
-          appleConceptId: 'c1',
-          status: 'taken',
-          loggedAt: when,
-        ),
-        HealthKitDoseEvent(
-          appleConceptId: 'c1',
-          status: 'taken',
-          loggedAt: when,
-        ),
-      ];
-      final merged = mergeDoseEventsIntoLogs(
+      final merge = mergeHealthDoses(
         medicationId: 'm1',
         medicationName: 'Med',
         existing: existing,
-        events: events,
+        events: [
+          HealthDoseRecord(status: 'taken', loggedAt: when),
+          HealthDoseRecord(status: 'taken', loggedAt: when),
+        ],
       );
-      expect(merged.length, 2);
-      expect(
-        merged.where((l) => l.source == MedicationLogSource.appleHealth).length,
-        1,
-      );
+      expect(merge.updated, isEmpty);
+      expect(merge.added, hasLength(1));
+      expect(merge.added.single.source, MedicationLogSource.appleHealth);
     });
 
     test('HealthKitBridge MethodChannel stubs return empty off-iOS', () async {

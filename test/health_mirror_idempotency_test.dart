@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/features/health_sync/service/routine_health_mirror.dart';
 import 'package:noa/features/medications/data/medication_repository.dart';
 import 'package:noa/features/medications/domain/medication_log.dart';
-import 'package:noa/features/medications/presentation/providers/medication_providers.dart';
+import 'package:noa/features/medications/domain/dose_event_merge.dart';
 import 'package:noa/features/routine_mood/domain/daily_routine_state.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_entry.dart';
 import 'package:noa/integrations/health/health_app_source.dart';
@@ -113,19 +113,18 @@ void main() {
       scheduledTime: DateTime(2026, 10, 2, 8),
       takenAt: DateTime(2026, 10, 2, 8, 2),
     );
-    final merged = mergeDoseEventsIntoLogs(
+    final merge = mergeHealthDoses(
       medicationId: 'm1',
       medicationName: 'Med',
       existing: [local],
       events: [
-        HealthKitDoseEvent(
-          appleConceptId: 'c1',
+        HealthDoseRecord(
           status: 'taken',
           loggedAt: DateTime(2026, 10, 2, 8, 0, 40),
         ),
       ],
     );
-    expect(merged, [local]);
+    expect(merge.isEmpty, isTrue);
 
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -221,6 +220,9 @@ class _RecordingHealth implements HealthService {
 
   @override
   Future<List<HealthKitMedicationInfo>> readMedications() async => const [];
+
+  @override
+  Future<bool> requestMedicationsAccess() async => false;
 
   @override
   Future<bool> requestPermissions() async => true;

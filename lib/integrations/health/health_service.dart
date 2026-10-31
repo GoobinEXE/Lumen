@@ -28,6 +28,9 @@ abstract class HealthService {
 
   Future<List<HealthKitMedicationInfo>> readMedications();
 
+  /// Pede à pessoa quais remédios do app de saúde o Lumen pode ler.
+  Future<bool> requestMedicationsAccess();
+
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,

@@ -14,6 +14,7 @@ import '../../../core/theme/lumen_glass_style.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../../../core/widgets/lumen_shell.dart';
+import '../../medications/presentation/providers/medication_providers.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';
@@ -111,6 +112,12 @@ class _DailyRoutineScreenState extends ConsumerState<DailyRoutineScreen> {
         );
     // SoM do snapshot usa o mesmo timestamp do MoodEntry → ledger evita espelho duplo.
     await ref.read(routineHealthMirrorProvider.notifier).saveSnapshot(snapshot);
+    // Chip "Tomei medicação" ligado sem dose tomada hoje: a dose devida vira
+    // tomada em Remédios, a fonte da adesão.
+    final doseLogId = checkIn.markDoseLogId;
+    if (doseLogId != null) {
+      await ref.read(todayMedicationLogsProvider.notifier).markTaken(doseLogId);
+    }
 
     final cleared = DailyRoutineState(
       date: DateTime(savedAt.year, savedAt.month, savedAt.day),

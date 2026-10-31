@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/stored_json.dart';
 import '../../../core/time/civil_day.dart';
+import '../domain/dose_event_merge.dart';
 import '../domain/medication.dart';
 import '../domain/medication_log.dart';
 
@@ -362,6 +363,55 @@ class MedicationRepository {
       if (exists) return;
       allLogs.add(log);
       await _saveLogs(allLogs);
+    });
+  }
+
+  /// Grava o merge das doses do app Saúde: troca os logs atualizados,
+  /// acrescenta os novos e acerta o estoque pela diferença de doses tomadas.
+  Future<void> applyHealthDoses(HealthDoseMerge merge) {
+    if (merge.isEmpty) return Future<void>.value();
+    return _synchronized(() async {
+      final allLogs = List<MedicationLog>.from(_readLogs());
+      final stockDelta = <String, int>{};
+      void countTaken(String medicationId, bool wasTaken, bool isTaken) {
+        final delta = (isTaken ? 1 : 0) - (wasTaken ? 1 : 0);
+        if (delta == 0) return;
+        stockDelta[medicationId] = (stockDelta[medicationId] ?? 0) + delta;
+      }
+
+      for (final log in merge.updated) {
+        final index = allLogs.indexWhere((l) => l.id == log.id);
+        if (index < 0) continue;
+        countTaken(log.medicationId, allLogs[index].isTaken, log.isTaken);
+        allLogs[index] = log;
+      }
+      for (final log in merge.added) {
+        final exists = allLogs.any(
+          (l) =>
+              l.id == log.id ||
+              (l.medicationId == log.medicationId &&
+                  _sameMinute(l.scheduledTime, log.scheduledTime)),
+        );
+        if (exists) continue;
+        countTaken(log.medicationId, false, log.isTaken);
+        allLogs.add(log);
+      }
+      await _saveLogs(allLogs);
+      if (stockDelta.isEmpty) return;
+
+      final meds = List<Medication>.from(await _readMeds());
+      for (final entry in stockDelta.entries) {
+        final index = meds.indexWhere((m) => m.id == entry.key);
+        if (index < 0) continue;
+        final med = meds[index];
+        final ceiling = med.totalStock > med.remainingStock
+            ? med.totalStock
+            : med.remainingStock;
+        meds[index] = med.copyWith(
+          remainingStock: (med.remainingStock - entry.value).clamp(0, ceiling),
+        );
+      }
+      await _saveMedications(meds);
     });
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../../core/icons/app_icons.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -10,6 +11,10 @@ import '../../../../core/theme/glass_surface.dart';
 import '../../../../core/theme/responsive.dart';
 import '../../../../core/widgets/async_placeholders.dart';
 import '../../../../core/widgets/glass_toast.dart';
+import '../../../therapist_export/data/therapist_contact_repository.dart';
+import '../../../therapist_export/domain/care_contact.dart';
+import '../../../therapist_export/presentation/care_contact_picker.dart';
+import '../../../therapist_export/service/whatsapp_text_formatter.dart';
 import '../../domain/medication.dart';
 import '../../domain/medication_log.dart';
 import '../providers/medication_providers.dart';
@@ -32,6 +37,7 @@ class MedicationCard extends ConsumerStatefulWidget {
 class _MedicationCardState extends ConsumerState<MedicationCard> {
   bool _busyTaken = false;
   bool _busySnooze = false;
+  bool _busyRefill = false;
 
   Medication get medication => widget.medication;
   MedicationLog get log => widget.log;
@@ -78,6 +84,42 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
     }
   }
 
+  /// Pedido de receita pelo WhatsApp do psiquiatra; sem contato com telefone,
+  /// o texto vai para o compartilhar do sistema.
+  Future<void> _requestRefill() async {
+    if (_busyRefill) return;
+    HapticFeedback.selectionClick();
+    setState(() => _busyRefill = true);
+    final l10n = ref.read(appLocalizationsProvider);
+    final message = l10n.refillRequestMessage(
+      '${medication.name} ${medication.dosage}'.trim(),
+      medication.remainingStock,
+    );
+    try {
+      final contacts = refillRequestContacts(
+        ref.read(therapistContactRepositoryProvider).listContacts(),
+      );
+      if (contacts.isEmpty) {
+        await SharePlus.instance.share(
+          ShareParams(text: message, subject: l10n.refillRequestShareSubject),
+        );
+        return;
+      }
+      final contact = await pickCareContact(context, l10n, contacts);
+      if (contact == null || !mounted) return;
+      final sent = await WhatsappTextFormatter.sendToWhatsApp(
+        messageText: message,
+        phoneNumber: contact.phone,
+      );
+      if (!sent) {
+        await Clipboard.setData(ClipboardData(text: message));
+        if (mounted) showGlassToast(context, l10n.textCopiedWhatsAppHint);
+      }
+    } finally {
+      if (mounted) setState(() => _busyRefill = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = ref.watch(appLocalizationsProvider);
@@ -89,6 +131,7 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
     final isTaken = log.isTaken;
     final isSkipped = log.skipped;
     final isSnoozed = !isSkipped && log.isSnoozed;
+    final fromHealth = log.source == MedicationLogSource.appleHealth;
     final actionsBusy = _busyTaken || _busySnooze;
 
     final takeButton = Semantics(
@@ -295,9 +338,17 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                   Expanded(
                     child: Text(
                       isTaken
-                          ? l10n.takenTodayAt(timeFormat.format(log.takenAt!))
+                          ? (fromHealth
+                                ? l10n.takenInHealthAt(
+                                    timeFormat.format(log.takenAt!),
+                                  )
+                                : l10n.takenTodayAt(
+                                    timeFormat.format(log.takenAt!),
+                                  ))
                           : (isSkipped
-                                ? l10n.doseSkippedStatus
+                                ? (fromHealth
+                                      ? l10n.doseSkippedInHealth
+                                      : l10n.doseSkippedStatus)
                                 : (isSnoozed
                                       ? l10n.snoozedUntilTime(
                                           timeFormat.format(log.snoozedUntil!),
@@ -335,10 +386,7 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                   ? Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
+                        padding: const EdgeInsets.only(left: 10, right: 2),
                         decoration: BoxDecoration(
                           color: AppColors.unstuckSoft,
                           borderRadius: BorderRadius.circular(AppRadii.input),
@@ -360,6 +408,39 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                                   fontSize: kMinBodySecondary,
                                   color: AppColors.unstuck,
                                   fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            Semantics(
+                              button: true,
+                              label:
+                                  '${l10n.refillRequestButton}, ${medication.name}',
+                              excludeSemantics: true,
+                              child: TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.unstuck,
+                                  minimumSize: const Size(0, kMinTapTarget),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                ),
+                                onPressed: _busyRefill ? null : _requestRefill,
+                                icon: _busyRefill
+                                    ? const SizedBox(
+                                        width: 14,
+                                        height: 14,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColors.unstuck,
+                                        ),
+                                      )
+                                    : const Icon(AppIcons.chat, size: 16),
+                                label: Text(
+                                  l10n.refillRequestButton,
+                                  style: const TextStyle(
+                                    fontSize: kMinBodySecondary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),

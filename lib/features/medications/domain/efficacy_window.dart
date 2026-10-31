@@ -46,4 +46,18 @@ class EfficacyWindow {
 
   bool isInPeak(DateTime now) =>
       now.isAfter(peakStart) && now.isBefore(peakEnd);
+
+  /// Quanto antes do fim a barra sugere lanche leve e água.
+  static const Duration reboundNoticeLead = Duration(hours: 1);
+
+  /// Início do aviso de fim: uma hora antes de [crashTime], nunca antes da
+  /// tomada. Usa só a duração cadastrada, sem previsão farmacológica.
+  DateTime get reboundNoticeStart {
+    final start = crashTime.subtract(reboundNoticeLead);
+    return start.isBefore(takenAt) ? takenAt : start;
+  }
+
+  /// Última hora da janela cadastrada.
+  bool isEnding(DateTime now) =>
+      !now.isBefore(reboundNoticeStart) && now.isBefore(crashTime);
 }

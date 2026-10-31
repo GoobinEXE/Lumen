@@ -515,7 +515,7 @@
       }
     }
   },
-  "controlledRxRemainingAlert": "Restam {count} doses. Marque a consulta para renovar a receita.",
+  "controlledRxRemainingAlert": "{count, plural, =0{Acabou o estoque.} =1{Resta 1 dose.} other{Restam {count} doses.}}",
   "@controlledRxRemainingAlert": {
     "description": "Per-medication controlled Rx low stock alert",
     "placeholders": {
@@ -1717,5 +1717,150 @@
   "reminderLevelHighlighted": "Em destaque",
   "reminderLevelAlarm": "Alarme",
   "reminderLevelAlarmDenied": "Alarmes desligados para o Lumen. Libere nos Ajustes.",
-  "reminderLevelOpenSettings": "Abrir Ajustes"
+  "reminderLevelOpenSettings": "Abrir Ajustes",
+  "medHealthLinkTitle": "App Saúde",
+  "@medHealthLinkTitle": {
+    "description": "Medication editor: section title for the Apple Health link"
+  },
+  "medHealthLinkNone": "Sem vínculo. Dose marcada no app Saúde não entra aqui.",
+  "@medHealthLinkNone": {
+    "description": "Medication editor: not linked to Apple Health"
+  },
+  "medHealthLinkLinked": "Ligado a {name} no app Saúde",
+  "@medHealthLinkLinked": {
+    "description": "Medication editor: linked to a named Apple Health medication",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medHealthLinkLinkedGeneric": "Ligado ao app Saúde",
+  "@medHealthLinkLinkedGeneric": {
+    "description": "Medication editor: linked, Health name not loaded yet"
+  },
+  "medHealthLinkChoose": "Escolher no app Saúde",
+  "@medHealthLinkChoose": {
+    "description": "Medication editor: open the Apple Health medication list"
+  },
+  "medHealthLinkChange": "Trocar",
+  "@medHealthLinkChange": {
+    "description": "Medication editor: pick another Apple Health medication"
+  },
+  "medHealthLinkRemove": "Desvincular",
+  "@medHealthLinkRemove": {
+    "description": "Medication editor: remove the Apple Health link"
+  },
+  "medHealthPickerTitle": "Remédios do app Saúde",
+  "@medHealthPickerTitle": {
+    "description": "Picker sheet title: medications shared from Apple Health"
+  },
+  "medHealthPickerEmpty": "Nenhum remédio liberado para o Lumen. Toque em Liberar remédios e escolha no app Saúde.",
+  "@medHealthPickerEmpty": {
+    "description": "Picker empty state: nothing shared with the app yet"
+  },
+  "medHealthPickerShare": "Liberar remédios",
+  "@medHealthPickerShare": {
+    "description": "Picker button: opens the system sheet to share medications"
+  },
+  "medHealthPickerInUse": "Já ligado a {name}",
+  "@medHealthPickerInUse": {
+    "description": "Picker row: concept already linked to another local medication",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takenInHealthAt": "Tomada às {time} no app Saúde",
+  "@takenInHealthAt": {
+    "description": "Dose status: taken, logged in Apple Health",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doseSkippedInHealth": "Pulada no app Saúde.",
+  "@doseSkippedInHealth": {
+    "description": "Dose status: skipped, logged in Apple Health"
+  },
+  "doseFromHealthLabel": "Registrada no app Saúde",
+  "@doseFromHealthLabel": {
+    "description": "Accessibility label: dose came from Apple Health"
+  },
+  "checkInDoseWillMark": "Ao salvar, a dose das {time} de {name} fica como tomada.",
+  "@checkInDoseWillMark": {
+    "description": "Check-in: saving will mark this due dose as taken",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "careContactAppointmentLabel": "Próxima consulta",
+  "@careContactAppointmentLabel": {
+    "description": "Care contact editor: next appointment field label"
+  },
+  "careContactAppointmentPick": "Escolher data",
+  "@careContactAppointmentPick": {
+    "description": "Care contact editor: choose appointment date"
+  },
+  "careContactAppointmentClear": "Tirar data",
+  "@careContactAppointmentClear": {
+    "description": "Care contact editor: remove appointment date"
+  },
+  "careContactAppointmentShort": "Consulta {date}",
+  "@careContactAppointmentShort": {
+    "description": "Care contact row: upcoming appointment date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalFolderNextAppointment": "Próxima consulta: {date}, com {name}",
+  "@clinicalFolderNextAppointment": {
+    "description": "Clinical folder: nearest upcoming appointment",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refillRequestButton": "Pedir receita",
+  "@refillRequestButton": {
+    "description": "Medication card: ask the prescriber for a new prescription"
+  },
+  "refillRequestMessage": "{count, plural, =0{Oi! Estou sem {name}. Consegue me mandar uma receita nova?} =1{Oi! Estou ficando sem {name}: resta 1 dose. Consegue me mandar uma receita nova?} other{Oi! Estou ficando sem {name}: restam {count} doses. Consegue me mandar uma receita nova?}}",
+  "@refillRequestMessage": {
+    "description": "WhatsApp text asking for a new prescription",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refillRequestShareSubject": "Pedido de receita",
+  "@refillRequestShareSubject": {
+    "description": "Share sheet subject for the prescription request"
+  },
+  "efficacyEndingSoon": "Termina às {time}. Coma algo leve e beba água agora.",
+  "@efficacyEndingSoon": {
+    "description": "Efficacy bar, last hour of the registered window",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

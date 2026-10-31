@@ -82,19 +82,21 @@ Estados da etapa: `não iniciada` → `em planejamento` → `em implementação`
 | Etapa | Status | Bloco | Atualizado |
 |-------|--------|-------|------------|
 | 1.1 | feita | A | 2026-10-31 |
-| 1.2 | em planejamento | A | 2026-10-31 |
-| 1.3 | não iniciada | A | 2026-10-31 |
-| 1.4 | não iniciada | A | 2026-10-31 |
-| 1.5 | bloqueada (decisão D1) | B | 2026-10-31 |
-| 1.6 | não iniciada | B | 2026-10-31 |
-| 1.7 | não iniciada | B | 2026-10-31 |
-| 1.8 | bloqueada (decisão D2) | B | 2026-10-31 |
+| 1.2 | feita | A | 2026-10-31 |
+| 1.3 | feita | A | 2026-10-31 |
+| 1.4 | em revisão (envio do build com a pessoa) | A | 2026-10-31 |
+| 1.5 | feita | B | 2026-10-31 |
+| 1.6 | feita | B | 2026-10-31 |
+| 1.7 | feita | B | 2026-10-31 |
+| 1.8 | feita | B | 2026-10-31 |
 
 ---
 
-## Decisões pendentes
+## Decisões
 
-| ID | Pergunta | Recomendação | Por quê |
+Em 2026-10-31 a pessoa pediu as etapas 1.2 a 1.8 de uma vez. As três recomendações abaixo viraram decisão nessa data.
+
+| ID | Pergunta | Decisão | Por quê |
 |----|----------|--------------|---------|
 | **D1** | Como o toggle "Tomei medicação" do Check-in conversa com a dose real (B5)? | O toggle passa a refletir as doses de hoje: vem marcado quando alguma dose do dia já foi tomada, e ligá-lo com uma dose vencida pendente marca essa dose como tomada no `MedicationLog`. Sem remédio cadastrado, continua como hoje | Uma fonte só para a adesão; `MoodEntry.tookMedication` fica como cópia do valor no momento do Check-in, sem migrar campo salvo |
 | **D2** | O aviso de fim da janela (C10) vira notificação ou fica dentro do app? | Só dentro do app: uma linha na barra de eficácia na última hora da duração cadastrada, com lanche leve e água. Notificação espera o estudo do FUT-21 | A duração é a que a pessoa cadastrou; notificar a partir dela soa como previsão farmacológica, que o GDD manda não inventar |
@@ -168,26 +170,64 @@ Leitura de 30 dias no HealthKit custa mais que 14. O provider do período só ro
 
 ### Objetivo
 
-No iPhone, o editor de remédio mostra "Vincular ao app Saúde" quando a API de Medicamentos está disponível. A pessoa escolhe um item da lista que `readMedications` devolve, e o Lumen grava `appleConceptId` e `rxNormCode` no remédio. Desvincular limpa os dois campos.
+No iPhone com iOS 26 ou mais novo, o editor do remédio mostra a seção "App Saúde". A pessoa escolhe o remédio correspondente na lista que ela liberou para o Lumen no app Saúde, e o vínculo grava `appleConceptId` e `rxNormCode`. Desvincular limpa os dois campos. O botão de importar da aba Remédios passa a funcionar com a mesma leitura.
 
-### Critério de pronto
+### Diagnóstico (2026-10-31)
 
-1. A opção aparece só com `appleHealthMedsAvailableProvider` verdadeiro; no Android e no iOS sem a API, a seção não aparece.
-2. Um conceito Apple vincula a no máximo um remédio local; o seletor marca o que já está em uso.
-3. Remédio importado do Saúde (`source: appleHealth`) mostra o vínculo como feito.
-4. A tela segue `showLumenSheet` + `GlassSheet` com `useRootNavigator: true`.
+A ponte nativa tinha `readMedications`, `readDoseEvents` e `medicationsApiAvailable` como stub: devolviam lista vazia e `false`. O import da aba Remédios e o `refreshAppleHealthDoses` existiam em Dart, mas nunca receberam dado. O SDK do iOS 27.1 traz a API de Medicamentos (iOS 26+): `HKUserAnnotatedMedicationQueryDescriptor`, `HKMedicationConcept` (`identifier`, `displayText`, `generalForm`, `relatedCodings`) e `requestPerObjectReadAuthorization(for: .userAnnotatedMedicationType())`. O `HKHealthConceptIdentifier` não expõe texto público; ele implementa `NSSecureCoding`.
+
+### Decisões
+
+| Ponto | Decisão | Motivo |
+|-------|---------|--------|
+| Identificador salvo | `appleConceptId` guarda o `HKHealthConceptIdentifier` arquivado com `NSKeyedArchiver`, em base64 | É o caminho estável para levar o conceito ao Dart e devolvê-lo ao Swift na leitura de doses. O campo já é `String` e não muda de formato |
+| Autorização | O pedido por objeto só roda quando a pessoa toca em "Liberar remédios" ou quando a lista vem vazia | O iOS mostra essa folha toda vez. Colada ao Conectar, ela repetiria o travamento corrigido no commit `609a151` |
+| Onde aparece | Seção "App Saúde" no editor, só com a API disponível | Android e iOS anteriores ao 26 não têm o tipo; a seção some em vez de mostrar opção sem efeito |
+| Conceito em uso | Item já ligado a outro remédio aparece desativado, com o nome desse remédio | Um conceito Apple casa com um remédio local; senão a mesma dose do Saúde entraria em dois cards |
+| Gravação | O vínculo grava no Salvar do editor, com o resto do formulário | Fechar o editor sem salvar não deixa vínculo pela metade |
+| Origem | Remédio local vinculado passa a `source: linked`; desvincular volta a `local` | O campo já existe e o import já usa esses valores |
+
+### Copy
+
+| Chave | Texto |
+|-------|-------|
+| `medHealthLinkTitle` | App Saúde |
+| `medHealthLinkNone` | Sem vínculo. Dose marcada no app Saúde não entra aqui. |
+| `medHealthLinkLinked(name)` | Ligado a {name} no app Saúde |
+| `medHealthLinkChoose` | Escolher no app Saúde |
+| `medHealthLinkChange` | Trocar |
+| `medHealthLinkRemove` | Desvincular |
+| `medHealthPickerTitle` | Remédios do app Saúde |
+| `medHealthPickerEmpty` | Nenhum remédio liberado para o Lumen. Toque em Liberar remédios e escolha no app Saúde. |
+| `medHealthPickerShare` | Liberar remédios |
+| `medHealthPickerInUse(name)` | Já ligado a {name} |
 
 ### Arquivos
 
-`add_medication_sheet.dart`, `medication_providers.dart` (lista de conceitos disponíveis) e chaves novas no `app_pt.arb`. O `Medication` não muda: os campos já existem.
+| Arquivo | Mudança |
+|---------|---------|
+| `ios/Runner/HealthKitBridge.swift` | `readMedications` real, `requestMedicationsAccess`, `medicationsApiAvailable` verdadeiro no iOS 26+ |
+| `lib/integrations/healthkit_bridge/healthkit_bridge.dart` | `requestMedicationsAccess` |
+| `health_service.dart`, `health_app_connector.dart`, conectores e `facade_health_service.dart` | método `requestMedicationsAccess` (no Android devolve `false`) |
+| `lib/features/medications/domain/medication.dart` | `copyWith(clearAppleLink: true)` |
+| `lib/features/medications/domain/medication_link.dart` | novo: quem já usa cada conceito |
+| `lib/features/medications/presentation/widgets/health_medication_picker_sheet.dart` | novo: lista do app Saúde |
+| `lib/features/medications/presentation/widgets/add_medication_sheet.dart` | seção App Saúde |
+| `lib/features/medications/presentation/providers/medication_providers.dart` | import pede acesso quando a lista vem vazia |
 
 ### Testes
 
-Unit do vínculo (vincular, trocar, desvincular, conceito já usado por outro remédio) e smoke do editor com a seção escondida quando a API falta.
+`test/medication_link_test.dart`: conceito livre, conceito usado por outro remédio, o próprio remédio não bloqueia o seu conceito, `clearAppleLink` limpa os dois campos e volta a origem para `local`.
 
-### Risco
+### Verificação
 
-A API só existe no iOS 26+. Sem permissão de leitura de remédios, a lista vem vazia e a tela mostra o motivo com atalho para Ajustes.
+Build do iOS compila com o SDK 27.1. A leitura real precisa de remédio cadastrado no app Saúde: conferência no iPhone 11 com a pessoa.
+
+### Entrega (2026-10-31)
+
+A ponte nativa lê os remédios com `HKUserAnnotatedMedicationQuery`, devolve o conceito arquivado em base64 no `id`, o RxNorm e a forma, e pede acesso por objeto em `requestMedicationsAccess`, só por toque. `medicationsApiAvailable` vale no iOS 26+. O editor do remédio ganhou a seção App Saúde (escolher, trocar, desvincular) e a gaveta `HealthMedicationPickerSheet` com estados de carregando, vazio com "Liberar remédios" e lista com o item já ligado a outro remédio desativado. O nome do remédio no Saúde é resolvido ao abrir o editor. O import da aba Remédios pede acesso quando a lista vem vazia, não troca o vínculo de remédio já ligado e cria o remédio novo com o ícone da forma (`shapeIconForHealthForm`) e a dose padrão, sem usar a forma como dosagem. Testes: `medication_link_test.dart` (7 casos).
+
+Falta conferir no iPhone com remédio cadastrado no app Saúde: a folha de liberar remédios, a lista e o vínculo salvo.
 
 ---
 
@@ -195,91 +235,207 @@ A API só existe no iOS 26+. Sem permissão de leitura de remédios, a lista vem
 
 ### Objetivo
 
-Dose registrada no app Saúde entra no Lumen uma vez, no slot certo do remédio vinculado, e não sobrescreve a dose que a pessoa marcou no Lumen. Escrita no Saúde fica fora porque a API não permite.
+Dose marcada no app Saúde entra no Lumen uma vez, no horário certo do remédio vinculado, sem mexer na dose que a pessoa já marcou no Lumen. A escrita no Saúde sai do código, porque a API não permite.
 
-### Critério de pronto
+### Diagnóstico (2026-10-31)
 
-1. `mergeDoseEventsIntoLogs` casa o evento pelo `appleConceptId` do remédio vinculado na 1.2.
-2. Evento no mesmo minuto de uma dose já marcada no Lumen não cria segundo log.
-3. Log vindo do Saúde mostra a origem no card da dose e no DayDigest.
-4. `HealthKitBridge.writeDoseEvent` sai do código, junto com o caminho do Swift que não faz nada.
-5. GDD §6.4 (M07), §9.1 e a matriz §9.2 dizem "leitura" para dose no iOS.
+`mergeDoseEventsIntoLogs` casa evento e log pelo minuto do registro (`loggedAt`). Dose marcada às 08:05 para o horário das 08:00 vira um segundo log. A comparação usa só os logs de hoje, mas a leitura cobre de 2 a 7 dias, e `addExternalLog` não desconta estoque. O evento não traz `scheduledDate`. `writeDoseEvent` existe em Dart e em Swift sem efeito.
+
+### Decisões
+
+| Ponto | Decisão |
+|-------|---------|
+| Horário da dose | `scheduledDate` do evento quando existe; dose avulsa usa o horário do registro |
+| Dose local já marcada | Tomada ou pulada no Lumen não muda |
+| Dose local pendente ou adiada | Recebe o status do Saúde, a hora da tomada e `source: appleHealth` |
+| Sem log local no horário | Log novo com id `apple_<horárioMs>_<medicationId>`, igual a cada leitura |
+| Comparação | Contra todos os logs do remédio, não só os de hoje |
+| Estoque | Dose tomada vinda do Saúde desconta 1, uma vez, como a tomada no Lumen |
+| Status lidos | `taken` e `skipped`; adiada, não interagida e desfeita ficam de fora |
+
+### Copy
+
+| Chave | Texto |
+|-------|-------|
+| `takenInHealthAt(time)` | Tomada às {time} no app Saúde |
+| `doseSkippedInHealth` | Pulada no app Saúde. |
+| `doseFromHealthLabel` | Registrada no app Saúde |
+
+### Arquivos
+
+`HealthKitBridge.swift` (`readDoseEvents` real, sem `writeDoseEvent`), `healthkit_bridge.dart` (`scheduledAt`, sem `writeDoseEvent`), `lib/features/medications/domain/dose_event_merge.dart` (novo, puro), `medication_repository.dart` (`applyHealthDoses`), `medication_providers.dart`, `medication_card.dart`, `day_digest_sheet.dart`.
 
 ### Testes
 
-`test/medication_dose_merge_test.dart`: evento novo cria log `appleHealth`; evento repetido não duplica; evento de remédio sem vínculo é ignorado; dose local tomada não muda quando chega evento do Saúde para o mesmo slot.
+`test/dose_event_merge_test.dart`: evento no horário de dose pendente marca a dose; dose local tomada não muda; evento sem log cria log `appleHealth`; segunda leitura do mesmo evento não duplica; evento adiado é ignorado; estoque desconta uma vez. Os testes de merge em `widget_test.dart` e `health_mirror_idempotency_test.dart` migram para o contrato novo.
+
+### Entrega (2026-10-31)
+
+`mergeHealthDoses` (domínio puro) substituiu `mergeDoseEventsIntoLogs` da camada de apresentação. A ponte devolve `scheduledMs` e só os status tomada, pulada e adiada; `writeDoseEvent` saiu do Dart e do Swift. `MedicationRepository.applyHealthDoses` grava atualizações e logs novos numa transação e acerta o estoque pela diferença de doses tomadas. A atualização da aba Remédios alinha os horários de hoje antes de ler o Saúde e compara contra todos os logs do remédio. O card mostra "Tomada às {hora} no app Saúde" e "Pulada no app Saúde."; o DayDigest mostra o ícone do Saúde com rótulo de leitor de tela. A ponte também passou a responder na thread principal em todas as leituras. Testes: `dose_event_merge_test.dart` (8 casos) e os dois testes antigos de merge migrados.
 
 ---
 
 ## Etapa 1.4 — Privacidade revisada e build do TestFlight (G4, G6)
 
-### Objetivo
+### Diagnóstico (2026-10-31)
 
-O texto de privacidade descreve o que o build do TestFlight lê e grava, e o build sobe.
+`docs/PRIVACY.md` e `site/index.html` são de 2026-10-08. Faltam o alarme do iPhone (AlarmKit), a leitura de remédios e doses do Saúde (real a partir da 1.2) e a data da próxima consulta (1.6), e o texto ainda fala em "âncora do dia". As strings do `Info.plist` já foram revisadas na 0.4.1.
 
 ### Passos
 
-1. `docs/PRIVACY.md` e `site/index.html` ganham o alarme do iPhone (AlarmKit), a leitura de doses do Saúde e a troca de "âncora" por "Foco do dia".
-2. As strings de uso do `Info.plist` (`NSHealthShareUsageDescription`, `NSAlarmKitUsageDescription`, calendário) batem com o texto.
-3. Nutrition Label do App Store Connect preenchida a partir do mesmo texto (passo da pessoa, no navegador).
-4. Versão em `pubspec.yaml` vai para `0.5.0` com `+BUILD` novo.
-5. `flutter build ipa` gera o arquivo; o envio pelo Transporter ou pelo Xcode é passo da pessoa.
+1. Atualizar `PRIVACY.md` e `site/index.html` com data nova e as três adições.
+2. Conferir as strings de uso do `Info.plist` contra o texto.
+3. Subir a versão para `0.5.0+11` em `pubspec.yaml` e no GDD §2.
+4. Gerar o arquivo com `flutter build ipa`. Se a assinatura de distribuição faltar, registrar o erro e deixar o passo com a pessoa.
+5. Deixar para a pessoa: Nutrition Label no App Store Connect, envio pelo Transporter ou pelo Xcode e informações de teste do TestFlight.
 
 ### Critério de pronto
 
-Política publicada com data nova, build processado no App Store Connect e instalado pelo TestFlight.
+Política com data nova e sem termo antigo, versão 0.5.0 e build gerado ou erro de assinatura registrado.
+
+### Entrega (2026-10-31)
+
+Política em `docs/PRIVACY.md` e `site/index.html` com data de 2026-10-31: "Foco do dia" no lugar de "âncora", leitura de remédios e doses do app Saúde com a escolha por objeto e a ausência de escrita, alarme do iPhone (AlarmKit), data da próxima consulta e o pedido de receita. As strings do `Info.plist` já batiam. Versão `0.5.0+11` no `pubspec.yaml` e no GDD §2. O resultado do `flutter build ipa` está no changelog abaixo. Ficam com a pessoa a Nutrition Label no App Store Connect, o envio pelo Transporter ou pelo Xcode e as informações de teste do TestFlight.
 
 ---
 
 ## Etapa 1.5 — "Tomei medicação" com fonte única (B5)
 
-Bloqueada até a decisão **D1**. Com a recomendação aceita, o `CheckInForm` lê as doses de hoje em `todayMedicationLogsProvider`. O valor inicial do toggle é "alguma dose de hoje tomada". Ligar o toggle com dose vencida pendente chama `markAsTaken` nessa dose. Desligar não desfaz dose marcada na aba Remédios. `MoodEntry.tookMedication` continua no JSON com o valor do momento. A linha do Check-in no export já sai quando há dose registrada no período (entregue na 1.1).
+### Diagnóstico (2026-10-31)
 
-**Testes:** Check-in com dose tomada vem marcado; ligar o toggle marca a dose vencida; sem remédio cadastrado o toggle funciona como antes; desligar não apaga dose.
+`CheckInForm` guarda o chip em estado local (`_tookMedication`), e `_saveRoutine` grava esse valor em `MoodEntry.tookMedication` e no `tookPrescribedMedication` da rotina. Nada consulta `MedicationLog`.
+
+### Decisões (D1)
+
+| Ponto | Decisão |
+|-------|---------|
+| Valor inicial | Chip marcado quando alguma dose de hoje já foi tomada, até a pessoa tocar nele |
+| Ligar o chip | Sem dose tomada e com dose devida (vencida, ou que vence na próxima hora), essa dose vira tomada ao salvar o Check-in, com desconto de estoque |
+| Aviso antes de salvar | Linha abaixo dos chips diz qual dose será marcada |
+| Desligar o chip | Não desfaz dose marcada em Remédios; vale só como resposta do Check-in |
+| Sem remédio no dia | Chip funciona como antes |
+| Campo salvo | `MoodEntry.tookMedication` continua no JSON, sem migração |
+
+### Copy
+
+| Chave | Texto |
+|-------|-------|
+| `checkInDoseWillMark(name, time)` | Ao salvar, a dose das {time} de {name} fica como tomada. |
+
+### Arquivos
+
+`lib/features/medications/domain/check_in_dose.dart` (novo, puro), `check_in_form.dart`, `daily_routine_screen.dart`, ARBs.
+
+### Testes
+
+`test/check_in_dose_test.dart`: dose tomada hoje marca o chip; dose vencida pendente é a escolhida; dose que vence em 40 minutos entra, em 2 horas não; dose pulada e adiada ativa ficam de fora; sem log, nada a marcar.
+
+### Entrega (2026-10-31)
+
+`checkInDoseStatus` (domínio puro) diz se alguma dose de hoje foi tomada e qual é a dose devida. O `CheckInForm` lê `todayMedicationLogsProvider`, mostra o chip ligado quando há dose tomada e, com o chip ligado sem dose tomada, exibe "Ao salvar, a dose das {hora} de {remédio} fica como tomada." com `Semantics(liveRegion)`. `CheckInDraft.markDoseLogId` leva a dose até `_saveRoutine`, que chama `markTaken` depois de gravar o snapshot. Testes: `check_in_dose_test.dart` (7 casos) e `check_in_dose_chip_test.dart` (2 casos de widget com notifier fixo).
 
 ---
 
 ## Etapa 1.6 — Próxima consulta no contato (E9)
 
-### Objetivo
+### Diagnóstico (2026-10-31)
 
-Cada `CareContact` aceita uma data e hora opcional da próxima consulta, escolhida com `showDatePicker` e `showTimePicker`. A Pasta clínica mostra a consulta mais próxima ("Consulta com Dra. X na quinta, 14:00") e sugere o período do export a partir da data da consulta anterior, quando houver.
+`CareContact` tem papel, nome e telefone. O editor é uma gaveta com três campos; a Início lista os contatos com nome, papel e telefone; a Pasta clínica só usa contatos no envio do WhatsApp.
 
-### Critério de pronto
+### Decisões (D3)
 
-1. Campo novo `nextAppointment` (`DateTime?`) em `CareContact`; JSON antigo lê `null`. Nenhum campo salvo muda de formato.
-2. Consulta no passado some da Pasta clínica e fica no contato até a pessoa trocar.
-3. Sem data, nada aparece.
+| Ponto | Decisão |
+|-------|---------|
+| Campo | `nextAppointment` (`DateTime?`) em `CareContact`, ISO no JSON; contato antigo lê `null` |
+| Escolha | `showDatePicker` (de hoje até dois anos) e depois `showTimePicker`; "Tirar data" limpa |
+| Início | Linha "Consulta {data}" no contato, só com data futura |
+| Pasta clínica | Linha com a consulta futura mais próxima entre todos os contatos, acima do período |
+| Lembrete | Fora desta fase (D3) |
+| Sugestão de período | Fora: precisa do histórico de consultas, que o modelo não guarda |
+
+### Copy
+
+| Chave | Texto |
+|-------|-------|
+| `careContactAppointmentLabel` | Próxima consulta |
+| `careContactAppointmentPick` | Escolher data |
+| `careContactAppointmentClear` | Tirar data |
+| `careContactAppointmentShort(date)` | Consulta {date} |
+| `clinicalFolderNextAppointment(date, name)` | Próxima consulta: {date}, com {name} |
 
 ### Testes
 
-`toMap`/`fromMap` com e sem data, leitura de JSON antigo, seleção da consulta futura mais próxima entre vários contatos.
+`toMap`/`fromMap` com e sem data, JSON antigo, consulta futura mais próxima entre vários contatos, consulta passada ignorada.
+
+### Entrega (2026-10-31)
+
+`CareContact.nextAppointment` grava em ISO só quando existe; JSON antigo lê `null`. O editor do contato ganhou o campo com `showDatePicker` e `showSystemTimePicker` e o botão de tirar a data. O contato no Início mostra "Consulta {data}" com ícone de calendário quando a data é futura, e a Pasta clínica mostra a consulta mais próxima acima do período (`nearestUpcomingAppointment`). Datas no formato do idioma ativo (`careContactAppointmentText`). Testes: `care_contact_appointment_test.dart` (6 casos).
 
 ---
 
 ## Etapa 1.7 — Pedido de receita com estoque baixo (C11)
 
-### Objetivo
+### Diagnóstico (2026-10-31)
 
-Quando `Medication.needsRefillWarning` é verdadeiro, o card do remédio mostra "Pedir receita". O toque abre o WhatsApp do contato com papel de psiquiatra (ou o seletor de contatos, se houver mais de um) com o texto pronto: nome, dosagem e doses restantes. Sem contato com telefone, o texto vai para o compartilhar do sistema.
+O card do remédio mostra "Restam {count} doses. Marque a consulta para renovar a receita." quando `needsRefillWarning` é verdadeiro, sem ação. O envio de WhatsApp com fallback de clipboard e o seletor de contato existem na Pasta clínica, privados da tela.
 
-### Critério de pronto
+### Decisões
 
-1. Reusa `WhatsappTextFormatter.sendToWhatsApp` e o fallback de clipboard já usados na Pasta clínica.
-2. A copy da mensagem é direta e sem pedido de desculpa, conforme o perfil de voz padrão.
-3. `Semantics` no botão com o nome do remédio.
+| Ponto | Decisão |
+|-------|---------|
+| Botão | "Pedir receita" dentro do aviso de estoque, com área de toque de 44 pt |
+| Contato | Só contatos com telefone, psiquiatras primeiro; um contato vai direto, vários abrem o seletor |
+| Sem contato | Abre o compartilhar do sistema com o texto |
+| Seletor | Sai da Pasta clínica para `care_contact_picker.dart` e passa a servir as duas telas |
+| Mensagem | Montada por função pura, com nome, dosagem e doses restantes |
+
+### Copy
+
+| Chave | Texto |
+|-------|-------|
+| `refillRequestButton` | Pedir receita |
+| `refillRequestMessage(name, count)` | Oi! Meu {name} está acabando: resta 1 dose / restam {count} doses. Consegue me mandar uma receita nova? |
+| `refillRequestShareSubject` | Pedido de receita |
 
 ### Testes
 
-Montagem da mensagem (domínio puro), escolha do contato por papel e fallback sem contato.
+Mensagem com 1 e com várias doses, ordem dos contatos (psiquiatra primeiro, sem telefone fora).
+
+### Entrega (2026-10-31)
+
+O aviso de estoque ganhou o botão "Pedir receita" (ícone de conversa, área de toque de 44 pt, rótulo de leitor de tela com o nome do remédio). Contatos com telefone vão em ordem com psiquiatra primeiro (`refillRequestContacts`); um contato abre o WhatsApp direto, vários abrem o seletor, que saiu da Pasta clínica para `care_contact_picker.dart` e mostra papel e telefone; sem contato, o texto vai para o compartilhar do sistema. O texto do aviso perdeu o "Marque a consulta" e passou a ter caso de zero e de uma dose, nos quatro idiomas. Testes: `refill_request_test.dart` (4 casos).
 
 ---
 
 ## Etapa 1.8 — Aviso de fim da janela (C10)
 
-Bloqueada até a decisão **D2**. Com a recomendação aceita, `EfficacyWindowBar` mostra uma linha na última hora antes de `crashTime`: o horário de fim e a sugestão de lanche leve e água. O cálculo usa só `durationHours` cadastrado. Com reduzir movimento, a linha aparece sem animação. Notificação e qualquer previsão fora da duração cadastrada continuam em [Pesquisar mais](GDD.md#pesquisar-mais) (FUT-21).
+### Diagnóstico (2026-10-31)
 
-**Testes:** linha aparece entre `crashTime - 1h` e `crashTime`; some fora dessa faixa; janela de 1 hora mostra a linha desde a tomada.
+`EfficacyWindowBar` mostra a dica `efficacyAdhdTip` em itálico do fim do pico até duas horas depois do fim da janela. Não existe sugestão de lanche e água.
+
+### Decisões (D2)
+
+| Ponto | Decisão |
+|-------|---------|
+| Quando | Última hora antes de `crashTime`; janela de até 1 hora mostra desde a tomada |
+| Onde | Linha com ícone de água na barra de eficácia, no lugar da dica em itálico durante essa hora |
+| Cálculo | Só `durationHours` cadastrado, em `EfficacyWindow.reboundNoticeStart` e `isEnding(now)` |
+| Notificação | Fora (FUT-21 em Pesquisar mais) |
+| Movimento | Linha estática; respeita reduzir movimento sem regra extra |
+
+### Copy
+
+| Chave | Texto |
+|-------|-------|
+| `efficacyEndingSoon(time)` | Termina às {time}. Coma algo leve e beba água agora. |
+
+### Testes
+
+Linha ativa entre `crashTime - 1h` e `crashTime`; inativa antes e depois; janela de 1 hora ativa desde a tomada.
+
+### Entrega (2026-10-31)
+
+`EfficacyWindow.reboundNoticeStart` e `isEnding` definem a última hora da duração cadastrada (desde a tomada em janela de até 1 hora). Nessa hora, a barra troca a dica em itálico por "Termina às {hora}. Coma algo leve e beba água agora." com o ícone de água em coral, a cor do fim da barra. Testes: `efficacy_window_ending_test.dart` (3 casos).
 
 ---
 
@@ -293,5 +449,7 @@ A Fase 1.5 (calendário, timeline, tarefas, checklist de saída, ciclo, cafeína
 
 | Data | Nota |
 |------|------|
+| 2026-10-31 | Etapas 1.2, 1.3, 1.5, 1.6, 1.7 e 1.8 feitas e 1.4 em revisão: API de Medicamentos lida pela ponte nativa (iOS 26+), vínculo no editor, merge de doses no domínio com estoque, chip do Check-in ligado às doses, próxima consulta, pedido de receita e aviso de fim da janela; política de privacidade revisada e versão 0.5.0+11. `flutter analyze` sem issues e `flutter test -j 1` 285/285 |
+| 2026-10-31 | Planos detalhados das etapas 1.2 a 1.8 (diagnóstico do código, decisões, copy, arquivos e testes). D1, D2 e D3 viraram decisão a pedido da pessoa. Etapa 1.2 → `em implementação` |
 | 2026-10-31 | Etapa 1.1 feita: adesão real por remédio no WhatsApp, PDF e card; sono e recuperação do período inteiro; tabela de sono sem corte; pré-visualização do PDF com o mesmo recorte do envio. `flutter analyze` sem issues, `flutter test -j 1` 246/246. Etapa 1.2 → `em planejamento` |
 | 2026-10-31 | Criação depois do fechamento da Fase 0. Auditoria de partida marcou B6, E4, E5 e D8 como entregues, moveu C7 para leitura e merge (API de Medicamentos só leitura) e ordenou as etapas 1.1–1.8 em dois blocos. Etapa 1.1 → `em implementação` |

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noa/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../integrations/healthkit_bridge/healthkit_bridge.dart';
 import '../../../../core/icons/app_icons.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -10,8 +11,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/glass_surface.dart';
 import '../../../../core/theme/responsive.dart';
 import '../../../../core/widgets/async_placeholders.dart';
+import '../../../../core/providers.dart';
 import '../../domain/medication.dart';
+import '../../domain/medication_link.dart';
 import '../providers/medication_providers.dart';
+import 'health_medication_picker_sheet.dart';
 import 'system_time_picker.dart';
 import '../../../../core/widgets/glass_chip.dart';
 import '../../../../core/widgets/glass_toast.dart';
@@ -51,6 +55,11 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
   String _shapeIcon = 'capsule';
   ReminderLevel _reminderLevel = ReminderLevel.alarm;
   bool _isSaving = false;
+
+  /// Vínculo com o app Saúde; grava só no Salvar.
+  String? _appleConceptId;
+  String? _rxNormCode;
+  String? _appleName;
 
   bool get _isEditing => widget.existing != null;
 
@@ -130,6 +139,9 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     _keptTotalStock = existing.totalStock;
     _shapeIcon = existing.shapeIcon;
     _reminderLevel = existing.reminderLevel;
+    _appleConceptId = existing.appleConceptId;
+    _rxNormCode = existing.rxNormCode;
+    if (existing.isLinkedToAppleHealth) _resolveAppleName();
     _times = existing.scheduledTimes.map(_parseTime).toList();
     if (_times.isEmpty) {
       _times = [const TimeOfDay(hour: 8, minute: 0)];
@@ -138,6 +150,57 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     _instructionsController = TextEditingController(
       text: existing.instructions,
     );
+  }
+
+  /// O remédio guarda só o conceito; o nome vem da lista do app Saúde.
+  Future<void> _resolveAppleName() async {
+    final health = ref.read(healthServiceProvider);
+    await health.initialize();
+    if (!await health.isMedicationsApiAvailable()) return;
+    final items = await health.readMedications();
+    if (!mounted) return;
+    for (final item in items) {
+      if (item.appleConceptId != _appleConceptId) continue;
+      setState(() => _appleName = _healthDisplayName(item));
+      return;
+    }
+  }
+
+  String _healthDisplayName(HealthKitMedicationInfo item) {
+    final nickname = item.nickname?.trim() ?? '';
+    return nickname.isNotEmpty ? nickname : item.name;
+  }
+
+  Future<void> _pickHealthMedication() async {
+    HapticFeedback.selectionClick();
+    final picked = await HealthMedicationPickerSheet.show(
+      context,
+      editingMedicationId: widget.existing?.id,
+      selectedConceptId: _appleConceptId,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _appleConceptId = picked.appleConceptId;
+      _rxNormCode = picked.rxNormCode;
+      _appleName = _healthDisplayName(picked);
+    });
+  }
+
+  void _unlinkHealthMedication() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _appleConceptId = null;
+      _rxNormCode = null;
+      _appleName = null;
+    });
+  }
+
+  MedicationSource _sourceForSave(Medication? existing) {
+    final linked = _appleConceptId != null;
+    if (existing == null) {
+      return linked ? MedicationSource.linked : MedicationSource.local;
+    }
+    return sourceAfterLink(existing, linked: linked);
   }
 
   TimeOfDay _parseTime(String raw) {
@@ -258,9 +321,9 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       active: existing?.active ?? true,
       daysOfWeek: existing?.daysOfWeek ?? const [1, 2, 3, 4, 5, 6, 7],
       refillWarningThreshold: existing?.refillWarningThreshold ?? 5,
-      appleConceptId: existing?.appleConceptId,
-      rxNormCode: existing?.rxNormCode,
-      source: existing?.source ?? MedicationSource.local,
+      appleConceptId: _appleConceptId,
+      rxNormCode: _rxNormCode,
+      source: _sourceForSave(existing),
       reminderLevel: _reminderLevel,
     );
 
@@ -420,6 +483,93 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
         ),
       ],
     );
+    final healthAvailable =
+        ref.watch(appleHealthMedsAvailableProvider).valueOrNull ?? false;
+    final healthLinked = _appleConceptId != null;
+    final healthLinkSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.medHealthLinkTitle,
+          style: TextStyle(
+            fontSize: kMinBodySecondary,
+            fontWeight: FontWeight.w600,
+            color: AppColors.mutedText(isDark),
+          ),
+        ),
+        const SizedBox(height: 6),
+        if (healthLinked) ...[
+          Row(
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _appleName == null
+                      ? l10n.medHealthLinkLinkedGeneric
+                      : l10n.medHealthLinkLinked(_appleName!),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, kMinTapTarget),
+                ),
+                onPressed: _pickHealthMedication,
+                child: Text(l10n.medHealthLinkChange),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, kMinTapTarget),
+                  foregroundColor: AppColors.mutedText(isDark),
+                ),
+                onPressed: _unlinkHealthMedication,
+                child: Text(l10n.medHealthLinkRemove),
+              ),
+            ],
+          ),
+        ] else ...[
+          Text(
+            l10n.medHealthLinkNone,
+            style: TextStyle(
+              fontSize: kMinBodySecondary,
+              height: 1.35,
+              color: AppColors.mutedText(isDark),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              minimumSize: const Size(0, kMinTapTarget),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.input),
+              ),
+            ),
+            onPressed: _pickHealthMedication,
+            icon: const Icon(AppIcons.health, size: 18),
+            label: Text(
+              l10n.medHealthLinkChoose,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
     final stockField = TextField(
       controller: _stockController,
       focusNode: _stockFocus,
@@ -530,6 +680,11 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
                 value: _reminderLevel,
                 onChanged: (level) => setState(() => _reminderLevel = level),
               ),
+
+              if (healthAvailable) ...[
+                const SizedBox(height: AppSpacing.section),
+                healthLinkSection,
+              ],
 
               const SizedBox(height: AppSpacing.section),
 

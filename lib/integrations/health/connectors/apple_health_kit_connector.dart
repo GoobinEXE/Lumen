@@ -170,6 +170,10 @@ class AppleHealthKitConnector implements HealthAppConnector {
       HealthKitBridge.readMedications();
 
   @override
+  Future<bool> requestMedicationsAccess() =>
+      HealthKitBridge.requestMedicationsAccess();
+
+  @override
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,

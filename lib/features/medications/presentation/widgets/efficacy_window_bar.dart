@@ -192,7 +192,33 @@ class EfficacyWindowBar extends ConsumerWidget {
               ],
             ),
 
-            if (now.isAfter(peakEnd) &&
+            if (window.isEnding(now)) ...[
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(
+                      AppIcons.water,
+                      size: 16,
+                      color: AppColors.unstuck,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.efficacyEndingSoon(timeFormat.format(crashTime)),
+                      style: const TextStyle(
+                        fontSize: kMinBodySecondary,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ] else if (now.isAfter(peakEnd) &&
                 now.isBefore(crashTime.add(const Duration(hours: 2)))) ...[
               const SizedBox(height: 8),
               Text(

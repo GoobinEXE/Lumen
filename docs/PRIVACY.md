@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumen
 
-**Última atualização:** 2026-10-08  
+**Última atualização:** 2026-10-31  
 **App:** Lumen (`dev.prism.lumen`)  
 **URL pública:** https://goobinexe.github.io/lumen-privacy/  
 **Contato:** pelo app, em Configurações → Mandar feedback (e-mail de suporte dedicado entra nesta página quando existir)
@@ -36,10 +36,10 @@ Dependendo do que você usa:
 | Tipo | Exemplos | Onde fica |
 |------|----------|-----------|
 | Perfil local | Nome/apelido, nascimento, altura, peso, sexo biológico, tom de voz | Preferências locais do app |
-| Humor e rotina | Check-in (humor, foco, energia), âncora do dia, água, hábitos, reflexão, pauta | Preferências locais do app |
-| Medicação | Nome, posologia, horários, tomadas/puladas, estoque | Preferências locais do app |
+| Humor e rotina | Check-in (humor, foco, energia), Foco do dia, água, hábitos, reflexão, pauta | Preferências locais do app |
+| Medicação | Nome, posologia, horários, tomadas/puladas, estoque, vínculo com o remédio do app Saúde (iPhone) | Preferências locais do app |
 | Tarefas | Itens, períodos, lembretes, quiet hours | Preferências locais do app |
-| Contatos de cuidado | Nome, papel, telefone do profissional (você digita) | Preferências locais do app |
+| Contatos de cuidado | Nome, papel, telefone e data da próxima consulta (você digita) | Preferências locais do app |
 | Preferências | Tema, idioma, sync de saúde/calendário | Preferências locais do app |
 | Export / backup | PDF, texto, JSON compartilhados por você | Só quando você exporta ou compartilha |
 
@@ -51,7 +51,9 @@ Chaves locais usam o prefixo `noa_*` (ex.: `noa_mood_entries_v2`). Uma atualiza�
 
 Com o seu consentimento no sistema:
 
-**Leitura (quando disponível e autorizada):** sono, frequência cardíaca, HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz, áudio e agenda de medicação quando o tipo existe.
+**Leitura (quando disponível e autorizada):** sono, frequência cardíaca, HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz do dia e exposição a som.
+
+**Remédios do app Saúde (iPhone com iOS 26 ou mais novo):** o Lumen só lê os remédios que você escolhe na tela do app Saúde, quando toca em Liberar remédios ou em importar. Desses remédios, lê o nome, a forma, o código RxNorm e as doses marcadas como tomadas ou puladas, para mostrar a dose no card certo e contar a adesão no material clínico. A API da Apple não deixa apps gravarem doses no app Saúde; o que você marca no Lumen fica no Lumen.
 
 **Escrita (quando o tipo existe nos dois lados e você autorizou):** o que o Lumen puder espelhar de volta (ex.: hidratação). Tipos só de um SDK ficam no domínio local do app na outra plataforma.
 
@@ -66,6 +68,8 @@ HRV: SDNN no iOS e RMSSD no Android; unidades ficam no domínio, sem métrica mi
 - **Calendário:** leitura/escrita do calendário do aparelho só com permissão, para enriquecer o Raio-X do dia. O evento espelhado inclui água, hábitos e medicação do dia — **não** inclui reflexão noturna nem pauta íntima (essas só saem no export clínico quando você libera o toggle).
 - **Notificações locais:** lembretes de dose e de tarefas no próprio aparelho (canais locais). Não passam por servidor do Lumen.
 - **Alarmes exatos (Android):** usados para lembretes no horário certo; você pode gerenciar isso nos Ajustes do sistema.
+- **Alarme do iPhone (iOS 26 ou mais novo):** remédios e tarefas no nível Alarme usam o alarme do sistema (AlarmKit), com a sua permissão. O alarme guarda só o nome do remédio ou da tarefa e o horário, no próprio aparelho.
+- **Pedido de receita:** o botão Pedir receita monta uma mensagem com o nome do remédio e as doses restantes e abre o WhatsApp ou o compartilhar do sistema. Nada é enviado sem você tocar em enviar.
 
 ---
 

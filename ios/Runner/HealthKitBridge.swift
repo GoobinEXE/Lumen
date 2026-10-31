@@ -55,8 +55,8 @@ final class HealthKitBridge: NSObject {
       readMedications(result: result)
     case "readDoseEvents":
       readDoseEvents(args: call.arguments as? [String: Any], result: result)
-    case "writeDoseEvent":
-      writeDoseEvent(args: call.arguments as? [String: Any], result: result)
+    case "requestMedicationsAccess":
+      requestMedicationsAccess(result: result)
     case "isMedicationsApiAvailable":
       result(medicationsApiAvailable())
     default:
@@ -128,10 +128,7 @@ final class HealthKitBridge: NSObject {
       if let error {
         NSLog("[HealthKitBridge] auth error: \(error.localizedDescription)")
       }
-      // Também tenta per-object auth de medicamentos quando disponível.
-      self.requestMedicationsPerObjectAuthIfNeeded {
-        Self.reply(result, success)
-      }
+      Self.reply(result, success)
     }
   }
 
@@ -145,28 +142,163 @@ final class HealthKitBridge: NSObject {
 
   // MARK: - Medications
 
-  /// Medications API (WWDC25 / iOS 26+) — stub seguro até o SDK do Xcode
-  /// expor tipos estáveis no target do Runner. A UI Dart trata lista vazia.
-  private func readMedications(result: @escaping FlutterResult) {
-    result([])
-  }
-
-  private func readDoseEvents(args: [String: Any]?, result: @escaping FlutterResult) {
-    result([])
-  }
-
-  private func writeDoseEvent(args: [String: Any]?, result: @escaping FlutterResult) {
-    // Escrita de dose por apps de terceiros ainda não está estável na API pública.
-    result(false)
-  }
+  /// Sistema de codificação do RxNorm em `HKClinicalCoding`.
+  private static let rxNormSystem = "http://www.nlm.nih.gov/research/umls/rxnorm"
 
   private func medicationsApiAvailable() -> Bool {
-    // Quando o SDK incluir HKUserAnnotatedMedication, ligar este flag.
-    false
+    if #available(iOS 26.0, *) {
+      return HKHealthStore.isHealthDataAvailable()
+    }
+    return false
   }
 
-  private func requestMedicationsPerObjectAuthIfNeeded(completion: @escaping () -> Void) {
-    completion()
+  /// Folha do app Saúde em que a pessoa escolhe quais remédios o Lumen lê.
+  /// O iOS mostra a folha a cada chamada, então só roda por toque da pessoa,
+  /// nunca colada ao pedido geral do Conectar.
+  private func requestMedicationsAccess(result: @escaping FlutterResult) {
+    guard #available(iOS 26.0, *), HKHealthStore.isHealthDataAvailable() else {
+      result(false)
+      return
+    }
+    store.requestPerObjectReadAuthorization(
+      for: HKObjectType.userAnnotatedMedicationType(),
+      predicate: nil
+    ) { success, error in
+      if let error {
+        NSLog("[HealthKitBridge] requestMedicationsAccess: \(error.localizedDescription)")
+      }
+      Self.reply(result, success)
+    }
+  }
+
+  /// Remédios que a pessoa liberou para o Lumen. O `id` é o conceito Apple
+  /// arquivado em base64, que volta em `readDoseEvents` para filtrar as doses.
+  private func readMedications(result: @escaping FlutterResult) {
+    guard #available(iOS 26.0, *), HKHealthStore.isHealthDataAvailable() else {
+      result([])
+      return
+    }
+    var collected: [[String: Any]] = []
+    let query = HKUserAnnotatedMedicationQuery(
+      predicate: nil,
+      limit: HKObjectQueryNoLimit
+    ) { _, annotated, done, error in
+      if let error {
+        NSLog("[HealthKitBridge] readMedications: \(error.localizedDescription)")
+        Self.reply(result, collected)
+        return
+      }
+      if let annotated, let item = Self.medicationMap(annotated) {
+        collected.append(item)
+      }
+      if done {
+        Self.reply(result, collected)
+      }
+    }
+    store.execute(query)
+  }
+
+  /// Doses marcadas no app Saúde para um remédio, no intervalo pedido. Só
+  /// tomada, pulada e adiada saem daqui; o Dart decide o que entra no Lumen.
+  private func readDoseEvents(args: [String: Any]?, result: @escaping FlutterResult) {
+    guard #available(iOS 26.0, *),
+          let args,
+          let encoded = args["medicationId"] as? String,
+          let startMs = args["startMs"] as? Int,
+          let endMs = args["endMs"] as? Int,
+          let concept = Self.unarchiveConcept(encoded)
+    else {
+      result([])
+      return
+    }
+
+    let start = Date(timeIntervalSince1970: Double(startMs) / 1000.0)
+    let end = Date(timeIntervalSince1970: Double(endMs) / 1000.0)
+    let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+      HKQuery.predicateForMedicationDoseEvent(medicationConceptIdentifier: concept),
+      HKQuery.predicateForSamples(withStart: start, end: end, options: []),
+    ])
+    let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+
+    let query = HKSampleQuery(
+      sampleType: HKObjectType.medicationDoseEventType(),
+      predicate: predicate,
+      limit: HKObjectQueryNoLimit,
+      sortDescriptors: [sort]
+    ) { _, samples, error in
+      if let error {
+        NSLog("[HealthKitBridge] readDoseEvents: \(error.localizedDescription)")
+        Self.reply(result, [])
+        return
+      }
+      let mapped: [[String: Any]] = (samples as? [HKMedicationDoseEvent] ?? []).compactMap { event in
+        guard let status = Self.doseStatus(event.logStatus) else { return nil }
+        var item: [String: Any] = [
+          "status": status,
+          "timestampMs": Int(event.startDate.timeIntervalSince1970 * 1000),
+        ]
+        if let scheduled = event.scheduledDate {
+          item["scheduledMs"] = Int(scheduled.timeIntervalSince1970 * 1000)
+        }
+        return item
+      }
+      Self.reply(result, mapped)
+    }
+    store.execute(query)
+  }
+
+  @available(iOS 26.0, *)
+  private static func medicationMap(_ annotated: HKUserAnnotatedMedication) -> [String: Any]? {
+    let concept = annotated.medication
+    guard let id = archiveConcept(concept.identifier) else { return nil }
+    var item: [String: Any] = [
+      "id": id,
+      "name": concept.displayText,
+      "form": concept.generalForm.rawValue,
+      "isActive": !annotated.isArchived,
+    ]
+    if let nickname = annotated.nickname, !nickname.isEmpty {
+      item["nickname"] = nickname
+    }
+    if let rxNorm = concept.relatedCodings.first(where: { $0.system == rxNormSystem }) {
+      item["rxNormCode"] = rxNorm.code
+    }
+    return item
+  }
+
+  @available(iOS 26.0, *)
+  private static func doseStatus(_ status: HKMedicationDoseEvent.LogStatus) -> String? {
+    switch status {
+    case .taken:
+      return "taken"
+    case .skipped:
+      return "skipped"
+    case .snoozed:
+      return "snoozed"
+    default:
+      return nil
+    }
+  }
+
+  /// O conceito não expõe texto; o arquivo seguro é o identificador estável.
+  @available(iOS 26.0, *)
+  private static func archiveConcept(_ identifier: HKHealthConceptIdentifier) -> String? {
+    guard let data = try? NSKeyedArchiver.archivedData(
+      withRootObject: identifier,
+      requiringSecureCoding: true
+    ) else {
+      return nil
+    }
+    return data.base64EncodedString()
+  }
+
+  @available(iOS 26.0, *)
+  private static func unarchiveConcept(_ encoded: String) -> HKHealthConceptIdentifier? {
+    guard let data = Data(base64Encoded: encoded) else { return nil }
+    return try? NSKeyedUnarchiver.unarchivedObject(
+      ofClass: HKHealthConceptIdentifier.self,
+      from: data
+    )
   }
 
   // MARK: - State of Mind

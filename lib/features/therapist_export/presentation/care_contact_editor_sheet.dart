@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noa/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
+import '../../../core/theme/responsive.dart';
+import '../../medications/presentation/widgets/system_time_picker.dart';
 import '../data/therapist_contact_repository.dart';
 import '../domain/care_contact.dart';
 import 'care_contact_labels.dart';
@@ -38,6 +41,7 @@ class _CareContactEditorSheetState
   final _nameFocus = FocusNode();
   final _phoneFocus = FocusNode();
   late CareContactRole _role;
+  DateTime? _nextAppointment;
   bool _saving = false;
 
   bool get _editing => widget.existing != null;
@@ -56,6 +60,42 @@ class _CareContactEditorSheetState
     _nameController = TextEditingController(text: existing?.displayName ?? '');
     _phoneController = TextEditingController(text: existing?.phone ?? '');
     _role = existing?.role ?? CareContactRole.therapist;
+    _nextAppointment = existing?.nextAppointment;
+  }
+
+  /// Data no seletor do sistema e depois a hora; cancelar qualquer um mantém
+  /// o que estava.
+  Future<void> _pickAppointment() async {
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final current = _nextAppointment;
+    final date = await showDatePicker(
+      context: context,
+      initialDate: current != null && !current.isBefore(today)
+          ? current
+          : today,
+      firstDate: today,
+      lastDate: DateTime(today.year + 2, today.month, today.day),
+    );
+    if (date == null || !mounted) return;
+    final time = await showSystemTimePicker(
+      context: context,
+      initialTime: current != null
+          ? TimeOfDay.fromDateTime(current)
+          : const TimeOfDay(hour: 9, minute: 0),
+    );
+    if (time == null || !mounted) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _nextAppointment = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
+    });
   }
 
   @override
@@ -84,6 +124,7 @@ class _CareContactEditorSheetState
       displayName: name.isEmpty ? null : name,
       phone: phone,
       updatedAt: DateTime.now(),
+      nextAppointment: _nextAppointment,
     );
     await ref.read(careContactsProvider.notifier).upsert(contact);
     if (!mounted) return;
@@ -203,6 +244,54 @@ class _CareContactEditorSheetState
               autofillHints: const [AutofillHints.telephoneNumber],
               decoration: _decoration(isDark, hint: l10n.careContactPhoneHint),
               onSubmitted: (_) => _save(l10n),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.careContactAppointmentLabel,
+              style: theme.textTheme.labelLarge,
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      minimumSize: const Size(0, kMinTapTarget),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.input),
+                      ),
+                    ),
+                    onPressed: _saving ? null : _pickAppointment,
+                    icon: const Icon(AppIcons.calendar, size: 18),
+                    label: Text(
+                      _nextAppointment == null
+                          ? l10n.careContactAppointmentPick
+                          : careContactAppointmentText(l10n, _nextAppointment!),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                if (_nextAppointment != null)
+                  IconButton(
+                    tooltip: l10n.careContactAppointmentClear,
+                    constraints: const BoxConstraints(
+                      minWidth: kMinTapTarget,
+                      minHeight: kMinTapTarget,
+                    ),
+                    onPressed: _saving
+                        ? null
+                        : () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _nextAppointment = null);
+                          },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+              ],
             ),
             const SizedBox(height: 24),
             SizedBox(

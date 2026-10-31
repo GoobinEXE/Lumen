@@ -35,6 +35,7 @@ class CareContact {
     required this.phone,
     required this.updatedAt,
     this.displayName,
+    this.nextAppointment,
   });
 
   final String id;
@@ -43,6 +44,12 @@ class CareContact {
   final String phone;
   final DateTime updatedAt;
 
+  /// Data e hora da próxima consulta, se a pessoa marcou.
+  final DateTime? nextAppointment;
+
+  bool hasUpcomingAppointment(DateTime now) =>
+      nextAppointment != null && nextAppointment!.isAfter(now);
+
   CareContact copyWith({
     String? id,
     CareContactRole? role,
@@ -50,6 +57,8 @@ class CareContact {
     bool clearDisplayName = false,
     String? phone,
     DateTime? updatedAt,
+    DateTime? nextAppointment,
+    bool clearNextAppointment = false,
   }) {
     return CareContact(
       id: id ?? this.id,
@@ -57,6 +66,9 @@ class CareContact {
       displayName: clearDisplayName ? null : (displayName ?? this.displayName),
       phone: phone ?? this.phone,
       updatedAt: updatedAt ?? this.updatedAt,
+      nextAppointment: clearNextAppointment
+          ? null
+          : nextAppointment ?? this.nextAppointment,
     );
   }
 
@@ -66,6 +78,8 @@ class CareContact {
     'displayName': displayName,
     'phone': phone,
     'updatedAt': updatedAt.toIso8601String(),
+    if (nextAppointment != null)
+      'nextAppointment': nextAppointment!.toIso8601String(),
   };
 
   factory CareContact.fromMap(Map<String, dynamic> map) {
@@ -78,6 +92,35 @@ class CareContact {
       updatedAt:
           DateTime.tryParse(updatedAtRaw as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
+      nextAppointment: DateTime.tryParse(
+        map['nextAppointment'] as String? ?? '',
+      ),
     );
   }
+}
+
+/// Contato com a consulta futura mais próxima, ou `null` sem consulta marcada.
+CareContact? nearestUpcomingAppointment(
+  List<CareContact> contacts,
+  DateTime now,
+) {
+  CareContact? nearest;
+  for (final contact in contacts) {
+    if (!contact.hasUpcomingAppointment(now)) continue;
+    if (nearest == null ||
+        contact.nextAppointment!.isBefore(nearest.nextAppointment!)) {
+      nearest = contact;
+    }
+  }
+  return nearest;
+}
+
+/// Contatos que recebem o pedido de receita: só os que têm telefone, com quem
+/// prescreve (psiquiatra) primeiro.
+List<CareContact> refillRequestContacts(List<CareContact> contacts) {
+  final withPhone = contacts.where((c) => c.phone.trim().isNotEmpty);
+  return [
+    ...withPhone.where((c) => c.role == CareContactRole.psychiatrist),
+    ...withPhone.where((c) => c.role != CareContactRole.psychiatrist),
+  ];
 }

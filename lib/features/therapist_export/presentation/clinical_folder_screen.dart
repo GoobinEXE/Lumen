@@ -30,9 +30,10 @@ import '../service/share_card_exporter.dart';
 import '../service/therapist_pdf_generator.dart';
 import '../service/therapist_pdf_share.dart';
 import '../service/whatsapp_text_formatter.dart';
+import 'care_contact_labels.dart';
+import 'care_contact_picker.dart';
 import 'therapist_report_screen.dart';
 import 'widgets/weekly_summary_card_preview.dart';
-import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/glass_toast.dart';
@@ -77,7 +78,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
         showGlassToast(context, l10n.textCopiedWhatsAppHint);
         return;
       }
-      final selected = await _pickContact(contacts);
+      final selected = await pickCareContact(context, l10n, contacts);
       if (!mounted || selected == null) return;
 
       final success = await WhatsappTextFormatter.sendToWhatsApp(
@@ -92,40 +93,6 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     } finally {
       if (mounted) setState(() => _busyWhatsApp = false);
     }
-  }
-
-  Future<CareContact?> _pickContact(List<CareContact> contacts) async {
-    if (contacts.isEmpty) return null;
-    if (contacts.length == 1) return contacts.single;
-
-    return showLumenSheet<CareContact>(
-      context: context,
-      builder: (context) => LumenKeyboardInset(
-        child: Material(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadii.sheet),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final contact in contacts)
-                ListTile(
-                  leading: const Icon(AppIcons.chat),
-                  title: Text(
-                    contact.displayName?.trim().isNotEmpty == true
-                        ? contact.displayName!
-                        : contact.phone,
-                  ),
-                  subtitle: Text(contact.phone),
-                  onTap: () => Navigator.pop(context, contact),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Future<void> _shareCard(AppLocalizations l10n, String patientName) async {
@@ -225,6 +192,10 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     final appleSomCount =
         ref.watch(appleHealthStateOfMindCountProvider).value ?? 0;
     final pdfStyle = ref.watch(pdfReportStyleProvider);
+    final nextVisit = nearestUpcomingAppointment(
+      ref.watch(careContactsProvider).valueOrNull ?? const [],
+      DateTime.now(),
+    );
 
     final isLoading =
         sleepAsync.isLoading || moodAsync.isLoading || routineAsync.isLoading;
@@ -351,6 +322,10 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                           l10n.profileClinicalSectionSubtitle,
                           style: theme.textTheme.bodyMedium,
                         ),
+                        if (nextVisit != null) ...[
+                          const SizedBox(height: 12),
+                          _NextAppointmentLine(l10n: l10n, contact: nextVisit),
+                        ],
                         const SizedBox(height: AppSpacing.section),
                         Wrap(
                           spacing: 8,
@@ -722,6 +697,38 @@ class _ActionCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Próxima consulta marcada entre os contatos, acima do período do export.
+class _NextAppointmentLine extends StatelessWidget {
+  const _NextAppointmentLine({required this.l10n, required this.contact});
+
+  final AppLocalizations l10n;
+  final CareContact contact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
+    return Row(
+      children: [
+        Icon(AppIcons.calendar, size: 18, color: accent),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            l10n.clinicalFolderNextAppointment(
+              careContactAppointmentText(l10n, contact.nextAppointment!),
+              careContactDisplayName(l10n, contact),
+            ),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

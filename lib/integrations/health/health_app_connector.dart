@@ -52,6 +52,8 @@ abstract class HealthAppConnector {
 
   Future<List<HealthKitMedicationInfo>> readMedications();
 
+  Future<bool> requestMedicationsAccess();
+
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,

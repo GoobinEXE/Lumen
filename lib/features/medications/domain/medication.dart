@@ -73,6 +73,7 @@ class Medication {
     String? rxNormCode,
     MedicationSource? source,
     ReminderLevel? reminderLevel,
+    bool clearAppleLink = false,
   }) {
     return Medication(
       id: id ?? this.id,
@@ -88,8 +89,10 @@ class Medication {
       instructions: instructions ?? this.instructions,
       active: active ?? this.active,
       daysOfWeek: daysOfWeek ?? this.daysOfWeek,
-      appleConceptId: appleConceptId ?? this.appleConceptId,
-      rxNormCode: rxNormCode ?? this.rxNormCode,
+      appleConceptId: clearAppleLink
+          ? null
+          : appleConceptId ?? this.appleConceptId,
+      rxNormCode: clearAppleLink ? null : rxNormCode ?? this.rxNormCode,
       source: source ?? this.source,
       reminderLevel: reminderLevel ?? this.reminderLevel,
     );

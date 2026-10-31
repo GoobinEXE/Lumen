@@ -98,6 +98,9 @@ class HealthConnectConnector implements HealthAppConnector {
   Future<List<HealthKitMedicationInfo>> readMedications() async => const [];
 
   @override
+  Future<bool> requestMedicationsAccess() async => false;
+
+  @override
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,

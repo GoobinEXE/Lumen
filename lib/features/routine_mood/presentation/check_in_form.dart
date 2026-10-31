@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/l10n_labels.dart';
@@ -9,6 +10,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/glass_chip.dart';
+import '../../medications/domain/check_in_dose.dart';
+import '../../medications/domain/medication_log.dart';
+import '../../medications/presentation/providers/medication_providers.dart';
 import '../../state_of_mind/domain/state_of_mind_entry.dart';
 import '../../state_of_mind/domain/state_of_mind_labels.dart';
 import '../domain/mood_entry.dart';
@@ -23,6 +27,7 @@ class CheckInDraft {
     this.sensoryOverload = false,
     this.emotionLabels = const {},
     this.note = '',
+    this.markDoseLogId,
   });
 
   final int valence;
@@ -33,6 +38,10 @@ class CheckInDraft {
   final Set<String> emotionLabels;
   final String note;
 
+  /// Dose de hoje que o Salvar marca como tomada (chip ligado, nenhuma dose
+  /// tomada ainda). Não vai para o `MoodEntry`.
+  final String? markDoseLogId;
+
   CheckInDraft copyWith({
     int? valence,
     FocusState? focus,
@@ -41,6 +50,7 @@ class CheckInDraft {
     bool? sensoryOverload,
     Set<String>? emotionLabels,
     String? note,
+    String? markDoseLogId,
   }) {
     return CheckInDraft(
       valence: valence ?? this.valence,
@@ -50,6 +60,7 @@ class CheckInDraft {
       sensoryOverload: sensoryOverload ?? this.sensoryOverload,
       emotionLabels: emotionLabels ?? this.emotionLabels,
       note: note ?? this.note,
+      markDoseLogId: markDoseLogId ?? this.markDoseLogId,
     );
   }
 
@@ -86,6 +97,9 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
   late FocusState _focus;
   late EnergyLevel _energy;
   late bool _tookMedication;
+
+  /// Até a pessoa tocar no chip, ele segue as doses de hoje.
+  bool _medicationTouched = false;
   late bool _sensoryOverload;
   late final TextEditingController _noteController;
   final GlobalKey<_EmotionLabelsSectionState> _emotionsKey =
@@ -111,14 +125,27 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
     super.dispose();
   }
 
+  bool _tookMedicationFor(CheckInDoseStatus status) => _medicationTouched
+      ? _tookMedication
+      : (_tookMedication || status.anyTaken);
+
+  /// Dose que o chip ligado vai marcar: só quando nada de hoje foi tomado.
+  MedicationLog? _doseToMark(CheckInDoseStatus status) =>
+      _tookMedicationFor(status) && !status.anyTaken ? status.dueDose : null;
+
   CheckInDraft draft() {
     final emotions =
         _emotionsKey.currentState?.selectedLabels ?? _initialEmotionLabels;
+    final doseStatus = checkInDoseStatus(
+      ref.read(todayMedicationLogsProvider).valueOrNull ?? const [],
+      DateTime.now(),
+    );
     return CheckInDraft(
       valence: _valence,
       focus: _focus,
       energy: _energy,
-      tookMedication: _tookMedication,
+      tookMedication: _tookMedicationFor(doseStatus),
+      markDoseLogId: _doseToMark(doseStatus)?.id,
       sensoryOverload: _sensoryOverload,
       emotionLabels: Set<String>.from(emotions),
       note: _noteController.text.trim(),
@@ -132,6 +159,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
       _focus = initial.focus;
       _energy = initial.energy;
       _tookMedication = initial.tookMedication;
+      _medicationTouched = false;
       _sensoryOverload = initial.sensoryOverload;
       _initialEmotionLabels = Set<String>.from(initial.emotionLabels);
       _noteController.text = initial.note;
@@ -144,6 +172,12 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = ref.watch(appLocalizationsProvider);
+    final doseStatus = checkInDoseStatus(
+      ref.watch(todayMedicationLogsProvider).valueOrNull ?? const [],
+      DateTime.now(),
+    );
+    final tookMedication = _tookMedicationFor(doseStatus);
+    final doseToMark = _doseToMark(doseStatus);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -298,9 +332,12 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
           children: [
             GlassChip(
               label: l10n.tookMedicationChip,
-              selected: _tookMedication,
+              selected: tookMedication,
               avatar: const Icon(AppIcons.medication, size: 16),
-              onTap: () => setState(() => _tookMedication = !_tookMedication),
+              onTap: () => setState(() {
+                _medicationTouched = true;
+                _tookMedication = !tookMedication;
+              }),
             ),
             GlassChip(
               label: l10n.sensoryOverloadChip,
@@ -309,6 +346,32 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
               onTap: () => setState(() => _sensoryOverload = !_sensoryOverload),
             ),
           ],
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignment: Alignment.topLeft,
+          child: doseToMark == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l10n.checkInDoseWillMark(
+                        doseToMark.medicationName,
+                        DateFormat.Hm(
+                          l10n.localeName,
+                        ).format(doseToMark.scheduledTime),
+                      ),
+                      style: TextStyle(
+                        fontSize: kMinBodySecondary,
+                        height: 1.35,
+                        color: AppColors.mutedText(isDark),
+                      ),
+                    ),
+                  ),
+                ),
         ),
         const SizedBox(height: 16),
         TextField(

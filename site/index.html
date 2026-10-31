@@ -126,7 +126,7 @@
       <p class="brand">Lumen</p>
       <h1>Política de Privacidade</h1>
       <p class="meta">
-        Última atualização: 2026-10-08<br />
+        Última atualização: 2026-10-31<br />
         App: Lumen (<code>dev.prism.lumen</code>)<br />
         Contato: pelo app, em Configurações → Mandar feedback
       </p>
@@ -176,12 +176,12 @@
         </tr>
         <tr>
           <td>Humor e rotina</td>
-          <td>Check-in (humor, foco, energia), âncora do dia, água, hábitos, reflexão, pauta</td>
+          <td>Check-in (humor, foco, energia), Foco do dia, água, hábitos, reflexão, pauta</td>
           <td>Preferências locais do app</td>
         </tr>
         <tr>
           <td>Medicação</td>
-          <td>Nome, posologia, horários, tomadas/puladas, estoque</td>
+          <td>Nome, posologia, horários, tomadas/puladas, estoque, vínculo com o remédio do app Saúde (iPhone)</td>
           <td>Preferências locais do app</td>
         </tr>
         <tr>
@@ -191,7 +191,7 @@
         </tr>
         <tr>
           <td>Contatos de cuidado</td>
-          <td>Nome, papel, telefone do profissional (você digita)</td>
+          <td>Nome, papel, telefone e data da próxima consulta (você digita)</td>
           <td>Preferências locais do app</td>
         </tr>
         <tr>
@@ -214,7 +214,12 @@
     <h2>Saúde do aparelho (Health Connect / Apple Health)</h2>
     <p>Com o seu consentimento no sistema:</p>
     <p>
-      <strong>Leitura (quando disponível e autorizada):</strong> sono, frequência cardíaca, HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz, áudio e agenda de medicação quando o tipo existe.
+      <strong>Leitura (quando disponível e autorizada):</strong> sono, frequência cardíaca, HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz do dia e exposição a som.
+    </p>
+    <p>
+      <strong>Remédios do app Saúde (iPhone com iOS 26 ou mais novo):</strong> o Lumen só lê os remédios que você escolhe na tela do app Saúde, quando toca em Liberar remédios ou em importar.
+      Desses remédios, lê o nome, a forma, o código RxNorm e as doses marcadas como tomadas ou puladas, para mostrar a dose no card certo e contar a adesão no material clínico.
+      A API da Apple não deixa apps gravarem doses no app Saúde; o que você marca no Lumen fica no Lumen.
     </p>
     <p>
       <strong>Escrita (quando o tipo existe nos dois lados e você autorizou):</strong> o que o Lumen puder espelhar de volta (ex.: hidratação). Tipos só de um SDK ficam no domínio local do app na outra plataforma.
@@ -232,6 +237,8 @@
       <li><strong>Calendário:</strong> leitura/escrita do calendário do aparelho só com permissão, para enriquecer o Raio-X do dia.</li>
       <li><strong>Notificações locais:</strong> lembretes de dose e de tarefas no próprio aparelho (canais locais). Não passam por servidor do Lumen.</li>
       <li><strong>Alarmes exatos (Android):</strong> usados para lembretes no horário certo; você pode gerenciar isso nos Ajustes do sistema.</li>
+      <li><strong>Alarme do iPhone (iOS 26 ou mais novo):</strong> remédios e tarefas no nível Alarme usam o alarme do sistema (AlarmKit), com a sua permissão. O alarme guarda só o nome do remédio ou da tarefa e o horário, no próprio aparelho.</li>
+      <li><strong>Pedido de receita:</strong> o botão Pedir receita monta uma mensagem com o nome do remédio e as doses restantes e abre o WhatsApp ou o compartilhar do sistema. Nada é enviado sem você tocar em enviar.</li>
     </ul>
 
     <h2>Compartilhamento e terceiros</h2>

@@ -237,6 +237,13 @@ class FacadeHealthService implements HealthService {
   }
 
   @override
+  Future<bool> requestMedicationsAccess() async {
+    await _ensureResolved();
+    final connector = _forCapability(HealthCapability.medications);
+    return connector?.requestMedicationsAccess() ?? false;
+  }
+
+  @override
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,

@@ -489,10 +489,17 @@ class _ContactRow extends StatelessWidget {
     final name = careContactDisplayName(l10n, contact);
     final role = careContactRoleLabel(l10n, contact.role);
     final hasName = (contact.displayName?.trim() ?? '').isNotEmpty;
+    final appointment = contact.hasUpcomingAppointment(DateTime.now())
+        ? l10n.careContactAppointmentShort(
+            careContactAppointmentText(l10n, contact.nextAppointment!),
+          )
+        : null;
 
     return Semantics(
       container: true,
-      label: '$role, $name',
+      label: appointment == null
+          ? '$role, $name'
+          : '$role, $name, $appointment',
       child: InkWell(
         onTap: onEdit,
         borderRadius: BorderRadius.circular(AppRadii.input),
@@ -554,6 +561,35 @@ class _ContactRow extends StatelessWidget {
                         fontSize: kMinBodySecondary,
                       ),
                     ),
+                    if (appointment != null) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Icon(
+                            AppIcons.calendar,
+                            size: 13,
+                            color: isDark
+                                ? AppColors.primaryLight
+                                : AppColors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              appointment,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: kMinBodySecondary,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? AppColors.primaryLight
+                                    : AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.17 · **Data:** 2026-10-31  
+> **Versão do doc:** 1.18 · **Data:** 2026-10-31  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -86,7 +86,7 @@ Dois pilares complementares no mesmo app:
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.4.1` (série 0, antes do lançamento). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
+| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.5.0` (série 0, antes do lançamento; a Fase 1 trouxe funcionalidade nova compatível). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -321,7 +321,7 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | C01 | Valência 1–5 | ✅ | |
 | C02 | Estado de foco (4) | ✅ | focused / hyperfocus / scattered / paralyzed |
 | C03 | Energia (5) | ✅ | drained → hyper |
-| C04 | Toggle medicação tomada | ✅ | |
+| C04 | Toggle medicação tomada | ✅ | segue as doses de hoje: vem ligado quando alguma dose foi tomada; ligado sem dose tomada, o Salvar marca a dose devida (vencida ou que vence na próxima hora) em `MedicationLog` e a linha abaixo dos chips diz qual. `MoodEntry.tookMedication` guarda o valor do momento (Fase 1, etapa 1.5) |
 | C05 | Toggle overload sensorial | ✅ | |
 | C06 | Labels emocionais (State of Mind) | ✅ | busca + chips multilíngues |
 | C07 | Nota livre opcional | ✅ | |
@@ -350,12 +350,12 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | M01 | CRUD medicamento | ✅ | editar na lista; vários horários; dias seguem a semana toda |
 | M02 | Logs do dia (gerar a partir da agenda) | ✅ | cria a dose que falta e tira o log do remédio apagado; tomada, pulada e adiada continuam após `_alignDayLogs` e resume. Fase 0.6 (multi-dose por slot): editor de `scheduledTimes` (adicionar/remover/editar com seletor do sistema, ordem cronológica, horário repetido recusado com aviso); um card e um log por ocorrência do dia; copy de pular cita o horário (“Pular a dose das {time}”) e diz que só aquela dose fica pulada; curva de eficácia por dose tomada; adesão por slot independente (tomar/pular/adiar não mexe nas outras doses do mesmo remédio), coberta por `test/medication_multi_dose_test.dart` e `test/next_dose_occurrence_test.dart` |
 | M03 | Marcar tomado / pular / snooze | ✅ | |
-| M04 | Janela de eficácia (pico / crash) | ✅ | pico fica dentro da janela, inclusive em 4 h |
-| M05 | Alerta de refil | ✅ | threshold |
+| M04 | Janela de eficácia (pico / crash) | ✅ | pico fica dentro da janela, inclusive em 4 h. Na última hora da duração cadastrada, a barra diz o horário do fim e sugere lanche leve e água (`EfficacyWindow.isEnding`, sem notificação; Fase 1, etapa 1.8) |
+| M05 | Alerta de refil | ✅ | threshold; o aviso tem o botão Pedir receita, que abre o WhatsApp do psiquiatra (ou o seletor de contatos, ou o compartilhar do sistema sem contato) com nome, dosagem e doses restantes (Fase 1, etapa 1.7) |
 | M06 | Importar meds do Apple Health | ✅ | bridge `readMedications` |
-| M07 | Sync dose events Apple ↔ Lumen | 🟡 | read + write na bridge; UX parcial |
+| M07 | Doses do app Saúde → Lumen | ✅ | só leitura: a API de Medicamentos não aceita escrita de terceiros. `mergeHealthDoses` encaixa a dose no horário agendado do Saúde, não muda dose marcada no Lumen, atualiza dose pendente ou adiada e desconta estoque uma vez; card e DayDigest mostram a origem (Fase 1, etapa 1.3) |
 | M08 | Notificações locais | ✅ | um aviso por horário na semana; Tomar e Adiar, inclusive com o app fechado; o toque abre Remédios. Nível por remédio (`ReminderLevel`, padrão **Alarme**; ver §9.6) |
-| M09 | Vincular med local ↔ concept Apple | 🟡 | campos `appleConceptId` / `rxNormCode` |
+| M09 | Vincular med local ↔ concept Apple | ✅ | seção App Saúde no editor (iOS 26+): lista os remédios liberados para o Lumen (`requestPerObjectReadAuthorization` só por toque), um conceito por remédio local, desvincular limpa os campos. O import da aba Remédios usa a mesma leitura (Fase 1, etapa 1.2) |
 
 ### 6.5 Sono & analytics
 
@@ -411,7 +411,7 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | T01 | Hub com preview card semanal | ✅ | `ClinicalFolderScreen` |
-| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; migra `noa_therapist_phone_v1`; editáveis no Início |
+| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; migra `noa_therapist_phone_v1`; editáveis no Início. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6) |
 | T03 | Enviar resumo WhatsApp | ✅ | picker de contato + fallback clipboard |
 | T04 | Compartilhar card imagem | ✅ | `ShareCardExporter` |
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
@@ -535,7 +535,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | durationHours | int | janela eficácia |
 | instructions | String | |
 | active | bool | |
-| appleConceptId / rxNormCode | String? | |
+| appleConceptId / rxNormCode | String? | conceito Apple (`HKHealthConceptIdentifier` arquivado em base64) e código RxNorm do remédio vinculado no app Saúde |
 | source | local / appleHealth / linked | |
 | reminderLevel | ReminderLevel | `notification` / `alarm` (Em destaque) / `insistent` (Alarme); ausente no JSON antigo = Alarme |
 
@@ -748,7 +748,7 @@ Android: **Samsung Health** (Data SDK quando o AAR/partner estiver linkado) **ou
 | Perfil (altura, peso, nascimento, sexo) | ← | plugin / Samsung profile (`readDemographics`; iOS os 4, Android HC altura/peso) |
 | Time in daylight, áudio | ← | `HealthKitBridge` |
 | State of Mind | ↔ | bridge |
-| Medicamentos / dose events | ↔ | bridge |
+| Medicamentos / dose events | ← | bridge (iOS 26+; a API não aceita escrita de terceiros) |
 | Água / mindfulness | → | plugin / Samsung (Android mindfulness = workout meditação) |
 
 ### 9.2 Matriz completa de paridade: Apple HealthKit ↔ Android Health Connect
@@ -866,7 +866,7 @@ Mapeamento dos tipos do **Apple HealthKit** e do **Health Connect**. **Total** o
 ### 9.3 Onde a função existe e a sincronia não
 
 1. **State of Mind:** existe nas duas plataformas. No iPhone espelha o HealthKit. No Android fica no registro local, sem Health Connect.
-2. **Medicações e janela de eficácia:** a agenda, a dose e a barra existem nas duas plataformas. A escrita no app de saúde só ocorre onde o SDK tem o tipo (hoje, o HealthKit).
+2. **Medicações e janela de eficácia:** a agenda, a dose e a barra existem nas duas plataformas. No iPhone, o Lumen lê os remédios e as doses do app Saúde; a API da Apple não deixa apps de terceiros gravarem dose, então a dose marcada no Lumen fica no Lumen.
 3. **Luz do dia e áudio:** o card existe nas duas plataformas. No iPhone a leitura vem do HealthKit. No Android o registro é local, feito pela pessoa. Sem amostrar microfone ou sensor de luz para imitar o relógio.
 4. **HRV:** SDNN no iOS e RMSSD no Android. A unidade fica no domínio. Sem fundir as duas numa métrica falsa.
 
@@ -1018,7 +1018,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] B2 Quick check-in modal completo
 - [x] B3 Daily routine screen + save
 - [x] B4 State of Mind editor + labels
-- [ ] B5 Unificar flag “med tomada” (check-in × rotina × MedicationLog) — Fase 1, etapa 1.5 ([FASE_1.md](FASE_1.md)). A Fase 0.6 (multi-dose, M02) deixou a adesão real por slot em `MedicationLog`, mas o toggle “Tomei medicação” do check-in (`MoodEntry.tookMedication`) continua um resumo subjetivo solto, sem `medicationId`/`logId`
+- [x] B5 Unificar flag “med tomada” (check-in × rotina × MedicationLog): o chip do Check-in segue as doses de hoje e, ligado sem dose tomada, o Salvar marca a dose devida em `MedicationLog` (Fase 1, etapa 1.5; ver C04)
 - [x] B6 Nome do usuário dinâmico: vem de `UserProfile.name` (`profileDisplayName`); nenhum nome fixo em `lib/` (auditoria da Fase 1, 2026-10-31)
 - [x] B7 Check-in grava State of Mind sozinho (espelho HealthKit iOS 18+; cópia local sempre). Fase 0.4: nome único Check-in; o caminho rápido grava `MoodEntry` e funde o SoM no snapshot do dia (`mergeTodayStateOfMind`, sem N snapshots); `DayDigest` lê SoM só dos snapshots
 
@@ -1030,11 +1030,11 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] C4 Import Apple meds
 - [x] C5 Agendar notificações recorrentes por horário
 - [x] C6 Deep link notificação → tela meds / ação tomada
-- [ ] C7 Dose events no Health: a API de Medicamentos do HealthKit é só leitura para apps de terceiros, então o item vira leitura e merge consistentes das doses do Saúde (Fase 1, etapa 1.3)
-- [ ] C8 UI de vincular med local ↔ Apple concept (Fase 1, etapa 1.2)
+- [x] C7 Dose events no Health: a API de Medicamentos do HealthKit é só leitura para apps de terceiros; o item virou leitura e merge consistentes das doses do Saúde (Fase 1, etapa 1.3; ver M07)
+- [x] C8 UI de vincular med local ↔ Apple concept (Fase 1, etapa 1.2; ver M09)
 - [ ] C9 Histórico multi-dia de adesão (gráficos)
-- [ ] C10 Aviso gentil de rebote perto do fim da janela (lanche leve e água) — Fase 1, etapa 1.8, espera a decisão D2
-- [ ] C11 Atalho de mensagem para renovar a receita quando o estoque está baixo (Fase 1, etapa 1.7)
+- [x] C10 Aviso gentil de rebote perto do fim da janela (lanche leve e água), só dentro do app (Fase 1, etapa 1.8; ver M04)
+- [x] C11 Atalho de mensagem para renovar a receita quando o estoque está baixo (Fase 1, etapa 1.7; ver M05)
 
 ### Epic D — Health & insights
 
@@ -1074,7 +1074,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
   | Desligado | WhatsApp, PDF e `TherapistReportScreen` incluem pauta e fechamento; a seção "Para a terapia" mostra o período na pasta |
   | Ligado | pauta e fechamento ficam fora de todos os formatos |
   | Card | sempre sem notas íntimas, independente do toggle |
-- [ ] E9 Data da próxima consulta no perfil do profissional (Fase 1, etapa 1.6)
+- [x] E9 Data da próxima consulta no perfil do profissional (Fase 1, etapa 1.6; ver T02)
 
 ### Epic F — Des-Trava
 
@@ -1088,7 +1088,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [ ] G1 Cobertura de testes unitários (domínio + engine)
 - [ ] G2 Testes de widget por feature crítica
 - [ ] G3 CI (analyze + test + gen-l10n check)
-- [ ] G4 Privacy Nutrition Labels / política de privacidade
+- [x] G4 Política de privacidade revisada em 2026-10-31 (alarme do iPhone, remédios e doses do app Saúde, próxima consulta, pedido de receita). A Nutrition Label no App Store Connect é passo da pessoa
 - [ ] G5 Screenshots App Store / Play
 - [ ] G6 Primeiro TestFlight (primeiro teste prático, depois de B7 e de G4)
 
@@ -1167,13 +1167,13 @@ C7 e C8 entram nesse build porque a ponte e os campos já existem. Subir o teste
 | Período no export | P1 | E5 | ✅ já entregue (T08) |
 | Onboarding Health + permissões | P1 | D8 | ✅ já entregue |
 | Adesão real e sono do período no export | P0 | E6 | ✅ etapa 1.1 |
-| Vincular remédio ao Saúde | P0 | C8 | etapa 1.2 |
-| Doses do Saúde sem duplicar | P0 | C7 | etapa 1.3 |
-| Privacidade + TestFlight | P0 | G4, G6 | etapa 1.4 |
-| Unificar medicação tomada | P2 | B5 | etapa 1.5, decisão D1 |
-| Próxima consulta no perfil do profissional | P2 | E9 | etapa 1.6 |
-| Mensagem de renovação | P2 | C11 | etapa 1.7 |
-| Aviso de rebote | P2 | C10 | etapa 1.8, decisão D2 |
+| Vincular remédio ao Saúde | P0 | C8 | ✅ etapa 1.2 |
+| Doses do Saúde sem duplicar | P0 | C7 | ✅ etapa 1.3 |
+| Privacidade + TestFlight | P0 | G4, G6 | 🟡 etapa 1.4: política e versão 0.5.0 prontas; envio do build com a pessoa |
+| Unificar medicação tomada | P2 | B5 | ✅ etapa 1.5 |
+| Próxima consulta no perfil do profissional | P2 | E9 | ✅ etapa 1.6 |
+| Mensagem de renovação | P2 | C11 | ✅ etapa 1.7 |
+| Aviso de rebote | P2 | C10 | ✅ etapa 1.8 |
 
 ### Fase 1.5 — Prótese executiva (agora)
 
@@ -1454,4 +1454,4 @@ flutter analyze
 
 ---
 
-*Fim do GDD v1.17 — Lumen*
+*Fim do GDD v1.18 — Lumen*

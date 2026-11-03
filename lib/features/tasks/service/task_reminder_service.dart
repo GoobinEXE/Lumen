@@ -58,7 +58,7 @@ class TaskReminderService {
         payload: response.payload,
       );
       if (intent == TaskReminderLaunchIntent.openRoutine) {
-        TaskNotificationBus.requestOpenTasks();
+        TaskNotificationBus.requestOpenRoutine();
         return;
       }
       await service.applyResponse(response, l10n, notifyUi: notifyUi);
@@ -163,7 +163,7 @@ class TaskReminderService {
       case TaskReminderLaunchIntent.ignore:
         return;
       case TaskReminderLaunchIntent.openRoutine:
-        if (notifyUi) TaskNotificationBus.requestOpenTasks();
+        if (notifyUi) TaskNotificationBus.requestOpenRoutine();
         return;
       case TaskReminderLaunchIntent.complete:
       case TaskReminderLaunchIntent.snooze:

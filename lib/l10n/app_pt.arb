@@ -150,7 +150,6 @@
     }
   },
   "tasksHubTitle": "Tarefas",
-  "tasksHubTodaySection": "Para hoje",
   "tasksHubRecurringSection": "Recorrentes",
   "tasksHubOnceSection": "Pontuais",
   "tasksHubEmptyToday": "Nada pra hoje. Tranquilo.",
@@ -158,11 +157,8 @@
   "tasksHubEmptyOnce": "Nenhuma tarefa pontual.",
   "tasksHubOpenFromDay": "Ver todas as tarefas",
   "dayChecklistSubtitle": "Só o que vale pra hoje",
-  "dayFocusSubtitle": "Fixe uma tarefa e ela vira o Foco do dia, na Ficha e no calendário.",
   "homeMyDaysTitle": "Meus dias",
-  "homeMyDaysSubtitle": "O calendário com o que você salvou em cada dia",
   "checkinSectionTitle": "Check-in",
-  "checkinSectionSubtitle": "Humor, foco e energia de agora",
   "taskDayAnchorTooltip": "Fixar como Foco do dia",
   "taskDayAnchorBadge": "Foco do dia",
   "homeDayAnchorTitle": "Foco do dia",
@@ -198,9 +194,7 @@
   "diaUnstuckOpen": "Abrir Des-Trava",
   "unstuckModeBadge": "Modo resgate",
   "microHabitsTitle": "Tarefas",
-  "waterAndMedsTitle": "Água e remédio",
   "therapistNotesTitle": "Pauta da terapia",
-  "saveRoutineButton": "Salvar o dia",
   "checkinModalSubtitle": "Como você está agora?",
   "howAreYouFeeling": "Como você se sente no geral?",
   "mentalFocusState": "Foco",
@@ -310,8 +304,6 @@
   "themeLight": "Claro",
   "themeDark": "Escuro",
   "themeSystem": "Sistema",
-  "settingsScreenTitle": "Configurações",
-  "settingsOpenTooltip": "Configurações",
   "settingsAppearanceSection": "Aparência",
   "settingsThemeTitle": "Tema",
   "settingsThemeSubtitle": "Claro, escuro ou o mesmo do aparelho",
@@ -346,15 +338,11 @@
   "settingsSystemPermissionsTitle": "Permissões do sistema",
   "settingsSystemPermissionsSubtitle": "Abre a ficha do Lumen nos Ajustes",
   "settingsDataSection": "Dados e armazenamento",
-  "settingsQuietHoursTitle": "Horário silencioso",
-  "settingsQuietHoursSubtitle": "Tarefas ficam quietas nesse intervalo. Remédio continua avisando.",
   "settingsExportLocalTitle": "Exportar armazenamento",
   "settingsExportLocalSubtitle": "Salva uma cópia dos seus dados num arquivo",
   "settingsExportLocalShareSubject": "Backup local do Lumen",
   "settingsExportLocalDone": "Escolha onde salvar o arquivo.",
   "settingsExportLocalFailed": "Não deu para exportar. Tente de novo.",
-  "settingsClinicalExportTitle": "Pasta clínica",
-  "settingsClinicalExportSubtitle": "Resumo para levar na sessão",
   "settingsAboutSection": "Sobre",
   "settingsPrivacyTitle": "Privacidade",
   "settingsPrivacySubtitle": "Seus dados ficam só neste celular. Sem conta e sem nuvem.",
@@ -394,7 +382,6 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "homeNoMedsToday": "Nenhum remédio hoje. Toque para cadastrar.",
   "homeTakenTodayCount": "{taken} de {total} tomados hoje",
   "@homeTakenTodayCount": {
     "placeholders": {
@@ -407,20 +394,13 @@
     }
   },
   "homeBrainPatternsTitle": "Seus padrões",
-  "homeRecentEntriesTitle": "Últimos registros",
   "homeNoEntriesYet": "Nada registrado ainda. O primeiro check-in leva uns segundos.",
-  "routineSavedSuccess": "Dia salvo.",
   "routineCompassTitle": "Seu dia",
   "routineCompassSubtitle": "Foco, tarefas, água e notas de hoje.",
   "addMicroHabitButton": "Adicionar tarefa",
-  "routineBioCareSubtitle": "Quantos copos de água e se tomou o remédio.",
   "waterGlassesLabel": "Copos de água",
-  "prescribedMedTakenLabel": "Tomei o remédio prescrito",
-  "prescribedMedTakenHint": "Entra no resumo da terapia",
-  "therapistNotesSubtitle": "O que você quer levar para a sessão.",
   "therapistNotesHint": "Ex: o barulho da obra me sobrecarregou",
   "eveningReflectionTitle": "Como o dia fechou",
-  "eveningReflectionSubtitle": "Uma linha sobre o que ficou, se quiser.",
   "eveningReflectionHint": "Ex: Travei na lista e voltei no fim da tarde.",
   "microHabitSun": "Tomar sol por 5 minutos",
   "microHabitWater": "Copo d''água ao acordar",
@@ -471,7 +451,6 @@
     }
   },
   "importHealthNone": "Nenhum remédio novo para importar.",
-  "registerMedicationTooltip": "Cadastrar remédio",
   "medsGuiltFreeTitle": "Seus remédios",
   "medsGuiltFreeSubtitle": "Veja o que já tomou hoje e quanto tempo o efeito dura.",
   "@medsGuiltFreeSubtitle": {
@@ -1366,45 +1345,11 @@
   "deleteMedConfirmButton": "Remover",
   "greetingName": "você",
   "patientDisplayName": "Paciente",
-  "profileSheetTitle": "Sua ficha",
-  "profileSheetSubtitle": "O que o Lumen já tem registrado sobre você",
   "profileNameLabel": "Nome ou apelido",
   "profileNameHint": "Seu nome ou apelido",
-  "profileNameSave": "Salvar nome",
   "profileNameEmpty": "Sem nome. Toque para editar",
-  "profileTherapistPhoneLabel": "WhatsApp da terapeuta",
-  "profileTherapistPhoneEmpty": "Nenhum número salvo",
-  "profileMedsLabel": "Remédios cadastrados",
-  "profileMedsEmpty": "Nenhum remédio na lista",
-  "profileMedsCount": "{count} na lista",
-  "@profileMedsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSummaryCheckins": "{count} check-ins no período",
-  "@profileSummaryCheckins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSummarySleep": "Sono médio {hours}h",
-  "@profileSummarySleep": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditNameTitle": "Seu nome",
-  "profileClinicalSectionTitle": "Área clínica",
   "profileClinicalSectionSubtitle": "Resumo para a sessão: WhatsApp, card ou PDF",
-  "profileScreenTitle": "Meu perfil",
-  "profileViewProfileCta": "Ver meu perfil",
+  "profileAndSettingsTitle": "Perfil e ajustes",
   "profileOpenTooltip": "Meu perfil",
   "profileEditButton": "Editar perfil",
   "profileEditSheetTitle": "Editar perfil",
@@ -1433,45 +1378,6 @@
       }
     }
   },
-  "profileFeedTitle": "Sua linha do tempo",
-  "profileFeedEmpty": "Nada por aqui ainda. Seus registros aparecem aqui.",
-  "profileFeedRoutineTitle": "Rotina salva",
-  "profileFeedSleepTitle": "Sono de {hours}h",
-  "@profileFeedSleepTitle": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
-  "profileFeedSleepDetail": "Qualidade {score}%",
-  "@profileFeedSleepDetail": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
-  "profileFeedRecoveryTitle": "Corpo e recuperação",
-  "profileFeedRecoveryHrv": "HRV {ms} ms",
-  "@profileFeedRecoveryHrv": {
-    "placeholders": {
-      "ms": {
-        "type": "String"
-      }
-    }
-  },
-  "profileFeedRecoverySteps": "{steps} passos",
-  "@profileFeedRecoverySteps": {
-    "placeholders": {
-      "steps": {
-        "type": "int"
-      }
-    }
-  },
-  "profileFeedDoseTaken": "Dose tomada",
-  "profileFeedDoseSkipped": "Dose pulada",
-  "profileFeedTaskDone": "Tarefa concluída",
   "weeklyCardLastNDays": "Últimos {days} dias",
   "@weeklyCardLastNDays": {
     "placeholders": {
@@ -1606,7 +1512,29 @@
   "presetAtentah": "Atentah",
   "presetBupropiona": "Bupropiona",
   "routineTimelineTitle": "Hoje, por horário",
-  "routineTimelineSubtitle": "Cada vez que você salva, fica um card com a hora.",
+  "routineTimelineCardsSubtitle": "Cada check-in ou nota salva vira um card com a hora.",
+  "checkInSaveButton": "Salvar check-in",
+  "checkInSaved": "Check-in salvo.",
+  "checkInOpenHint": "Abre o Check-in com esse humor marcado",
+  "checkInLastAt": "Último check-in às {time}",
+  "@checkInLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayFocusEmptyHint": "Toque na âncora de uma tarefa para ela virar o Foco do dia.",
+  "waterTitle": "Água",
+  "waterSubtitle": "Um copo de 250 ml por toque.",
+  "waterAddTooltip": "Somar um copo",
+  "waterRemoveTooltip": "Tirar um copo",
+  "routineNotesTitle": "Fechamento e pauta",
+  "routineNotesSubtitle": "Como o dia fechou e o que levar para a sessão.",
+  "routineNotesEmpty": "Nenhuma nota hoje.",
+  "routineNotesWrite": "Escrever nota",
+  "routineNotesSaveButton": "Salvar nota",
+  "routineNoteSaved": "Nota salva.",
   "routineTimelineEmpty": "Nada salvo hoje. Quando você salvar, entra aqui com a hora.",
   "routineCalendarTitle": "Meus dias",
   "routineCalendarPrevious": "Mês anterior",
@@ -1622,7 +1550,7 @@
     }
   },
   "exportRoutineAnchorEmpty": "Sem Foco do dia",
-  "exportRoutineWater": "Água: {count} copos",
+  "exportRoutineWater": "{count, plural, =1{Água: 1 copo} other{Água: {count} copos}}",
   "@exportRoutineWater": {
     "placeholders": {
       "count": {
@@ -1639,8 +1567,6 @@
     }
   },
   "exportRoutineHabitsNone": "Tarefas: nenhuma marcada",
-  "exportRoutineMedYes": "Medicação prescrita: tomada",
-  "exportRoutineMedNo": "Medicação prescrita: não tomada",
   "exportRoutineReflection": "Como o dia fechou: {text}",
   "@exportRoutineReflection": {
     "placeholders": {
@@ -1668,9 +1594,22 @@
       }
     }
   },
-  "homeFichaSubtitle": "Seu dia num lugar só.",
-  "homeFichaIdentityHint": "Ver perfil",
-  "homeOverviewTitle": "Visão geral do dia",
+  "homeTodayTitle": "Hoje",
+  "homePanelSubtitle": "O resumo de hoje e dos últimos dias.",
+  "homeOpenCalendar": "Ver calendário",
+  "homeGoToCheckIn": "Fazer check-in",
+  "homeNoMedsForToday": "Nenhum remédio para hoje.",
+  "homeTasksDoneToday": "{total, plural, =1{{done} de 1 tarefa} other{{done} de {total} tarefas}}",
+  "@homeTasksDoneToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "navOpensTabHint": "Abre a aba {tab}",
   "@navOpensTabHint": {
     "placeholders": {
@@ -1679,8 +1618,6 @@
       }
     }
   },
-  "homeTasksTitle": "Tarefas",
-  "homeTasksSubtitle": "Lembretes e listas",
   "careContactsSectionTitle": "Meus profissionais",
   "careContactsSectionHint": "Rede de apoio",
   "careContactsEmpty": "Nenhum contato ainda. Salve quem te acompanha.",

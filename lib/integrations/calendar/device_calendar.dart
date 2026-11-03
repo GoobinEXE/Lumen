@@ -75,9 +75,6 @@ String routineCalendarNotes(AppLocalizations l10n, RoutineSnapshot snapshot) {
       l10n.exportRoutineHabitsNone
     else
       l10n.exportRoutineHabits(snapshot.completedHabits.join(', ')),
-    snapshot.tookPrescribedMedication
-        ? l10n.exportRoutineMedYes
-        : l10n.exportRoutineMedNo,
   ];
   return lines.join('\n');
 }

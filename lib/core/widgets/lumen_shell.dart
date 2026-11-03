@@ -11,7 +11,6 @@ import '../../features/medications/service/medication_notification_bus.dart';
 import '../../features/onboarding/presentation/first_launch_onboarding.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/routine_mood/presentation/daily_routine_screen.dart';
-import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/tasks/presentation/task_providers.dart';
 import '../../features/tasks/service/task_notification_bus.dart';
 import '../../features/tasks/presentation/tasks_hub_screen.dart';
@@ -31,84 +30,87 @@ const _clinicalFolderRoute = '/clinical-folder';
 
 enum _ShellTab { home, routine, meds, clinicFolder }
 
+// Atalhos e notificações abrem a aba de destino na raiz e não mexem na
+// pilha da aba de origem. Só a tab bar preserva as pilhas.
 void openRoutineScreen(BuildContext context) {
-  _LumenShellScope.of(context).showTab(_ShellTab.routine);
+  _LumenShellScope.of(context).openTab(_ShellTab.routine);
 }
 
 void openMedicationsScreen(BuildContext context) {
-  _LumenShellScope.of(context).showTab(_ShellTab.meds);
+  _LumenShellScope.of(context).openTab(_ShellTab.meds);
 }
 
-/// Porta canônica da Pasta clínica. Troca para a aba e garante que ela
-/// mostra a própria raiz (sem resquício de navegação anterior).
 void openClinicalFolderScreen(BuildContext context) {
-  _LumenShellScope.of(context).showTab(_ShellTab.clinicFolder);
+  _LumenShellScope.of(context).openTab(_ShellTab.clinicFolder);
 }
 
-void _pushOnHomeTab(_LumenShellScope scope, WidgetBuilder builder) {
-  scope.showTab(_ShellTab.home);
-  void push() {
-    final nav = scope.navigatorFor(_ShellTab.home);
-    if (nav == null) return;
+/// Empilha [builder] na pilha dona [tab], nunca na aba de quem chamou.
+/// A pilha volta à raiz antes do push, então toques repetidos deixam uma
+/// tela só.
+void _pushOnTab(
+  _LumenShellScope scope,
+  _ShellTab tab,
+  WidgetBuilder builder,
+) {
+  scope.openTab(tab);
+  void push(int retriesLeft) {
+    final nav = scope.navigatorFor(tab);
+    if (nav == null) {
+      // Aba nunca visitada: o Navigator monta no próximo frame.
+      if (retriesLeft > 0) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => push(retriesLeft - 1),
+        );
+      }
+      return;
+    }
+    nav.popUntil((route) => route.isFirst);
     nav.push(MaterialPageRoute<void>(builder: builder));
   }
 
-  if (scope.navigatorFor(_ShellTab.home) != null) {
-    push();
-    return;
-  }
-  WidgetsBinding.instance.addPostFrameCallback((_) => push());
+  push(3);
 }
 
-/// Porta canônica de Tarefas: aba Início, raiz, com `TasksHubScreen`
-/// empilhada por cima. Única pilha possível — reusada pela Home e pela Dia.
+/// Central de Tarefas: pilha do Dia, por cima do checklist de hoje.
 void openTasksHub(BuildContext context) {
-  _pushOnHomeTab(
+  _pushOnTab(
     _LumenShellScope.of(context),
+    _ShellTab.routine,
     (_) => const TasksHubScreen(),
   );
 }
 
-/// Porta canônica de "Meus dias": mesma política de pilha de [openTasksHub]
-/// (aba Início, raiz, calendário empilhado por cima), reusada pela Home e
-/// pela Dia.
+/// Meus dias: pilha do Início.
 void openRoutineCalendarScreen(BuildContext context) {
-  _pushOnHomeTab(
+  _pushOnTab(
     _LumenShellScope.of(context),
+    _ShellTab.home,
     (_) => const RoutineCalendarScreen(),
   );
 }
 
-/// Abre a tela de perfil (feed). Empilha no navegador da aba ativa quando o
-/// shell existe; senão cai no [Navigator] do próprio contexto (ex.: testes).
+/// Perfil e ajustes: pilha do Início. Sem shell (testes), empilha no
+/// [Navigator] do próprio contexto.
 void openProfileScreen(BuildContext context) {
   final scope = context.getInheritedWidgetOfExactType<_LumenShellScope>();
-  final navigator = scope == null
-      ? null
-      : scope.navigatorFor(scope.activeTab());
-  final target = navigator ?? Navigator.of(context);
-  target.push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
-}
-
-/// Abre o hub de configurações (empilha no navegador ativo, tipicamente sobre o perfil).
-void openSettingsScreen(BuildContext context) {
-  final scope = context.getInheritedWidgetOfExactType<_LumenShellScope>();
-  final navigator = scope == null
-      ? null
-      : scope.navigatorFor(scope.activeTab());
-  final target = navigator ?? Navigator.of(context);
-  target.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+  if (scope == null) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
+    return;
+  }
+  _pushOnTab(scope, _ShellTab.home, (_) => const ProfileScreen());
 }
 
 class _LumenShellScope extends InheritedWidget {
   const _LumenShellScope({
-    required this.showTab,
+    required this.openTab,
     required this.navigatorFor,
     required this.activeTab,
     required super.child,
   });
 
-  final ValueChanged<_ShellTab> showTab;
+  final ValueChanged<_ShellTab> openTab;
   final NavigatorState? Function(_ShellTab tab) navigatorFor;
   final _ShellTab Function() activeTab;
 
@@ -120,7 +122,7 @@ class _LumenShellScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_LumenShellScope oldWidget) =>
-      showTab != oldWidget.showTab ||
+      openTab != oldWidget.openTab ||
       navigatorFor != oldWidget.navigatorFor ||
       activeTab != oldWidget.activeTab;
 }
@@ -146,15 +148,15 @@ class _LumenShellState extends ConsumerState<LumenShell>
   int _index = _ShellTab.home.index;
   bool _nestedPopInProgress = false;
   bool _stackRefreshQueued = false;
+  /// Destino da animação do PageView em curso; as páginas do meio do
+  /// caminho não viram aba ativa.
+  int? _animatingTo;
   late final VoidCallback _onOpenMedications;
   late final VoidCallback _onOpenRoutine;
-  late final VoidCallback _onOpenTasks;
   int _seenOpens = 0;
   int _seenRoutineOpens = 0;
-  int _seenTasksOpens = 0;
   DateTime? _lastMedsNavigation;
   DateTime? _lastRoutineNavigation;
-  DateTime? _lastTasksNavigation;
 
   @override
   void initState() {
@@ -190,19 +192,6 @@ class _LumenShellState extends ConsumerState<LumenShell>
         if (mounted) _openRoutineFromAlarm();
       });
     }
-    _seenTasksOpens = TaskNotificationBus.openTasks.value;
-    _onOpenTasks = () {
-      final next = TaskNotificationBus.openTasks.value;
-      if (next == _seenTasksOpens) return;
-      _seenTasksOpens = next;
-      _openTasksFromAlarm();
-    };
-    TaskNotificationBus.openTasks.addListener(_onOpenTasks);
-    if (_seenTasksOpens > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openTasksFromAlarm();
-      });
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       FirstLaunchOnboarding.maybeShow(context, ref);
@@ -216,7 +205,6 @@ class _LumenShellState extends ConsumerState<LumenShell>
       _onOpenMedications,
     );
     TaskNotificationBus.openRoutine.removeListener(_onOpenRoutine);
-    TaskNotificationBus.openTasks.removeListener(_onOpenTasks);
     _pageController.dispose();
     _activeCanPopNotifier.dispose();
     super.dispose();
@@ -229,6 +217,9 @@ class _LumenShellState extends ConsumerState<LumenShell>
     LocalNotificationsHost.consumeSystemAlarmTaps(notifyUi: true);
     ref.invalidate(medicationsListProvider);
     ref.read(todayMedicationLogsProvider.notifier).loadTodayLogs();
+    // Na virada do dia, água, Foco e cards de hoje passam a ser os do novo dia.
+    ref.invalidate(todayDayStateProvider);
+    ref.invalidate(todaySnapshotsProvider);
     ref.read(tasksListProvider.notifier).load();
   }
 
@@ -254,19 +245,31 @@ class _LumenShellState extends ConsumerState<LumenShell>
     _tabHistory.add(index);
   }
 
-  void _showTab(_ShellTab tab) {
+  /// Toque na tab bar: cada aba guarda onde parou. Tocar na aba ativa volta
+  /// à raiz dela.
+  void _onNavSelected(int index) {
     if (!mounted) return;
-    final index = tab.index;
     if (index == _index) {
       _popToRoot(index);
       return;
     }
-    // A aba de origem não pode ficar com uma tela empilhada escondida atrás
-    // da troca de aba (ex.: Configurações aberta a partir da Home).
-    _popToRoot(_index);
-    // A aba de destino sempre mostra a própria raiz ao ser selecionada pela
-    // tab bar ou por um atalho que troca de aba.
+    _switchTo(index);
+  }
+
+  /// Atalho ou notificação: a aba de destino abre na raiz; a de origem fica
+  /// como estava.
+  void _openTab(_ShellTab tab) {
+    if (!mounted) return;
+    final index = tab.index;
     _popToRoot(index);
+    if (index == _index) {
+      _syncActiveCanPop();
+      return;
+    }
+    _switchTo(index);
+  }
+
+  void _switchTo(int index) {
     _remember(index);
     if (!MediaQuery.disableAnimationsOf(context)) {
       HapticFeedback.selectionClick();
@@ -297,17 +300,26 @@ class _LumenShellState extends ConsumerState<LumenShell>
     final skipPageAnim = MediaQuery.disableAnimationsOf(context) ||
         (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
     if (skipPageAnim) {
+      _animatingTo = null;
       _pageController.jumpToPage(index);
       return;
     }
-    _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
+    _animatingTo = index;
+    _pageController
+        .animateToPage(
+          index,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        )
+        .whenComplete(() {
+          if (_animatingTo == index) _animatingTo = null;
+        });
   }
 
   void _onPageChanged(int index) {
+    // Animação de várias páginas passa pelas do meio; só o destino conta.
+    final target = _animatingTo;
+    if (target != null && index != target) return;
     _remember(index);
     if (!mounted || index == _index) return;
     setState(() => _index = index);
@@ -353,7 +365,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
       return;
     }
     _lastMedsNavigation = now;
-    _showTab(_ShellTab.meds);
+    _openTab(_ShellTab.meds);
   }
 
   void _openRoutineFromAlarm() {
@@ -364,18 +376,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
       return;
     }
     _lastRoutineNavigation = now;
-    _showTab(_ShellTab.routine);
-  }
-
-  void _openTasksFromAlarm() {
-    if (!mounted) return;
-    final now = DateTime.now();
-    final last = _lastTasksNavigation;
-    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
-      return;
-    }
-    _lastTasksNavigation = now;
-    openTasksHub(context);
+    _openTab(_ShellTab.routine);
   }
 
   ScrollPhysics _pagePhysics(BuildContext context, {required bool canPop}) {
@@ -425,7 +426,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
               : _index.toDouble();
           return GlassNavBar(
             position: page,
-            onSelected: (i) => _showTab(_ShellTab.values[i]),
+            onSelected: _onNavSelected,
             destinations: _destinations(l10n),
           );
         },
@@ -478,7 +479,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
     return MediaQuery(
       data: shellMedia,
       child: _LumenShellScope(
-        showTab: _showTab,
+        openTab: _openTab,
         navigatorFor: (tab) => _navKeys[tab.index].currentState,
         activeTab: () => _ShellTab.values[_index],
         child: materialChrome

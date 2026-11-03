@@ -59,13 +59,6 @@ class RoutineSnapshotCard extends StatelessWidget {
                 : l10n.exportRoutineHabits(habits.join(', ')),
             style: theme.textTheme.bodyMedium?.copyWith(color: muted),
           ),
-          const SizedBox(height: 4),
-          Text(
-            snapshot.tookPrescribedMedication
-                ? l10n.exportRoutineMedYes
-                : l10n.exportRoutineMedNo,
-            style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-          ),
           if (snapshot.eveningReflection.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(

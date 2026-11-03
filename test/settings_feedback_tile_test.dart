@@ -44,7 +44,9 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: const SettingsScreen(),
+          home: Scaffold(
+            body: ListView(children: const [SettingsSections()]),
+          ),
         ),
       ),
     );

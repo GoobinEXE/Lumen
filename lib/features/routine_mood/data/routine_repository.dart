@@ -7,6 +7,7 @@ import '../../../core/persistence/async_mutex.dart';
 import '../../../core/time/civil_day.dart';
 import '../../state_of_mind/domain/state_of_mind_entry.dart';
 import '../domain/daily_routine_state.dart';
+import '../domain/day_state.dart';
 import '../domain/routine_snapshot.dart';
 import 'micro_habits_prefs.dart';
 
@@ -66,22 +67,59 @@ class RoutineRepository {
   Future<RoutineSnapshot> mergeTodayStateOfMind(StateOfMindEntry entry) {
     return _synchronized(() async {
       final existing = getSnapshotsForDate(entry.timestamp);
-      if (existing.isEmpty) {
+      // O registro do dia não vira card: o SoM vai para o último card.
+      final cards = routineCards(existing);
+      if (cards.isEmpty) {
         final snapshot = RoutineSnapshot(
           id: const Uuid().v4(),
           savedAt: entry.timestamp,
           stateOfMind: entry,
         );
-        await _write(entry.timestamp, [snapshot]);
+        await _write(entry.timestamp, [...existing, snapshot]);
         return snapshot;
       }
-      final latest = existing.last;
+      final latest = cards.last;
       final merged = latest.copyWith(stateOfMind: entry);
       final next = [
         for (final snapshot in existing)
           if (snapshot.id == latest.id) merged else snapshot,
       ];
       await _write(entry.timestamp, next);
+      return merged;
+    });
+  }
+
+  /// Grava o que o Dia muda no toque no registro do dia de [now]: soma
+  /// [waterDelta] aos copos e troca o Foco do dia quando [mainFocusAnchor]
+  /// vem. Os cards de check-in e nota não mudam. Sem registro do dia, cria um
+  /// com a água e o Foco que o dia já tinha.
+  Future<RoutineSnapshot> mergeTodayDayState({
+    required DateTime now,
+    int waterDelta = 0,
+    String? mainFocusAnchor,
+  }) {
+    return _synchronized(() async {
+      final existing = getSnapshotsForDate(now);
+      final current = existing.where((s) => s.isDayState).firstOrNull;
+      final base = dayStateFrom(existing);
+      final carrier = current ??
+          RoutineSnapshot(
+            id: const Uuid().v4(),
+            savedAt: now,
+            waterGlasses: base.waterGlasses,
+            mainFocusAnchor: base.mainFocusAnchor,
+          );
+      final water = carrier.waterGlasses + waterDelta;
+      final merged = carrier.copyWith(
+        waterGlasses: water < 0 ? 0 : water,
+        mainFocusAnchor: mainFocusAnchor?.trim(),
+      );
+      final next = [
+        for (final snapshot in existing)
+          if (snapshot.id != merged.id) snapshot,
+        merged,
+      ];
+      await _write(now, next);
       return merged;
     });
   }
@@ -128,7 +166,8 @@ class RoutineRepository {
         int.parse(match.group(2)!),
         int.parse(match.group(3)!),
       );
-      if (getSnapshotsForDate(day).isEmpty) continue;
+      // Dia só com água ou Foco não tem card para mostrar no calendário.
+      if (routineCards(getSnapshotsForDate(day)).isEmpty) continue;
       days.add(day);
     }
     _markedDaysCache = days;
@@ -160,7 +199,7 @@ class RoutineRepository {
       ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
     final day = civilDay(date);
     final marked = _markedDaysCache ?? <DateTime>{};
-    if (snapshots.isEmpty) {
+    if (routineCards(snapshots).isEmpty) {
       marked.remove(day);
     } else {
       marked.add(day);

@@ -82,6 +82,90 @@ void main() {
     },
   );
 
+  group('água gravada no toque', () {
+    Future<void> mirrorTotal(
+      SharedPreferences prefs,
+      _RecordingHealth health,
+      int glasses,
+    ) {
+      return RoutineHealthMirror.mirrorWaterTotalIfEnabled(
+        prefs: prefs,
+        healthService: health,
+        date: DateTime(2026, 10, 2),
+        glasses: glasses,
+        syncEnabled: true,
+      );
+    }
+
+    test('toque e Salvar ao mesmo tempo não escrevem o mesmo copo', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final health = _RecordingHealth();
+      final day = DateTime(2026, 10, 2);
+
+      await Future.wait([
+        mirrorTotal(prefs, health, 2),
+        mirrorTotal(prefs, health, 2),
+        RoutineHealthMirror.mirrorIfEnabled(
+          prefs: prefs,
+          healthService: health,
+          snapshotId: 'card-checkin',
+          previous: DailyRoutineState(date: day),
+          current: DailyRoutineState(date: day, waterGlasses: 2),
+          syncEnabled: true,
+        ),
+      ]);
+
+      expect(health.waterWrites, 2);
+    });
+
+    test('check-in depois dos toques não repete a água do dia', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final health = _RecordingHealth();
+      final day = DateTime(2026, 10, 2);
+
+      await mirrorTotal(prefs, health, 1);
+      await mirrorTotal(prefs, health, 3);
+      await RoutineHealthMirror.mirrorIfEnabled(
+        prefs: prefs,
+        healthService: health,
+        snapshotId: 'card-checkin',
+        previous: DailyRoutineState(date: day),
+        current: DailyRoutineState(date: day, waterGlasses: 3),
+        syncEnabled: true,
+      );
+
+      expect(health.waterWrites, 3);
+    });
+
+    test('escrita parcial guarda os copos que entraram', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final health = _RecordingHealth()..waterFailAfter = 1;
+
+      await mirrorTotal(prefs, health, 3);
+      expect(health.waterWrites, 1);
+
+      health.waterFailAfter = null;
+      await mirrorTotal(prefs, health, 3);
+
+      // 1 + 2, nunca 1 + 3.
+      expect(health.waterWrites, 3);
+    });
+
+    test('tirar copo não escreve nada no app de saúde', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final health = _RecordingHealth();
+
+      await mirrorTotal(prefs, health, 2);
+      await mirrorTotal(prefs, health, 1);
+
+      expect(health.waterWrites, 2);
+    });
+  });
+
   test('humor já marcado no build anterior não é escrito de novo', () async {
     final when = DateTime(2026, 10, 2, 9, 30);
     SharedPreferences.setMockInitialValues({
@@ -150,6 +234,9 @@ class _RecordingHealth implements HealthService {
   int mindWrites = 0;
   int somWrites = 0;
 
+  /// Recusa a escrita de água depois de tantos copos (escrita parcial).
+  int? waterFailAfter;
+
   @override
   HealthAppSource get activeSource => HealthAppSource.healthConnect;
 
@@ -164,6 +251,10 @@ class _RecordingHealth implements HealthService {
     required DateTime when,
     required double liters,
   }) async {
+    // Cede a vez, como o canal nativo, para chamadas concorrentes se cruzarem.
+    await Future<void>.delayed(Duration.zero);
+    final failAfter = waterFailAfter;
+    if (failAfter != null && waterWrites >= failAfter) return false;
     waterWrites++;
     return true;
   }

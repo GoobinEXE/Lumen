@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.19 · **Data:** 2026-10-31  
+> **Versão do doc:** 1.20 · **Data:** 2026-11-02  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -59,16 +59,16 @@ Dois pilares complementares no mesmo app:
 | | **Ferramentas Visuais de Ritmo** | Curva contínua de energia/foco do dia (`fl_chart`) e checklist tátil de saída ("Cadê minhas coisas?"). Entram na fase atual |
 | | **Central de Tarefas & Lembretes** | To-do com alarme persistente (5 min) e modo foco. Entra na fase atual |
 | | **Des-Trava Anti-Paralisia** | Assistente de 3 micro-passos + timer 60s com haptic |
-| **Acompanhamento Clínico** | **Check-in** | Humor + foco + energia (UI única; atalho Home a abolir) |
-| | **Dia** | Check-in embutido, Foco do dia (tarefa fixada), água, pauta/fechamento |
+| **Acompanhamento Clínico** | **Check-in** | Humor + foco + energia (gaveta aberta pela linha de humor do Dia) |
+| | **Dia** | Linha de humor do Check-in, Foco do dia (tarefa fixada), água, fechamento e pauta; cada bloco grava sozinho |
 | | **Medicação & Janela** | Agenda, estoque, tomada/snooze/pular, curva de eficácia |
 | | **Sono & recuperação** | Histórico Apple Health + correlações acionáveis |
 | | **Hub clínico** | PDF, WhatsApp, card visual semanal e anatomia de dias atípicos |
 
 ### Não-objetivos (por enquanto)
 
-- Diagnóstico médico ou prescrição.
-- Rede social / feed.
+- O Lumen não faz diagnóstico médico nem prescrição.
+- O Lumen não é rede social e não tem feed.
 - Coach de produtividade genérico (Pomodoro agressivo, streaks punitivos).
 - Conta obrigatória ou login na nuvem: o aplicativo é **100% local, offline-first e privacy-first**. Nenhum dado pessoal, biométrico ou de saúde é enviado para servidores/nuvem do Lumen. Qualquer integração/sincronização ocorre estritamente no aparelho (on-device). A criação de conta não é trabalhada no momento e, se algum dia existir, será sempre 100% opcional.
 
@@ -86,7 +86,7 @@ Dois pilares complementares no mesmo app:
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.5.0` (série 0, antes do lançamento; a Fase 1 trouxe funcionalidade nova compatível). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
+| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.6.0` (série 0, antes do lançamento; a Navegação 2 mudou telas e fluxo sem mexer no formato dos dados salvos). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -106,10 +106,7 @@ O Lumen elimina qualquer tom robótico, jargões terapêuticos engessados ou pos
 
 ### Nome no código vs. produto
 
-- UI / l10n / docs de produto → **Lumen**
-- `pubspec.name` → **noa**
-- Identificador iOS, Android e macOS → `dev.prism.lumen`
-- Channel HealthKit → `dev.prism.lumen/healthkit_bridge`
+UI, l10n e docs de produto usam **Lumen**, e `pubspec.name` é **noa**. O identificador em iOS, Android e macOS é `dev.prism.lumen`, e o channel do HealthKit é `dev.prism.lumen/healthkit_bridge`.
 
 ---
 
@@ -157,7 +154,7 @@ lib/
 ├── main.dart                 # bootstrap + LumenApp
 ├── core/                     # tema, i18n providers, widgets, ícones
 ├── features/
-│   ├── home/                 # HomeFichaScreen (Início / ficha viva)
+│   ├── home/                 # HomeFichaScreen (Início / painel de leitura)
 │   ├── routine_mood/         # check-in, rotina diária, mood repo
 │   ├── medications/          # meds + logs + lembretes + efficacy
 │   ├── sleep_analytics/      # cards + CorrelationEngine
@@ -289,32 +286,32 @@ Termos de produto (Check-in, Des-Trava, Mirror, Foco do dia…) estão no [§15 
 
 ### 6.1 Início (ficha viva / hub)
 
-Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O Início é a ficha pessoal (`HomeFichaScreen`). Tarefas e Meus dias abrem na pilha da aba Início (`openTasksHub` / `openRoutineCalendarScreen`). Pasta clínica é a 4ª aba (`openClinicalFolderScreen`). Troca de aba faz pop-to-root na origem e no destino. Protótipo: `Design/Stitch/new/in_cio_hub_pessoal_ficha_viva/`.
+Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O Início é o painel de leitura (`HomeFichaScreen`): mostra o dia, o sono e os últimos dias, e cada card leva ao lugar onde a coisa se faz. Meus dias abre na pilha do Início (`openRoutineCalendarScreen`); a Central de Tarefas abre na pilha do Dia (`openTasksHub`). Pasta clínica é a 4ª aba (`openClinicalFolderScreen`). As regras de pilha estão no §10. Protótipo: `Design/Stitch/new/in_cio_hub_pessoal_ficha_viva/`.
 
 | ID | Feature | Status | Arquivo-chave |
 |----|---------|--------|---------------|
-| H01 | Saudação + subtítulo “sem pressão” | ✅ | `home_ficha_screen.dart` |
-| H02 | Tema claro/escuro/sistema | ✅ | `SettingsScreen` (engrenagem no Perfil) |
-| H03 | Idioma pelo sistema | ✅ | atalho em Configurações abre o idioma do SO / do app |
-| H04 | CTA Check-in | ✅ | única porta: `CheckInForm` embutido na aba **Dia** |
+| H01 | Saudação + subtítulo + avatar | ✅ | `home_ficha_screen.dart` |
+| H02 | Tema claro/escuro/sistema | ✅ | `SettingsSections` em Perfil e ajustes |
+| H03 | Idioma pelo sistema | ✅ | atalho em Perfil e ajustes abre o idioma do SO / do app |
+| H04 | CTA Check-in | ✅ | única porta: linha de humor na aba **Dia**, que abre `CheckInSheet` |
 | H05 | CTA Des-Trava | ✅ | só na aba **Dia** (linha “Travou…? Abrir Des-Trava” → `UnstuckSheet`) |
-| H06 | Atalho Rotina / Foco do dia | ✅ | card no Início → aba Dia |
+| H06 | Atalho Rotina / Foco do dia | ✅ | card no Início com o Foco atual e X de Y tarefas → aba Dia na raiz |
 | H07 | Card Medicações (resumo do dia) | ✅ | card no Início → aba Remédios |
 | H08 | Card Sono | ✅ | `SleepDashboardCard` no Início |
-| H09 | Card Recuperação | ✅ | `RecoveryDashboardCard` no Início |
+| H09 | Card Recuperação | ✅ | `RecoveryDashboardCard` no Início; o estado vazio tem o botão de conectar |
 | H10 | Pasta clínica (export) | ✅ | `ClinicalFolderScreen` — 4ª aba via `openClinicalFolderScreen`; período, notes, WhatsApp/card/PDF |
 | H11 | Insights “padrões do cérebro” | ✅ | no Início |
-| H12 | Lista entradas recentes (mood) | ✅ | no Início; tap abre DayDigest |
+| H12 | Lista entradas recentes (mood) | ✅ | seção Meus dias do Início, com Ver calendário; tap abre DayDigest; vazio tem o botão Fazer check-in |
 | H13 | Pull-to-refresh | ✅ | Início (sono / recuperação / mood) |
-| H14 | Perfil / nome dinâmico | ✅ | toque no card de identidade → `ProfileScreen`; o lápis de editar fica só no Perfil; o Início não tem ícone de perfil nem engrenagem |
-| H15 | Hub de configurações | ✅ | engrenagem no `ProfileScreen` |
-| H16 | Contatos profissionais (múltiplos) | ✅ | `CareContact` / `noa_care_contacts_v1`; papéis terapeuta/psicólogo/psiquiatra/outro |
+| H14 | Perfil / nome dinâmico | ✅ | avatar no cabeçalho do Início → `ProfileScreen` (Perfil e ajustes); editar fica só nessa tela |
+| H15 | Hub de configurações | ✅ | seções de ajuste dentro de `ProfileScreen`, sem tela própria |
+| H16 | Contatos profissionais (múltiplos) | ✅ | `CareContact` / `noa_care_contacts_v1`; papéis terapeuta/psicólogo/psiquiatra/outro; moram na Pasta clínica (`CareContactsSection`) |
 
 ### 6.2 Check-in (mood)
 
-Nome único na UI: **Check-in**. Não existe "micro check-in" como produto. A única superfície é o `CheckInForm` embutido na aba **Dia** (sem sheet paralela nem atalho na Início).
+Nome único na UI: **Check-in**. Não existe "micro check-in" como produto. A única porta é a linha "Como você está agora?" da aba **Dia**: a carinha tocada abre `CheckInSheet` (`CheckInForm` numa `GlassSheet`) com o humor marcado, e nada grava até o botão "Salvar check-in". Abrir o Dia ou mexer em água e tarefas não cria `MoodEntry`.
 
-O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`MoodEntry`, `MoodRepository`) e o Estado Emocional do dia, via `RoutineRepository.mergeTodayStateOfMind` (acessado por `RoutineHealthMirrorNotifier`). O merge **atualiza o último snapshot do dia civil** (mesmo `id`) ou, se o dia não tem snapshot, cria **um** snapshot mínimo (sem dado de saúde inventado). Check-ins repetidos não multiplicam snapshots. O SoM do snapshot é a fonte canônica: `DayDigest.latestStateOfMind` e o feed do perfil leem só dos snapshots, nunca derivam SoM de `MoodEntry`. Health recusado não bloqueia o save local.
+O Salvar (`saveCheckIn`, `day_cards.dart`) marca a dose devida, grava o `MoodEntry` e abre um card do dia (`RoutineSnapshot`) com o SoM, a água, o Foco e as tarefas feitas, com o mesmo timestamp. O SoM do card é a fonte canônica: `DayDigest.latestStateOfMind` lê só dos cards, nunca deriva SoM de `MoodEntry`. Health recusado não bloqueia o save local. Antes da versão 0.6.0, o botão "Salvar o dia" criava um `MoodEntry` com valores padrão mesmo sem check-in; esses registros antigos continuam no histórico.
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
@@ -331,17 +328,17 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
-| R01 | **Foco do dia** (nome de UI; “âncora” = sinônimo técnico) | ✅ | título da tarefa **fixada** no Dia → `mainFocusAnchor` (campo de domínio inalterado; sem TextField livre). Copy: “Foco do dia” com F maiúsculo, subtítulo `dayFocusSubtitle` na aba Dia, “Sem Foco do dia” no export |
-| R02 | Check-in na aba Dia | ✅ | `CheckInForm` embutido (única porta na Dia); grava MoodEntry + SoM no snapshot; modal só fora da Dia (ver §6.2) |
-| R03 | Checklist do dia | ✅ | aba Dia mostra só tarefas do período vigente; CRUD na Central de Tarefas (Ficha) |
-| R04 | Água (copos) | ✅ | `waterGlasses` reidrata do máximo dos snapshots do dia civil e sobrevive ao salvar; zera só na virada do dia |
-| R05 | Toggle medicação prescrita | ✅ | flag diária (além do módulo meds) |
-| R06 | Notas para o terapeuta | ✅ | |
-| R07 | Reflexão noturna | ✅ | campo na rotina; grava junto com o dia |
-| R08 | Salvar + snackbar | ✅ | cada clique grava um snapshot com hora e limpa o formulário |
-| R09 | Mirror Health (água, mindfulness, SoM) | ✅ | se sync habilitado; a água de cada snapshot soma no dia, sem repetir o que já foi escrito |
+| R01 | **Foco do dia** (nome de UI; “âncora” = sinônimo técnico) | ✅ | título da tarefa **fixada** no Dia, gravado no toque no registro do dia (`mainFocusAnchor`; sem TextField livre). Tarefa renomeada, apagada ou fora de hoje deixa de ser o Foco. Copy: “Foco do dia” com F maiúsculo, dica `dayFocusEmptyHint` no Dia, “Sem Foco do dia” no export |
+| R02 | Check-in na aba Dia | ✅ | linha de humor abre `CheckInSheet`; grava MoodEntry + card do dia com SoM (ver §6.2) |
+| R03 | Checklist do dia | ✅ | aba Dia mostra só tarefas do período vigente; CRUD na Central de Tarefas (pilha do Dia) |
+| R04 | Água (copos) | ✅ | − e + gravam no toque no registro do dia (`mergeTodayDayState`, sem card); zera só na virada do dia |
+| R05 | Toggle medicação prescrita | ❌ | saiu na versão 0.6.0: a adesão vem de `MedicationLog`. O campo `tookPrescribedMedication` fica no modelo, e a linha saiu do card, do export e do evento |
+| R06 | Notas para o terapeuta | ✅ | gaveta `RoutineNotesSheet`, com Salvar nota próprio |
+| R07 | Reflexão noturna | ✅ | gaveta `RoutineNotesSheet`, junto com a pauta |
+| R08 | Cards do dia + toast | ✅ | Salvar check-in e Salvar nota gravam um card com hora cada; água, tarefa e Foco gravam no toque, sem card |
+| R09 | Mirror Health (água, mindfulness, SoM) | ✅ | se sync habilitado; a água vai ao app de saúde pelo contador do dia, cerca de 3 s depois do último toque, sem repetir copo. A API só escreve: um − não apaga copo já enviado |
 | R10 | Preferências de micro-hábitos default | ✅ | `micro_habits_prefs.dart` |
-| R11 | Linha do tempo do dia | ✅ | cards por hora na rotina e na home |
+| R11 | Linha do tempo do dia | ✅ | cards por hora no Dia e no DayDigest |
 
 ### 6.4 Medicações
 
@@ -370,16 +367,7 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 | S07 | Correlação sono × humor × recuperação | ✅ | `CorrelationEngine` |
 | S08 | Insights acionáveis na home | ✅ | multilíngue |
 
-**Insights implementados:**
-
-- Coletando dados (estado vazio)
-- Déficit REM × paralisia / esgotamento
-- Fluxo mental (dias bons)
-- Overload sensorial (contagem)
-- HRV baixa × dias difíceis
-- Poucos passos × travamento
-- Pouca luz do dia × humor baixo
-- Ruído alto × overload sensorial
+**Insights implementados:** coletando dados (estado vazio), déficit REM × paralisia ou esgotamento, fluxo mental (dias bons), overload sensorial (contagem), HRV baixa × dias difíceis, poucos passos × travamento, pouca luz do dia × humor baixo e ruído alto × overload sensorial.
 
 ### 6.6 State of Mind
 
@@ -406,12 +394,12 @@ O caminho rápido grava em dois lugares, com o mesmo timestamp: o histórico (`M
 
 ### 6.8 Pasta clínica (export)
 
-4ª aba do shell: **Pasta clínica** (`ClinicalFolderScreen`, via `openClinicalFolderScreen`) — só material exportável. O prontuário pessoal vive no **Início** (`HomeFichaScreen`). Perfil biométrico completo continua em `ProfileScreen` (card de identidade no Início). Atalho em Configurações troca para esta aba (pop-to-root na origem).
+4ª aba do shell: **Pasta clínica** (`ClinicalFolderScreen`, via `openClinicalFolderScreen`): o que se leva para a sessão, com os profissionais no topo (`CareContactsSection`, fora do carregamento dos dados de saúde) e o material exportável abaixo. O perfil biométrico fica em `ProfileScreen` (avatar do Início).
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | T01 | Hub com preview card semanal | ✅ | `ClinicalFolderScreen` |
-| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; migra `noa_therapist_phone_v1`; editáveis no Início. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6) |
+| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; migra `noa_therapist_phone_v1`; editáveis na Pasta clínica, ordenados pela próxima consulta. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6) |
 | T03 | Enviar resumo WhatsApp | ✅ | picker de contato + fallback clipboard |
 | T04 | Compartilhar card imagem | ✅ | `ShareCardExporter` |
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
@@ -444,17 +432,17 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | P06 | Auth / cloud backup | ❌ | |
 | P07 | Analytics de produto | ❌ | |
 | P08 | Perfis de tom de voz humanizados | 🔮 | sem fase nesta rodada; continua só no backlog |
-| P09 | Onboarding & Perfil Local (opcional) | ✅ | Wizard de 1ª abertura + `ProfileScreen` (card de identidade no Início); sem tipo sanguíneo e sem aba própria no shell |
-| P10 | Hub de Configurações | ✅ | engrenagem no Perfil; `SystemSettings`; horário silencioso de tarefas; export `noa_*`; Sobre: “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
-| P11 | Navegação Início=ficha + Pasta clínica | ✅ | 4 abas inalteradas (Início · Dia · Remédios · Pasta clínica). Início = `HomeFichaScreen`. Tarefas e Meus dias: portas canônicas `openTasksHub` / `openRoutineCalendarScreen` na pilha da aba Início. Pasta clínica: `openClinicalFolderScreen`. Troca de aba: pop-to-root na origem e no destino. Sem `go_router` (FUT-52). `HomeScreen` / `PatientChartScreen` fora da narrativa. Stitch em `Design/Stitch/new/` |
+| P09 | Onboarding & Perfil Local (opcional) | ✅ | Wizard de 1ª abertura + `ProfileScreen` (avatar do Início); sem tipo sanguíneo e sem aba própria no shell |
+| P10 | Hub de Configurações | ✅ | seções em Perfil e ajustes; `SystemSettings`; export `noa_*`; horário silencioso mora na Central de Tarefas; Sobre: “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
+| P11 | Navegação: um papel por aba | ✅ | 4 abas (Início · Dia · Remédios · Pasta clínica). Início olha, Dia faz. Meus dias na pilha do Início; Central de Tarefas na pilha do Dia; Pasta clínica por `openClinicalFolderScreen`. Cada aba guarda a própria pilha na troca pela barra; atalho e notificação abrem o destino na raiz. Sem `go_router` (FUT-52). Regras no §10. Stitch em `Design/Stitch/new/` |
 | P12 | Assinatura “from Prism” | ✅ | `lib/core/widgets/prism_signature.dart`; regra de uso na §2. PNGs da abertura nativa gerados do mesmo vetor, claro e escuro |
 
 ### 6.11 Calendário & Raio-X do Dia (Timeline Diária)
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
-| CAL01 | Ponte com o calendário do celular | 🟡 | cada salvamento da rotina cria um evento (EventKit / CalendarContract) com água/hábitos/medicação do dia — sem reflexão/pauta íntimas. A agenda inteira do aparelho não entra no app |
-| CAL02 | Visão de Calendário (Mês / Semana) | 🟡 | mês na Ficha e no Dia marca dias com rotina e/ou check-in; tap abre DayDigest. Semana e badges de gasto/Des-Trava ainda fora |
+| CAL01 | Ponte com o calendário do celular | 🟡 | cada card salvo (check-in ou nota) cria um evento (EventKit / CalendarContract) com água e tarefas do dia, sem reflexão nem pauta. Água e Foco gravados no toque não criam evento. A agenda inteira do aparelho não entra no app |
+| CAL02 | Visão de Calendário (Mês / Semana) | 🟡 | mês em Meus dias marca dias com card e/ou check-in; tap abre DayDigest. Semana e badges de gasto/Des-Trava ainda fora |
 | CAL03 | Timeline do Raio-X do Dia (24h) | 🟡 | DayDigest local (check-in, SoM, rotina, doses, tarefas do dia). Compromissos do aparelho e gastos ainda fora |
 | CAL04 | Inspeção de anatomia de dias atípicos no Hub Clínico | 🟡 | Narrativa cronológica no hub; planejado junto com a timeline |
 
@@ -482,7 +470,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
-| TSK01 | Pacote único integrado de tarefas | ✅ | Central de Tarefas na Ficha via `openTasksHub` (pilha da aba Início: Hoje / Recorrentes / Pontuais); Dia só checklist do período vigente, com o mesmo helper. Avisos locais do app; sem ponte com o app Lembretes nativo (`EKReminder` fora) |
+| TSK01 | Pacote único integrado de tarefas | ✅ | Central de Tarefas via `openTasksHub` (pilha do Dia: Recorrentes / Pontuais); o checklist do período vigente mora no Dia. Avisos locais do app; sem ponte com o app Lembretes nativo (`EKReminder` fora) |
 | TSK02 | Alarme Persistente (Nagging) | ✅ | toca no horário; repete no intervalo escolhido (padrão 5 min) até concluir ou adiar. Nível (`ReminderLevel`, o mesmo do remédio; ver §9.6): Notificação, Em destaque, Alarme. Horário silencioso (padrão 22:00–07:00) vale **só para tarefas** — remédios ficam no canal próprio. Permissão negada / exact alarm ausente: CTA via `SystemSettings` (notificações / ficha do app). App fechado: o SO entrega o aviso já agendado; Foco, DND e bateria podem segurar ou atrasar |
 | TSK03 | Recorrência flexível | ✅ | pontual, diária, semanal, quinzenal ou mensal — só a janela vigente, sem empilhar períodos |
 | TSK04 | Modo Foco ("Uma Coisa Só") | 🟡 | Isola a tarefa ativa na tela, ocultando a lista |
@@ -522,6 +510,10 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | tookPrescribedMedication | bool | |
 | therapistNotes | String? | |
 
+### RoutineSnapshot: cards e registro do dia
+
+Cada `RoutineSnapshot` é um card do dia (check-in ou nota salva). O registro do dia é um `RoutineSnapshot` sem SoM, nota nem evento (`isDayState`): guarda água e Foco do dia na mesma chave `noa_daily_routine_*`, sem campo novo. Ele fica fora da linha do tempo, do DayDigest, dos dias marcados e do export. Dias gravados antes dele reidratam a água pelo maior total e o Foco pelo último card (`dayStateFrom`). `tookPrescribedMedication` continua no JSON e não aparece mais em card, export nem evento.
+
 ### Medication
 
 | Campo | Tipo | Descrição |
@@ -545,14 +537,16 @@ takenAt · skipped · skipReason · snoozedUntil · source (lumen / appleHealth)
 
 ### SleepRecord / DailyRecoverySnapshot / DailyEnvironmentSnapshot
 
-Ver `lib/integrations/health/models/`. Thresholds de insight:
+Ver `lib/integrations/health/models/`.
 
-- Sono déficit: `< 6h`
-- REM déficit: `< 75 min`
-- HRV baixa: `< 40 ms`
-- Passos baixos: `< 4000`
-- Luz baixa: `< 20 min`
-- Ruído alto: ambiental `≥ 70 dB` ou fones `≥ 80 dB`
+| Threshold de insight | Valor |
+|----------------------|-------|
+| Sono déficit | `< 6h` |
+| REM déficit | `< 75 min` |
+| HRV baixa | `< 40 ms` |
+| Passos baixos | `< 4000` |
+| Luz baixa | `< 20 min` |
+| Ruído alto | ambiental `≥ 70 dB` ou fones `≥ 80 dB` |
 
 ### HyperfocusExpense (Gasto de Hiperfoco)
 
@@ -617,7 +611,7 @@ Mapeamento de contexto pessoal para calibragem do app e contexto da futura LLM. 
 | importedFromHealth | bool | Flag indicando se dados foram importados do Health |
 | updatedAt | DateTime | Data da última alteração local |
 
-> **Sem aba própria no shell:** o perfil biométrico vive em `ProfileScreen` (toque no card de identidade do Início), não numa 5ª aba. Tipo sanguíneo ficou de fora da implementação — decisão de produto, não lacuna técnica. **Sem conta, sem login, sem nuvem do Lumen:** tudo grava em `noa_user_profile_v1`, só no aparelho; o import de altura/peso/nascimento/sexo via `HealthService.readDemographics()` também é 100% on-device (ver §9.1).
+> **Sem aba própria no shell:** o perfil biométrico vive em `ProfileScreen` (avatar do Início), não numa 5ª aba. Tipo sanguíneo ficou de fora da implementação — decisão de produto, não lacuna técnica. **Sem conta, sem login, sem nuvem do Lumen:** tudo grava em `noa_user_profile_v1`, só no aparelho; o import de altura/peso/nascimento/sexo via `HealthService.readDemographics()` também é 100% on-device (ver §9.1).
 
 ### Persistência (chaves conceituais)
 
@@ -634,18 +628,19 @@ A mesma atualização não espelha de novo o que já foi escrito. Água, atenç�
 ### F1 — Check-in matinal (caminho feliz)
 
 ```
-Aba Dia → CheckInForm → Salvar
-  → MoodEntry local + SoM no snapshot + espelho HealthKit se ligado
-  → Início atualiza “entradas recentes” + insights (se dados suficientes)
+Aba Dia → "Como você está agora?" → carinha → gaveta do Check-in → Salvar check-in
+  → dose devida (se o chip pediu) + MoodEntry local + card do dia com SoM + espelho HealthKit se ligado
+  → Início atualiza a seção Meus dias + insights (se dados suficientes)
 ```
 
 ### F2 — Rotina com mirror Health
 
 ```
-Aba Dia (ou Início → card Foco do dia) → editar Foco do dia / SoM / hábitos / água → Salvar
-  → RoutineRepository
-  → RoutineHealthMirror (se HS enabled)
-      → writeWater / writeMindfulness / writeStateOfMind
+Aba Dia (ou Início → card Foco do dia)
+  → água (− / +) ou âncora de uma tarefa → grava no toque no registro do dia
+      → writeWater cerca de 3 s depois do último toque (se HS enabled)
+  → caixa de uma tarefa → grava no toque
+  → Fechamento e pauta → gaveta → Salvar nota → card do dia + evento no calendário
 ```
 
 ### F3 — Tomar medicação
@@ -665,7 +660,7 @@ Aba Dia → Des-Trava → passo 1 → timer 60s → passo 2 → passo 3 → snac
 ### F5 — Preparar sessão clínica
 
 ```
-Aba Pasta clínica (`openClinicalFolderScreen`, também a partir de Configurações)
+Aba Pasta clínica (`openClinicalFolderScreen`)
   → período / ocultar notas → escolher contato → WhatsApp | Share card | PDF
 ```
 
@@ -693,29 +688,29 @@ Primeira abertura, sem dado local ainda → FirstLaunchOnboarding
 ### F7 — Editar o perfil depois da 1ª abertura
 
 ```
-Início (card de identidade) → ProfileScreen
-  → lápis no cabeçalho → editar → OnboardingProfileForm → noa_user_profile_v1
+Início (avatar) → Perfil e ajustes (ProfileScreen)
+  → lápis na app bar ou toque no cartão → OnboardingProfileForm → noa_user_profile_v1
 ```
 
-### F7b — Configurações
+### F7b — Ajustes
 
 ```
-Início (card de identidade) → ProfileScreen (engrenagem) → SettingsScreen
-  → Tema · Idioma/SO · notificações · Saúde · calendário · horário silencioso (tarefas, não remédios) · export JSON · Pasta clínica (`openClinicalFolderScreen`)
+Início (avatar) → Perfil e ajustes (ProfileScreen), seções abaixo do cartão
+  → Tema · Idioma/SO · notificações · Saúde · calendário · export JSON
   → Sobre → Mandar feedback → formulário externo (URL só em `FeedbackFormConfig` / dart-define; sem dado de saúde)
 ```
 
 ### F7c — Contatos profissionais
 
 ```
-Início → Meus profissionais → adicionar/editar CareContact (papel + nome + telefone)
+Pasta clínica → Meus profissionais → adicionar/editar CareContact (papel + nome + telefone)
   → noa_care_contacts_v1 (migra telefone legado)
 ```
 
 ### F8 — Navegar pelo Raio-X do Dia no Calendário
 
 ```
-Início (card Meus dias) ou Dia (ícone calendário) → openRoutineCalendarScreen (pilha da aba Início)
+Início (Meus dias → Ver calendário) → openRoutineCalendarScreen (pilha do Início)
   → Selecionar data
   → DayDigest local: check-ins (palavras + nota), SoM, rotina (reflexão/pauta), doses, tarefas
   → Ainda fora: compromissos nativos (EventKit), Des-Trava e impulsos numa linha 24h
@@ -907,7 +902,7 @@ Alarme do sistema no iPhone: remédio vira um alarme semanal por horário (`week
 
 **Remédios** — canal por nível (`medication_reminders` = Alarme, `medication_reminders_highlight`, `medication_reminders_quiet`): cada horário ativo vira um aviso semanal no fuso do aparelho; Tomar grava a dose, Adiar empurra 15 minutos, toque no corpo abre Remédios. Fora do horário silencioso de tarefas.
 
-**Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar, toque abre Rotina.
+**Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar; o toque no corpo abre a aba Dia na raiz, onde a tarefa está no checklist.
 
 Horário silencioso (`noa_task_quiet_hours_v1`, padrão 22:00–07:00) empurra só o aviso de **tarefa** para depois da janela. Remédio continua no horário.
 
@@ -925,10 +920,7 @@ doloc.io a partir de `app_pt.arb` → en/es/ja. Ver [i18n.md](./i18n.md).
 
 ### i18n
 
-- Fonte: `lib/l10n/app_pt.arb`
-- Acesso: `AppLocalizations.of(context)` ou `appLocalizationsProvider`
-- Locale: preferência do **sistema** (sem seletor no app; atalho em Configurações abre o SO)
-- Labels SoM: mapas por `languageCode` (não ARB)
+A fonte das strings é `lib/l10n/app_pt.arb`, lida por `AppLocalizations.of(context)` ou `appLocalizationsProvider`. O locale segue a preferência do **sistema**, sem seletor no app; o atalho em Perfil e ajustes abre o SO. Labels de SoM usam mapas por `languageCode`, fora do ARB.
 
 ### Tema
 
@@ -945,7 +937,7 @@ doloc.io a partir de `app_pt.arb` → en/es/ja. Ver [i18n.md](./i18n.md).
 - Vidro nativo: no iOS 26+ com "Seguir sistema", `GlassNavBar` e os botões circulares (`GlassIconButton`, inclusive os da `GlassAppBar`) pintam `UIGlassEffect` (`ios/Runner/NativeGlassView.swift` via `UiKitView`, `NativeGlassBackdrop`), que acompanha o controle Liquid Glass do iOS 27. Transparente/Colorido escolhidos no app, iOS 17–25 e o restante do chrome continuam no `liquid_glass_renderer`; Sólido continua opaco
 - Nav ativa usa primary (não acento); empty states com ícone + copy humana em `GlassSurface` sólido
 - iOS glass: `liquid_glass_renderer` (`LiquidGlass` / `FakeGlass` / `GlassGlow` / `LiquidGlassBlendGroup`) + `LumenGlassLite` em chips densos; Impeller + `EnableFlutterGPU` / `FLTEnableFlutterGPU`; `LumenGlassScope` no `CupertinoApp.builder`
-- Responsive: `responsive.dart` (`kMinBodySecondary`, etc.)
+- Os limites responsivos ficam em `responsive.dart` (`kMinBodySecondary` e outros).
 
 ### Linha-base de hardware (glass iOS + Material Android)
 
@@ -965,21 +957,30 @@ Quatro abas no `LumenShell` (`PageView` + `GlassNavBar`), cada uma com `Navigato
 
 | Aba | Raiz |
 |-----|------|
-| Início | `HomeFichaScreen` (ficha viva) |
+| Início | `HomeFichaScreen` (painel de leitura) |
 | Dia | `DailyRoutineScreen` |
 | Remédios | `MedicationsScreen` |
 | Pasta clínica | `ClinicalFolderScreen` |
 
-Troca de aba (`_showTab`, toque na tab bar ou atalho que muda de aba): pop-to-root na aba de origem **e** na de destino. Toque na aba já selecionada também volta à raiz. A aba Início não consome o back do aparelho (`PopScope` / gesto iOS).
+Regras da navegação:
+
+- **Início olha, Dia faz.** Cards do Início são atalhos de leitura. Toda edição mora no Dia, em Remédios ou na Pasta clínica.
+- **Cada tela empilhada tem uma pilha dona.** Uma porta pode trocar de aba, mas nunca empilha tela em outra aba.
+- **Cada aba guarda onde parou.** Trocar pela barra (`_onNavSelected`) preserva as duas pilhas, e tocar de novo na aba ativa volta à raiz. Atalho e notificação (`_openTab`) abrem a aba de destino na raiz sem mexer na de origem.
+- **Um lugar canônico por dado editável.** Fora dele o dado aparece só como resumo que leva até lá.
+- **Uma porta por ação em cada tela.** Adicionar é o FAB; estado vazio tem o próprio botão.
+- **Profundidade máxima:** raiz da aba → uma tela → gaveta.
+
+O arrasto lateral entre abas continua, travado quando a aba tem tela empilhada. A aba Início não consome o back do aparelho (`PopScope` / gesto iOS).
 
 Portas canônicas (helpers em `lumen_shell.dart`):
 
-- **Tarefas** — `openTasksHub`: aba Início → raiz → `TasksHubScreen` empilhada. Mesma pilha a partir do card na Início e de “Ver todas as tarefas” no Dia.
-- **Meus dias** — `openRoutineCalendarScreen`: mesma política (pilha da Início). Reusada pelo card na Início e pelo ícone de calendário no Dia.
-- **Pasta clínica** — `openClinicalFolderScreen`: 4ª aba na raiz (também a partir de Configurações).
-- **Dia / Remédios** — `openRoutineScreen` / `openMedicationsScreen`: só trocam de aba.
+- **Tarefas:** `openTasksHub` empilha `TasksHubScreen` na pilha do Dia, a partir de “Ver todas as tarefas”.
+- **Meus dias:** `openRoutineCalendarScreen` empilha na pilha do Início, a partir de “Ver calendário”.
+- **Perfil e ajustes:** `openProfileScreen` empilha na pilha do Início, a partir do avatar.
+- **Pasta clínica, Dia, Remédios:** `openClinicalFolderScreen`, `openRoutineScreen` e `openMedicationsScreen` abrem a aba na raiz.
 
-Check-in e Des-Trava moram só na aba Dia. Perfil e Configurações empilham na aba ativa (`openProfileScreen` / `openSettingsScreen`). `HomeScreen` e `PatientChartScreen` saíram da narrativa de produto.
+Check-in e Des-Trava moram só na aba Dia. O toque na notificação de remédio abre Remédios; o de tarefa abre o Dia.
 
 ### Protótipo visual (Stitch, 2026-09-24)
 
@@ -1108,7 +1109,8 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [ ] I5 Gasto de hiperfoco: botão e valor, sem gráfico
 - [ ] I6 Aviso de inércia: poucos passos abrem o Des-Trava
 - [x] I7 Hub de configurações no Perfil (tema, idioma/SO, acessos, export local)
-- [x] I8 Início = ficha viva + Pasta clínica + contatos múltiplos (Stitch `Design/Stitch/new/`). Fase 0.8: 4 abas; Tarefas/Meus dias na pilha da Início; Pasta via `openClinicalFolderScreen`; pop-to-root na troca de aba; sem `go_router`
+- [x] I8 Início = ficha viva + Pasta clínica + contatos múltiplos (Stitch `Design/Stitch/new/`). Fase 0.8: 4 abas; Tarefas/Meus dias na pilha da Início; Pasta via `openClinicalFolderScreen`; pop-to-root na troca de aba; sem `go_router`. Substituído pela I9
+- [x] I9 Navegação 2 (versão 0.6.0): Início vira painel de leitura, Dia grava bloco a bloco com gavetas de Check-in e de notas, pilhas por aba, profissionais na Pasta clínica, Perfil e ajustes numa tela, uma porta por ação
 
 ### Epic J — Saúde que saiu do futuro (planejado)
 
@@ -1180,6 +1182,8 @@ C7 e C8 entram nesse build porque a ponte e os campos já existem. Subir o teste
 Teste no iPhone de tudo que a Fase 1 entregou, no build 0.5.0 (11). Roteiro de 35 itens (V01 a V35), triagem dos achados e critério de saída em [FASE_1_FEEDBACK.md](FASE_1_FEEDBACK.md); a lista "Lumen 0.5.0 · Fase 1" do app Lembretes espelha o roteiro. Sem função nova: achado vira correção na série `0.5.x` ou pedido no §13.
 
 **Status (2026-10-31):** roteiro em andamento no iPhone 11. A Fase 1.5 começa depois do critério de saída desta subfase.
+
+**Navegação 2 (2026-11-02):** a pessoa pediu para repaginar a navegação, que virava um labirinto com redundância. A mudança entrou como `0.6.0`, fora da regra de correções `0.5.x` da subfase, porque altera telas e fluxo. O roteiro ganhou os itens N01 a N10.
 
 ### Fase 1.5 — Prótese executiva (agora)
 
@@ -1394,7 +1398,8 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 | State of Mind (SoM) | Modelo emocional estilo Apple Health |
 | Foco do dia | Nome de UI da tarefa principal do dia (fixada no checklist da aba Dia); grava o título em `mainFocusAnchor`. Escrito sempre com F maiúsculo para não confundir com o foco do Check-in |
 | Âncora | Sinônimo técnico de Foco do dia (campo `mainFocusAnchor`, ícone `AppIcons.anchor`, chaves arb `*Anchor*`). Não aparece como nome na UI. Não confundir com a âncora do HealthKit (`HKAnchoredObjectQuery`) |
-| Check-in | Formulário único de humor/foco/energia (`CheckInForm`); Home CTA a abolir |
+| Check-in | Formulário único de humor/foco/energia (`CheckInForm`), na gaveta aberta pela linha de humor do Dia |
+| Registro do dia | `RoutineSnapshot` sem SoM nem nota que guarda água e Foco do dia entre os cards (§7) |
 | Hub clínico | Tela de export para terapeuta |
 | Raio-X do dia | Timeline / anatomia do dia no calendário e no hub |
 | Soft Liquid Glass | Linguagem visual anterior (histórico Stitch) |
@@ -1417,18 +1422,19 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 
 | Tela / sheet | Path |
 |--------------|------|
-| Início (ficha viva) | `lib/features/home/presentation/home_ficha_screen.dart` |
-| Check-in | `lib/features/routine_mood/presentation/check_in_form.dart` |
+| Início (painel de leitura) | `lib/features/home/presentation/home_ficha_screen.dart` |
+| Check-in | `lib/features/routine_mood/presentation/check_in_sheet.dart` (`check_in_form.dart`) |
+| Fechamento e pauta | `lib/features/routine_mood/presentation/routine_notes_sheet.dart` |
 | Dia / Rotina | `lib/features/routine_mood/presentation/daily_routine_screen.dart` |
 | Meus dias | `lib/features/calendar/presentation/routine_calendar_screen.dart` |
 | Medicações | `lib/features/medications/presentation/medications_screen.dart` |
 | Des-Trava | `lib/features/unstuck_assistant/presentation/unstuck_sheet.dart` |
 | Pasta clínica | `lib/features/therapist_export/presentation/clinical_folder_screen.dart` |
+| Meus profissionais | `lib/features/therapist_export/presentation/care_contacts_section.dart` |
 | Contato profissional (sheet) | `lib/features/therapist_export/presentation/care_contact_editor_sheet.dart` |
 | DayDigest | `lib/features/calendar/domain/day_digest.dart` |
 | Central de Tarefas | `lib/features/tasks/presentation/tasks_hub_screen.dart` |
-| Perfil completo (feed + biométrico) | `lib/features/profile/presentation/profile_screen.dart` |
-| Configurações | `lib/features/settings/presentation/settings_screen.dart` |
+| Perfil e ajustes | `lib/features/profile/presentation/profile_screen.dart` (seções em `settings_screen.dart`) |
 | Onboarding 1ª abertura | `lib/features/onboarding/presentation/first_launch_onboarding.dart` |
 
 ## Apêndice A2 — Referência visual
@@ -1460,4 +1466,4 @@ flutter analyze
 
 ---
 
-*Fim do GDD v1.19 — Lumen*
+*Fim do GDD v1.20 — Lumen*

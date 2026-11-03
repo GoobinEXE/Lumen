@@ -6,6 +6,8 @@ Documento à parte do [GDD.md](GDD.md) e do [FASE_1.md](FASE_1.md). Detalha a **
 
 **Roteiro:** 35 itens (V01 a V35), um por coisa a conferir. A lista "Lumen 0.5.0 · Fase 1" do app Lembretes tem os mesmos itens, com o ID no título, para marcar no iPhone durante o teste.
 
+**Navegação 2 (0.6.0):** a pessoa pediu para repaginar a navegação em 2026-11-02, e a mudança entrou fora da regra `0.5.x` porque altera telas e fluxo. Os caminhos de V01, V20, V21, V23, V25, V26 e V28 foram corrigidos para a navegação nova; a lista do Lembretes ainda mostra os caminhos antigos. Os itens N01 a N10 cobrem o que mudou.
+
 ---
 
 ## Princípio da subfase
@@ -18,7 +20,7 @@ Esta subfase não traz função nova. O que o teste achar vira correção na sé
 
 1. Siga a lista do Lembretes na ordem; cada item diz onde tocar e o que deve aparecer.
 2. Deu certo: marque o item como concluído.
-3. Deu errado: escreva na nota do item o que apareceu (print ajuda) e mande o ID aqui na conversa, ou use Configurações → Sobre → Mandar feedback com o ID no texto.
+3. Deu errado: escreva na nota do item o que apareceu (print ajuda) e mande o ID aqui na conversa, ou use Perfil e ajustes → Sobre → Mandar feedback com o ID no texto.
 4. Itens do app Saúde (V10 a V20) precisam de um remédio cadastrado no app Saúde do iPhone, com horário.
 
 ---
@@ -41,7 +43,7 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 
 | ID | Etapa | O que testar | Como e o que esperar | Resultado |
 |----|-------|--------------|----------------------|-----------|
-| V01 | Conectar / atualização | Conectar ao app Saúde abre uma folha só | Configurações → Saúde → Conectar. Esperado: uma única folha do app Saúde com todos os tipos; depois de Permitir, a gaveta fecha sozinha. | pendente |
+| V01 | Conectar / atualização | Conectar ao app Saúde abre uma folha só | Início → avatar → Perfil e ajustes → Saúde → Conectar. Esperado: uma única folha do app Saúde com todos os tipos; depois de Permitir, a gaveta fecha sozinha. | pendente |
 | V02 | Conectar / atualização | Dados antigos continuam depois da atualização | Abra Início, Dia e Remédios. Esperado: check-ins, remédios, doses e tarefas de antes seguem lá. | pendente |
 | V03 | 1.1 | Pasta clínica: seção Doses no WhatsApp | Pasta clínica → 7 dias → Copiar texto. Esperado: bloco *Doses* com uma linha por remédio (tomadas, puladas, sem registro). | pendente |
 | V04 | 1.1 | Linha do Check-in some quando há dose registrada | No mesmo texto do WhatsApp, a linha 'Remédio tomado: X de Y registros' não aparece se houver dose no período. | pendente |
@@ -60,15 +62,15 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 | V17 | 1.3 | Estoque desconta uma vez com dose do Saúde | Depois do V16, confira o estoque do remédio. Esperado: menos 1, e não muda ao reabrir a aba. | pendente |
 | V18 | 1.3 | Dose marcada no Lumen não muda | Tome uma dose no Lumen e marque outra coisa no Saúde para o mesmo horário. Esperado: o Lumen mantém a sua marcação. | pendente |
 | V19 | 1.3 | Reabrir Remédios não duplica dose | Saia e volte para Remédios algumas vezes. Esperado: um card por horário, sem cópia. | pendente |
-| V20 | 1.3 | Meus dias mostra o ícone do app Saúde | Início → Meus dias → hoje. Esperado: dose vinda do Saúde com o ícone do coração ao lado da hora. | pendente |
-| V21 | 1.5 | Chip Tomei medicação já vem ligado | Com alguma dose tomada hoje, abra Dia → Check-in. Esperado: chip 'Tomei medicação' marcado. | pendente |
+| V20 | 1.3 | Meus dias mostra o ícone do app Saúde | Início → Ver calendário → hoje. Esperado: dose vinda do Saúde com o ícone do coração ao lado da hora. | pendente |
+| V21 | 1.5 | Chip Tomei medicação já vem ligado | Com alguma dose tomada hoje, abra Dia e toque numa carinha. Esperado: chip 'Tomei medicação' marcado. | pendente |
 | V22 | 1.5 | Ligar o chip avisa qual dose será marcada | Sem dose tomada e com dose vencida, ligue o chip. Esperado: 'Ao salvar, a dose das HH:MM de [remédio] fica como tomada.' | pendente |
-| V23 | 1.5 | Salvar o Check-in marca a dose em Remédios | Salve o Dia e abra Remédios. Esperado: a dose aparece tomada e o estoque cai 1. | pendente |
+| V23 | 1.5 | Salvar o Check-in marca a dose em Remédios | Toque em Salvar check-in e abra Remédios. Esperado: a dose aparece tomada e o estoque cai 1. | pendente |
 | V24 | 1.5 | Desligar o chip não desfaz a dose | Com dose tomada, desligue o chip e salve. Esperado: em Remédios a dose continua tomada. | pendente |
-| V25 | 1.6 | Marcar a próxima consulta no contato | Início → contato → Próxima consulta → data e hora. Esperado: seletores do sistema e o botão mostra a data escolhida. | pendente |
-| V26 | 1.6 | Contato no Início mostra a consulta | Depois de salvar, o contato mostra 'Consulta [data]' com ícone de calendário. | pendente |
+| V25 | 1.6 | Marcar a próxima consulta no contato | Pasta clínica → contato → Próxima consulta → data e hora. Esperado: seletores do sistema e o botão mostra a data escolhida. | pendente |
+| V26 | 1.6 | Contato na Pasta clínica mostra a consulta | Depois de salvar, o contato mostra 'Consulta [data]' com ícone de calendário. | pendente |
 | V27 | 1.6 | Pasta clínica mostra a consulta mais próxima | Abra a Pasta clínica. Esperado: 'Próxima consulta: [data], com [nome]' acima do período. | pendente |
-| V28 | 1.6 | Tirar data remove a consulta | No contato, toque no X ao lado da data e salve. Esperado: some do Início e da Pasta clínica. | pendente |
+| V28 | 1.6 | Tirar data remove a consulta | No contato, toque no X ao lado da data e salve. Esperado: some do contato e da linha de próxima consulta. | pendente |
 | V29 | 1.7 | Aviso de estoque com Pedir receita | Deixe um remédio com 5 doses ou menos. Esperado: 'Restam N doses.' e o botão 'Pedir receita'. | pendente |
 | V30 | 1.7 | Pedir receita abre o WhatsApp do psiquiatra | Com psiquiatra cadastrado com telefone, toque em Pedir receita. Esperado: WhatsApp com a mensagem pronta. | pendente |
 | V31 | 1.7 | Sem contato, abre o compartilhar | Sem contato com telefone, toque em Pedir receita. Esperado: folha de compartilhar do iPhone com o texto. | pendente |
@@ -76,6 +78,21 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 | V33 | 1.8 | Barra avisa a última hora da janela | Cadastre um remédio com janela de 1 hora e tome. Esperado: 'Termina às HH:MM. Coma algo leve e beba água agora.' | pendente |
 | V34 | Geral | Modo escuro nas telas novas | Ative o modo escuro e repasse V10, V22, V25, V29 e V33. Esperado: texto legível e cores certas. | pendente |
 | V35 | Geral | Texto grande nas telas novas | Aumente o tamanho do texto do iPhone e repasse as mesmas telas. Esperado: nada cortado ou sobreposto. | pendente |
+
+### Navegação 2 (0.6.0)
+
+| ID | O que testar | Como e o que esperar | Resultado |
+|----|--------------|----------------------|-----------|
+| N01 | Início só lê | Abra o Início. Esperado: avatar, Hoje, Sono, Recuperação, Seus padrões e Meus dias; nada de profissionais nem cards de Tarefas. | pendente |
+| N02 | Perfil e ajustes numa tela | Toque no avatar. Esperado: cartão de identidade e, abaixo, os ajustes; trocar o tema funciona. | pendente |
+| N03 | Tarefas na pilha do Dia | Dia → Ver todas as tarefas → voltar. Esperado: volta ao Dia, com a aba Dia marcada o tempo todo. | pendente |
+| N04 | Aba guarda onde parou | Abra a Central de Tarefas, vá a Remédios e volte ao Dia. Esperado: a Central continua aberta; tocar de novo em Dia volta à raiz. | pendente |
+| N05 | Água grava no toque | Some e tire água, feche o app de vez e reabra. Esperado: o valor continua e nenhum check-in novo aparece. | pendente |
+| N06 | Check-in pela carinha | Dia → toque numa carinha → escreva na nota com o teclado aberto → Salvar check-in. Esperado: humor já marcado, campo visível acima do teclado, um card novo em Hoje, por horário. | pendente |
+| N07 | Nota pela gaveta | Dia → Escrever nota → Salvar nota. Esperado: Salvar desligado com os campos vazios; card novo sem check-in. | pendente |
+| N08 | Notificação de tarefa | Com o app fechado, toque no corpo de um aviso de tarefa. Esperado: abre o Dia, com a tarefa no checklist. | pendente |
+| N09 | Profissionais na Pasta | Pasta clínica → editar um profissional. Esperado: quem tem a próxima consulta vem primeiro; a seção aparece mesmo com o app de saúde carregando. | pendente |
+| N10 | Água no app Saúde | Com a sincronização ligada, some 3 copos rápido e confira 3 no Saúde; some 1 e tire 1 em menos de 3 s e confira que nada foi escrito. | pendente |
 
 ---
 
@@ -93,7 +110,7 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 
 | Item | O que apareceu | Destino | Status |
 |------|----------------|---------|--------|
-| | | | |
+| Navegação | Labirinto e redundância entre Início, Dia e Perfil; "Salvar o dia" criava check-in com valores padrão; toque no aviso de tarefa não abria nada | Navegação 2, versão 0.6.0 (GDD I9) | feito, falta testar no iPhone (N01 a N10) |
 
 ---
 
@@ -108,4 +125,5 @@ Os 35 itens marcados como ok, ou com a correção feita e o item testado de novo
 | Data | Nota |
 |------|------|
 | 2026-10-31 | Build 0.5.0 (11) enviado ao TestFlight; o roteiro vale para o iPhone 11 e para quem instalar pelo TestFlight |
+| 2026-11-02 | Navegação 2 (0.6.0): caminhos do roteiro corrigidos e itens N01 a N10 |
 | 2026-10-31 | Criação: roteiro V01 a V35 a partir das entregas 1.1 a 1.8 e do reparo do Conectar; lista espelhada no app Lembretes; passo 1 → `em andamento` |

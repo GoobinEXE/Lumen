@@ -276,11 +276,16 @@ class GlassSheet extends StatelessWidget {
     this.padding,
     this.showHandle = true,
     this.expandChild = false,
+    this.footer,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final bool showHandle;
+
+  /// Fica fixo abaixo do scroll e acima do teclado (ex.: o Salvar de um form
+  /// longo). Só vale com [expandChild] `false`.
+  final Widget? footer;
 
   /// Preenche a altura disponível. Só para layouts que rolam por conta
   /// própria — forms longos devem deixar `false` (scroll do [GlassSheet]).
@@ -333,7 +338,7 @@ class GlassSheet extends StatelessWidget {
         ],
       );
     } else {
-      body = SingleChildScrollView(
+      final scroll = SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
@@ -345,6 +350,25 @@ class GlassSheet extends StatelessWidget {
           ],
         ),
       );
+      final pinned = footer;
+      body = pinned == null
+          ? scroll
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: scroll),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenH,
+                    12,
+                    AppSpacing.screenH,
+                    AppSpacing.sheetBottom,
+                  ),
+                  child: pinned,
+                ),
+              ],
+            );
     }
 
     if (lumenUsesMaterialChrome()) {

@@ -46,9 +46,6 @@ class TherapistReportScreen extends ConsumerStatefulWidget {
 }
 
 class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
-  Uint8List? _cachedBytes;
-  bool _sharing = false;
-
   Future<Uint8List> _buildPdf({
     required String patientName,
     required List<SleepRecord> sleepRecords,
@@ -60,8 +57,8 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     required List<DoseAdherence> doseAdherence,
     required PdfReportStyle style,
     required AppLocalizations l10n,
-  }) async {
-    final bytes = await TherapistPdfGenerator.generateReport(
+  }) {
+    return TherapistPdfGenerator.generateReport(
       patientName: patientName,
       sleepRecords: sleepRecords,
       moodEntries: moodEntries,
@@ -78,30 +75,6 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       style: style,
       l10n: l10n,
     );
-    _cachedBytes = bytes;
-    return bytes;
-  }
-
-  Future<void> _shareFromAppBar(AppLocalizations l10n) async {
-    if (_sharing) return;
-    setState(() => _sharing = true);
-    try {
-      var bytes = _cachedBytes;
-      if (bytes == null) {
-        if (mounted) showGlassToast(context, l10n.sharePdfFailed);
-        return;
-      }
-      final ok = await shareTherapistPdf(
-        bytes: bytes,
-        filename: l10n.pdfFileName,
-        subject: l10n.sharePdfSubject,
-      );
-      if (!ok && mounted) {
-        showGlassToast(context, l10n.sharePdfFailed);
-      }
-    } finally {
-      if (mounted) setState(() => _sharing = false);
-    }
   }
 
   @override
@@ -164,20 +137,6 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       appBar: GlassAppBar(
         title: Text(l10n.therapistReportAppBarTitle),
         actions: [
-          GlassIconButton(
-            tooltip: l10n.sharePdfButton,
-            icon: AppIcons.share,
-            onPressed: _sharing || isLoading || hasError
-                ? null
-                : () => _shareFromAppBar(l10n),
-            child: _sharing
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CupertinoActivityIndicator(),
-                  )
-                : null,
-          ),
           GlassIconButton(
             tooltip: l10n.privacyInfoTooltip,
             icon: Icons.shield_outlined,
@@ -263,7 +222,6 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
                     icon: Icon(AppIcons.share, color: actionInk),
                     onPressed: (context, build, format) async {
                       final bytes = await build(format);
-                      _cachedBytes = bytes;
                       final ok = await shareTherapistPdf(
                         bytes: bytes,
                         filename: l10n.pdfFileName,

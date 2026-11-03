@@ -115,6 +115,23 @@ CareContact? nearestUpcomingAppointment(
   return nearest;
 }
 
+/// Ordem da lista de profissionais: consultas marcadas primeiro, da mais
+/// próxima para a mais distante; o resto mantém a ordem salva.
+List<CareContact> contactsByNextAppointment(
+  List<CareContact> contacts,
+  DateTime now,
+) {
+  final upcoming = [
+    for (final contact in contacts)
+      if (contact.hasUpcomingAppointment(now)) contact,
+  ]..sort((a, b) => a.nextAppointment!.compareTo(b.nextAppointment!));
+  return [
+    ...upcoming,
+    for (final contact in contacts)
+      if (!contact.hasUpcomingAppointment(now)) contact,
+  ];
+}
+
 /// Contatos que recebem o pedido de receita: só os que têm telefone, com quem
 /// prescreve (psiquiatra) primeiro.
 List<CareContact> refillRequestContacts(List<CareContact> contacts) {

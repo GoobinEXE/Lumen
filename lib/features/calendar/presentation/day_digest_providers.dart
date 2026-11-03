@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers.dart';
 import '../../../core/time/civil_day.dart';
 import '../../medications/presentation/providers/medication_providers.dart';
+import '../../routine_mood/domain/day_state.dart';
 import '../../routine_mood/presentation/routine_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../domain/day_digest.dart';
@@ -16,7 +17,7 @@ final dayDigestProvider =
   final tasks = ref.watch(tasksListProvider).value ?? const [];
 
   final checkIns = await moodRepo.getEntriesForCivilDay(civil);
-  final snapshots = routineRepo.getSnapshotsForDate(civil);
+  final snapshots = routineCards(routineRepo.getSnapshotsForDate(civil));
   // Digest só lê — reconcile/write fica na aba Remédios / ações de dose.
   final logs = await medRepo.getLogsForDateReadOnly(civil);
 

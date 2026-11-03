@@ -104,7 +104,9 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           activeLocaleProvider.overrideWithValue(const Locale('pt', 'BR')),
         ],
-        child: host(const SettingsScreen()),
+        child: host(
+          Scaffold(body: ListView(children: const [SettingsSections()])),
+        ),
       ),
     );
     await tester.pumpAndSettle();

@@ -117,12 +117,6 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
                           )
                         : null,
                   ),
-                  const SizedBox(width: 8),
-                  GlassIconButton(
-                    tooltip: l10n.registerMedicationTooltip,
-                    icon: AppIcons.add,
-                    onPressed: () => AddMedicationSheet.show(context),
-                  ),
                 ],
               ),
               const SizedBox(height: 4),

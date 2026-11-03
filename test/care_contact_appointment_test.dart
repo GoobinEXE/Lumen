@@ -70,4 +70,22 @@ void main() {
       expect(nearestUpcomingAppointment(contacts, now), isNull);
     });
   });
+
+  group('contactsByNextAppointment', () {
+    test('consultas marcadas vêm primeiro, da mais próxima; o resto mantém a '
+        'ordem salva', () {
+      final contacts = [
+        contact('sem-1'),
+        contact('longe', appointment: DateTime(2026, 12, 1, 9)),
+        contact('passou', appointment: DateTime(2026, 10, 30, 14)),
+        contact('perto', appointment: DateTime(2026, 11, 3, 15)),
+        contact('sem-2'),
+      ];
+
+      expect(
+        contactsByNextAppointment(contacts, now).map((c) => c.id),
+        ['perto', 'longe', 'sem-1', 'passou', 'sem-2'],
+      );
+    });
+  });
 }

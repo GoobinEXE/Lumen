@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
 import '../../../core/icons/app_icons.dart';
@@ -10,136 +9,51 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/async_placeholders.dart';
-import '../../../core/widgets/lumen_shell.dart';
-import '../../calendar/presentation/day_digest_sheet.dart';
 import '../../onboarding/domain/onboarding_profile_draft.dart';
 import '../../onboarding/presentation/onboarding_profile_form.dart';
 import '../data/user_profile_repository.dart';
-import '../domain/profile_feed_item.dart';
 import '../domain/user_profile.dart';
-import 'profile_feed_providers.dart';
 import 'profile_labels.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 
+/// Perfil e ajustes: o cartão de identidade e, abaixo, as seções de ajuste.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = ref.watch(appLocalizationsProvider);
-    final theme = Theme.of(context);
     final profile = ref.watch(userProfileProvider);
-    final feedAsync = ref.watch(profileFeedProvider);
 
     return GlassScaffold(
       appBar: GlassAppBar(
-        title: Text(l10n.profileScreenTitle),
+        title: Text(l10n.profileAndSettingsTitle),
         actions: [
           GlassIconButton(
             tooltip: l10n.profileEditButton,
             icon: AppIcons.edit,
             onPressed: () => _openEditSheet(context, profile),
           ),
-          GlassIconButton(
-            tooltip: l10n.settingsOpenTooltip,
-            icon: AppIcons.settings,
-            onPressed: () => openSettingsScreen(context),
-          ),
         ],
       ),
       body: SafeArea(
         top: false,
         bottom: false,
-        child: feedAsync.when(
-          loading: () => ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.screenV,
-              AppSpacing.screenH,
-              GlassNavBar.reservedBottom(context),
-            ),
-            children: [
-              _ProfileHeaderCard(profile: profile),
-              const SizedBox(height: AppSpacing.section),
-              const SlotSkeleton(height: 72, bars: 2),
-              const SizedBox(height: 16),
-              const SlotSkeleton(height: 72, bars: 2),
-            ],
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            AppSpacing.screenV,
+            AppSpacing.screenH,
+            GlassNavBar.reservedBottom(context),
           ),
-          error: (err, _) => ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.screenV,
-              AppSpacing.screenH,
-              GlassNavBar.reservedBottom(context),
-            ),
-            children: [
-              _ProfileHeaderCard(profile: profile),
-              const SizedBox(height: AppSpacing.section),
-              Text(l10n.errorWithDetails('$err')),
-            ],
-          ),
-          data: (items) {
-            return ListView.builder(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.screenH,
-                AppSpacing.screenV,
-                AppSpacing.screenH,
-                GlassNavBar.reservedBottom(context),
-              ),
-              itemCount: items.isEmpty ? 3 : items.length + 2,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return _ProfileHeaderCard(profile: profile);
-                }
-                if (index == 1) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      0,
-                      AppSpacing.section,
-                      0,
-                      12,
-                    ),
-                    child: Text(
-                      l10n.profileFeedTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  );
-                }
-                if (items.isEmpty) {
-                  final isDark = theme.brightness == Brightness.dark;
-                  return GlassSurface(
-                    padding: const EdgeInsets.all(AppSpacing.card),
-                    child: Row(
-                      children: [
-                        Icon(
-                          AppIcons.person,
-                          color: AppColors.mutedText(isDark),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            l10n.profileFeedEmpty,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                final item = items[index - 2];
-                return _FeedTile(
-                  item: item,
-                  l10n: l10n,
-                  onTap: () => showDayDigestSheet(context, item.civilDay),
-                );
-              },
-            );
-          },
+          children: [
+            _ProfileHeaderCard(profile: profile),
+            const SizedBox(height: AppSpacing.section),
+            const SettingsSections(),
+          ],
         ),
       ),
     );
@@ -192,9 +106,7 @@ class _ProfileHeaderCard extends ConsumerWidget {
     ));
 
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
-    final initial = displayName.trim().isEmpty
-        ? '?'
-        : displayName.trim().characters.first.toUpperCase();
+    final savedName = profile.trimmedName;
 
     return GlassSurface(
       padding: const EdgeInsets.fromLTRB(
@@ -217,13 +129,15 @@ class _ProfileHeaderCard extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: AppColors.primary.withValues(alpha: 0.16),
                 ),
-                child: Text(
-                  initial,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: accent,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: savedName == null
+                    ? Icon(AppIcons.person, size: 32, color: accent)
+                    : Text(
+                        savedName.characters.first.toUpperCase(),
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 12),
@@ -439,120 +353,5 @@ class _HealthBadge extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _FeedTile extends StatelessWidget {
-  const _FeedTile({
-    required this.item,
-    required this.l10n,
-    required this.onTap,
-  });
-
-  final ProfileFeedItem item;
-  final AppLocalizations l10n;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final muted = AppColors.mutedText(isDark);
-    final when = DateFormat.MMMd(l10n.localeName).add_Hm().format(item.timestamp);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(_iconFor(item.kind), size: 20, color: AppColors.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (item.isFromHealth) ...[
-                          const SizedBox(width: 8),
-                          Icon(
-                            AppIcons.favorite,
-                            size: 13,
-                            color: isDark
-                                ? AppColors.primaryLight
-                                : AppColors.primary,
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (item.detail != null && item.detail!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        item.detail!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                      ),
-                    ],
-                    if (item.isFromHealth) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.onboardingFromHealthTag,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppColors.primaryLight
-                              : AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                when,
-                style: theme.textTheme.bodySmall?.copyWith(color: muted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static IconData _iconFor(ProfileFeedKind kind) {
-    switch (kind) {
-      case ProfileFeedKind.checkIn:
-        return AppIcons.checkin;
-      case ProfileFeedKind.routine:
-        return AppIcons.routine;
-      case ProfileFeedKind.sleep:
-        return AppIcons.sleep;
-      case ProfileFeedKind.recovery:
-        return AppIcons.favorite;
-      case ProfileFeedKind.dose:
-        return AppIcons.medication;
-      case ProfileFeedKind.task:
-        return AppIcons.tasks;
-      case ProfileFeedKind.stateOfMind:
-        return AppIcons.brain;
-    }
   }
 }

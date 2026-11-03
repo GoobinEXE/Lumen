@@ -55,7 +55,11 @@ void main() {
     'therapistNotes': 'Falar sobre ansiedade antes de dormir.',
   };
 
-  Future<void> pumpClinicalFolder(WidgetTester tester) async {
+  Future<void> pumpClinicalFolder(
+    WidgetTester tester, {
+    bool sleepFails = false,
+    List<Map<String, dynamic>> contacts = const [],
+  }) async {
     final now = DateTime.now();
     final key = 'noa_daily_routine_${now.year}_${now.month}_${now.day}';
     SharedPreferences.setMockInitialValues({
@@ -65,6 +69,10 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('noa_onboarding_done_v1', true);
     await prefs.setString(key, jsonEncode([snapshotMapOf(now)]));
+    if (contacts.isNotEmpty) {
+      await prefs.setString('noa_care_contacts_v1', jsonEncode(contacts));
+      await prefs.setBool('noa_care_contacts_migrated_v1', true);
+    }
 
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -76,7 +84,11 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           activeLocaleProvider.overrideWithValue(const Locale('pt', 'BR')),
-          sleepHistoryProvider.overrideWith((ref) async => const []),
+          sleepHistoryProvider.overrideWith(
+            (ref) async => sleepFails
+                ? throw StateError('Saúde indisponível')
+                : const [],
+          ),
           recoveryHistoryProvider.overrideWith((ref) async => const []),
           recentRoutineSnapshotsProvider.overrideWith(
             (ref) async => [
@@ -190,6 +202,31 @@ void main() {
       );
       expect(find.text(l10n.sharePdfButton), findsOneWidget);
       expect(find.text(l10n.viewPdfButton), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Meus profissionais ficam na Pasta mesmo com o app de saúde em erro',
+    (tester) async {
+      await pumpClinicalFolder(
+        tester,
+        sleepFails: true,
+        contacts: [
+          {
+            'id': 'c1',
+            'role': 'psychiatrist',
+            'displayName': 'Dra. Camila',
+            'phone': '5511999999999',
+            'updatedAt': DateTime(2026, 10, 1).toIso8601String(),
+          },
+        ],
+      );
+
+      expect(find.text(l10n.careContactsSectionTitle), findsOneWidget);
+      expect(find.text('Dra. Camila'), findsOneWidget);
+      expect(find.text(l10n.careContactAdd), findsOneWidget);
+      // O envio some com o erro; os contatos continuam.
+      expect(find.text(l10n.sendWhatsAppTitle), findsNothing);
     },
   );
 }

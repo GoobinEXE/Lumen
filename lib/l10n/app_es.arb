@@ -48,9 +48,7 @@
   "weeklyCardDosesTitle": "Dosis tomadas",
   "weeklyCardDosesValue": "{taken} de {total}",
   "microHabitsTitle": "Micro-Pasos Restauradores",
-  "waterAndMedsTitle": "Agua y medicación",
   "therapistNotesTitle": "Para la terapia",
-  "saveRoutineButton": "Guardar el día",
   "checkinModalSubtitle": "¿Cómo estás ahora?",
   "howAreYouFeeling": "¿Cómo te sientes en general?",
   "mentalFocusState": "Foco",
@@ -182,7 +180,6 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "homeNoMedsToday": "Sin medicación hoy. Toca para añadir.",
   "homeTakenTodayCount": "{taken} de {total} tomados hoy",
   "@homeTakenTodayCount": {
     "placeholders": {
@@ -195,17 +192,11 @@
     }
   },
   "homeBrainPatternsTitle": "Tus patrones",
-  "homeRecentEntriesTitle": "Últimos registros",
   "homeNoEntriesYet": "Todavía no hay nada registrado. El primer check-in lleva solo unos segundos.",
-  "routineSavedSuccess": "Día guardado.",
   "routineCompassTitle": "Tu día",
   "routineCompassSubtitle": "Foco, tareas, agua y notas de hoy.",
   "addMicroHabitButton": "Añadir micro-paso",
-  "routineBioCareSubtitle": "Cuánta agua y si tomaste la medicación.",
   "waterGlassesLabel": "Vasos de agua",
-  "prescribedMedTakenLabel": "Tomé la medicación recetada",
-  "prescribedMedTakenHint": "Entra en el resumen para terapia",
-  "therapistNotesSubtitle": "Lo que quieres llevar a la sesión.",
   "therapistNotesHint": "Ej.: el ruido de la obra me sobrecargó",
   "microHabitSun": "Tomar sol durante 5 minutos",
   "microHabitWater": "Vaso de agua al despertar",
@@ -256,7 +247,6 @@
     }
   },
   "importHealthNone": "No hay medicamentos nuevos para importar.",
-  "registerMedicationTooltip": "Añadir medicamento",
   "medsGuiltFreeTitle": "Tu medicación",
   "medsGuiltFreeSubtitle": "Mira lo que ya tomaste hoy y cuánto dura el efecto.",
   "@medsGuiltFreeSubtitle": {
@@ -470,7 +460,6 @@
     }
   },
   "taskManageQuietHours": "Horario silencioso",
-  "settingsQuietHoursSubtitle": "Las tareas quedan en silencio en este intervalo. Los medicamentos siguen avisando.",
   "taskQuietHoursEditorNote": "En el horario de silencio, este aviso espera.",
   "taskQuietHoursEditorLink": "Ajustar horario silencioso",
   "taskReminderClosedAppNote": "El aviso suena aunque Lumen esté cerrado.",
@@ -1117,7 +1106,6 @@
   "editMedicationSheetTitle": "Editar medicamento",
   "editMedicationTooltip": "Editar",
   "eveningReflectionHint": "Ej: Me trabé en la lista y volví al final de la tarde.",
-  "eveningReflectionSubtitle": "Una línea sobre lo que quedó, si quieres.",
   "eveningReflectionTitle": "Cómo cerró el día",
   "exportRoutineAnchorEmpty": "Sin Foco del día",
   "exportRoutineCount": "{count} registros en el período",
@@ -1138,8 +1126,6 @@
   },
   "exportRoutineHabitsNone": "Tareas: ninguna marcada",
   "exportRoutineHeading": "Rutina guardada",
-  "exportRoutineMedNo": "Medicación prescrita: no tomada",
-  "exportRoutineMedYes": "Medicación prescrita: tomada",
   "exportRoutineNotes": "Agenda: {text}",
   "@exportRoutineNotes": {
     "placeholders": {
@@ -1230,7 +1216,6 @@
   "routineCalendarPrevious": "Mes anterior",
   "routineCalendarTitle": "Mis días",
   "routineTimelineEmpty": "Nada guardado hoy. Cuando guardes, aparece aquí con la hora.",
-  "routineTimelineSubtitle": "Cada vez que guardas, queda una tarjeta con la hora.",
   "routineTimelineTitle": "Hoy, por horario",
   "sleepHoursValue": "{hours}h",
   "@sleepHoursValue": {
@@ -1257,45 +1242,10 @@
     }
   },
   "waterGoalSuffix": " / 2000 ml",
-  "profileSheetTitle": "Tu ficha",
-  "profileSheetSubtitle": "Lo que Lumen ya tiene registrado de ti",
   "profileNameLabel": "Nombre o apodo",
   "profileNameHint": "Tu nombre o apodo",
-  "profileNameSave": "Guardar nombre",
   "profileNameEmpty": "Sin nombre. Toca para editar",
-  "profileTherapistPhoneLabel": "WhatsApp de la terapeuta",
-  "profileTherapistPhoneEmpty": "Ningún número guardado",
-  "profileMedsLabel": "Medicamentos registrados",
-  "profileMedsEmpty": "Ningún medicamento en la lista",
-  "profileMedsCount": "{count} en la lista",
-  "@profileMedsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSummaryCheckins": "{count} check-ins en el período",
-  "@profileSummaryCheckins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileSummarySleep": "Sueño medio {hours}h",
-  "@profileSummarySleep": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditNameTitle": "Tu nombre",
-  "profileClinicalSectionTitle": "Área clínica",
   "profileClinicalSectionSubtitle": "Resumen para la sesión: WhatsApp, tarjeta o PDF",
-  "profileScreenTitle": "Mi perfil",
-  "profileViewProfileCta": "Ver mi perfil",
   "profileOpenTooltip": "Mi perfil",
   "profileEditButton": "Editar perfil",
   "profileEditSheetTitle": "Editar perfil",
@@ -1303,17 +1253,6 @@
   "profileAgeYears": "{age} años",
   "profileHeightChip": "{cm} cm",
   "profileWeightChip": "{kg} kg",
-  "profileFeedTitle": "Tu línea de tiempo",
-  "profileFeedEmpty": "Nada por aquí todavía. Tus registros aparecen aquí.",
-  "profileFeedRoutineTitle": "Rutina guardada",
-  "profileFeedSleepTitle": "Dormiste {hours}h",
-  "profileFeedSleepDetail": "Calidad {score}%",
-  "profileFeedRecoveryTitle": "Cuerpo y recuperación",
-  "profileFeedRecoveryHrv": "HRV {ms} ms",
-  "profileFeedRecoverySteps": "{steps} pasos",
-  "profileFeedDoseTaken": "Dosis tomada",
-  "profileFeedDoseSkipped": "Dosis omitida",
-  "profileFeedTaskDone": "Tarea hecha",
   "weeklyCardLastNDays": "Últimos {days} días",
   "@weeklyCardLastNDays": {
     "placeholders": {
@@ -1435,7 +1374,6 @@
     }
   },
   "tasksHubTitle": "Tareas",
-  "tasksHubTodaySection": "Para hoy",
   "tasksHubRecurrentesSection": "Recurrentes",
   "tasksHubOnceSection": "Puntuales",
   "tasksHubEmptyToday": "Nada para hoy. Tranquilo.",
@@ -1443,7 +1381,6 @@
   "tasksHubEmptyOnce": "Ninguna tarea puntual.",
   "tasksHubOpenFromDía": "Ver todas las tareas",
   "dayChecklistSubtitle": "Solo lo de hoy",
-  "dayFocusSubtitle": "Fija una tarea y se convierte en el Foco del día, en la Ficha y el calendario.",
   "homeMyDíasTitle": "Mis días",
   "homeMyDíasSubtitle": "Relee pautas, palabras y lo que pasó",
   "exportRutinaSom": "Estado mental: {labels}",
@@ -1463,7 +1400,6 @@
     }
   },
   "checkinSectionTitle": "Check-in",
-  "checkinSectionSubtitle": "Ánimo, foco y energía de ahora",
   "taskDayAnchorTooltip": "Fijar como Foco del día",
   "taskDayAnchorBadge": "Foco del día",
   "homeDayAnchorTitle": "Foco del día",
@@ -1473,7 +1409,6 @@
   "therapyNotesEmpty": "Todavía no hay pauta ni cierre guardados.",
   "therapyNotesReflectionSnippet": "Cerró: {text}",
   "therapyNotesPautaSnippet": "Pauta: {text}",
-  "homeMyDaysSubtitle": "El calendario con lo que guardaste cada día",
   "@therapyNotesReflectionSnippet": {
     "placeholders": {
       "text": {
@@ -1494,7 +1429,6 @@
   "settingsFeedbackTile": "Enviar comentarios",
   "settingsFeedbackSubtitle": "Cuenta un problema o una idea",
   "settingsFeedbackOpenFailed": "No se pudo abrir el formulario. Inténtalo de nuevo.",
-  "settingsClinicalExportSubtitle": "Resumen para llevar a la sesión",
   "navOpensTabHint": "Abre la pestaña {tab}",
   "@navOpensTabHint": {
     "placeholders": {
@@ -1504,8 +1438,6 @@
     }
   },
   "navClinicalFolder": "Carpeta clínica",
-  "settingsScreenTitle": "Ajustes",
-  "settingsOpenTooltip": "Ajustes",
   "settingsAppearanceSection": "Apariencia",
   "settingsThemeTitle": "Tema",
   "settingsThemeSubtitle": "Claro, oscuro o el del dispositivo",
@@ -1529,7 +1461,6 @@
   "settingsCalendarSubtitle": "Cada día guardado se vuelve un evento en el calendario del teléfono",
   "settingsCalendarGranted": "Calendario permitido",
   "settingsCalendarDenied": "Sin acceso al calendario. Actívalo en Ajustes.",
-  "settingsQuietHoursTitle": "Horario silencioso",
   "settingsSystemPermissionsTitle": "Permisos del sistema",
   "settingsSystemPermissionsSubtitle": "Abre la ficha de Lumen en Ajustes",
   "settingsOpenSystemFailed": "No se pudo abrir Ajustes. Ábrelos en el teléfono.",
@@ -1539,16 +1470,10 @@
   "settingsExportLocalDone": "Elige dónde guardar el archivo.",
   "settingsExportLocalFailed": "No se pudo exportar. Inténtalo de nuevo.",
   "settingsExportLocalShareSubject": "Copia local de Lumen",
-  "settingsClinicalExportTitle": "Carpeta clínica",
   "settingsAboutSection": "Acerca de",
   "brandSignatureFrom": "from",
   "brandSignatureName": "Prism",
   "brandSignatureSemantics": "Lumen, una app de Prism",
-  "homeFichaSubtitle": "Tu día en un solo lugar.",
-  "homeFichaIdentityHint": "Ver perfil",
-  "homeOverviewTitle": "Resumen del día",
-  "homeTasksTitle": "Tareas",
-  "homeTasksSubtitle": "Recordatorios y listas",
   "homeMyDaysTitle": "Mis días",
   "careContactsSectionTitle": "Mis profesionales",
   "careContactsSectionHint": "Red de apoyo",

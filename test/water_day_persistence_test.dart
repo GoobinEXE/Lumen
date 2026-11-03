@@ -1,13 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/features/routine_mood/data/routine_repository.dart';
 import 'package:noa/features/routine_mood/domain/daily_routine_state.dart';
+import 'package:noa/features/routine_mood/domain/day_state.dart';
 import 'package:noa/features/routine_mood/domain/routine_snapshot.dart';
+import 'package:noa/features/state_of_mind/domain/state_of_mind_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('água do dia civil sobrevive a save + reload', () {
     test(
-      'reidratar pelo máximo dos snapshots do dia restaura a água, não zera',
+      'reidratar os snapshots do dia restaura a água, não zera',
       () async {
         SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
@@ -19,19 +21,17 @@ void main() {
             id: 'snap-1',
             savedAt: day,
             waterGlasses: 2,
+            stateOfMind: StateOfMindEntry(timestamp: day, valence: 0.1),
           ),
         );
 
         // Simula reabrir o app: SharedPreferences é lido de novo e um novo
-        // repositório é criado, como faria um novo `todayRoutineDraftProvider`.
+        // repositório é criado, como faria um novo `todayDayStateProvider`.
         final reloadedPrefs = await SharedPreferences.getInstance();
         final reloadedRepo = RoutineRepository(reloadedPrefs);
-        final snapshots = reloadedRepo.getSnapshotsForDate(day);
-        final rehydratedWater = snapshots.isEmpty
-            ? 0
-            : snapshots
-                .map((snapshot) => snapshot.waterGlasses)
-                .reduce((a, b) => a > b ? a : b);
+        final rehydratedWater = dayStateFrom(
+          reloadedRepo.getSnapshotsForDate(day),
+        ).waterGlasses;
 
         expect(rehydratedWater, 2);
         expect(rehydratedWater, isNot(0));
@@ -47,17 +47,27 @@ void main() {
         final day = DateTime(2026, 10, 2, 9);
         final later = DateTime(2026, 10, 2, 18);
 
+        // Cards de check-in (com SoM), sem registro do dia.
         await repo.appendSnapshot(
-          RoutineSnapshot(id: 'snap-1', savedAt: day, waterGlasses: 2),
+          RoutineSnapshot(
+            id: 'snap-1',
+            savedAt: day,
+            waterGlasses: 2,
+            stateOfMind: StateOfMindEntry(timestamp: day, valence: 0.1),
+          ),
         );
         await repo.appendSnapshot(
-          RoutineSnapshot(id: 'snap-2', savedAt: later, waterGlasses: 3),
+          RoutineSnapshot(
+            id: 'snap-2',
+            savedAt: later,
+            waterGlasses: 3,
+            stateOfMind: StateOfMindEntry(timestamp: later, valence: 0.3),
+          ),
         );
 
-        final snapshots = repo.getSnapshotsForDate(day);
-        final rehydratedWater = snapshots
-            .map((snapshot) => snapshot.waterGlasses)
-            .reduce((a, b) => a > b ? a : b);
+        final rehydratedWater = dayStateFrom(
+          repo.getSnapshotsForDate(day),
+        ).waterGlasses;
 
         expect(rehydratedWater, 3);
       },
@@ -92,12 +102,9 @@ void main() {
       final repo = RoutineRepository(prefs);
       final day = DateTime(2026, 10, 3, 9);
 
-      final snapshots = repo.getSnapshotsForDate(day);
-      final rehydratedWater = snapshots.isEmpty
-          ? 0
-          : snapshots
-              .map((snapshot) => snapshot.waterGlasses)
-              .reduce((a, b) => a > b ? a : b);
+      final rehydratedWater = dayStateFrom(
+        repo.getSnapshotsForDate(day),
+      ).waterGlasses;
 
       expect(rehydratedWater, 0);
     });

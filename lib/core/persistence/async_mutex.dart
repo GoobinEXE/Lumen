@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Fila serializada de futures — uma ação só começa depois da anterior.
 ///
 /// Compartilhar a mesma instância entre UI e handlers de notificação evita
@@ -11,6 +13,7 @@ class AsyncMutex {
     return next;
   }
 
+  void _restart() => _tail = Future<void>.value();
 }
 
 /// Locks process-wide por domínio de persistência.
@@ -23,4 +26,26 @@ class PersistenceLocks {
   static final AsyncMutex routine = AsyncMutex();
   static final AsyncMutex syncLedger = AsyncMutex();
   static final AsyncMutex careContacts = AsyncMutex();
+
+  /// Ler o contador de copos já enviados ao app de saúde, escrever e gravar
+  /// o novo total, sem dois toques escreverem o mesmo copo.
+  static final AsyncMutex healthWater = AsyncMutex();
+
+  /// Cada teste de widget roda numa zona de tempo falso, e a cauda criada numa
+  /// zona encerrada não anda mais. O teste que espera uma gravação recomeça as
+  /// filas na própria zona.
+  @visibleForTesting
+  static void restartForTest() {
+    for (final lock in [
+      medications,
+      tasks,
+      mood,
+      routine,
+      syncLedger,
+      careContacts,
+      healthWater,
+    ]) {
+      lock._restart();
+    }
+  }
 }

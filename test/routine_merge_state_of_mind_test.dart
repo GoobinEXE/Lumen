@@ -78,6 +78,7 @@ void main() {
 
     test('dia com snapshot existente: funde SoM no último sem criar novo', () async {
       final day = DateTime(2026, 10, 7, 7);
+      // Card de nota: sem SoM, mas com fechamento (não é o registro do dia).
       await repo.appendSnapshot(
         RoutineSnapshot(
           id: 'snap-rotina',
@@ -85,6 +86,7 @@ void main() {
           mainFocusAnchor: 'Terminar o rascunho',
           waterGlasses: 2,
           completedHabits: const {'Ler'},
+          eveningReflection: 'Dia puxado',
         ),
       );
 
@@ -104,6 +106,25 @@ void main() {
       expect(snapshots.single.waterGlasses, 2);
       expect(snapshots.single.completedHabits, contains('Ler'));
       expect(snapshots.single.stateOfMind?.labels, contains('focused'));
+    });
+
+    test('registro do dia não recebe o SoM: o check-in vira card próprio', () async {
+      final day = DateTime(2026, 10, 7, 7);
+      final carrier = await repo.mergeTodayDayState(now: day, waterDelta: 2);
+
+      final merged = await repo.mergeTodayStateOfMind(
+        StateOfMindEntry(
+          valence: 0.3,
+          timestamp: day.add(const Duration(hours: 2)),
+        ),
+      );
+
+      final snapshots = repo.getSnapshotsForDate(day);
+      expect(snapshots, hasLength(2));
+      expect(merged.id, isNot(carrier.id));
+      final stillCarrier = snapshots.firstWhere((s) => s.id == carrier.id);
+      expect(stillCarrier.isDayState, isTrue);
+      expect(stillCarrier.waterGlasses, 2);
     });
   });
 }

@@ -8,6 +8,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
+import '../../health_sync/data/health_sync_prefs.dart';
+import 'sleep_dashboard_card.dart';
 
 class RecoveryDashboardCard extends ConsumerWidget {
   const RecoveryDashboardCard({super.key});
@@ -19,6 +21,7 @@ class RecoveryDashboardCard extends ConsumerWidget {
     final l10n = ref.watch(appLocalizationsProvider);
     final lastAsync = ref.watch(lastRecoveryProvider);
     final historyAsync = ref.watch(recoveryHistoryProvider);
+    final syncEnabled = ref.watch(healthSyncEnabledProvider);
     final narrow = isNarrow(context);
 
     return GlassSurface(
@@ -78,15 +81,29 @@ class RecoveryDashboardCard extends ConsumerWidget {
               ),
               data: (snap) {
                 if (snap == null) {
-                  return Text(
+                  return Column(
                     key: const ValueKey('recovery-empty'),
-                    l10n.recoveryNoData,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isDark
-                          ? AppColors.textMutedDark
-                          : AppColors.textMuted,
-                    ),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.recoveryNoData,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: isDark
+                              ? AppColors.textMutedDark
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                      if (!syncEnabled)
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, kMinTapTarget),
+                          ),
+                          onPressed: () => connectHealthFromCard(context, ref),
+                          icon: const Icon(Icons.link_rounded, size: 18),
+                          label: Text(l10n.syncHealthButton),
+                        ),
+                    ],
                   );
                 }
                 final primaryMetrics = [

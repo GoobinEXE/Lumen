@@ -27,9 +27,6 @@ List<String> describeRoutineExportLine({
     line.completedHabits.isEmpty
         ? l10n.exportRoutineHabitsNone
         : l10n.exportRoutineHabits(line.completedHabits.join(', ')),
-    line.tookPrescribedMedication
-        ? l10n.exportRoutineMedYes
-        : l10n.exportRoutineMedNo,
     if (somLabels.isNotEmpty) l10n.exportRoutineSom(somLabels),
     if (line.eveningReflection != null)
       l10n.exportRoutineReflection(line.eveningReflection!),

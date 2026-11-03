@@ -16,31 +16,33 @@ import 'package:noa/integrations/health/models/sleep_record.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 
+/// Abre a gaveta de consentimento do app de saúde a partir de um card e
+/// avisa o resultado. Usado pelos cards de Sono e Recuperação.
+Future<void> connectHealthFromCard(BuildContext context, WidgetRef ref) async {
+  final l10n = ref.read(appLocalizationsProvider);
+  final result = await HealthSyncConsentSheet.show(context);
+  if (!context.mounted) return;
+
+  final android = !kIsWeb && Platform.isAndroid;
+  if (result == true) {
+    showGlassToast(
+      context,
+      android
+          ? l10n.healthSyncSuccessMessageAndroid
+          : l10n.healthSyncSuccessMessage,
+    );
+  } else if (result == false) {
+    showGlassToast(
+      context,
+      android
+          ? l10n.healthSyncDeniedMessageAndroid
+          : l10n.healthSyncDeniedMessage,
+    );
+  }
+}
+
 class SleepDashboardCard extends ConsumerWidget {
   const SleepDashboardCard({super.key});
-
-  Future<void> _onSyncPressed(BuildContext context, WidgetRef ref) async {
-    final l10n = ref.read(appLocalizationsProvider);
-    final result = await HealthSyncConsentSheet.show(context);
-    if (!context.mounted) return;
-
-    final android = !kIsWeb && Platform.isAndroid;
-    if (result == true) {
-      showGlassToast(
-        context,
-        android
-            ? l10n.healthSyncSuccessMessageAndroid
-            : l10n.healthSyncSuccessMessage,
-      );
-    } else if (result == false) {
-      showGlassToast(
-        context,
-        android
-            ? l10n.healthSyncDeniedMessageAndroid
-            : l10n.healthSyncDeniedMessage,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,12 +55,24 @@ class SleepDashboardCard extends ConsumerWidget {
     final sourceName = healthService.sourceName(l10n);
     final narrow = isNarrow(context);
 
-    final syncTooltip = syncEnabled
-        ? l10n.healthSyncConnectedLabel
-        : l10n.syncHealthButton;
-    final syncIcon = Icon(
-      syncEnabled ? Icons.sync_rounded : Icons.link_rounded,
-      size: 18,
+    final syncTooltip = l10n.syncHealthButton;
+    const syncIcon = Icon(Icons.link_rounded, size: 18);
+    // Já conectado é só um estado: desligar fica em Perfil e ajustes.
+    final mutedInk = AppColors.mutedText(isDark);
+    final connectedStatus = Semantics(
+      label: l10n.healthSyncConnectedLabel,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.sync_rounded, size: 18, color: mutedInk),
+          const SizedBox(width: 6),
+          Text(
+            l10n.healthSyncConnectedLabel,
+            style: TextStyle(fontSize: kMinBodySecondary, color: mutedInk),
+          ),
+        ],
+      ),
     );
 
     final titleBlock = Row(
@@ -112,31 +126,36 @@ class SleepDashboardCard extends ConsumerWidget {
               titleBlock,
               Align(
                 alignment: Alignment.centerRight,
-                child: IconButton(
-                  tooltip: syncTooltip,
-                  constraints: const BoxConstraints(
-                    minWidth: kMinTapTarget,
-                    minHeight: kMinTapTarget,
-                  ),
-                  onPressed: () => _onSyncPressed(context, ref),
-                  icon: syncIcon,
-                ),
+                child: syncEnabled
+                    ? connectedStatus
+                    : IconButton(
+                        tooltip: syncTooltip,
+                        constraints: const BoxConstraints(
+                          minWidth: kMinTapTarget,
+                          minHeight: kMinTapTarget,
+                        ),
+                        onPressed: () => connectHealthFromCard(context, ref),
+                        icon: syncIcon,
+                      ),
               ),
             ] else
               Row(
                 children: [
                   Expanded(child: titleBlock),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, kMinTapTarget),
+                  if (syncEnabled)
+                    connectedStatus
+                  else
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, kMinTapTarget),
+                      ),
+                      onPressed: () => connectHealthFromCard(context, ref),
+                      icon: syncIcon,
+                      label: Text(
+                        syncTooltip,
+                        style: const TextStyle(fontSize: kMinBodySecondary),
+                      ),
                     ),
-                    onPressed: () => _onSyncPressed(context, ref),
-                    icon: syncIcon,
-                    label: Text(
-                      syncTooltip,
-                      style: const TextStyle(fontSize: kMinBodySecondary),
-                    ),
-                  ),
                 ],
               ),
             const SizedBox(height: 16),

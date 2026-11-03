@@ -37,11 +37,6 @@ class TasksHubScreen extends ConsumerWidget {
             icon: Icons.bedtime_outlined,
             onPressed: () => TaskQuietHoursSheet.show(context),
           ),
-          GlassIconButton(
-            tooltip: l10n.addMicroHabitButton,
-            icon: AppIcons.add,
-            onPressed: () => TaskEditorSheet.show(context),
-          ),
         ],
       ),
       floatingActionButton: LumenFab(
@@ -55,8 +50,6 @@ class TasksHubScreen extends ConsumerWidget {
         data: (tasks) {
           final now = DateTime.now();
           final active = tasks.where((t) => t.active).toList();
-          final today =
-              active.where((t) => TaskPeriod.appliesOn(t, now)).toList();
           final allRecurring = active
               .where((t) => t.recurrence != TaskRecurrence.once)
               .toList();
@@ -72,14 +65,6 @@ class TasksHubScreen extends ConsumerWidget {
               GlassNavBar.reservedBottom(context) + 72,
             ),
             children: [
-              _Group(
-                title: l10n.tasksHubTodaySection,
-                empty: l10n.tasksHubEmptyToday,
-                tasks: today,
-                now: now,
-                isDark: isDark,
-              ),
-              const SizedBox(height: AppSpacing.section),
               _Group(
                 title: l10n.tasksHubRecurringSection,
                 empty: l10n.tasksHubEmptyRecurring,

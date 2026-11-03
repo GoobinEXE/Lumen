@@ -17,7 +17,14 @@ import '../../state_of_mind/domain/state_of_mind_entry.dart';
 import '../../state_of_mind/domain/state_of_mind_labels.dart';
 import '../domain/mood_entry.dart';
 
-/// Valores do Check-in compartilhados entre a sheet da Home e a aba Dia.
+/// Na gaveta do Check-in, o campo focado sobe acima do teclado.
+void _revealOnFocus(FocusNode node) {
+  if (!node.hasFocus) return;
+  final fieldContext = node.context;
+  if (fieldContext != null) lumenEnsureSheetFieldVisible(fieldContext);
+}
+
+/// Valores do Check-in que a gaveta do Check-in grava.
 class CheckInDraft {
   const CheckInDraft({
     this.valence = 3,
@@ -102,6 +109,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
   bool _medicationTouched = false;
   late bool _sensoryOverload;
   late final TextEditingController _noteController;
+  final FocusNode _noteFocus = FocusNode();
   final GlobalKey<_EmotionLabelsSectionState> _emotionsKey =
       GlobalKey<_EmotionLabelsSectionState>();
   late Set<String> _initialEmotionLabels;
@@ -117,10 +125,12 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
     _sensoryOverload = initial.sensoryOverload;
     _initialEmotionLabels = Set<String>.from(initial.emotionLabels);
     _noteController = TextEditingController(text: initial.note);
+    _noteFocus.addListener(() => _revealOnFocus(_noteFocus));
   }
 
   @override
   void dispose() {
+    _noteFocus.dispose();
     _noteController.dispose();
     super.dispose();
   }
@@ -209,11 +219,6 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
           ],
         ),
         const SizedBox(height: 20),
-        _EmotionLabelsSection(
-          key: _emotionsKey,
-          initialLabels: _initialEmotionLabels,
-        ),
-        const SizedBox(height: 12),
         Text(
           l10n.mentalFocusState,
           style: theme.textTheme.bodyLarge?.copyWith(
@@ -376,6 +381,8 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
         const SizedBox(height: 16),
         TextField(
           controller: _noteController,
+          focusNode: _noteFocus,
+          scrollPadding: lumenSheetFieldScrollPadding,
           decoration: InputDecoration(
             hintText: l10n.optionalNoteHint,
             hintStyle: TextStyle(
@@ -396,6 +403,12 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
             ),
           ),
           maxLines: 2,
+        ),
+        // Por último: é a parte mais longa e é opcional.
+        const SizedBox(height: 20),
+        _EmotionLabelsSection(
+          key: _emotionsKey,
+          initialLabels: _initialEmotionLabels,
         ),
       ],
     );
@@ -486,6 +499,7 @@ class _EmotionLabelsSectionState
     extends ConsumerState<_EmotionLabelsSection> {
   late Set<String> _emotionLabels;
   late final TextEditingController _labelQueryController;
+  final FocusNode _labelQueryFocus = FocusNode();
   String _labelQuery = '';
 
   Set<String> get selectedLabels => Set<String>.from(_emotionLabels);
@@ -495,10 +509,12 @@ class _EmotionLabelsSectionState
     super.initState();
     _emotionLabels = Set<String>.from(widget.initialLabels);
     _labelQueryController = TextEditingController();
+    _labelQueryFocus.addListener(() => _revealOnFocus(_labelQueryFocus));
   }
 
   @override
   void dispose() {
+    _labelQueryFocus.dispose();
     _labelQueryController.dispose();
     super.dispose();
   }
@@ -540,6 +556,8 @@ class _EmotionLabelsSectionState
           const SizedBox(height: 8),
           TextField(
             controller: _labelQueryController,
+            focusNode: _labelQueryFocus,
+            scrollPadding: lumenSheetFieldScrollPadding,
             onChanged: (v) => setState(() => _labelQuery = v),
             decoration: InputDecoration(
               hintText: l10n.searchEmotionHint,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/locale_provider.dart';
@@ -6,10 +8,10 @@ import '../../../core/providers.dart';
 import '../../../integrations/calendar/device_calendar.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/service/routine_health_mirror.dart';
-import '../data/micro_habits_prefs.dart';
 import '../../state_of_mind/domain/state_of_mind_entry.dart';
 import '../data/routine_repository.dart';
 import '../domain/daily_routine_state.dart';
+import '../domain/day_state.dart';
 import '../domain/routine_snapshot.dart';
 
 final routineRepositoryProvider = Provider<RoutineRepository>((ref) {
@@ -21,34 +23,24 @@ final deviceCalendarProvider = Provider<DeviceCalendar>((ref) {
   return DeviceCalendar();
 });
 
-final todayRoutineDraftProvider = FutureProvider<DailyRoutineState>((ref) async {
-  final l10n = ref.watch(appLocalizationsProvider);
-  final prefs = ref.watch(sharedPreferencesProvider);
+/// Água e Foco do dia de hoje, como o Dia grava no toque.
+final todayDayStateProvider = Provider<DayState>((ref) {
   final repo = ref.watch(routineRepositoryProvider);
-  final now = DateTime.now();
-  final todaySnapshots = repo.getSnapshotsForDate(now);
-  final waterGlasses = todaySnapshots.isEmpty
-      ? 0
-      : todaySnapshots
-          .map((snapshot) => snapshot.waterGlasses)
-          .reduce((a, b) => a > b ? a : b);
-  return DailyRoutineState(
-    date: DateTime(now.year, now.month, now.day),
-    microHabits: getMicroHabitsTemplate(prefs, l10n),
-    waterGlasses: waterGlasses,
-  );
+  return dayStateFrom(repo.getSnapshotsForDate(DateTime.now()));
 });
 
+/// Cards de hoje (check-ins e notas salvas), sem o registro do dia.
 final todaySnapshotsProvider = FutureProvider<List<RoutineSnapshot>>((ref) async {
   final repo = ref.watch(routineRepositoryProvider);
-  return repo.getSnapshotsForDate(DateTime.now());
+  return routineCards(repo.getSnapshotsForDate(DateTime.now()));
 });
 
+/// Cards dos últimos 31 dias, base do export. O registro do dia fica fora.
 final recentRoutineSnapshotsProvider =
     FutureProvider<List<RoutineSnapshot>>((ref) async {
   final repo = ref.watch(routineRepositoryProvider);
   final start = DateTime.now().subtract(const Duration(days: 31));
-  return repo.snapshotsSince(start);
+  return routineCards(repo.snapshotsSince(start));
 });
 
 final markedRoutineDaysProvider = FutureProvider<Set<DateTime>>((ref) async {
@@ -83,7 +75,61 @@ Future<void> mirrorSavedRoutine(
 class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
   RoutineHealthMirrorNotifier(this._ref) : super(false);
 
+  /// Espera depois do último toque na água antes de escrever no app de
+  /// saúde, para um + seguido de − não deixar copo lá.
+  static const Duration waterMirrorDelay = Duration(seconds: 3);
+
   final Ref _ref;
+  Timer? _waterMirrorTimer;
+  DateTime? _pendingWaterDay;
+  int _pendingWaterGlasses = 0;
+
+  @override
+  void dispose() {
+    _waterMirrorTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Toque na água ou no Foco do dia: grava na hora no registro do dia.
+  Future<void> mergeDayState({
+    int waterDelta = 0,
+    String? mainFocusAnchor,
+  }) async {
+    final repo = _ref.read(routineRepositoryProvider);
+    final carrier = await repo.mergeTodayDayState(
+      now: DateTime.now(),
+      waterDelta: waterDelta,
+      mainFocusAnchor: mainFocusAnchor,
+    );
+    _ref.invalidate(todayDayStateProvider);
+    if (waterDelta != 0) {
+      _scheduleWaterMirror(carrier.day, carrier.waterGlasses);
+    }
+  }
+
+  void _scheduleWaterMirror(DateTime day, int glasses) {
+    if (!_ref.read(healthSyncEnabledProvider)) return;
+    _pendingWaterDay = day;
+    _pendingWaterGlasses = glasses;
+    _waterMirrorTimer?.cancel();
+    _waterMirrorTimer = Timer(waterMirrorDelay, flushWaterMirror);
+  }
+
+  /// Escreve no app de saúde a água que ainda espera o fim do intervalo.
+  Future<void> flushWaterMirror() async {
+    _waterMirrorTimer?.cancel();
+    _waterMirrorTimer = null;
+    final day = _pendingWaterDay;
+    if (day == null) return;
+    _pendingWaterDay = null;
+    await RoutineHealthMirror.mirrorWaterTotalIfEnabled(
+      prefs: _ref.read(sharedPreferencesProvider),
+      healthService: _ref.read(healthServiceProvider),
+      date: day,
+      glasses: _pendingWaterGlasses,
+      syncEnabled: _ref.read(healthSyncEnabledProvider),
+    );
+  }
 
   Future<void> mirror({
     required String snapshotId,
@@ -100,6 +146,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
 
   Future<void> saveSnapshot(RoutineSnapshot snapshot) async {
     final repo = _ref.read(routineRepositoryProvider);
+    await flushWaterMirror();
     await repo.appendSnapshot(snapshot);
     final current = snapshot.toRoutineState();
     final previous = DailyRoutineState(
@@ -112,6 +159,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
       current: current,
     );
     await _writeCalendarEvent(repo, snapshot);
+    _ref.invalidate(todayDayStateProvider);
     _ref.invalidate(todaySnapshotsProvider);
     _ref.invalidate(recentRoutineSnapshotsProvider);
     _ref.invalidate(markedRoutineDaysProvider);

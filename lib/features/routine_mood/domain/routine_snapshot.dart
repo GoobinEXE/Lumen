@@ -1,7 +1,8 @@
 import 'daily_routine_state.dart';
 import '../../state_of_mind/domain/state_of_mind_entry.dart';
 
-/// Um clique em Salvar. O dia pode ter vários, cada um com a hora.
+/// Um card do dia (check-in ou nota salva), cada um com a hora. Um registro
+/// por dia guarda o que muda no toque (água, Foco do dia): ver [isDayState].
 class RoutineSnapshot {
   const RoutineSnapshot({
     required this.id,
@@ -31,21 +32,34 @@ class RoutineSnapshot {
 
   DateTime get day => DateTime(savedAt.year, savedAt.month, savedAt.day);
 
+  /// Registro do dia: guarda água e Foco do dia entre um card e outro. Não
+  /// tem SoM, nota nem evento de calendário, então não vira card. Todo save
+  /// antigo do Dia tinha SoM e os legados têm id `legacy_`, então nenhum
+  /// registro de antes cai aqui.
+  bool get isDayState =>
+      stateOfMind == null &&
+      eveningReflection.trim().isEmpty &&
+      (therapistNotes?.trim().isEmpty ?? true) &&
+      calendarEventId == null &&
+      !id.startsWith('legacy_');
+
   RoutineSnapshot copyWith({
     String? calendarEventId,
     StateOfMindEntry? stateOfMind,
     bool clearStateOfMind = false,
+    int? waterGlasses,
+    String? mainFocusAnchor,
   }) {
     return RoutineSnapshot(
       id: id,
       savedAt: savedAt,
-      mainFocusAnchor: mainFocusAnchor,
+      mainFocusAnchor: mainFocusAnchor ?? this.mainFocusAnchor,
       stateOfMind:
           clearStateOfMind ? null : (stateOfMind ?? this.stateOfMind),
       eveningReflection: eveningReflection,
       microHabits: microHabits,
       completedHabits: completedHabits,
-      waterGlasses: waterGlasses,
+      waterGlasses: waterGlasses ?? this.waterGlasses,
       tookPrescribedMedication: tookPrescribedMedication,
       therapistNotes: therapistNotes,
       calendarEventId: calendarEventId ?? this.calendarEventId,

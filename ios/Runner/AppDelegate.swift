@@ -28,8 +28,5 @@ import flutter_local_notifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SystemAlarmBridge") {
       SystemAlarmBridge.register(with: registrar.messenger())
     }
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativeGlassView") {
-      registrar.register(NativeGlassViewFactory(), withId: NativeGlassViewFactory.viewType)
-    }
   }
 }

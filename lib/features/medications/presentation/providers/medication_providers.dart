@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/notifications/reminder_level.dart';
 import '../../../../integrations/health/health_service.dart';
 import '../../data/medication_repository.dart';
 import '../../domain/dose_event_merge.dart';
@@ -130,6 +131,9 @@ class TodayMedicationLogsNotifier
       final scheduled = log.scheduledTime;
       final time =
           '${scheduled.hour.toString().padLeft(2, '0')}:${scheduled.minute.toString().padLeft(2, '0')}';
+      final med = (await _repository.getMedications())
+          .where((item) => item.id == log.medicationId)
+          .firstOrNull;
       await _reminderService.scheduleSnooze(
         l10n: l10n,
         logId: logId,
@@ -137,6 +141,8 @@ class TodayMedicationLogsNotifier
         medicationName: medicationName,
         time: time,
         minutes: minutes,
+        level: med?.reminderLevel ?? ReminderLevel.alarm,
+        confirm: med?.confirmsDose ?? false,
       );
     }
     await loadTodayLogs();

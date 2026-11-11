@@ -56,7 +56,8 @@ class SettingsSections extends ConsumerWidget {
     final healthSync = ref.watch(healthSyncEnabledProvider);
     final locale = ref.watch(activeLocaleProvider);
     final muted = AppColors.mutedText(isDark);
-    final showGlassControls = lumenUsesLiquidGlass();
+    // Os níveis só mudam algo onde há vidro nativo (iOS 26+).
+    final showGlassControls = lumenNativeGlassAvailable();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,6 +154,11 @@ class SettingsSections extends ConsumerWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(
+                    // Sem recuo lateral: o texto alinha com os rótulos acima.
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      alignment: Alignment.centerLeft,
+                    ),
                     onPressed: () => _openSystem(
                       context,
                       ref,
@@ -209,6 +215,7 @@ class SettingsSections extends ConsumerWidget {
                     ? l10n.settingsHealthConnected
                     : l10n.settingsHealthDisconnected,
                 trailing: Switch.adaptive(
+                  applyCupertinoTheme: true,
                   value: healthSync,
                   onChanged: (value) => _toggleHealth(context, ref, value),
                 ),

@@ -103,6 +103,7 @@ class MedicationReminderService {
     required String time,
     int minutes = 15,
     ReminderLevel level = ReminderLevel.alarm,
+    bool confirm = false,
   }) {
     return _locked(() async {
       await initialize(l10n);
@@ -122,6 +123,7 @@ class MedicationReminderService {
           time: time,
           logId: logId,
           minutes: minutes,
+          confirm: confirm,
         ).encode(),
         mode: mode,
         repeating: false,
@@ -130,6 +132,7 @@ class MedicationReminderService {
           level,
           systemAlarmOn: level == ReminderLevel.alarm &&
               await _systemAlarm.status() == SystemAlarmStatus.authorized,
+          confirm: confirm,
         ),
       );
       final stored = _read();
@@ -147,6 +150,7 @@ class MedicationReminderService {
       for (final item in match) {
         await _plugin.cancel(id: item.id);
       }
+      await _cancelChecks(logId);
       final log = await MedicationRepository(_prefs).logById(logId);
       if (log != null) {
         await _systemAlarm.cancelSnoozes(
@@ -163,6 +167,52 @@ class MedicationReminderService {
         ),
       );
     });
+  }
+
+  /// Agenda as perguntas "Tomou?" a partir de agora, trocando as anteriores.
+  Future<void> scheduleDoseChecks({
+    required AppLocalizations l10n,
+    required MedicationLog log,
+    required String time,
+    ReminderLevel level = ReminderLevel.alarm,
+  }) {
+    return _locked(() async {
+      await initialize(l10n);
+      await _ensureTimeZone();
+      await _cancelChecks(log.id);
+      final mode = await _androidMode(prompt: false);
+      final now = tz.TZDateTime.now(tz.local);
+      // Pergunta discreta: no máximo Em destaque, sem tela cheia nem som
+      // repetido.
+      final checkLevel = level == ReminderLevel.notification
+          ? ReminderLevel.notification
+          : ReminderLevel.highlighted;
+      for (var i = 0; i < doseCheckDelaysMinutes.length; i++) {
+        await _zoned(
+          id: doseCheckNotificationId(log.id, i),
+          title: l10n.medDoseCheckTitle(log.medicationName),
+          body: l10n.medDoseCheckBody,
+          when: now.add(Duration(minutes: doseCheckDelaysMinutes[i])),
+          payload: ReminderPayload(
+            kind: medicationCheckKind,
+            medicationId: log.medicationId,
+            name: log.medicationName,
+            time: time,
+            logId: log.id,
+            confirm: true,
+          ).encode(),
+          mode: mode,
+          repeating: false,
+          details: _checkDetails(l10n, checkLevel),
+        );
+      }
+    });
+  }
+
+  Future<void> _cancelChecks(String logId) async {
+    for (var i = 0; i < doseCheckDelaysMinutes.length; i++) {
+      await _plugin.cancel(id: doseCheckNotificationId(logId, i));
+    }
   }
 
   Future<void> applyResponse(
@@ -188,6 +238,8 @@ class MedicationReminderService {
         return;
       case ReminderLaunchIntent.taken:
       case ReminderLaunchIntent.snooze:
+      case ReminderLaunchIntent.acknowledge:
+      case ReminderLaunchIntent.notYet:
         break;
     }
 
@@ -199,23 +251,53 @@ class MedicationReminderService {
     final log = await _logFor(repo, payload);
     if (log == null) return;
 
-    if (intent == ReminderLaunchIntent.taken) {
-      await repo.markAsTaken(log.id, DateTime.now());
-      await cancelSnooze(log.id);
-    } else if (intent == ReminderLaunchIntent.snooze) {
-      await repo.snoozeLog(log.id, 15);
-      final med = (await repo.getMedications())
-          .where((item) => item.id == payload.medicationId)
-          .firstOrNull;
-      await scheduleSnooze(
-        l10n: l10n,
-        logId: log.id,
-        medicationId: payload.medicationId,
-        medicationName: payload.name,
-        time: payload.time,
-        minutes: 15,
-        level: med?.reminderLevel ?? ReminderLevel.alarm,
-      );
+    final med = (await repo.getMedications())
+        .where((item) => item.id == payload.medicationId)
+        .firstOrNull;
+    final level = med?.reminderLevel ?? ReminderLevel.alarm;
+
+    switch (intent) {
+      case ReminderLaunchIntent.taken:
+        await repo.markAsTaken(log.id, DateTime.now());
+        await cancelSnooze(log.id);
+      case ReminderLaunchIntent.snooze:
+        await repo.snoozeLog(log.id, 15);
+        await scheduleSnooze(
+          l10n: l10n,
+          logId: log.id,
+          medicationId: payload.medicationId,
+          medicationName: payload.name,
+          time: payload.time,
+          minutes: 15,
+          level: level,
+          confirm: med?.confirmsDose ?? payload.confirm,
+        );
+      case ReminderLaunchIntent.acknowledge:
+        // "Vou tomar": o aviso para, a dose espera a confirmação.
+        await repo.acknowledgeLog(log.id, DateTime.now());
+        await cancelSnooze(log.id);
+        final acknowledged = await repo.logById(log.id) ?? log;
+        if (!acknowledged.isTaken && !acknowledged.skipped) {
+          await scheduleDoseChecks(
+            l10n: l10n,
+            log: acknowledged,
+            time: payload.time,
+            level: level,
+          );
+        }
+      case ReminderLaunchIntent.notYet:
+        final current = await repo.logById(log.id) ?? log;
+        if (!current.isTaken && !current.skipped) {
+          await scheduleDoseChecks(
+            l10n: l10n,
+            log: current,
+            time: payload.time,
+            level: level,
+          );
+        }
+      case ReminderLaunchIntent.ignore:
+      case ReminderLaunchIntent.openMedications:
+        break;
     }
 
     if (notifyUi) MedicationNotificationBus.notifyDoseChanged();
@@ -285,13 +367,16 @@ class MedicationReminderService {
           SystemAlarmSpec(
             ref: medicationSystemAlarmRef(med.id, time),
             title: l10n.medDoseReminderTitle(med.name),
-            stopLabel: l10n.notificationActionTaken,
+            stopLabel: med.confirmsDose
+                ? l10n.notificationActionWillTake
+                : l10n.notificationActionTaken,
             snoozeLabel: l10n.notificationActionSnooze,
             payload: ReminderPayload(
               kind: medicationDoseKind,
               medicationId: med.id,
               name: med.name,
               time: time,
+              confirm: med.confirmsDose,
             ).encode(),
             hour: hour,
             minute: minute,
@@ -381,6 +466,7 @@ class MedicationReminderService {
         l10n,
         med.reminderLevel,
         systemAlarmOn: systemAlarmOn,
+        confirm: med.confirmsDose,
       );
       final upcoming = upcomingDoseOccurrences(
         now: now,
@@ -410,8 +496,10 @@ class MedicationReminderService {
               medicationId: med.id,
               name: med.name,
               time: slot.time,
+              confirm: med.confirmsDose,
             ).encode(),
             level: med.reminderLevel,
+            confirm: med.confirmsDose,
             details: details,
           ),
         );
@@ -445,10 +533,13 @@ class MedicationReminderService {
   /// Aviso local da dose. Com o alarme do sistema ligado ([systemAlarmOn]),
   /// a notificação do iPhone chega sem som: quem toca é o alarme, e ela fica
   /// na Central com Tomar e Adiar.
+  ///
+  /// Com [confirm], o botão principal é "Vou tomar": silencia sem marcar.
   NotificationDetails _details(
     AppLocalizations l10n,
     ReminderLevel level, {
     bool systemAlarmOn = false,
+    bool confirm = false,
   }) {
     final languageCode = l10n.localeName.split('_').first;
     final quietOnIos = systemAlarmOn && level == ReminderLevel.alarm;
@@ -463,7 +554,9 @@ class MedicationReminderService {
           : level.atLeastHighlighted
               ? InterruptionLevel.timeSensitive
               : InterruptionLevel.active,
-      categoryIdentifier: medicationDoseCategoryId(languageCode),
+      categoryIdentifier: confirm
+          ? medicationDoseConfirmCategoryId(languageCode)
+          : medicationDoseCategoryId(languageCode),
     );
     final loud = level.atLeastHighlighted;
     final alarm = level == ReminderLevel.alarm;
@@ -486,16 +579,73 @@ class MedicationReminderService {
         additionalFlags: alarm ? Int32List.fromList(const [4]) : null,
         icon: '@mipmap/ic_launcher',
         actions: [
+          confirm
+              ? AndroidNotificationAction(
+                  medicationActionAcknowledge,
+                  l10n.notificationActionWillTake,
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                )
+              : AndroidNotificationAction(
+                  medicationActionTaken,
+                  l10n.notificationActionTaken,
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                  semanticAction: SemanticAction.markAsRead,
+                ),
+          AndroidNotificationAction(
+            medicationActionSnooze,
+            l10n.notificationActionSnooze,
+            showsUserInterface: false,
+            cancelNotification: true,
+          ),
+        ],
+      ),
+      iOS: darwin,
+      macOS: darwin,
+    );
+  }
+
+  /// Pergunta "Tomou?": aviso sem tela cheia nem som repetido.
+  NotificationDetails _checkDetails(
+    AppLocalizations l10n,
+    ReminderLevel level,
+  ) {
+    final languageCode = l10n.localeName.split('_').first;
+    final darwin = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      presentBanner: true,
+      presentList: true,
+      interruptionLevel: level.atLeastHighlighted
+          ? InterruptionLevel.timeSensitive
+          : InterruptionLevel.active,
+      categoryIdentifier: medicationCheckCategoryId(languageCode),
+    );
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _androidChannelId(level),
+        l10n.medReminderChannelName,
+        channelDescription: l10n.medReminderChannelDesc,
+        importance: level.atLeastHighlighted
+            ? Importance.high
+            : Importance.defaultImportance,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        visibility: NotificationVisibility.public,
+        icon: '@mipmap/ic_launcher',
+        actions: [
           AndroidNotificationAction(
             medicationActionTaken,
-            l10n.notificationActionTaken,
+            l10n.notificationActionTookIt,
             showsUserInterface: false,
             cancelNotification: true,
             semanticAction: SemanticAction.markAsRead,
           ),
           AndroidNotificationAction(
-            medicationActionSnooze,
-            l10n.notificationActionSnooze,
+            medicationActionNotYet,
+            l10n.notificationActionNotYet,
             showsUserInterface: false,
             cancelNotification: true,
           ),
@@ -604,7 +754,12 @@ class MedicationReminderService {
     String locale,
     SystemAlarmStatus alarmStatus,
   ) {
-    final ids = doses.map((dose) => '${dose.id}:${dose.level.storageKey}').toList()
+    final ids = doses
+        .map(
+          (dose) =>
+              '${dose.id}:${dose.level.storageKey}${dose.confirm ? ':c' : ''}',
+        )
+        .toList()
       ..sort();
     return '${mode.name}|$locale|${alarmStatus.name}|${ids.join(',')}';
   }
@@ -679,6 +834,7 @@ class _PlannedDose {
     required this.body,
     required this.payload,
     required this.level,
+    required this.confirm,
     required this.details,
   });
 
@@ -688,6 +844,7 @@ class _PlannedDose {
   final String body;
   final String payload;
   final ReminderLevel level;
+  final bool confirm;
   final NotificationDetails details;
 }
 

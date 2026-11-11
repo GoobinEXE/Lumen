@@ -39,8 +39,8 @@ void main() {
   testWidgets(
     'LumenKeyboardInset com teclado mantém altura útil e não soma SafeArea',
     (tester) async {
-      debugLumenForceFakeGlass = true;
-      addTearDown(() => debugLumenForceFakeGlass = false);
+      debugLumenForceFlutterGlass = true;
+      addTearDown(() => debugLumenForceFlutterGlass = false);
 
       const keyboard = 320.0;
       const homeIndicator = 34.0;

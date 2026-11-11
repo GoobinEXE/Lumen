@@ -67,27 +67,25 @@ class CareContactsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.careContactsSectionTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+        // Título na mesma margem dos cards e dos rótulos da Pasta.
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.careContactsSectionTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
-                l10n.careContactsSectionHint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: muted,
-                  fontSize: kMinBodySecondary,
-                ),
+            ),
+            Text(
+              l10n.careContactsSectionHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: muted,
+                fontSize: kMinBodySecondary,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         GlassSurface(
@@ -241,7 +239,7 @@ class _ContactRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       hasPhone
-                          ? contact.phone.trim()
+                          ? formatPhoneForDisplay(contact.phone)
                           : l10n.careContactPhoneEmpty,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

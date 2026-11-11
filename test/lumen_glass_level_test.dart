@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/core/theme/lumen_glass_level.dart';
 import 'package:noa/core/theme/lumen_glass_style.dart';
@@ -45,35 +44,14 @@ void main() {
     );
   });
 
-  testWidgets('solid força FakeGlass no chrome', (tester) async {
-    late BuildContext captured;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: LumenGlassScope(
-          level: LumenGlassLevel.solid,
-          reduceTransparency: true,
-          child: Builder(
-            builder: (context) {
-              captured = context;
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-      ),
-    );
-
+  test('Sólido tira o vidro nativo mesmo no iOS 26+', () {
     expect(
-      lumenGlassUseFake(
-        context: captured,
-        role: LumenGlassRole.navBar,
+      lumenNativeGlassEligible(
+        iosMajorVersion: 26,
+        level: LumenGlassLevel.solid,
       ),
-      isTrue,
+      isFalse,
     );
-    final settings = lumenGlassSettings(
-      context: captured,
-      role: LumenGlassRole.navBar,
-    );
-    expect(settings.blur, 0);
   });
 
   testWidgets('tinted pede borda de contraste', (tester) async {

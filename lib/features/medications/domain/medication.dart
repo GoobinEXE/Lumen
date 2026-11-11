@@ -30,6 +30,14 @@ class Medication {
   /// Nível do aviso de cada dose. Remédio salvo antes do campo lê [ReminderLevel.alarm].
   final ReminderLevel reminderLevel;
 
+  /// Escolha da pessoa sobre confirmar a dose depois do aviso. `null` (remédio
+  /// salvo antes do campo ou nunca alterado) segue o nível: ligado no Alarme.
+  final bool? confirmDose;
+
+  /// O aviso oferece "Vou tomar" em vez de "Tomar" e, depois, pergunta se a
+  /// dose foi tomada. A dose só conta como tomada na confirmação.
+  bool get confirmsDose => confirmDose ?? reminderLevel == ReminderLevel.alarm;
+
   const Medication({
     required this.id,
     required this.name,
@@ -47,6 +55,7 @@ class Medication {
     this.rxNormCode,
     this.source = MedicationSource.local,
     this.reminderLevel = ReminderLevel.alarm,
+    this.confirmDose,
   });
 
   bool get needsRefillWarning => remainingStock <= refillWarningThreshold;
@@ -73,6 +82,7 @@ class Medication {
     String? rxNormCode,
     MedicationSource? source,
     ReminderLevel? reminderLevel,
+    bool? confirmDose,
     bool clearAppleLink = false,
   }) {
     return Medication(
@@ -95,6 +105,7 @@ class Medication {
       rxNormCode: clearAppleLink ? null : rxNormCode ?? this.rxNormCode,
       source: source ?? this.source,
       reminderLevel: reminderLevel ?? this.reminderLevel,
+      confirmDose: confirmDose ?? this.confirmDose,
     );
   }
 
@@ -118,6 +129,7 @@ class Medication {
       if (rxNormCode != null) 'rxNormCode': rxNormCode,
       'source': source.name,
       'reminderLevel': reminderLevel.storageKey,
+      if (confirmDose != null) 'confirmDose': confirmDose,
     };
   }
 
@@ -171,6 +183,7 @@ class Medication {
         map['reminderLevel'] as String?,
         fallback: ReminderLevel.alarm,
       ),
+      confirmDose: map['confirmDose'] as bool?,
     );
   }
 }

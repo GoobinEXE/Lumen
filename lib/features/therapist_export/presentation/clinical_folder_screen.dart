@@ -337,19 +337,28 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Text(
+                                l10n.clinicalPeriodLabel,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
                                 children: [
                                   for (final days in [7, 14, 30])
                                     GlassChip(
-                                      label: '$days',
+                                      label: l10n.clinicalPeriodDays(days),
                                       selected: _periodDays == days,
-                                      onTap: () =>
-                                          setState(() => _periodDays = days),
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _periodDays = days);
+                                      },
                                     ),
                                 ],
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 16),
                               Text(
                                 l10n.pdfStyleSectionLabel,
                                 style: theme.textTheme.titleSmall?.copyWith(
@@ -389,10 +398,9 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                               const SizedBox(height: 8),
                               Semantics(
                                 toggled: _hideIntimateNotes,
-                                label: _hideIntimateNotes
-                                    ? '${l10n.hideIntimateNotes}, ativado'
-                                    : '${l10n.hideIntimateNotes}, desativado',
+                                label: l10n.hideIntimateNotes,
                                 child: SwitchListTile.adaptive(
+                                  applyCupertinoTheme: true,
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(l10n.hideIntimateNotes),
                                   subtitle: Text(l10n.hideIntimateNotesHelp),

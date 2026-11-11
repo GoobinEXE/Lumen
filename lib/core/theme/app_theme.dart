@@ -140,10 +140,16 @@ class AppTheme {
     );
   }
 
+  /// No iOS o Flutter não aplica a tabela de tracking do SF Pro, e o estilo
+  /// sem `letterSpacing` herda o do Material 3 (corpo em +0,5), desenhado para
+  /// Roboto. [sfTracking] põe o valor que o sistema usa em cada tamanho; no
+  /// Android o estilo segue sem valor e fica com o padrão do Material.
   static TextTheme _textTheme({
     required Color primary,
     required Color muted,
+    required bool materialChrome,
   }) {
+    double? sfTracking(double value) => materialChrome ? null : value;
     return TextTheme(
       displaySmall: TextStyle(
         color: primary,
@@ -185,21 +191,25 @@ class AppTheme {
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.35,
+        letterSpacing: sfTracking(-0.15),
       ),
       bodyLarge: TextStyle(
         color: primary,
         fontSize: 16,
         height: 1.5,
+        letterSpacing: sfTracking(-0.31),
       ),
       bodyMedium: TextStyle(
         color: muted,
         fontSize: 15,
         height: 1.47,
+        letterSpacing: sfTracking(-0.23),
       ),
       bodySmall: TextStyle(
         color: muted,
         fontSize: 13,
         height: 1.4,
+        letterSpacing: sfTracking(-0.08),
       ),
       labelLarge: TextStyle(
         color: primary,
@@ -211,11 +221,13 @@ class AppTheme {
         color: muted,
         fontSize: 13,
         fontWeight: FontWeight.w500,
+        letterSpacing: sfTracking(-0.08),
       ),
       labelSmall: TextStyle(
         color: muted,
         fontSize: 12,
         fontWeight: FontWeight.w500,
+        letterSpacing: sfTracking(0),
       ),
     );
   }
@@ -313,6 +325,7 @@ class AppTheme {
     final textTheme = _textTheme(
       primary: isDark ? AppColors.textLight : AppColors.textDark,
       muted: isDark ? AppColors.textMutedDark : AppColors.textMuted,
+      materialChrome: materialChrome,
     );
     final scheme = isDark
         ? _darkScheme(materialChrome: materialChrome)

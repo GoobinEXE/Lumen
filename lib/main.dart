@@ -1,3 +1,4 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -168,6 +169,8 @@ class _LumenAppState extends ConsumerState<LumenApp>
             ),
           );
         },
+        // Liquid Glass nativo some atrás de gavetas e diálogos da raiz.
+        navigatorObservers: [CNTabBarRouteObserver()],
         home: const LumenShell(),
       );
     }

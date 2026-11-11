@@ -46,8 +46,11 @@ class AppIcons {
   static const IconData back = Icons.arrow_back_ios_new_rounded;
   static const IconData search = Icons.search;
   static const IconData forward = Icons.arrow_forward_rounded;
+  static const IconData chevron = Icons.chevron_right_rounded;
   static const IconData favorite = Icons.favorite_rounded;
   static const IconData favoriteOutline = Icons.favorite_outline_rounded;
+  static const IconData height = Icons.straighten_rounded;
+  static const IconData weight = Icons.monitor_weight_outlined;
   static const IconData download = Icons.download_rounded;
   static const IconData upload = Icons.upload_rounded;
   static const IconData settings = Icons.settings_outlined;
@@ -118,7 +121,8 @@ class AppIcons {
   static IconData forMedicationShape(String? key) {
     switch (key) {
       case 'tablet':
-        return Icons.circle_outlined;
+        // Disco cheio: o anel vazio parecia uma caixa de seleção desmarcada.
+        return Icons.circle;
       case 'liquid':
         return Icons.science_outlined;
       case 'drop':

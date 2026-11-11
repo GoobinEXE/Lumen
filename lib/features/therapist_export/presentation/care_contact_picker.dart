@@ -18,28 +18,22 @@ Future<CareContact?> pickCareContact(
 
   return showLumenSheet<CareContact>(
     context: context,
-    builder: (context) => LumenKeyboardInset(
-      child: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadii.sheet),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final contact in contacts)
-              ListTile(
-                leading: const Icon(AppIcons.chat),
-                title: Text(careContactDisplayName(l10n, contact)),
-                subtitle: Text(
-                  '${careContactRoleLabel(l10n, contact.role)} · '
-                  '${contact.phone}',
-                ),
-                onTap: () => Navigator.pop(context, contact),
+    builder: (context) => GlassSheet(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, AppSpacing.sheetBottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final contact in contacts)
+            ListTile(
+              leading: const Icon(AppIcons.chat),
+              title: Text(careContactDisplayName(l10n, contact)),
+              subtitle: Text(
+                '${careContactRoleLabel(l10n, contact.role)} · '
+                '${formatPhoneForDisplay(contact.phone)}',
               ),
-          ],
-        ),
+              onTap: () => Navigator.pop(context, contact),
+            ),
+        ],
       ),
     ),
   );

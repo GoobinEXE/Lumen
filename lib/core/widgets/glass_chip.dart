@@ -57,16 +57,14 @@ class GlassChip extends StatelessWidget {
     Widget pill = LumenGlass(
       role: LumenGlassRole.chip,
       tint: selected ? accent : null,
-      forceLite: true,
+      // Chip de formulário: muitos por tela, sem platform view.
+      forceSolid: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (avatar != null) ...[
-              avatar!,
-              const SizedBox(width: 6),
-            ],
+            if (avatar != null) ...[avatar!, const SizedBox(width: 6)],
             Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -79,30 +77,35 @@ class GlassChip extends StatelessWidget {
       ),
     );
 
-    if (selected) {
-      pill = DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadii.chip),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.55),
-            width: 1.2,
-          ),
+    // Sem borda, o chip desligado some sobre a gaveta branca.
+    pill = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadii.chip),
+        border: Border.all(
+          color: selected
+              ? accent.withValues(alpha: 0.55)
+              : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight),
+          width: selected ? 1.2 : 1,
         ),
-        child: pill,
-      );
-    }
+      ),
+      child: pill,
+    );
 
     if (onTap == null) return pill;
 
-    return GestureDetector(
-      onTap: () {
-        if (!reduceMotion) {
-          HapticFeedback.selectionClick();
-        }
-        onTap!();
-      },
-      behavior: HitTestBehavior.opaque,
-      child: pill,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: () {
+          if (!reduceMotion) {
+            HapticFeedback.selectionClick();
+          }
+          onTap!();
+        },
+        behavior: HitTestBehavior.opaque,
+        child: pill,
+      ),
     );
   }
 }
@@ -127,7 +130,11 @@ class GlassActionChip extends StatelessWidget {
         label: Text(label),
         avatar: icon == null
             ? null
-            : Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+            : Icon(
+                icon,
+                size: 16,
+                color: Theme.of(context).colorScheme.primary,
+              ),
         onPressed: onTap,
       );
     }

@@ -29,7 +29,10 @@ class MedicationRepository {
       PersistenceLocks.medications.synchronized(action);
 
   bool _hasStatus(MedicationLog log) =>
-      log.isTaken || log.skipped || log.snoozedUntil != null;
+      log.isTaken ||
+      log.skipped ||
+      log.snoozedUntil != null ||
+      log.acknowledgedAt != null;
 
   Future<List<Medication>> getMedications() async => _readMeds();
 
@@ -318,6 +321,26 @@ class MedicationRepository {
           await _saveMedications(meds);
         }
       }
+    });
+  }
+
+  /// "Vou tomar": guarda a hora do toque sem marcar a dose.
+  Future<void> acknowledgeLog(String logId, DateTime at) {
+    return _synchronized(() async {
+      final allLogs = List<MedicationLog>.from(_readLogs());
+      final index = allLogs.indexWhere((l) => l.id == logId);
+      if (index < 0) return;
+      final log = allLogs[index];
+      if (log.isTaken || log.skipped) return;
+      allLogs[index] = MedicationLog(
+        id: log.id,
+        medicationId: log.medicationId,
+        medicationName: log.medicationName,
+        scheduledTime: log.scheduledTime,
+        source: log.source,
+        acknowledgedAt: log.acknowledgedAt ?? at,
+      );
+      await _saveLogs(allLogs);
     });
   }
 

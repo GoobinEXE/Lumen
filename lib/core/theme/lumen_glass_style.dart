@@ -1,36 +1,38 @@
-import 'dart:math' as math;
+import 'dart:io' show Platform;
 
+import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'app_colors.dart';
 import 'lumen_glass_level.dart';
 
-/// Papéis de superfície liquid glass no Lumen (só iOS).
+/// Papéis de superfície no chrome do Lumen (só iOS).
 ///
-/// HIG: vidro na camada de navegação/controles ([navBar], [appBar], [sheet],
-/// [chip]). Conteúdo ([surface]) é sólido via [GlassSurface] — o papel
-/// permanece para sombra/compat.
+/// HIG: vidro na camada de navegação e controles ([navBar], [appBar],
+/// [chip] interativo). Conteúdo ([surface]) e gavetas ([sheet]) são opacos.
 enum LumenGlassRole {
-  /// Cards de hub / painéis (conteúdo sólido; sem refração).
+  /// Cards de hub / painéis (conteúdo sólido; sem vidro).
   surface,
 
-  /// Bottom sheets e modais.
+  /// Bottom sheets e modais (opacos: a barra de abas não aparece através).
   sheet,
 
   /// Barra inferior do shell.
   navBar,
 
-  /// App bar flutuante.
+  /// App bar e botões circulares.
   appBar,
 
-  /// Pills / chips (sempre leve).
+  /// Pills, botões pequenos e CTAs flutuantes.
   chip,
 }
 
-/// Força FakeGlass em testes / diagnóstico (sem shader contínuo).
-bool debugLumenForceFakeGlass = false;
+/// Força o desenho Flutter (sem view nativa) em testes e diagnóstico.
+bool debugLumenForceFlutterGlass = false;
+
+/// Força a versão do iOS em testes (`null` = ler do aparelho).
+int? debugLumenIosMajorVersionOverride;
 
 /// Liquid Glass é identidade visual só do iOS.
 bool lumenUsesLiquidGlass() {
@@ -40,41 +42,84 @@ bool lumenUsesLiquidGlass() {
 /// Android (e demais): chrome e superfícies Material 3.
 bool lumenUsesMaterialChrome() => !lumenUsesLiquidGlass();
 
-/// Compat legado — preferir [lumenUsesMaterialChrome].
-@Deprecated('Use lumenUsesMaterialChrome() / lumenUsesLiquidGlass()')
-bool lumenGlassAndroidLite() {
-  return !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+/// Versão principal do iOS em execução, ou `null` fora do iPhone.
+///
+/// Lê o sistema real ([Platform.isIOS]), não o `defaultTargetPlatform`
+/// forçado nos testes, para o host (macOS) nunca criar a view nativa.
+int? lumenIosMajorVersion() {
+  final override = debugLumenIosMajorVersionOverride;
+  if (override != null) return override;
+  if (kIsWeb || !Platform.isIOS) return null;
+  final match = RegExp(r'(\d+)\.').firstMatch(Platform.operatingSystemVersion);
+  return match == null ? null : int.tryParse(match.group(1)!);
 }
 
-/// Paint direto ([LumenGlassLite]) sem BackdropFilter — só no caminho glass iOS.
+/// Regra pura do vidro nativo (testável sem aparelho).
 ///
-/// Chips densos (check-in) usam lite; surfaces/sheets usam FakeGlass; chrome
-/// iOS refrata.
-bool lumenGlassPreferLitePaint(LumenGlassRole role) {
-  if (lumenUsesMaterialChrome()) return false;
-  return role == LumenGlassRole.chip;
-}
-
-/// Se este papel deve usar [FakeGlass] (sem refração). Só faz sentido no iOS.
-///
-/// Sheets e chips ficam em FakeGlass (lista/form longo). Chrome refrata em
-/// [LumenGlassLevel.clear]/ [LumenGlassLevel.solid] força FakeGlass.
-bool lumenGlassUseFake({
-  required BuildContext context,
-  required LumenGlassRole role,
-  bool forceLite = false,
-  LumenGlassLevel? level,
+/// O Liquid Glass do `cupertino_native_better` é o material do próprio
+/// sistema (SwiftUI `glassEffect` / `UITabBar`), e existe do iOS 26 em
+/// diante. Abaixo disso, e no nível [LumenGlassLevel.solid], o chrome é
+/// desenhado opaco pelo Flutter.
+bool lumenNativeGlassEligible({
+  required int? iosMajorVersion,
+  required LumenGlassLevel level,
 }) {
-  if (lumenUsesMaterialChrome()) return true;
-  final resolved = level ?? LumenGlassScope.levelOf(context);
-  final reduceMotion = MediaQuery.disableAnimationsOf(context);
-  return debugLumenForceFakeGlass ||
-      forceLite ||
-      reduceMotion ||
-      resolved == LumenGlassLevel.solid ||
-      role == LumenGlassRole.chip ||
-      role == LumenGlassRole.surface ||
-      role == LumenGlassRole.sheet;
+  return iosMajorVersion != null &&
+      iosMajorVersion >= 26 &&
+      level != LumenGlassLevel.solid;
+}
+
+/// O aparelho desenha Liquid Glass nativo (iOS 26+), seja qual for o nível.
+bool lumenNativeGlassAvailable() {
+  if (!lumenUsesLiquidGlass() || debugLumenForceFlutterGlass) return false;
+  final version = lumenIosMajorVersion();
+  return version != null && version >= 26;
+}
+
+/// Se o chrome iOS usa o vidro nativo neste contexto (versão + nível).
+bool lumenUsesNativeGlass(BuildContext context) {
+  if (!lumenUsesLiquidGlass() || debugLumenForceFlutterGlass) return false;
+  return lumenNativeGlassEligible(
+    iosMajorVersion: lumenIosMajorVersion(),
+    level: LumenGlassScope.levelOf(context),
+  );
+}
+
+/// Variante do vidro nativo.
+///
+/// Seguir sistema e Colorido usam o vidro regular: o iOS aplica Reduzir
+/// Transparência e o controle Liquid Glass de Ajustes. Só a escolha
+/// explícita "Transparente" pede o vidro claro.
+CNGlassEffect lumenNativeGlassEffectOf({
+  required LumenGlassLevel level,
+  required bool followsSystem,
+}) {
+  if (!followsSystem && level == LumenGlassLevel.clear) {
+    return CNGlassEffect.clear;
+  }
+  return CNGlassEffect.regular;
+}
+
+/// [lumenNativeGlassEffectOf] lendo o [LumenGlassScope].
+CNGlassEffect lumenNativeGlassEffectFor(BuildContext context) {
+  return lumenNativeGlassEffectOf(
+    level: LumenGlassScope.levelOf(context),
+    followsSystem: LumenGlassScope.followsSystemOf(context),
+  );
+}
+
+/// Tinta do vidro nativo: Colorido deixa o vidro mais opaco com a cor do
+/// card; [tint] (ex.: CTA) tem prioridade.
+Color? lumenNativeGlassTint({
+  required BuildContext context,
+  required LumenGlassLevel level,
+  Color? tint,
+}) {
+  if (tint != null) return tint;
+  if (level != LumenGlassLevel.tinted) return null;
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return (isDark ? AppColors.cardDark : AppColors.cardLight)
+      .withValues(alpha: 0.55);
 }
 
 /// Borda reforçada no chrome quando o nível pede contraste.
@@ -93,231 +138,36 @@ double lumenGlassRadius(LumenGlassRole role, {double? override}) {
       };
 }
 
-LiquidShape lumenGlassShape(LumenGlassRole role, {double? cornerRadius}) {
-  return LiquidRoundedSuperellipse(
-    borderRadius: lumenGlassRadius(role, override: cornerRadius),
-  );
-}
-
-/// Settings compartilhados `liquid_glass_renderer` — tint baixo (não JPEG).
-LiquidGlassSettings lumenGlassSettings({
+/// Cor opaca do chrome quando não há vidro nativo (iOS < 26, Sólido,
+/// chips densos, toast).
+Color lumenGlassFallbackFill({
   required BuildContext context,
   required LumenGlassRole role,
   Color? tint,
-  bool forceLite = false,
-  LumenGlassLevel? level,
 }) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  final resolved = level ?? LumenGlassScope.levelOf(context);
-  final useFake = lumenGlassUseFake(
-    context: context,
-    role: role,
-    forceLite: forceLite,
-    level: resolved,
-  );
-  final preferLite = lumenGlassPreferLitePaint(role);
-  final reduceMotion = MediaQuery.disableAnimationsOf(context);
-
-  final clearAlpha = switch (role) {
-    LumenGlassRole.navBar => isDark ? 0.10 : 0.07,
-    LumenGlassRole.appBar => isDark ? 0.16 : 0.12,
-    LumenGlassRole.sheet => isDark ? 0.94 : 0.97,
-    LumenGlassRole.chip => isDark ? 0.20 : 0.16,
-    LumenGlassRole.surface => isDark ? 0.16 : 0.12,
+  final alpha = switch (role) {
+    LumenGlassRole.sheet => 1.0,
+    LumenGlassRole.chip => isDark ? 0.92 : 0.94,
+    _ => isDark ? 0.94 : 0.96,
   };
-  final tintedAlpha = switch (role) {
-    LumenGlassRole.navBar => isDark ? 0.28 : 0.22,
-    LumenGlassRole.appBar => isDark ? 0.34 : 0.28,
-    LumenGlassRole.sheet => isDark ? 0.96 : 0.98,
-    LumenGlassRole.chip => isDark ? 0.32 : 0.26,
-    LumenGlassRole.surface => isDark ? 0.30 : 0.24,
-  };
-  final solidAlpha = switch (role) {
-    LumenGlassRole.sheet => isDark ? 0.98 : 1.0,
-    LumenGlassRole.chip => isDark ? 0.88 : 0.92,
-    _ => isDark ? 0.92 : 0.94,
-  };
-  final baseAlpha = switch (resolved) {
-    LumenGlassLevel.clear => clearAlpha,
-    LumenGlassLevel.tinted => tintedAlpha,
-    LumenGlassLevel.solid => solidAlpha,
-  };
-
-  var glassColor = (isDark ? const Color(0xFF2A2A32) : Colors.white)
-      .withValues(alpha: baseAlpha);
+  var fill = (isDark ? AppColors.cardDark : AppColors.cardLight)
+      .withValues(alpha: alpha);
   if (tint != null) {
-    glassColor = Color.alphaBlend(
+    fill = Color.alphaBlend(
       tint.withValues(alpha: isDark ? 0.14 : 0.18),
-      glassColor,
+      fill,
     );
   }
-
-  final thickness = useFake
-      ? (resolved == LumenGlassLevel.solid ? 4.0 : 8.0)
-      : switch (role) {
-          LumenGlassRole.navBar => resolved == LumenGlassLevel.tinted ? 20.0 : 16.0,
-          LumenGlassRole.appBar => resolved == LumenGlassLevel.tinted ? 26.0 : 22.0,
-          LumenGlassRole.sheet => 26.0,
-          LumenGlassRole.surface => 18.0,
-          LumenGlassRole.chip => 10.0,
-        };
-
-  final blur = (preferLite || reduceMotion || resolved == LumenGlassLevel.solid)
-      ? 0.0
-      : useFake
-          ? switch (role) {
-              LumenGlassRole.chip => 6.0,
-              LumenGlassRole.navBar => 12.0,
-              LumenGlassRole.sheet => 24.0,
-              _ => 10.0,
-            }
-          : switch (role) {
-              LumenGlassRole.navBar => 10.0,
-              LumenGlassRole.appBar => 8.0,
-              LumenGlassRole.sheet => 20.0,
-              LumenGlassRole.surface => 6.0,
-              LumenGlassRole.chip => 4.0,
-            };
-
-  return LiquidGlassSettings(
-    glassColor: glassColor,
-    thickness: thickness,
-    blur: blur,
-    chromaticAberration:
-        useFake || resolved != LumenGlassLevel.clear ? 0 : 0.008,
-    lightIntensity: role == LumenGlassRole.chip ? 0.35 : 0.55,
-    ambientStrength: isDark ? 0.12 : 0.08,
-    refractiveIndex: useFake ? 1.0 : (resolved == LumenGlassLevel.tinted ? 1.12 : 1.18),
-    saturation: resolved == LumenGlassLevel.tinted ? 1.08 : 1.15,
-  );
+  return fill;
 }
 
-/// Paint lite iOS (chips densos): tokens do FakeGlass, sem BackdropFilter.
-class LumenGlassLite extends StatelessWidget {
-  const LumenGlassLite({
-    super.key,
-    required this.settings,
-    required this.shape,
-    required this.child,
-  });
-
-  final LiquidGlassSettings settings;
-  final LiquidShape shape;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: LumenGlassLitePainter(
-        settings: settings,
-        shape: shape,
-      ),
-      child: ClipPath(
-        clipper: _LumenGlassShapeClipper(shape),
-        child: child,
-      ),
-    );
-  }
-}
-
-/// Painter público (testes) — cor + aro especular sem MaskFilter.blur.
+/// Envelope do chrome iOS: Liquid Glass nativo do `cupertino_native_better`
+/// ([LiquidGlassContainer]) ou superfície opaca desenhada pelo Flutter.
 ///
-/// Só [BlendMode.srcOver] com alpha: translucidez sem BackdropFilter.
-/// multiply/screen/hardLight forçam cópia de backdrop no Impeller Android.
-class LumenGlassLitePainter extends CustomPainter {
-  const LumenGlassLitePainter({
-    required this.settings,
-    required this.shape,
-  });
-
-  final LiquidGlassSettings settings;
-  final LiquidShape shape;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final path = shape.getOuterPath(rect);
-    _paintColor(canvas, path);
-    _paintSpecular(canvas, path, rect);
-  }
-
-  void _paintColor(Canvas canvas, Path path) {
-    final paint = Paint()
-      ..color = settings.effectiveGlassColor
-      ..blendMode = BlendMode.srcOver
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(path, paint);
-  }
-
-  void _paintSpecular(Canvas canvas, Path path, Rect bounds) {
-    final lightIntensity = settings.effectiveLightIntensity.clamp(0.0, 1.0);
-    final ambientStrength = settings.effectiveAmbientStrength.clamp(0.0, 1.0);
-    final thicknessFactor =
-        (settings.effectiveThickness / 5).clamp(0.0, 1.0);
-    final alpha = Curves.easeOut.transform(lightIntensity);
-    final color = Colors.white.withValues(alpha: alpha * thicknessFactor);
-    final rad = settings.lightAngle;
-    final x = math.cos(rad);
-    final y = math.sin(rad);
-    final squareBounds = Rect.fromCircle(
-      center: bounds.center,
-      radius: bounds.size.longestSide / 2,
-    );
-    final lightCoverage = uiLerp(.3, .5, lightIntensity);
-    final aspectAdjustment = 1 - 1 / (bounds.size.aspectRatio == 0
-        ? 1
-        : bounds.size.aspectRatio);
-    final alignmentWithShortestSide =
-        (bounds.size.aspectRatio < 1 ? y : x).abs();
-    final gradientScale =
-        aspectAdjustment * (1 - alignmentWithShortestSide);
-    final inset = uiLerp(0, .5, gradientScale.clamp(0.0, 1.0));
-    final secondInset =
-        uiLerp(lightCoverage, .5, gradientScale.clamp(0.0, 1.0));
-    final shader = LinearGradient(
-      colors: [
-        color,
-        color.withValues(alpha: ambientStrength),
-        color.withValues(alpha: ambientStrength),
-        color,
-      ],
-      stops: [inset, secondInset, 1 - secondInset, 1 - inset],
-      begin: Alignment(x, y),
-      end: Alignment(-x, -y),
-    ).createShader(squareBounds);
-
-    final paint = Paint()
-      ..shader = shader
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = uiLerp(1, 2, lightIntensity)
-      ..color = color.withValues(alpha: color.a * 0.3)
-      ..blendMode = BlendMode.srcOver;
-    canvas.drawPath(path, paint);
-  }
-
-  static double uiLerp(double a, double b, double t) => a + (b - a) * t;
-
-  @override
-  bool shouldRepaint(covariant LumenGlassLitePainter oldDelegate) {
-    return oldDelegate.settings != settings || oldDelegate.shape != shape;
-  }
-}
-
-class _LumenGlassShapeClipper extends CustomClipper<Path> {
-  const _LumenGlassShapeClipper(this.shape);
-
-  final LiquidShape shape;
-
-  @override
-  Path getClip(Size size) => shape.getOuterPath(Offset.zero & size);
-
-  @override
-  bool shouldReclip(covariant _LumenGlassShapeClipper oldClipper) {
-    return oldClipper.shape != shape;
-  }
-}
-
-/// Envelope glass: [LiquidGlass.withOwnLayer], [FakeGlass] ou [LumenGlassLite].
+/// O vidro nativo é uma platform view: fica fora de chips densos, listas,
+/// gavetas e cards ([forceSolid] ou papéis [LumenGlassRole.surface] /
+/// [LumenGlassRole.sheet]).
 class LumenGlass extends StatelessWidget {
   const LumenGlass({
     super.key,
@@ -325,65 +175,67 @@ class LumenGlass extends StatelessWidget {
     required this.child,
     this.cornerRadius,
     this.tint,
-    this.forceLite = false,
-    this.interactive = false,
+    this.forceSolid = false,
+    this.circle = false,
   });
 
   final LumenGlassRole role;
   final Widget child;
   final double? cornerRadius;
   final Color? tint;
-  final bool forceLite;
 
-  /// Envolve com [GlassGlow] (nav / CTAs).
-  final bool interactive;
+  /// Desenho Flutter opaco mesmo no iOS 26+ (chips em formulário, toast).
+  final bool forceSolid;
+
+  /// Forma circular (botões 44×44).
+  final bool circle;
+
+  bool get _roleAllowsNative =>
+      role != LumenGlassRole.surface && role != LumenGlassRole.sheet;
 
   @override
   Widget build(BuildContext context) {
-    final level = LumenGlassScope.levelOf(context);
-    final settings = lumenGlassSettings(
-      context: context,
-      role: role,
-      tint: tint,
-      forceLite: forceLite,
-      level: level,
-    );
-    final shape = lumenGlassShape(role, cornerRadius: cornerRadius);
-    final fake = lumenGlassUseFake(
-      context: context,
-      role: role,
-      forceLite: forceLite,
-      level: level,
-    );
-    final content = interactive
-        ? GlassGlow(
-            glowColor: AppColors.primary.withValues(alpha: 0.28),
-            glowRadius: 0.85,
-            child: child,
-          )
-        : child;
-
-    // Paint direto: chips (e surfaces Android) sem BackdropFilter.
-    if (lumenGlassPreferLitePaint(role)) {
-      return LumenGlassLite(
-        settings: settings,
-        shape: shape,
-        child: content,
+    final radius = lumenGlassRadius(role, override: cornerRadius);
+    if (!forceSolid && _roleAllowsNative && lumenUsesNativeGlass(context)) {
+      final level = LumenGlassScope.levelOf(context);
+      return LiquidGlassContainer(
+        config: LiquidGlassConfig(
+          effect: lumenNativeGlassEffectFor(context),
+          shape: circle ? CNGlassEffectShape.circle : CNGlassEffectShape.rect,
+          cornerRadius: circle ? null : radius,
+          tint: lumenNativeGlassTint(context: context, level: level, tint: tint),
+          interactive: true,
+        ),
+        child: child,
       );
     }
 
-    // GlassGlow no toque; LiquidStretch (motor) fica fora do caminho quente —
-    // springs impedem pumpAndSettle e custam GPU na nav.
-    return LiquidGlass.withOwnLayer(
-      settings: settings,
-      fake: fake,
-      shape: shape,
-      child: content,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final level = LumenGlassScope.levelOf(context);
+    final borderRadius = BorderRadius.circular(radius);
+    final contrast = lumenGlassNeedsContrastBorder(level);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: lumenGlassFallbackFill(context: context, role: role, tint: tint),
+        borderRadius: borderRadius,
+        border: role == LumenGlassRole.sheet
+            ? null
+            : Border.all(
+                color: contrast
+                    ? AppColors.glassBorder(isDark)
+                    : Colors.white.withValues(alpha: isDark ? 0.08 : 0.5),
+                width: contrast ? 1 : 0.75,
+              ),
+      ),
+      child: ClipRRect(borderRadius: borderRadius, child: child),
     );
   }
 }
 
-/// Sombra de contato suave (fora do shader).
+/// Sombra de contato suave do chrome desenhado pelo Flutter.
+///
+/// O vidro nativo traz a própria sombra; quem o usa passa a lista vazia
+/// ([lumenUsesNativeGlass]).
 List<BoxShadow> lumenGlassShadow({
   required bool isDark,
   Color? shadowColor,
@@ -406,3 +258,4 @@ List<BoxShadow> lumenGlassShadow({
     ),
   ];
 }
+

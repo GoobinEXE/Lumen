@@ -10,6 +10,7 @@ import '../../../routine_mood/domain/routine_export.dart';
 import '../../../sleep_analytics/domain/correlation_engine.dart';
 import '../../domain/export_adherence.dart';
 import '../../domain/period_export_stats.dart';
+import '../../service/export_number_format.dart';
 import '../../../../integrations/health/models/daily_recovery_snapshot.dart';
 import '../../../../integrations/health/models/sleep_record.dart';
 
@@ -170,10 +171,15 @@ class WeeklySummaryCardPreview extends StatelessWidget {
                       width: tileWidth,
                       child: _MetricTile(
                         label: l10n.weeklyCardAvgSleep,
-                        value: l10n.sleepHoursValue(
-                          avgSleep.toStringAsFixed(1),
-                        ),
-                        subtitle: l10n.weeklyCardNightsUnder6h(deficitNights),
+                        // Sem noite lida, a média seria um zero inventado.
+                        value: sleepRecords.isEmpty
+                            ? l10n.exportNoValue
+                            : l10n.sleepHoursValue(
+                                formatExportHours(avgSleep, l10n.localeName),
+                              ),
+                        subtitle: sleepRecords.isEmpty
+                            ? l10n.exportNoSleepData
+                            : l10n.weeklyCardNightsUnder6h(deficitNights),
                         icon: AppIcons.sleep,
                         isDark: isDark,
                         ink: ink,
@@ -360,7 +366,10 @@ class WeeklySummaryCardPreview extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
                     l10n.homeRoutineSnapshotLine(
-                      DateFormat('HH:mm', l10n.localeName).format(line.savedAt),
+                      DateFormat(
+                        'dd/MM HH:mm',
+                        l10n.localeName,
+                      ).format(line.savedAt),
                       line.anchor.isEmpty
                           ? l10n.exportRoutineAnchorEmpty
                           : line.anchor,

@@ -12,6 +12,10 @@ class MedicationLog {
   final DateTime? snoozedUntil;
   final MedicationLogSource source;
 
+  /// Quando a pessoa tocou em "Vou tomar" no aviso. A dose segue sem
+  /// [takenAt] até a confirmação.
+  final DateTime? acknowledgedAt;
+
   const MedicationLog({
     required this.id,
     required this.medicationId,
@@ -22,12 +26,17 @@ class MedicationLog {
     this.skipReason,
     this.snoozedUntil,
     this.source = MedicationLogSource.lumen,
+    this.acknowledgedAt,
   });
 
   bool get isTaken => takenAt != null;
   bool get isSnoozed =>
       snoozedUntil != null && snoozedUntil!.isAfter(DateTime.now());
   bool get isPending => !isTaken && !skipped && !isSnoozed;
+
+  /// Aviso visto com "Vou tomar" e dose ainda não confirmada.
+  bool get awaitsConfirmation =>
+      acknowledgedAt != null && !isTaken && !skipped;
 
   MedicationLog copyWith({
     String? id,
@@ -39,6 +48,7 @@ class MedicationLog {
     String? skipReason,
     DateTime? snoozedUntil,
     MedicationLogSource? source,
+    DateTime? acknowledgedAt,
   }) {
     return MedicationLog(
       id: id ?? this.id,
@@ -50,6 +60,7 @@ class MedicationLog {
       skipReason: skipReason ?? this.skipReason,
       snoozedUntil: snoozedUntil ?? this.snoozedUntil,
       source: source ?? this.source,
+      acknowledgedAt: acknowledgedAt ?? this.acknowledgedAt,
     );
   }
 
@@ -64,6 +75,8 @@ class MedicationLog {
       'skipReason': skipReason,
       'snoozedUntil': snoozedUntil?.toIso8601String(),
       'source': source.name,
+      if (acknowledgedAt != null)
+        'acknowledgedAt': acknowledgedAt!.toIso8601String(),
     };
   }
 
@@ -85,6 +98,9 @@ class MedicationLog {
         (s) => s.name == map['source'],
         orElse: () => MedicationLogSource.lumen,
       ),
+      acknowledgedAt: map['acknowledgedAt'] != null
+          ? DateTime.parse(map['acknowledgedAt'] as String)
+          : null,
     );
   }
 }

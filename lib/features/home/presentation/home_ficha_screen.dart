@@ -18,6 +18,7 @@ import '../../medications/domain/medication_log.dart';
 import '../../medications/presentation/providers/medication_providers.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/day_state.dart';
+import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/presentation/daily_routine_screen.dart';
 import '../../sleep_analytics/presentation/recovery_dashboard_card.dart';
 import '../../sleep_analytics/presentation/sleep_dashboard_card.dart';
@@ -31,8 +32,14 @@ import '../../../core/widgets/glass_nav_bar.dart';
 class HomeFichaScreen extends ConsumerWidget {
   const HomeFichaScreen({super.key});
 
-  String _greeting(AppLocalizations l10n, String name) {
+  /// Sem nome salvo, a saudação fica só "Bom dia".
+  String _greeting(AppLocalizations l10n, String? name) {
     final hour = DateTime.now().hour;
+    if (name == null) {
+      if (hour < 12) return l10n.greetingMorningPlain;
+      if (hour < 18) return l10n.greetingAfternoonPlain;
+      return l10n.greetingEveningPlain;
+    }
     if (hour < 12) return l10n.greetingMorning(name);
     if (hour < 18) return l10n.greetingAfternoon(name);
     return l10n.greetingEvening(name);
@@ -43,7 +50,7 @@ class HomeFichaScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = ref.watch(appLocalizationsProvider);
     final profile = ref.watch(userProfileProvider);
-    final displayName = profileDisplayName(profile, l10n.greetingName);
+    final displayName = profile.trimmedName;
 
     return Scaffold(
       extendBody: true,
@@ -147,14 +154,12 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+    // Na mesma margem dos cards.
+    return Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }
@@ -174,7 +179,7 @@ class _ProfileAvatarButton extends StatelessWidget {
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final saved = name;
     return GlassIconButton(
-      tooltip: l10n.profileOpenTooltip,
+      tooltip: l10n.profileAndSettingsTitle,
       icon: AppIcons.person,
       onPressed: () => openProfileScreen(context),
       child: saved == null
@@ -249,6 +254,27 @@ class _MedWindowCard extends ConsumerWidget {
             Text(
               '${next.medicationName} · ${DateFormat.Hm(l10n.localeName).format(next.scheduledTime)}',
               style: theme.textTheme.bodySmall,
+            ),
+          ],
+          if (logs.any((log) => log.awaitsConfirmation)) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 14,
+                  color: AppColors.warning,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.homeMedsAwaitingConfirm(
+                    logs.where((log) => log.awaitsConfirmation).length,
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ],
           if (logs.isEmpty)
@@ -367,47 +393,124 @@ class _RecentEntries extends ConsumerWidget {
             ),
           );
         }
-        return Column(
-          children: [
-            for (final entry in entries.take(3))
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                onTap: () => showDayDigestSheet(context, entry.timestamp),
-                leading: Icon(
-                  AppIcons.forValence(entry.valence),
-                  color: AppColors.primary,
+        final shown = entries.take(3).toList();
+        final isDark = theme.brightness == Brightness.dark;
+        return GlassSurface(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
+                for (var i = 0; i < shown.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 0.75,
+                      indent: AppSpacing.card + 36 + 12,
+                      endIndent: AppSpacing.card,
+                      color: AppColors.glassBorder(isDark),
+                    ),
+                  _RecentEntryRow(entry: shown[i], l10n: l10n),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Uma linha de Meus dias: humor, foco e energia, e quando foi.
+class _RecentEntryRow extends StatelessWidget {
+  const _RecentEntryRow({required this.entry, required this.l10n});
+
+  final MoodEntry entry;
+  final AppLocalizations l10n;
+
+  String _when(DateTime at) {
+    final locale = l10n.localeName;
+    final time = DateFormat.Hm(locale).format(at);
+    final now = DateTime.now();
+    if (DateUtils.isSameDay(at, now)) return l10n.homeEntryToday(time);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (DateUtils.isSameDay(at, yesterday)) {
+      return l10n.homeEntryYesterday(time);
+    }
+    return l10n.homeEntryOnDate(DateFormat.MMMd(locale).format(at), time);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final muted = AppColors.mutedText(isDark);
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
+    return InkWell(
+      onTap: () => showDayDigestSheet(context, entry.timestamp),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.card,
+            vertical: 10,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
+                  shape: BoxShape.circle,
                 ),
-                title: Row(
+                child: Icon(
+                  AppIcons.forValence(entry.valence),
+                  color: accent,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Text(
-                        entry.focus.label(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
+                    Text(
+                      entry.valenceLabel(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        entry.energy.label(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
+                    const SizedBox(height: 2),
+                    Text(
+                      '${entry.focus.label(l10n)} · ${entry.energy.label(l10n)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: muted,
+                        fontSize: kMinBodySecondary,
                       ),
                     ),
                   ],
                 ),
-                trailing: Text(
-                  DateFormat.Hm(l10n.localeName).format(entry.timestamp),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: kMinBodySecondary,
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _when(entry.timestamp),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: muted,
+                  fontSize: kMinBodySecondary,
                 ),
               ),
-          ],
-        );
-      },
+              const SizedBox(width: 2),
+              Icon(AppIcons.chevron, size: 20, color: muted),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

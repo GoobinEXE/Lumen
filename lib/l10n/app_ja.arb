@@ -103,6 +103,8 @@
   "healthSyncSuccessMessageAndroid": "接続しました。許可したデータが Lumen に入ります。",
   "healthSyncDeniedMessageAndroid": "許可されていません。Health Connectでいつでも許可できます。",
   "sleepNoDataHintAndroid": "「同期」をタップして、Health ConnectまたはSamsung Healthから睡眠を読み込みます。",
+  "sleepNoDataSyncedHint": "ウォッチまたはiPhoneで一晩の睡眠が記録されると、ここに表示されます。",
+  "sleepReadError": "睡眠を読み込めませんでした。",
   "medicationsCardTitle": "今日の薬",
   "dosesTodayTitle": "今日の服薬",
   "takenTodayAt": "{time}に服用",
@@ -143,6 +145,15 @@
   "viewPdfButton": "PDFを見る",
   "sharePdfSubject": "Lumen 臨床サマリー",
   "sharePdfFailed": "いまPDFを共有できませんでした。",
+  "clinicalPeriodLabel": "期間",
+  "clinicalPeriodDays": "{days}日",
+  "@clinicalPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pdfStyleSectionLabel": "PDFのスタイル",
   "pdfStyleClinicalLabel": "臨床",
   "pdfStyleLumenLabel": "Lumen",
@@ -180,7 +191,7 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "homeTakenTodayCount": "今日 {taken}/{total} 服用済み",
+  "homeTakenTodayCount": "{taken}/{total} 服用済み",
   "@homeTakenTodayCount": {
     "placeholders": {
       "taken": {
@@ -196,7 +207,6 @@
   "routineCompassTitle": "今日",
   "routineCompassSubtitle": "今日のフォーカス、タスク、水分、メモ。",
   "addMicroHabitButton": "マイクロステップを追加",
-  "waterGlassesLabel": "水（杯）",
   "therapistNotesHint": "例：工事の音がつらかった",
   "microHabitSun": "5分間日光を浴びる",
   "microHabitWater": "起床時に水を一杯",
@@ -224,8 +234,6 @@
   "valenceNeutral": "普通",
   "valenceGood": "良い",
   "valenceExcellent": "最高",
-  "valenceVeryDifficult": "とてもつらい",
-  "valenceBom": "良い",
   "checkinWordsOptional": "言葉（任意）",
   "searchEmotionHint": "感情を検索…",
   "emotionsSelectedCount": "{count} 件選択",
@@ -263,27 +271,46 @@
   "noMedsScheduledToday": "今日の服薬はありません。",
   "registerFirstMedButton": "薬を登録",
   "medsStockSectionTitle": "在庫",
-  "medsRxAlertRemaining": "残り{count}カプセルです。処方を更新してください。",
+  "medsRxAlertRemaining": "{count, plural, =0{在庫がなくなりました。処方を更新してください。} other{残り{units}です。処方を更新してください。}}",
   "@medsRxAlertRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "medsStockCount": "{units}中{remaining}",
+  "@medsStockCount": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "capsulesCount": "{count} カプセル",
+  "@capsulesCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "medsStockCount": "{total}カプセル中{remaining}",
-  "@medsStockCount": {
+  "tabletsCount": "{count} 錠",
+  "@tabletsCount": {
     "placeholders": {
-      "remaining": {
-        "type": "int"
-      },
-      "total": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "capsulesCount": "{count} カプセル",
-  "@capsulesCount": {
+  "dosesCount": "{count} 回分",
+  "@dosesCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -349,6 +376,8 @@
     }
   },
   "medCapsulesInBottleLabel": "残りのカプセル",
+  "medTabletsInBoxLabel": "残りの錠剤",
+  "medDosesInBottleLabel": "残りの回数",
   "medInstructionsLabel": "飲み方",
   "medInstructionsHint": "例：朝食のあと",
   "defaultDoseFallback": "1回分",
@@ -495,6 +524,36 @@
   "medDoseReminderBody": "今飲んでください。",
   "notificationActionTaken": "服用",
   "notificationActionSnooze": "延期",
+  "notificationActionWillTake": "今から飲む",
+  "notificationActionTookIt": "飲んだ",
+  "notificationActionNotYet": "まだ",
+  "medDoseCheckTitle": "{name}を飲みましたか？",
+  "@medDoseCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medDoseCheckBody": "飲んだら「飲んだ」をタップしてください。",
+  "medDoseAwaitingConfirm": "{time}に「今から飲む」をタップしました。飲んだら「服用」をタップしてください。",
+  "@medDoseAwaitingConfirm": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMedsAwaitingConfirm": "確認待ち {count}件",
+  "@homeMedsAwaitingConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medConfirmDoseTitle": "服用を確認する",
+  "medConfirmDoseSubtitle": "通知には「今から飲む」が表示されます。あとでLumenが飲んだか確認し、確認したときだけ服用済みになります。",
   "medSnoozeNotificationBody": "{minutes}分たちました。今飲んでください。",
   "@medSnoozeNotificationBody": {
     "placeholders": {
@@ -517,7 +576,8 @@
   "recoveryCardTitle": "回復",
   "recoveryCardSubtitle": "HRV、歩数、日光、騒音",
   "recoveryReadError": "回復データを読み込めませんでした。",
-  "recoveryNoData": "まだデータがありません。ヘルスケアアプリに接続し、数日間ウォッチを着けてください。",
+  "recoveryNoDataTitle": "回復データがありません。",
+  "recoveryNoDataHint": "HRVと心拍数は、数日使うとウォッチからヘルスケアアプリ経由で届きます。",
   "labelDaylight": "日照",
   "labelAmbientNoise": "環境音",
   "labelHeadphoneNoise": "イヤホン",
@@ -561,14 +621,6 @@
   "@sleepAvgNightHr": {
     "placeholders": {
       "bpm": {
-        "type": "String"
-      }
-    }
-  },
-  "errorLoadingSleep": "睡眠の読み込みエラー: {error}",
-  "@errorLoadingSleep": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -697,6 +749,8 @@
   "weeklyCardHeader": "LUMEN · 要約",
   "weeklyCardSubtitle": "睡眠と集中",
   "weeklyCardAvgSleep": "平均睡眠",
+  "exportNoSleepData": "睡眠データなし",
+  "exportNoValue": "—",
   "weeklyCardNightsUnder6h": "{count}夜 < 6時間",
   "@weeklyCardNightsUnder6h": {
     "placeholders": {
@@ -879,6 +933,7 @@
   },
   "waGeneratedBy": "Lumenで作成",
   "waSectionSleep": "*睡眠*",
+  "waNoSleepData": "- この期間の睡眠データはありません",
   "waAvgSleep": "- 平均：1晩 *{hours}時間*",
   "@waAvgSleep": {
     "placeholders": {
@@ -1094,6 +1149,10 @@
     }
   },
   "deleteMedConfirmButton": "削除",
+  "greetingMorningPlain": "おはよう",
+  "greetingAfternoonPlain": "こんにちは",
+  "greetingEveningPlain": "こんばんは",
+  "profileUnnamedTitle": "あなたのプロフィール",
   "doseSkippedStatus": "また今度で大丈夫。",
   "durationMinutes": "{minutes}分",
   "@durationMinutes": {
@@ -1150,7 +1209,6 @@
       }
     }
   },
-  "greetingName": "あなた",
   "homeRoutineSnapshotLine": "{time} · {anchor}",
   "@homeRoutineSnapshotLine": {
     "placeholders": {
@@ -1158,6 +1216,49 @@
         "type": "String"
       },
       "anchor": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodayTitle": "今日",
+  "homePanelSubtitle": "今日とここ数日のまとめ。",
+  "homeOpenCalendar": "カレンダーを見る",
+  "homeGoToCheckIn": "チェックインする",
+  "homeNoMedsForToday": "今日の薬はありません。",
+  "homeTasksDoneToday": "タスク {done}/{total}",
+  "@homeTasksDoneToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEntryToday": "今日 {time}",
+  "@homeEntryToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEntryYesterday": "昨日 {time}",
+  "@homeEntryYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEntryOnDate": "{date} {time}",
+  "@homeEntryOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
         "type": "String"
       }
     }
@@ -1217,6 +1318,30 @@
   "routineCalendarTitle": "これまでの日",
   "routineTimelineEmpty": "今日はまだ保存なし。保存すると時刻付きでここに出ます。",
   "routineTimelineTitle": "今日のタイムライン",
+  "routineTimelineCardsSubtitle": "保存したチェックインやメモは、時刻付きのカードになります。",
+  "checkInSaveButton": "チェックインを保存",
+  "checkInSaved": "チェックインを保存しました。",
+  "checkInOpenHint": "この気分を選んだ状態でチェックインを開きます",
+  "checkInLastAt": "最後のチェックイン: {time}",
+  "@checkInLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayFocusEmptyHint": "タスクのアンカーをタップすると、今日のフォーカスになります。",
+  "waterTitle": "水",
+  "waterSubtitle": "1タップでコップ1杯（250 ml）。",
+  "waterAddTooltip": "1杯足す",
+  "waterRemoveTooltip": "1杯減らす",
+  "routineNotesTitle": "振り返りとセラピーのメモ",
+  "routineNotesSubtitle": "一日の終わり方と、セッションで話したいこと。",
+  "routineNotesEmpty": "今日のメモはありません。",
+  "routineNotesWrite": "メモを書く",
+  "routineNotesSaveButton": "メモを保存",
+  "dayCardNoteKind": "メモ",
+  "routineNoteSaved": "メモを保存しました。",
   "sleepHoursValue": "{hours}時間",
   "@sleepHoursValue": {
     "placeholders": {
@@ -1246,7 +1371,7 @@
   "profileNameHint": "名前またはニックネーム",
   "profileNameEmpty": "名前がありません。タップして編集",
   "profileClinicalSectionSubtitle": "セッション用まとめ: WhatsApp、カード、PDF",
-  "profileOpenTooltip": "マイプロフィール",
+  "profileAndSettingsTitle": "プロフィールと設定",
   "profileEditButton": "プロフィールを編集",
   "profileEditSheetTitle": "プロフィールを編集",
   "profileEditSave": "保存",
@@ -1294,7 +1419,7 @@
   },
   "onboardingHealthDenied": "今はヘルスケアアプリにアクセスできません。あとで睡眠カードからオンにできます。",
   "onboardingPermissionsTitle": "通知とカレンダー",
-  "onboardingPermissionsBody": "通知は薬とタスクのリマインダーに、カレンダーは保存した日の記録に使います。あとから設定で変更できます。",
+  "onboardingPermissionsBody": "通知は薬とタスクのリマインダーに、カレンダーは保存したチェックインやメモの予定に使います。あとから設定で変更できます。",
   "onboardingPermissionsNote": "許可しなくてもアプリは使えます。通知とカレンダーが使えないだけです。",
   "onboardingContinue": "アクセスを許可",
   "onboardingSkip": "今はしない",
@@ -1443,7 +1568,7 @@
   "settingsHealthConnected": "接続中。タップでオフ",
   "settingsHealthDisconnected": "オフ。タップで接続",
   "settingsCalendarTitle": "端末のカレンダー",
-  "settingsCalendarSubtitle": "保存した日が端末のカレンダーに予定として入ります",
+  "settingsCalendarSubtitle": "保存したチェックインやメモが、端末のカレンダーに予定として入ります",
   "settingsCalendarGranted": "カレンダーを許可済み",
   "settingsCalendarDenied": "カレンダーへのアクセスがありません。設定で許可してください。",
   "settingsSystemPermissionsTitle": "システムの権限",

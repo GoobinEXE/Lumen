@@ -27,7 +27,7 @@ void main() {
   late AppLocalizations l10n;
 
   setUp(() async {
-    debugLumenForceFakeGlass = true;
+    debugLumenForceFlutterGlass = true;
     SharedPreferences.setMockInitialValues(const {
       'noa_onboarding_done_v1': true,
     });
@@ -41,7 +41,7 @@ void main() {
   });
 
   tearDown(() {
-    debugLumenForceFakeGlass = false;
+    debugLumenForceFlutterGlass = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
       const MethodChannel('flutter_timezone'),
@@ -155,7 +155,7 @@ void main() {
   Finder homeAvatar() => find
       .descendant(
         of: find.byType(HomeFichaScreen),
-        matching: find.byTooltip(l10n.profileOpenTooltip).hitTestable(),
+        matching: find.byTooltip(l10n.profileAndSettingsTitle).hitTestable(),
       )
       .first;
 

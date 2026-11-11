@@ -83,7 +83,11 @@ class LocalNotificationsHost {
     final stop = tap.action == SystemAlarmAction.stop;
     final String actionId;
     if (kind == medicationDoseKind || kind == medicationSnoozeKind) {
-      actionId = stop ? medicationActionTaken : medicationActionSnooze;
+      // Remédio com confirmação: parar o alarme é "Vou tomar", não "Tomei".
+      final confirm = ReminderPayload.decode(tap.payload)?.confirm ?? false;
+      actionId = !stop
+          ? medicationActionSnooze
+          : (confirm ? medicationActionAcknowledge : medicationActionTaken);
     } else if (kind == taskReminderKind || kind == taskSnoozeKind) {
       actionId = stop ? taskActionComplete : taskActionSnooze;
     } else {
@@ -107,7 +111,9 @@ class LocalNotificationsHost {
       if (handler != null) await handler(response, notifyUi: notifyUi);
       return;
     }
-    if (kind == medicationDoseKind || kind == medicationSnoozeKind) {
+    if (kind == medicationDoseKind ||
+        kind == medicationSnoozeKind ||
+        kind == medicationCheckKind) {
       final handler = medicationHandler;
       if (handler != null) await handler(response, notifyUi: notifyUi);
     }
@@ -144,6 +150,32 @@ class LocalNotificationsHost {
             DarwinNotificationAction.plain(
               medicationActionSnooze,
               l10n.notificationActionSnooze,
+            ),
+          ],
+        ),
+        DarwinNotificationCategory(
+          medicationDoseConfirmCategoryId(languageCode),
+          actions: [
+            DarwinNotificationAction.plain(
+              medicationActionAcknowledge,
+              l10n.notificationActionWillTake,
+            ),
+            DarwinNotificationAction.plain(
+              medicationActionSnooze,
+              l10n.notificationActionSnooze,
+            ),
+          ],
+        ),
+        DarwinNotificationCategory(
+          medicationCheckCategoryId(languageCode),
+          actions: [
+            DarwinNotificationAction.plain(
+              medicationActionTaken,
+              l10n.notificationActionTookIt,
+            ),
+            DarwinNotificationAction.plain(
+              medicationActionNotYet,
+              l10n.notificationActionNotYet,
             ),
           ],
         ),

@@ -24,7 +24,7 @@ void main() {
   late AppLocalizations l10n;
 
   setUp(() async {
-    debugLumenForceFakeGlass = true;
+    debugLumenForceFlutterGlass = true;
     SharedPreferences.setMockInitialValues(const {
       'noa_onboarding_done_v1': true,
     });
@@ -33,7 +33,7 @@ void main() {
   });
 
   tearDown(() {
-    debugLumenForceFakeGlass = false;
+    debugLumenForceFlutterGlass = false;
   });
 
   Future<void> pumpShell(

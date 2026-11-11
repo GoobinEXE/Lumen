@@ -142,6 +142,8 @@ class _MonthGrid extends StatelessWidget {
         const SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
+          // Sem isso a grade soma o recuo de sistema do MediaQuery.
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: leading + days,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

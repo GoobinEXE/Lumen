@@ -72,7 +72,7 @@ class _ProfileHeaderCard extends ConsumerWidget {
     final l10n = ref.watch(appLocalizationsProvider);
     final ink = isDark ? AppColors.textLight : AppColors.textDark;
     final muted = AppColors.mutedText(isDark);
-    final displayName = profileDisplayName(profile, l10n.greetingName);
+    final displayName = profileDisplayName(profile, l10n.profileUnnamedTitle);
 
     final chips = <Widget>[];
     final age = profile.ageYears;
@@ -82,14 +82,14 @@ class _ProfileHeaderCard extends ConsumerWidget {
     final height = profile.heightCm;
     if (height != null) {
       chips.add(_InfoChip(
-        icon: AppIcons.favoriteOutline,
+        icon: AppIcons.height,
         label: l10n.profileHeightChip(_metricText(height)),
       ));
     }
     final weight = profile.weightKg;
     if (weight != null) {
       chips.add(_InfoChip(
-        icon: AppIcons.favoriteOutline,
+        icon: AppIcons.weight,
         label: l10n.profileWeightChip(_metricText(weight)),
       ));
     }

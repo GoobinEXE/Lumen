@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:noa/core/localization/locale_provider.dart';
 import 'package:noa/core/providers.dart';
 import 'package:noa/core/theme/glass_level_provider.dart';
+import 'package:noa/core/theme/lumen_glass_style.dart';
 import 'package:noa/features/settings/presentation/settings_screen.dart';
 import 'package:noa/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,8 +56,10 @@ void main() {
   }
 
   testWidgets(
-    'iOS: mostra Aparência do vidro e persiste a escolha',
+    'iOS 26+: mostra Aparência do vidro e persiste a escolha',
     (tester) async {
+      debugLumenIosMajorVersionOverride = 26;
+      addTearDown(() => debugLumenIosMajorVersionOverride = null);
       await pumpSettings(tester);
 
       expect(find.text(l10n.settingsGlassTitle), findsOneWidget);
@@ -67,6 +70,19 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(glassLevelPrefKey), 'solid');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'iOS 25: sem vidro nativo, não mostra Aparência do vidro',
+    (tester) async {
+      debugLumenIosMajorVersionOverride = 25;
+      addTearDown(() => debugLumenIosMajorVersionOverride = null);
+      await pumpSettings(tester);
+
+      expect(find.text(l10n.settingsGlassTitle), findsNothing);
+      expect(find.text(l10n.settingsThemeTitle), findsOneWidget);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );

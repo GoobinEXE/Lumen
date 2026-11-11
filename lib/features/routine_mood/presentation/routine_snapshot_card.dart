@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
+import '../../../core/localization/l10n_labels.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
+import '../../state_of_mind/domain/state_of_mind_labels.dart';
 import '../domain/routine_snapshot.dart';
 
 class RoutineSnapshotCard extends StatelessWidget {
@@ -32,48 +34,85 @@ class RoutineSnapshotCard extends StatelessWidget {
         ? l10n.exportRoutineAnchorEmpty
         : snapshot.mainFocusAnchor.trim();
     final habits = snapshot.completedHabits.toList()..sort();
+    // Card de check-in leva o humor; card de nota não tem SoM.
+    final som = snapshot.stateOfMind;
+    final kind = som == null ? l10n.dayCardNoteKind : l10n.checkinSectionTitle;
+    final emotions = som == null
+        ? ''
+        : som.labels
+              .map((id) => StateOfMindLabels.label(id, locale.split('_').first))
+              .where((t) => t.isNotEmpty)
+              .join(', ');
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
 
-    return GlassSurface(
-      padding: const EdgeInsets.all(AppSpacing.card),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            when,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: isDark ? AppColors.primaryLight : AppColors.primary,
-              fontWeight: FontWeight.w700,
+    return SizedBox(
+      width: double.infinity,
+      child: GlassSurface(
+        padding: const EdgeInsets.all(AppSpacing.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: when,
+                    style: TextStyle(
+                      color: accent,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' · $kind',
+                    style: TextStyle(color: muted, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+              style: theme.textTheme.labelLarge,
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(anchor, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(
-            l10n.exportRoutineWater(snapshot.waterGlasses),
-            style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            habits.isEmpty
-                ? l10n.exportRoutineHabitsNone
-                : l10n.exportRoutineHabits(habits.join(', ')),
-            style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-          ),
-          if (snapshot.eveningReflection.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            if (som != null) ...[
+              Text(
+                emotions.isEmpty
+                    ? som.valenceLabel(l10n)
+                    : '${som.valenceLabel(l10n)} · $emotions',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                anchor,
+                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              ),
+            ] else
+              Text(anchor, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              l10n.exportRoutineReflection(snapshot.eveningReflection.trim()),
-              style: theme.textTheme.bodyMedium,
+              l10n.exportRoutineWater(snapshot.waterGlasses),
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
             ),
-          ],
-          if ((snapshot.therapistNotes?.trim().isNotEmpty ?? false)) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
-              l10n.exportRoutineNotes(snapshot.therapistNotes!.trim()),
-              style: theme.textTheme.bodyMedium,
+              habits.isEmpty
+                  ? l10n.exportRoutineHabitsNone
+                  : l10n.exportRoutineHabits(habits.join(', ')),
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
             ),
+            if (snapshot.eveningReflection.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.exportRoutineReflection(snapshot.eveningReflection.trim()),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+            if ((snapshot.therapistNotes?.trim().isNotEmpty ?? false)) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.exportRoutineNotes(snapshot.therapistNotes!.trim()),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

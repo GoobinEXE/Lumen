@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/localization/l10n_labels.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -256,7 +257,10 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Flexible(
+                          // Largura própria com teto: a etiqueta encosta no
+                          // fim da linha e o nome fica com o resto.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 132),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -366,7 +370,11 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                     ),
                   ),
                   Text(
-                    l10n.capsulesCount(medication.remainingStock),
+                    medicationUnitsLabel(
+                      l10n,
+                      medication.shapeIcon,
+                      medication.remainingStock,
+                    ),
                     style: TextStyle(
                       fontSize: kMinBodySecondary,
                       fontWeight: FontWeight.w600,
@@ -450,6 +458,50 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                     )
                   : const SizedBox.shrink(),
             ),
+
+            // "Vou tomar" no aviso: a dose espera o toque em Tomar.
+            if (log.awaitsConfirmation && !isTaken && !isSkipped)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(
+                      alpha: isDark ? 0.18 : 0.12,
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadii.input),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.hourglass_top_rounded,
+                        size: 14,
+                        color: AppColors.warning,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.medDoseAwaitingConfirm(
+                            timeFormat.format(log.acknowledgedAt!),
+                          ),
+                          style: TextStyle(
+                            fontSize: kMinBodySecondary,
+                            height: 1.35,
+                            color: isDark
+                                ? AppColors.textLight
+                                : AppColors.textDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
             const SizedBox(height: 14),
             AnimatedSwitcher(

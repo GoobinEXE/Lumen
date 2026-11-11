@@ -12,6 +12,7 @@ import 'package:noa/features/therapist_export/domain/period_export_stats.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
 import 'package:noa/features/therapist_export/service/dose_adherence_copy.dart';
+import 'package:noa/features/therapist_export/service/export_number_format.dart';
 import 'package:noa/features/therapist_export/service/routine_export_copy.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
@@ -85,13 +86,19 @@ class WhatsappTextFormatter {
     buffer.writeln();
 
     buffer.writeln(l10n.waSectionSleep);
-    buffer.writeln(l10n.waAvgSleep(avgSleep.toStringAsFixed(1)));
-    buffer.writeln(l10n.waDeficitNights(deficitNights, sleepRecords.length));
-    buffer.writeln(
-      avgRem < 1.25
-          ? l10n.waAvgRemAlert(avgRem.toStringAsFixed(1))
-          : l10n.waAvgRemOk(avgRem.toStringAsFixed(1)),
-    );
+    if (sleepRecords.isEmpty) {
+      // Sem noite lida do app de saúde, a média seria um zero inventado.
+      buffer.writeln(l10n.waNoSleepData);
+    } else {
+      buffer.writeln(l10n.waAvgSleep(formatExportHours(avgSleep, locale)));
+      buffer.writeln(l10n.waDeficitNights(deficitNights, sleepRecords.length));
+      final remHours = formatExportHours(avgRem, locale);
+      buffer.writeln(
+        avgRem < 1.25
+            ? l10n.waAvgRemAlert(remHours)
+            : l10n.waAvgRemOk(remHours),
+      );
+    }
     buffer.writeln();
 
     if (recoverySnapshots.isNotEmpty) {

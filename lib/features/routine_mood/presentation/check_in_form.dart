@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:noa/l10n/app_localizations.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/l10n_labels.dart';
@@ -210,6 +211,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
         ),
         const SizedBox(height: 10),
         Row(
+          spacing: 6,
           children: [
             Expanded(child: _buildValenceButton(1, l10n.valenceVeryBad)),
             Expanded(child: _buildValenceButton(2, l10n.valenceHeavy)),
@@ -226,59 +228,21 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
           ),
         ),
         const SizedBox(height: 10),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 2.4,
-          children: FocusState.values.map((fs) {
-            final isSelected = _focus == fs;
-            return Semantics(
-              button: true,
-              selected: isSelected,
-              label: fs.label(l10n),
-              child: Material(
-                color: isSelected
-                    ? AppColors.primary
-                    : (isDark ? AppColors.cardDark : AppColors.primarySoft),
-                borderRadius: BorderRadius.circular(AppRadii.input),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadii.input),
-                  onTap: () => setState(() => _focus = fs),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      children: [
-                        Icon(
-                          AppIcons.forFocus(fs),
-                          color: isSelected ? Colors.white : AppColors.primary,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            fs.label(l10n),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : (isDark
-                                        ? AppColors.textLight
-                                        : AppColors.textDark),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        Column(
+          spacing: 8,
+          children: [
+            for (var row = 0; row < FocusState.values.length; row += 2)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    for (final fs in FocusState.values.skip(row).take(2))
+                      Expanded(child: _buildFocusOption(fs, l10n, isDark)),
+                  ],
                 ),
               ),
-            );
-          }).toList(),
+          ],
         ),
         const SizedBox(height: 20),
         Text(
@@ -312,15 +276,19 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
                               color: _energy == el
                                   ? AppColors.primary
                                   : AppColors.primary.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            el.label(l10n),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              el.label(l10n),
+                              maxLines: 1,
+                              style: theme.textTheme.bodySmall,
+                            ),
                           ),
                         ],
                       ),
@@ -414,6 +382,51 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
     );
   }
 
+  Widget _buildFocusOption(FocusState fs, AppLocalizations l10n, bool isDark) {
+    final isSelected = _focus == fs;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: fs.label(l10n),
+      child: Material(
+        color: isSelected
+            ? AppColors.primary
+            : (isDark ? AppColors.cardDark : AppColors.primarySoft),
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.input),
+          onTap: () => setState(() => _focus = fs),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            child: Row(
+              children: [
+                Icon(
+                  AppIcons.forFocus(fs),
+                  color: isSelected ? Colors.white : AppColors.primary,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    fs.label(l10n),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isSelected
+                          ? Colors.white
+                          : (isDark ? AppColors.textLight : AppColors.textDark),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildValenceButton(int val, String label) {
     final isSelected = _valence == val;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -483,10 +496,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
 
 /// Busca + chips de emoção isolados — toque/digitação não rebuilda o form.
 class _EmotionLabelsSection extends ConsumerStatefulWidget {
-  const _EmotionLabelsSection({
-    super.key,
-    required this.initialLabels,
-  });
+  const _EmotionLabelsSection({super.key, required this.initialLabels});
 
   final Set<String> initialLabels;
 
@@ -495,8 +505,7 @@ class _EmotionLabelsSection extends ConsumerStatefulWidget {
       _EmotionLabelsSectionState();
 }
 
-class _EmotionLabelsSectionState
-    extends ConsumerState<_EmotionLabelsSection> {
+class _EmotionLabelsSectionState extends ConsumerState<_EmotionLabelsSection> {
   late Set<String> _emotionLabels;
   late final TextEditingController _labelQueryController;
   final FocusNode _labelQueryFocus = FocusNode();
@@ -610,9 +619,7 @@ class _EmotionLabelsSectionState
                 l10n.emotionsSelectedCount(_emotionLabels.length),
                 style: TextStyle(
                   fontSize: kMinBodySecondary,
-                  color: isDark
-                      ? AppColors.textMutedDark
-                      : AppColors.textMuted,
+                  color: isDark ? AppColors.textMutedDark : AppColors.textMuted,
                 ),
               ),
             ),

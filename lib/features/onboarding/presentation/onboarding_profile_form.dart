@@ -67,6 +67,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
   }
 
   Future<void> _pickBirthDate() async {
+    // Sem isso o campo de nome retoma o foco quando o seletor fecha e o
+    // teclado sobe por cima do resto do formulário.
+    FocusManager.instance.primaryFocus?.unfocus();
     final now = DateTime.now();
     final initial = _draft.birthDate ?? DateTime(now.year - 25, now.month, 1);
     final picked = await showDatePicker(
@@ -189,6 +192,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.next,
+                    // O teclado numérico do iPhone não tem tecla de fechar.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: decoration(
                       l10n.onboardingHeightLabel,
                       error: heightInvalid ? l10n.onboardingInvalidNumber : null,
@@ -220,6 +226,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.done,
+                    // O teclado numérico do iPhone não tem tecla de fechar.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: decoration(
                       l10n.onboardingWeightLabel,
                       error: weightInvalid ? l10n.onboardingInvalidNumber : null,

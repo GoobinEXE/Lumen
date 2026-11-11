@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.20 · **Data:** 2026-11-02  
+> **Versão do doc:** 1.22 · **Data:** 2026-11-11  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -81,7 +81,7 @@ Dois pilares complementares no mesmo app:
 | Nome de produto | **Lumen** |
 | Package / código | `noa` |
 | Tom de voz | 100% humanizado, empático, sem clichês de IA (perfis selecionáveis) |
-| Metáfora visual | **iOS:** Apple Liquid Glass no chrome (`liquid_glass_renderer` + Impeller; níveis `clear`/`tinted`/`solid`); conteúdo em superfícies sólidas (HIG). **Android:** Material 3 nativo (`MaterialApp`, `NavigationBar`, `Card`, `FilterChip`, `AppBar`, `FAB`, `SnackBar`) com tokens Lumen (teal `#1FAF8A`) — sem FakeGlass / liquid glass no chrome Android |
+| Metáfora visual | **iOS:** Apple Liquid Glass do sistema no chrome (`cupertino_native_better`, iOS 26+; níveis `clear`/`tinted`/`solid`), chrome opaco no iOS 17–25; conteúdo em superfícies sólidas (HIG). **Android:** Material 3 nativo (`MaterialApp`, `NavigationBar`, `Card`, `FilterChip`, `AppBar`, `FAB`, `SnackBar`) com tokens Lumen (teal `#1FAF8A`), sem vidro no chrome |
 | Cores-chave | Organic Biophilic: teal `#1FAF8A` (primária/CTA), sage/terra `#5F7A6C` (acento), coral `#FF8A5C` (Des-Trava); fundo sage-stone `#F2F5F3` / carvão `#141816` |
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
@@ -180,7 +180,7 @@ lib/
 
 ### Dependências relevantes
 
-`flutter_riverpod`, `health`, `fl_chart`, `pdf` + `printing`, `share_plus`, `shared_preferences`, `uuid`, `url_launcher`, `flutter_local_notifications`, `intl` / `flutter_localizations`, `liquid_glass_renderer` (Impeller; `FakeGlass` no fallback).
+`flutter_riverpod`, `health`, `fl_chart`, `pdf` + `printing`, `share_plus`, `shared_preferences`, `uuid`, `url_launcher`, `flutter_local_notifications`, `intl` / `flutter_localizations`, `cupertino_native_better` (Liquid Glass do sistema no iOS 26+).
 
 ---
 
@@ -313,6 +313,8 @@ Nome único na UI: **Check-in**. Não existe "micro check-in" como produto. A ú
 
 O Salvar (`saveCheckIn`, `day_cards.dart`) marca a dose devida, grava o `MoodEntry` e abre um card do dia (`RoutineSnapshot`) com o SoM, a água, o Foco e as tarefas feitas, com o mesmo timestamp. O SoM do card é a fonte canônica: `DayDigest.latestStateOfMind` lê só dos cards, nunca deriva SoM de `MoodEntry`. Health recusado não bloqueia o save local. Antes da versão 0.6.0, o botão "Salvar o dia" criava um `MoodEntry` com valores padrão mesmo sem check-in; esses registros antigos continuam no histórico.
 
+O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Excelente) no card do Dia, em Meus dias e no PDF (`checkInValenceLabel`). Estado emocional vindo do app Saúde mantém a escala de lá.
+
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | C01 | Valência 1–5 | ✅ | |
@@ -344,7 +346,7 @@ O Salvar (`saveCheckIn`, `day_cards.dart`) marca a dose devida, grava o `MoodEnt
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
-| M01 | CRUD medicamento | ✅ | editar na lista; vários horários; dias seguem a semana toda |
+| M01 | CRUD medicamento | ✅ | editar na lista; vários horários; dias seguem a semana toda. O estoque fala em cápsulas, comprimidos ou doses conforme a forma (`medicationUnitsLabel`) |
 | M02 | Logs do dia (gerar a partir da agenda) | ✅ | cria a dose que falta e tira o log do remédio apagado; tomada, pulada e adiada continuam após `_alignDayLogs` e resume. Fase 0.6 (multi-dose por slot): editor de `scheduledTimes` (adicionar/remover/editar com seletor do sistema, ordem cronológica, horário repetido recusado com aviso); um card e um log por ocorrência do dia; copy de pular cita o horário (“Pular a dose das {time}”) e diz que só aquela dose fica pulada; curva de eficácia por dose tomada; adesão por slot independente (tomar/pular/adiar não mexe nas outras doses do mesmo remédio), coberta por `test/medication_multi_dose_test.dart` e `test/next_dose_occurrence_test.dart` |
 | M03 | Marcar tomado / pular / snooze | ✅ | |
 | M04 | Janela de eficácia (pico / crash) | ✅ | pico fica dentro da janela, inclusive em 4 h. Na última hora da duração cadastrada, a barra diz o horário do fim e sugere lanche leve e água (`EfficacyWindow.isEnding`, sem notificação; Fase 1, etapa 1.8) |
@@ -352,6 +354,7 @@ O Salvar (`saveCheckIn`, `day_cards.dart`) marca a dose devida, grava o `MoodEnt
 | M06 | Importar meds do Apple Health | ✅ | bridge `readMedications` |
 | M07 | Doses do app Saúde → Lumen | ✅ | só leitura: a API de Medicamentos não aceita escrita de terceiros. `mergeHealthDoses` encaixa a dose no horário agendado do Saúde, não muda dose marcada no Lumen, atualiza dose pendente ou adiada e desconta estoque uma vez; card e DayDigest mostram a origem (Fase 1, etapa 1.3) |
 | M08 | Notificações locais | ✅ | um aviso por horário na semana; Tomar e Adiar, inclusive com o app fechado; o toque abre Remédios. Nível por remédio (`ReminderLevel`, padrão **Alarme**; ver §9.6) |
+| M10 | Confirmar a dose | ✅ | opção por remédio (`Medication.confirmDose`, padrão ligado no nível Alarme). O aviso mostra **Vou tomar** e Adiar: o toque silencia sem marcar e grava `MedicationLog.acknowledgedAt`. Depois de 10, 20 e 30 minutos chega "Já tomou {nome}?", com Tomei e Ainda não; Ainda não recomeça a série, sem resposta ela para. Tomar no app ou pular cancela as perguntas. No iOS 26+ o botão de parar do alarme do sistema também vira Vou tomar. Card e Início mostram a dose esperando confirmação; a adesão do export só conta dose confirmada |
 | M09 | Vincular med local ↔ concept Apple | ✅ | seção App Saúde no editor (iOS 26+): lista os remédios liberados para o Lumen (`requestPerObjectReadAuthorization` só por toque), um conceito por remédio local, desvincular limpa os campos. O import da aba Remédios usa a mesma leitura (Fase 1, etapa 1.2) |
 
 ### 6.5 Sono & analytics
@@ -403,7 +406,7 @@ O Salvar (`saveCheckIn`, `day_cards.dart`) marca a dose devida, grava o `MoodEnt
 | T03 | Enviar resumo WhatsApp | ✅ | picker de contato + fallback clipboard |
 | T04 | Compartilhar card imagem | ✅ | `ShareCardExporter` |
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
-| T06 | Incluir sono, mood, recovery, insights | ✅ | PDF, WhatsApp e card |
+| T06 | Incluir sono, mood, recovery, insights | ✅ | PDF, WhatsApp e card. Sem noite lida do app de saúde, os três dizem "Sem dados de sono", sem média zero nem alerta de REM; horas usam o separador decimal do idioma |
 | T07 | Nome do paciente configurável | ✅ | `UserProfile.name` |
 | T08 | Período custom (7/14/30) | ✅ | chips na Pasta clínica; sono e recuperação leem o período inteiro (30 dias pede de novo ao app de saúde) |
 | T09 | Adesão real de dose no export | ✅ | `doseAdherenceForPeriod` conta tomadas, puladas e sem registro por remédio a partir de `MedicationLog`; dose futura e dia sem log não entram. WhatsApp e PDF ganham a seção Doses, o card mostra o total; com dose registrada, a contagem do Check-in sai do export (Fase 1, etapa 1.1) |
@@ -530,10 +533,11 @@ Cada `RoutineSnapshot` é um card do dia (check-in ou nota salva). O registro do
 | appleConceptId / rxNormCode | String? | conceito Apple (`HKHealthConceptIdentifier` arquivado em base64) e código RxNorm do remédio vinculado no app Saúde |
 | source | local / appleHealth / linked | |
 | reminderLevel | ReminderLevel | `notification` / `alarm` (Em destaque) / `insistent` (Alarme); ausente no JSON antigo = Alarme |
+| confirmDose | bool? | pedir confirmação depois do aviso; ausente = segue o nível (ligado no Alarme) |
 
 ### MedicationLog
 
-takenAt · skipped · skipReason · snoozedUntil · source (lumen / appleHealth)
+takenAt · skipped · skipReason · snoozedUntil · source (lumen / appleHealth) · acknowledgedAt (hora do "Vou tomar"; a dose segue sem `takenAt` até a confirmação)
 
 ### SleepRecord / DailyRecoverySnapshot / DailyEnvironmentSnapshot
 
@@ -597,7 +601,7 @@ Enum: `relaxed` (despojado), `casual` (padrão), `neutral` (não-formal), `forma
 
 ### UserProfile (Perfil do Usuário — 100% Local & Opcional)
 
-Mapeamento de contexto pessoal para calibragem do app e contexto da futura LLM. Todos os campos são pertinentes e estritamente opcionais. Podem ser preenchidos manualmente ou importados em 1 toque do Apple Health / Google Health Connect. Sem conta na nuvem, sem login.
+Mapeamento de contexto pessoal para calibragem do app e contexto da futura LLM. No onboarding da 1ª abertura, nome, nascimento, tom de voz, altura, peso e sexo biológico são obrigatórios (decisão de 2026-11-11); o que o app de saúde já trouxe não é pedido de novo. Podem ser preenchidos manualmente ou importados em 1 toque do Apple Health / Google Health Connect. Sem conta na nuvem, sem login.
 
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
@@ -675,7 +679,7 @@ Consent sheet → permissions plugin + bridge → syncEnabled=true
 
 ```
 Primeira abertura, sem dado local ainda → FirstLaunchOnboarding
-  (tela cheia, 4 passos, cada um pulável sem travar o app)
+  (tela cheia, 4 passos; saúde e acessos são puláveis, o perfil é obrigatório)
   1. Boas-vindas + nota de privacidade ("sem conta, sem login, sem nuvem do Lumen")
   2. Saúde: HealthSyncConsentSheet → readDemographics() preenche nascimento/altura/
      peso/sexo biológico quando o SDK já tem o dado (iOS: os 4; Android: altura/peso)
@@ -927,16 +931,16 @@ A fonte das strings é `lib/l10n/app_pt.arb`, lida por `AppLocalizations.of(cont
 - Gate: `lumenUsesLiquidGlass()` (iOS) / `lumenUsesMaterialChrome()` (Android e demais)
 - **iOS:** `CupertinoApp` + `AppTheme.iosEngineTheme` no `builder` (Material transparente) + Liquid Glass **só no chrome** (HIG)
 - **Android:** `MaterialApp` + `AppTheme.androidTheme` (M3 visível: ripple/`InkSparkle`, `NavigationBarTheme`, `Card`, elevação FAB, predictive back)
-- Direção visual: **Organic Biophilic** (wellness, cantos orgânicos, sage/teal, motion suave; tipografia do sistema recalibrada — sem fonte custom na UI)
+- Direção visual: **Organic Biophilic** (wellness, cantos orgânicos, sage/teal, motion suave; tipografia do sistema recalibrada — sem fonte custom na UI). No iOS o texto corrido usa o tracking do SF Pro por tamanho; no Android fica o padrão do Material
 - Tokens compartilhados: `AppColors`, `AppSpacing`, `AppRadii`, `LumenGlassLevel` (`clear` / `tinted` / `solid`)
   - Primária/CTA `#1FAF8A`, soft `#E3F4EE`; acento sage `#5F7A6C` / soft `#E8EEEA`; Des-Trava coral `#FF8A5C`
   - Fundo claro sage-stone `#F2F5F3` (sem lilás); escuro `#141816`; cards `#FFFFFF` / `#1C211E`
   - `AppSpacing.section` 24; raios `card` 24, `sheet` 36, `input` 18 (`button` / `buttonMaterial` inalterados)
   - Nível de vidro: prefs `noa_glass_level_v1` (Seguir sistema / Transparente / Colorido / Sólido, só iOS); senão Reduzir Transparência → `solid`; Aumentar Contraste → `tinted` + borda; padrão `clear`. Sem API pública para Transparente/Colorido do iOS 26.1 (`SystemSettings.accessibilityFlags`). Spec: `docs/DESIGN_LIQUID_GLASS.md`
-- Wrappers: `GlassSurface` = card sólido nas duas plataformas; chrome iOS (`GlassSheet` / `GlassNavBar` / `GlassAppBar` / `GlassChip` / `LumenFab`) usa `liquid_glass_renderer`; Android resolve para M3
-- Vidro nativo: no iOS 26+ com "Seguir sistema", `GlassNavBar` e os botões circulares (`GlassIconButton`, inclusive os da `GlassAppBar`) pintam `UIGlassEffect` (`ios/Runner/NativeGlassView.swift` via `UiKitView`, `NativeGlassBackdrop`), que acompanha o controle Liquid Glass do iOS 27. Transparente/Colorido escolhidos no app, iOS 17–25 e o restante do chrome continuam no `liquid_glass_renderer`; Sólido continua opaco
+- Wrappers: `GlassSurface`, `GlassSheet`, `GlassChip` e o toast são sólidos no iOS; `GlassNavBar`, `GlassIconButton` (inclusive os da `GlassAppBar`) e `LumenFab` usam o vidro do sistema no iOS 26+; Android resolve para M3
+- Vidro nativo (`cupertino_native_better ^2.6.0`, desde 2026-11-11): no iOS 26+ a `GlassNavBar` é o `CNTabBar` (a `UITabBar` do sistema, com SF Symbols) e os botões circulares e o FAB usam `LiquidGlassContainer`. "Seguir sistema" e "Colorido" usam o vidro `regular` (Colorido com tinta da cor do card), "Transparente" o `clear`, e "Sólido" desenha tudo opaco pelo Flutter. No iOS 17–25 o chrome é opaco e a seção Aparência do vidro some de Ajustes. Gate: `lumenUsesNativeGlass`. O `CNTabBarRouteObserver` no `CupertinoApp` tira o vidro de trás de gavetas e diálogos. Detalhe em `docs/DESIGN_LIQUID_GLASS.md`
 - Nav ativa usa primary (não acento); empty states com ícone + copy humana em `GlassSurface` sólido
-- iOS glass: `liquid_glass_renderer` (`LiquidGlass` / `FakeGlass` / `GlassGlow` / `LiquidGlassBlendGroup`) + `LumenGlassLite` em chips densos; Impeller + `EnableFlutterGPU` / `FLTEnableFlutterGPU`; `LumenGlassScope` no `CupertinoApp.builder`
+- iOS: Impeller ligado, sem `FLTEnableFlutterGPU` (só o shader antigo pedia); `LumenGlassScope` no `CupertinoApp.builder`
 - Os limites responsivos ficam em `responsive.dart` (`kMinBodySecondary` e outros).
 
 ### Linha-base de hardware (glass iOS + Material Android)
@@ -946,7 +950,7 @@ Referência de QA — não é listing de loja. `minSdk` 26 / iOS deploy 17; glas
 | Faixa | Aparelhos | Visual |
 |-------|-----------|--------|
 | Alvo confortável | iPhone 13+ / SE 3ª; Pixel 7+ ou S22+ (≥6 GB, Android 12+) | iOS: vidro pleno no chrome; Android: M3 60 fps |
-| Mínimo usável | iPhone XS–11 (iOS 17); mid-range API 29+ (A54 / ~4–6 GB) | iOS: `FakeGlass` se GPU não aguentar; Android: M3 |
+| Mínimo usável | iPhone XS–11 (iOS 17); mid-range API 29+ (A54 / ~4–6 GB) | iOS 17–25: chrome opaco, sem vidro; Android: M3 |
 | Fora do foco | Emulador sem GPU, Web, Windows/Linux | Material / sem refração |
 
 Smoke: iPhone 14/15, Pixel 7/8 (ou S23), um mid-range Android. No iOS o glass puxa GPU; no Android o custo é o de Material 3 padrão.
@@ -1324,7 +1328,7 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 | FUT-54 | Crashlytics / analytics privacy-first | |
 | FUT-55 | Monetização: freemium clínico / família | TBD ética |
 | FUT-56 | Criptografia em repouso e backup E2E | o PRD cita AES-256 e nuvem; o MVP segue SharedPreferences local |
-| ~~FUT-57~~ | ~~Migrar wrappers glass para `liquid_glass_renderer`~~ | ✅ Feito — `liquid_glass_renderer` + Impeller/FakeGlass |
+| ~~FUT-57~~ | ~~Migrar wrappers glass para `liquid_glass_renderer`~~ | ✅ Feito e substituído em 2026-11-11 pelo vidro do sistema (`cupertino_native_better`) |
 | ~~FUT-58~~ | ~~Migrar para `CupertinoApp`~~ | ✅ Feito — iOS: `CupertinoApp` + Material engine; Android voltou a `MaterialApp` + M3 (P03) |
 
 ### 13.6 Des-Trava & bem-estar
@@ -1403,7 +1407,7 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 | Hub clínico | Tela de export para terapeuta |
 | Raio-X do dia | Timeline / anatomia do dia no calendário e no hub |
 | Soft Liquid Glass | Linguagem visual anterior (histórico Stitch) |
-| Apple Liquid Glass | Identidade visual **iOS** (`liquid_glass_renderer` + Impeller + tokens Lumen; `FakeGlass` no fallback) |
+| Apple Liquid Glass | Identidade visual **iOS**: vidro do sistema via `cupertino_native_better` no iOS 26+, chrome opaco abaixo disso, tokens Lumen |
 | Material 3 | Identidade visual **Android** (`MaterialApp` + componentes M3 + tokens Lumen) |
 
 ---
@@ -1466,4 +1470,4 @@ flutter analyze
 
 ---
 
-*Fim do GDD v1.20 — Lumen*
+*Fim do GDD v1.21 — Lumen*

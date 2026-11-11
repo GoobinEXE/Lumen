@@ -20,6 +20,7 @@ Future<void> showDayDigestSheet(BuildContext context, DateTime day) {
   return showLumenSheet<void>(
     context: context,
     builder: (context) => LumenKeyboardInset(
+      padHomeIndicator: false,
       child: DayDigestSheet(day: day),
     ),
   );
@@ -40,131 +41,151 @@ class DayDigestSheet extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.72,
-        minChildSize: 0.4,
-        maxChildSize: 0.95,
-        builder: (context, scrollController) {
-          return ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.sheetTop,
-              AppSpacing.screenH,
-              AppSpacing.sheetBottom,
-            ),
+      expand: false,
+      initialChildSize: 0.72,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      builder: (context, scrollController) {
+        return LumenSheetPanel(
+          child: Column(
             children: [
-              Text(label, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                l10n.dayDigestTitle,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
+              const LumenSheetHandle(),
+              Expanded(
+                child: ListView(
+                  controller: scrollController,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenH,
+                    0,
+                    AppSpacing.screenH,
+                    AppSpacing.sheetBottom +
+                        MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                  children: [
+                    Text(label, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.dayDigestTitle,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.section),
+                    digestAsync.when(
+                      loading: () => const FormSkeleton(),
+                      error: (err, _) => Text(l10n.errorWithDetails('$err')),
+                      data: (digest) {
+                        if (digest.isEmpty) {
+                          return Text(l10n.dayDigestEmpty);
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _Section(
+                              title: l10n.dayDigestCheckInsTitle,
+                              child: digest.checkIns.isEmpty
+                                  ? Text(l10n.dayDigestCheckInsEmpty)
+                                  : Column(
+                                      children: [
+                                        for (final entry in digest.checkIns)
+                                          _CheckInTile(
+                                            entry: entry,
+                                            languageCode: lang,
+                                            noteLabel: l10n.dayDigestNoteLabel,
+                                            isDark: isDark,
+                                          ),
+                                      ],
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.section),
+                            _Section(
+                              title: l10n.dayDigestSomTitle,
+                              child: digest.latestStateOfMind == null
+                                  ? Text(l10n.dayDigestSomEmpty)
+                                  : _SomBlock(
+                                      labels: digest.latestStateOfMind!.labels,
+                                      associations: digest
+                                          .latestStateOfMind!
+                                          .associations,
+                                      languageCode: lang,
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.section),
+                            _Section(
+                              title: l10n.dayDigestRoutineTitle,
+                              child: digest.snapshots.isEmpty
+                                  ? Text(l10n.dayDigestRoutineEmpty)
+                                  : Column(
+                                      children: [
+                                        for (final snapshot in digest.snapshots)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 12,
+                                            ),
+                                            child: RoutineSnapshotCard(
+                                              snapshot: snapshot,
+                                              showDate: true,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.section),
+                            _Section(
+                              title: l10n.dayDigestMedsTitle,
+                              child: digest.medicationLogs.isEmpty
+                                  ? Text(l10n.dayDigestMedsEmpty)
+                                  : Column(
+                                      children: [
+                                        for (final log in digest.medicationLogs)
+                                          _MedTile(
+                                            log: log,
+                                            isDark: isDark,
+                                            l10n: l10n,
+                                          ),
+                                      ],
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.section),
+                            _Section(
+                              title: l10n.dayDigestTasksTitle,
+                              child: digest.completedTaskTitles.isEmpty
+                                  ? Text(l10n.dayDigestTasksEmpty)
+                                  : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        for (final title
+                                            in digest.completedTaskTitles)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 6,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Icon(
+                                                  AppIcons.tasks,
+                                                  size: 18,
+                                                  color: AppColors.primary,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(child: Text(title)),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.section),
-              digestAsync.when(
-                loading: () => const FormSkeleton(),
-                error: (err, _) => Text(l10n.errorWithDetails('$err')),
-                data: (digest) {
-                  if (digest.isEmpty) {
-                    return Text(l10n.dayDigestEmpty);
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Section(
-                        title: l10n.dayDigestCheckInsTitle,
-                        child: digest.checkIns.isEmpty
-                            ? Text(l10n.dayDigestCheckInsEmpty)
-                            : Column(
-                                children: [
-                                  for (final entry in digest.checkIns)
-                                    _CheckInTile(
-                                      entry: entry,
-                                      languageCode: lang,
-                                      noteLabel: l10n.dayDigestNoteLabel,
-                                      isDark: isDark,
-                                    ),
-                                ],
-                              ),
-                      ),
-                      const SizedBox(height: AppSpacing.section),
-                      _Section(
-                        title: l10n.dayDigestSomTitle,
-                        child: digest.latestStateOfMind == null
-                            ? Text(l10n.dayDigestSomEmpty)
-                            : _SomBlock(
-                                labels: digest.latestStateOfMind!.labels,
-                                associations:
-                                    digest.latestStateOfMind!.associations,
-                                languageCode: lang,
-                              ),
-                      ),
-                      const SizedBox(height: AppSpacing.section),
-                      _Section(
-                        title: l10n.dayDigestRoutineTitle,
-                        child: digest.snapshots.isEmpty
-                            ? Text(l10n.dayDigestRoutineEmpty)
-                            : Column(
-                                children: [
-                                  for (final snapshot in digest.snapshots)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 12),
-                                      child: RoutineSnapshotCard(
-                                        snapshot: snapshot,
-                                        showDate: true,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                      ),
-                      const SizedBox(height: AppSpacing.section),
-                      _Section(
-                        title: l10n.dayDigestMedsTitle,
-                        child: digest.medicationLogs.isEmpty
-                            ? Text(l10n.dayDigestMedsEmpty)
-                            : Column(
-                                children: [
-                                  for (final log in digest.medicationLogs)
-                                    _MedTile(log: log, isDark: isDark, l10n: l10n),
-                                ],
-                              ),
-                      ),
-                      const SizedBox(height: AppSpacing.section),
-                      _Section(
-                        title: l10n.dayDigestTasksTitle,
-                        child: digest.completedTaskTitles.isEmpty
-                            ? Text(l10n.dayDigestTasksEmpty)
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  for (final title
-                                      in digest.completedTaskTitles)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Row(
-                                        children: [
-                                          const Icon(
-                                            AppIcons.tasks,
-                                            size: 18,
-                                            color: AppColors.primary,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(child: Text(title)),
-                                        ],
-                                      ),
-                                    ),
-                                ],
-                              ),
-                      ),
-                    ],
-                  );
-                },
-              ),
             ],
-          );
-        },
+          ),
+        );
+      },
     );
   }
 }
@@ -182,9 +203,9 @@ class _Section extends StatelessWidget {
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         child,

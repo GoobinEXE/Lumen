@@ -15,6 +15,7 @@ import 'package:noa/features/sleep_analytics/domain/correlation_engine.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_labels.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
+import 'package:noa/features/therapist_export/service/export_number_format.dart';
 import 'package:noa/features/therapist_export/service/routine_export_copy.dart';
 import 'package:noa/features/therapist_export/service/therapist_pdf_kpi.dart';
 import 'package:noa/l10n/app_localizations.dart';
@@ -168,14 +169,31 @@ class TherapistPdfGenerator {
       copy: L10nCorrelationCopy(l10n),
     );
 
+    // Sem noite lida do app de saúde, média e alerta de REM seriam um zero
+    // inventado: o relatório diz que não há dado.
+    final hasSleep = sleepRecords.isNotEmpty;
+    final remDeficit = hasSleep && avgRemHours < 1.25;
+    final sleepValue = hasSleep
+        ? l10n.pdfAvgSleepValue(formatExportHours(avgSleepHours, locale))
+        : l10n.exportNoValue;
+    final sleepSubtitle = hasSleep
+        ? l10n.pdfDeficitNights(deficitNightsCount, sleepRecords.length)
+        : l10n.exportNoSleepData;
+    final remValue = hasSleep
+        ? '${formatExportHours(avgRemHours, locale)}h'
+        : l10n.exportNoValue;
+    final remSubtitle = !hasSleep
+        ? l10n.exportNoSleepData
+        : (remDeficit ? l10n.pdfRemDeficitAlert : l10n.pdfRemWithinExpected);
+
     final List<List<dynamic>> tableData = sleepRecords.map((s) {
       return <dynamic>[
         dateFormat.format(s.date),
         timeFormat.format(s.bedtime),
         timeFormat.format(s.wakeTime),
-        '${s.totalHours.toStringAsFixed(1)}h',
-        '${s.remHours.toStringAsFixed(1)}h',
-        '${s.deepHours.toStringAsFixed(1)}h',
+        '${formatExportHours(s.totalHours, locale)}h',
+        '${formatExportHours(s.remHours, locale)}h',
+        '${formatExportHours(s.deepHours, locale)}h',
         '${s.qualityScore}/100',
       ];
     }).toList();
@@ -248,14 +266,9 @@ class TherapistPdfGenerator {
                 _kpiTile(
                   palette: palette,
                   title: l10n.pdfAvgSleepTitle,
-                  value: l10n.pdfAvgSleepValue(
-                    avgSleepHours.toStringAsFixed(1),
-                  ),
-                  subtitle: l10n.pdfDeficitNights(
-                    deficitNightsCount,
-                    sleepRecords.length,
-                  ),
-                  fill: avgSleepHours < 6.5
+                  value: sleepValue,
+                  subtitle: sleepSubtitle,
+                  fill: hasSleep && avgSleepHours < 6.5
                       ? palette.dangerSoft
                       : palette.cardFill,
                 ),
@@ -277,13 +290,9 @@ class TherapistPdfGenerator {
                 _kpiTile(
                   palette: palette,
                   title: l10n.pdfAvgRemTitle,
-                  value: '${avgRemHours.toStringAsFixed(1)}h',
-                  subtitle: avgRemHours < 1.25
-                      ? l10n.pdfRemDeficitAlert
-                      : l10n.pdfRemWithinExpected,
-                  fill: avgRemHours < 1.25
-                      ? palette.warningSoft
-                      : palette.cardFill,
+                  value: remValue,
+                  subtitle: remSubtitle,
+                  fill: remDeficit ? palette.warningSoft : palette.cardFill,
                 ),
                 pw.SizedBox(width: 8),
                 // Com dose registrada, o KPI usa a adesão real; sem ela, a
@@ -318,14 +327,9 @@ class TherapistPdfGenerator {
                 _kpiTile(
                   palette: palette,
                   title: l10n.pdfAvgSleepTitle,
-                  value: l10n.pdfAvgSleepValue(
-                    avgSleepHours.toStringAsFixed(1),
-                  ),
-                  subtitle: l10n.pdfDeficitNights(
-                    deficitNightsCount,
-                    sleepRecords.length,
-                  ),
-                  fill: avgSleepHours < 6.5
+                  value: sleepValue,
+                  subtitle: sleepSubtitle,
+                  fill: hasSleep && avgSleepHours < 6.5
                       ? palette.dangerSoft
                       : palette.accentSoft,
                 ),
@@ -333,13 +337,9 @@ class TherapistPdfGenerator {
                 _kpiTile(
                   palette: palette,
                   title: l10n.pdfAvgRemTitle,
-                  value: '${avgRemHours.toStringAsFixed(1)}h',
-                  subtitle: avgRemHours < 1.25
-                      ? l10n.pdfRemDeficitAlert
-                      : l10n.pdfRemWithinExpected,
-                  fill: avgRemHours < 1.25
-                      ? palette.warningSoft
-                      : palette.accentSoft,
+                  value: remValue,
+                  subtitle: remSubtitle,
+                  fill: remDeficit ? palette.warningSoft : palette.accentSoft,
                 ),
               ],
             ),

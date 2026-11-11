@@ -19,10 +19,8 @@ WidgetStateProperty<Color?> get glassInkOverlay =>
       return null;
     });
 
-/// Card / painel: Liquid Glass no iOS, [Card] Material 3 no Android.
-///
-/// Superfícies iOS usam FakeGlass por padrão (sem `toImageSync` por card).
-/// [lite] permanece por compatibilidade e força FakeGlass no caminho glass.
+/// Card / painel: superfície sólida no iOS (conteúdo não é vidro, HIG),
+/// [Card] Material 3 no Android.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -64,11 +62,7 @@ class GlassSurface extends StatelessWidget {
 
     if (lumenUsesMaterialChrome()) {
       if (onTap != null) {
-        body = InkWell(
-          onTap: onTap,
-          customBorder: shape,
-          child: body,
-        );
+        body = InkWell(onTap: onTap, customBorder: shape, child: body);
       }
       return Card(
         elevation: 0,
@@ -92,10 +86,7 @@ class GlassSurface extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(
-          color: AppColors.glassBorder(isDark),
-          width: 0.75,
-        ),
+        border: Border.all(color: AppColors.glassBorder(isDark), width: 0.75),
         boxShadow: lumenGlassShadow(
           isDark: isDark,
           shadowColor: shadowColor,
@@ -104,10 +95,7 @@ class GlassSurface extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
-        child: KeyedSubtree(
-          key: ValueKey<bool>(lite),
-          child: body,
-        ),
+        child: KeyedSubtree(key: ValueKey<bool>(lite), child: body),
       ),
     );
   }
@@ -210,6 +198,8 @@ Future<T?> showLumenSheet<T>({
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
+    // O CNTabBarRouteObserver (main.dart) tira de cena o vidro nativo
+    // que a gaveta cobre.
     builder: builder,
   );
 }
@@ -217,29 +207,42 @@ Future<T?> showLumenSheet<T>({
 /// Só o contrato de teclado/home indicator — sem glass.
 ///
 /// Usar com [showLumenSheet] quando o conteúdo **não** é [GlassSheet]
-/// (Des-Trava Material, digest com [DraggableScrollableSheet], etc.).
+/// (digest com [DraggableScrollableSheet], seletor de contato, etc.).
 class LumenKeyboardInset extends StatelessWidget {
   const LumenKeyboardInset({
     super.key,
     required this.child,
     this.fraction = lumenSheetMaxHeightFraction,
+    this.padHomeIndicator = true,
   });
 
   final Widget child;
   final double fraction;
 
+  /// `false`: só o teclado ergue a gaveta. Sem teclado, a superfície desce
+  /// até a borda da tela e o conteúdo guarda o espaço do indicador de início
+  /// com `MediaQuery.viewPaddingOf(context).bottom` (ver [LumenSheetPanel]).
+  final bool padHomeIndicator;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
     final bottomInset = lumenSheetBottomInset(
-      keyboardBottom: media.viewInsets.bottom,
+      keyboardBottom: keyboard,
       viewPaddingBottom: media.viewPadding.bottom,
     );
-    final maxHeight = lumenSheetMaxHeight(
-      screenHeight: media.size.height,
-      bottomInset: bottomInset,
-      fraction: fraction,
-    );
+    // Superfície até a borda: ganha a faixa do indicador de início na altura.
+    final homeBand = padHomeIndicator || keyboard > 0
+        ? 0.0
+        : media.viewPadding.bottom;
+    final maxHeight =
+        lumenSheetMaxHeight(
+          screenHeight: media.size.height,
+          bottomInset: bottomInset,
+          fraction: fraction,
+        ) +
+        homeBand;
     assert(
       media.viewInsets.bottom == 0 || maxHeight >= lumenSheetMinUsableHeight,
       'LumenKeyboardInset: área útil $maxHeight < $lumenSheetMinUsableHeight '
@@ -251,7 +254,9 @@ class LumenKeyboardInset extends StatelessWidget {
           ? Duration.zero
           : const Duration(milliseconds: 100),
       curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: bottomInset),
+      padding: EdgeInsets.only(
+        bottom: padHomeIndicator ? bottomInset : keyboard,
+      ),
       child: ConstrainedBox(
         key: const Key('lumen-keyboard-inset'),
         constraints: BoxConstraints(maxHeight: maxHeight),
@@ -265,7 +270,7 @@ class LumenKeyboardInset extends StatelessWidget {
   }
 }
 
-/// Envelope de bottom sheet: Liquid Glass no iOS, superfície Material 3 no Android.
+/// Envelope de bottom sheet: superfície opaca no iOS, Material 3 no Android.
 ///
 /// Teclado via [LumenKeyboardInset] (ver [showLumenSheet]). Forms: scroll
 /// único; **não** use [expandChild] em formulários longos.
@@ -300,113 +305,136 @@ class GlassSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    const topRadius = BorderRadius.vertical(
-      top: Radius.circular(AppRadii.sheet),
-    );
-
-    final handle = showHandle
-        ? <Widget>[
-            Center(
-              child: Container(
-                width: AppSheetHandle.width,
-                height: AppSheetHandle.height,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.22)
-                      : Colors.black.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadii.handle),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ]
-        : const <Widget>[];
-
     final paddedChild = Padding(
       padding: padding ?? defaultPadding,
       child: child,
     );
-
-    final Widget body;
-    if (expandChild) {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...handle,
-          Expanded(child: paddedChild),
-        ],
-      );
-    } else {
-      final scroll = SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ...handle,
-            paddedChild,
-          ],
-        ),
-      );
-      final pinned = footer;
-      body = pinned == null
-          ? scroll
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(child: scroll),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenH,
-                    12,
-                    AppSpacing.screenH,
-                    AppSpacing.sheetBottom,
-                  ),
-                  child: pinned,
-                ),
-              ],
-            );
-    }
-
-    if (lumenUsesMaterialChrome()) {
-      final scheme = Theme.of(context).colorScheme;
-      return LumenKeyboardInset(
-        child: Material(
-          color: scheme.surfaceContainerLow,
-          surfaceTintColor: scheme.surfaceTint,
-          elevation: 1,
-          shape: const RoundedRectangleBorder(borderRadius: topRadius),
-          clipBehavior: Clip.antiAlias,
-          child: body,
-        ),
-      );
-    }
-
-    // Underlay quase opaco + FakeGlass com blur alto: texto do form não
-    // mistura com o que está atrás (edit perfil, remédio, tarefas, etc.).
-    final underlay = isDark ? AppColors.cardDark : AppColors.cardLight;
+    final handle = showHandle
+        ? const <Widget>[LumenSheetHandle()]
+        : const <Widget>[SizedBox(height: AppSpacing.sheetTop)];
 
     return LumenKeyboardInset(
-      child: ClipRRect(
-        borderRadius: topRadius,
-        child: DecoratedBox(
+      padHomeIndicator: false,
+      child: LumenSheetPanel(
+        child: Builder(
+          builder: (context) {
+            // Sem teclado, o painel desce até a borda: o conteúdo fica acima
+            // do indicador de início. Com teclado, isso já vale zero.
+            final homeInset = MediaQuery.viewPaddingOf(context).bottom;
+            if (expandChild) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: homeInset),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...handle,
+                    Expanded(child: paddedChild),
+                  ],
+                ),
+              );
+            }
+            // A alça fica fora da rolagem: arrastar por ela fecha a gaveta
+            // mesmo quando o formulário é mais alto que a tela.
+            final scroll = SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: paddedChild,
+            );
+            final pinned = footer;
+            return Padding(
+              padding: EdgeInsets.only(bottom: pinned == null ? homeInset : 0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...handle,
+                  Flexible(child: scroll),
+                  if (pinned != null)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.screenH,
+                        12,
+                        AppSpacing.screenH,
+                        AppSpacing.sheetBottom + homeInset,
+                      ),
+                      child: pinned,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Alça da gaveta, com o respiro do topo.
+class LumenSheetHandle extends StatelessWidget {
+  const LumenSheetHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 14),
+      child: Center(
+        child: Container(
+          width: AppSheetHandle.width,
+          height: AppSheetHandle.height,
           decoration: BoxDecoration(
-            borderRadius: topRadius,
-            color: underlay.withValues(alpha: 0.96),
-            boxShadow: lumenGlassShadow(
-              isDark: isDark,
-              role: LumenGlassRole.sheet,
-            ),
-          ),
-          child: LumenGlass(
-            role: LumenGlassRole.sheet,
-            cornerRadius: AppRadii.sheet,
-            child: body,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.22)
+                : Colors.black.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(AppRadii.handle),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Superfície de toda gaveta: cantos de cima, opaca no iOS, Material 3 no
+/// Android. Vai até a borda de baixo da tela; quem usa guarda o espaço do
+/// indicador de início com `MediaQuery.viewPaddingOf(context).bottom`.
+/// O fundo é opaco para a barra de abas não aparecer através do texto.
+class LumenSheetPanel extends StatelessWidget {
+  const LumenSheetPanel({super.key, required this.child});
+
+  final Widget child;
+
+  static const BorderRadius _topRadius = BorderRadius.vertical(
+    top: Radius.circular(AppRadii.sheet),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (lumenUsesMaterialChrome()) {
+      final scheme = Theme.of(context).colorScheme;
+      return Material(
+        color: scheme.surfaceContainerLow,
+        surfaceTintColor: scheme.surfaceTint,
+        elevation: 1,
+        shape: const RoundedRectangleBorder(borderRadius: _topRadius),
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      );
+    }
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final underlay = isDark ? AppColors.cardDark : AppColors.cardLight;
+    return ClipRRect(
+      borderRadius: _topRadius,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: _topRadius,
+          color: underlay,
+          boxShadow: lumenGlassShadow(
+            isDark: isDark,
+            role: LumenGlassRole.sheet,
+          ),
+        ),
+        child: child,
       ),
     );
   }

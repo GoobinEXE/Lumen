@@ -159,7 +159,7 @@ class _GlassToastHostState extends State<_GlassToastHost>
               child: LumenGlass(
                 role: LumenGlassRole.surface,
                 cornerRadius: AppRadii.button,
-                forceLite: true,
+                forceSolid: true,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,

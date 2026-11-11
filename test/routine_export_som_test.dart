@@ -66,6 +66,14 @@ void main() {
     },
   );
 
+  test('água zero sai como "nenhum copo", não "1 copo"', () {
+    // Em português o plural trata 0 como "um"; a string precisa do caso =0.
+    final l10n = lookupAppLocalizations(const Locale('pt'));
+    expect(l10n.exportRoutineWater(0), 'Água: nenhum copo');
+    expect(l10n.exportRoutineWater(1), 'Água: 1 copo');
+    expect(l10n.exportRoutineWater(3), 'Água: 3 copos');
+  });
+
   group('routineExportLines oculta/revela notas íntimas', () {
     RoutineSnapshot snapshotWithNotes() => RoutineSnapshot(
       id: 's-intimo',

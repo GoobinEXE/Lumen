@@ -249,6 +249,8 @@
   "healthSyncSuccessMessageAndroid": "Conectado. Os dados liberados já entram no Lumen.",
   "healthSyncDeniedMessageAndroid": "Sem permissão. Libere no Health Connect quando quiser.",
   "sleepNoDataHintAndroid": "Toque em Sincronizar para ler o sono do Health Connect ou do Samsung Health.",
+  "sleepNoDataSyncedHint": "O sono aparece aqui depois de uma noite registrada pelo relógio ou pelo iPhone.",
+  "sleepReadError": "Não deu para ler o sono.",
   "medicationsCardTitle": "Remédios de hoje",
   "dosesTodayTitle": "Doses de hoje",
   "takenTodayAt": "Tomada às {time}",
@@ -289,6 +291,15 @@
   "viewPdfButton": "Ver PDF",
   "sharePdfSubject": "Resumo clínico Lumen",
   "sharePdfFailed": "Não deu pra compartilhar o PDF agora.",
+  "clinicalPeriodLabel": "Período",
+  "clinicalPeriodDays": "{days} dias",
+  "@clinicalPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pdfStyleSectionLabel": "Estilo do PDF",
   "pdfStyleClinicalLabel": "Clínico",
   "pdfStyleLumenLabel": "Lumen",
@@ -332,7 +343,7 @@
   "settingsHealthConnected": "Conectado. Toque para desligar",
   "settingsHealthDisconnected": "Desligado. Toque para conectar",
   "settingsCalendarTitle": "Calendário do aparelho",
-  "settingsCalendarSubtitle": "Cada dia salvo vira um evento no calendário do celular",
+  "settingsCalendarSubtitle": "Cada check-in ou nota salva vira um evento no calendário do celular",
   "settingsCalendarGranted": "Calendário liberado",
   "settingsCalendarDenied": "Sem acesso ao calendário. Libere nos Ajustes.",
   "settingsSystemPermissionsTitle": "Permissões do sistema",
@@ -382,7 +393,7 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "homeTakenTodayCount": "{taken} de {total} tomados hoje",
+  "homeTakenTodayCount": "{taken} de {total} tomados",
   "@homeTakenTodayCount": {
     "placeholders": {
       "taken": {
@@ -398,7 +409,6 @@
   "routineCompassTitle": "Seu dia",
   "routineCompassSubtitle": "Foco, tarefas, água e notas de hoje.",
   "addMicroHabitButton": "Adicionar tarefa",
-  "waterGlassesLabel": "Copos de água",
   "therapistNotesHint": "Ex: o barulho da obra me sobrecarregou",
   "eveningReflectionTitle": "Como o dia fechou",
   "eveningReflectionHint": "Ex: Travei na lista e voltei no fim da tarde.",
@@ -428,8 +438,6 @@
   "valenceNeutral": "Neutro",
   "valenceGood": "Bem",
   "valenceExcellent": "Excelente",
-  "valenceVeryDifficult": "Muito difícil",
-  "valenceBom": "Bom",
   "checkinWordsOptional": "Palavras (opcional)",
   "searchEmotionHint": "Buscar emoção…",
   "emotionsSelectedCount": "{count} selecionada(s)",
@@ -467,27 +475,46 @@
   "noMedsScheduledToday": "Nenhuma dose hoje.",
   "registerFirstMedButton": "Cadastrar remédio",
   "medsStockSectionTitle": "Estoque",
-  "medsRxAlertRemaining": "Restam {count} cápsulas. Renove a receita.",
+  "medsRxAlertRemaining": "{count, plural, =0{Acabou o estoque. Renove a receita.} =1{Resta {units}. Renove a receita.} other{Restam {units}. Renove a receita.}}",
   "@medsRxAlertRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "medsStockCount": "{remaining} de {units}",
+  "@medsStockCount": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "capsulesCount": "{count, plural, =1{1 cápsula} other{{count} cápsulas}}",
+  "@capsulesCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "medsStockCount": "{remaining} de {total} cápsulas",
-  "@medsStockCount": {
+  "tabletsCount": "{count, plural, =1{1 comprimido} other{{count} comprimidos}}",
+  "@tabletsCount": {
     "placeholders": {
-      "remaining": {
-        "type": "int"
-      },
-      "total": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "capsulesCount": "{count} cápsulas",
-  "@capsulesCount": {
+  "dosesCount": "{count, plural, =1{1 dose} other{{count} doses}}",
+  "@dosesCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -553,6 +580,8 @@
     }
   },
   "medCapsulesInBottleLabel": "Cápsulas na caixa",
+  "medTabletsInBoxLabel": "Comprimidos na caixa",
+  "medDosesInBottleLabel": "Doses no frasco",
   "medInstructionsLabel": "Instruções",
   "medInstructionsHint": "Ex: depois do café da manhã",
   "defaultDoseFallback": "1 dose",
@@ -743,6 +772,36 @@
   "medDoseReminderBody": "Tome agora.",
   "notificationActionTaken": "Tomar",
   "notificationActionSnooze": "Adiar",
+  "notificationActionWillTake": "Vou tomar",
+  "notificationActionTookIt": "Tomei",
+  "notificationActionNotYet": "Ainda não",
+  "medDoseCheckTitle": "Já tomou {name}?",
+  "@medDoseCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medDoseCheckBody": "Toque em Tomei depois de tomar.",
+  "medDoseAwaitingConfirm": "Você tocou em Vou tomar às {time}. Toque em Tomar depois de tomar.",
+  "@medDoseAwaitingConfirm": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMedsAwaitingConfirm": "{count, plural, =1{1 esperando confirmação} other{{count} esperando confirmação}}",
+  "@homeMedsAwaitingConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medConfirmDoseTitle": "Confirmar a dose",
+  "medConfirmDoseSubtitle": "O aviso mostra Vou tomar. Depois o Lumen pergunta se você tomou, e a dose só conta quando você confirma.",
   "doseSkippedStatus": "Fica pra próxima.",
   "medSnoozeNotificationBody": "Passaram {minutes} minutos. Tome agora.",
   "@medSnoozeNotificationBody": {
@@ -766,7 +825,8 @@
   "recoveryCardTitle": "Recuperação",
   "recoveryCardSubtitle": "HRV, passos, luz do dia e ruído",
   "recoveryReadError": "Não deu para ler os dados de recuperação.",
-  "recoveryNoData": "Sem dados ainda. Conecte o app de saúde e use o relógio por alguns dias.",
+  "recoveryNoDataTitle": "Sem dados de recuperação.",
+  "recoveryNoDataHint": "HRV e batimentos chegam do relógio pelo app de saúde, depois de alguns dias de uso.",
   "labelDaylight": "Luz do dia",
   "labelAmbientNoise": "Ruído amb.",
   "labelHeadphoneNoise": "Fones",
@@ -814,14 +874,6 @@
       }
     }
   },
-  "errorLoadingSleep": "Erro ao carregar sono: {error}",
-  "@errorLoadingSleep": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "healthSourceUnavailable": "Não disponível nesta plataforma",
   "healthSourceApple": "Saúde",
   "healthSourceHealthConnect": "Health Connect",
@@ -854,7 +906,7 @@
   "insightMentalFlowDesc": "Seus dias de melhor foco e humor vieram depois de noites com mais de 7 horas e poucos despertares.",
   "insightMentalFlowAdvice": "Acorde no mesmo horário todo dia.",
   "insightSensoryTitle": "Sobrecarga sensorial",
-  "insightSensoryDesc": "Você marcou sobrecarga sensorial {count} vezes nos últimos dias.",
+  "insightSensoryDesc": "{count, plural, =1{Você marcou sobrecarga sensorial 1 vez nos últimos dias.} other{Você marcou sobrecarga sensorial {count} vezes nos últimos dias.}}",
   "@insightSensoryDesc": {
     "placeholders": {
       "count": {
@@ -946,7 +998,9 @@
   "weeklyCardHeader": "LUMEN · RESUMO",
   "weeklyCardSubtitle": "Sono e foco",
   "weeklyCardAvgSleep": "Sono médio",
-  "weeklyCardNightsUnder6h": "{count} noites < 6h",
+  "exportNoSleepData": "Sem dados de sono",
+  "exportNoValue": "—",
+  "weeklyCardNightsUnder6h": "{count, plural, =1{1 noite < 6h} other{{count} noites < 6h}}",
   "@weeklyCardNightsUnder6h": {
     "placeholders": {
       "count": {
@@ -955,7 +1009,7 @@
     }
   },
   "weeklyCardParalysis": "Travou",
-  "weeklyCardReportsCount": "{count} registros",
+  "weeklyCardReportsCount": "{count, plural, =1{1 registro} other{{count} registros}}",
   "@weeklyCardReportsCount": {
     "placeholders": {
       "count": {
@@ -1045,7 +1099,7 @@
   "pdfStatFocused": "Foco estável",
   "pdfStatHyperfocus": "Hiperfoco",
   "pdfStatSensory": "Sobrecarga",
-  "pdfReportsLabel": "{count} relatos",
+  "pdfReportsLabel": "{count, plural, =1{1 relato} other{{count} relatos}}",
   "@pdfReportsLabel": {
     "placeholders": {
       "count": {
@@ -1053,7 +1107,7 @@
       }
     }
   },
-  "pdfTimesLabel": "{count} vezes",
+  "pdfTimesLabel": "{count, plural, =1{1 vez} other{{count} vezes}}",
   "@pdfTimesLabel": {
     "placeholders": {
       "count": {
@@ -1128,6 +1182,7 @@
   },
   "waGeneratedBy": "Gerado no Lumen",
   "waSectionSleep": "*Sono*",
+  "waNoSleepData": "- Sem dados de sono no período",
   "waAvgSleep": "- Média: *{hours}h* por noite",
   "@waAvgSleep": {
     "placeholders": {
@@ -1221,7 +1276,7 @@
     }
   },
   "waSectionExecutive": "*Foco e humor*",
-  "waParalysisCount": "- Travado: *{count} registros*",
+  "waParalysisCount": "{count, plural, =1{- Travado: *1 registro*} other{- Travado: *{count} registros*}}",
   "@waParalysisCount": {
     "placeholders": {
       "count": {
@@ -1229,7 +1284,7 @@
       }
     }
   },
-  "waScatteredCount": "- Disperso: *{count} registros*",
+  "waScatteredCount": "{count, plural, =1{- Disperso: *1 registro*} other{- Disperso: *{count} registros*}}",
   "@waScatteredCount": {
     "placeholders": {
       "count": {
@@ -1237,7 +1292,7 @@
       }
     }
   },
-  "waFocusedCount": "- Bom foco: *{count} registros*",
+  "waFocusedCount": "{count, plural, =1{- Bom foco: *1 registro*} other{- Bom foco: *{count} registros*}}",
   "@waFocusedCount": {
     "placeholders": {
       "count": {
@@ -1245,7 +1300,7 @@
       }
     }
   },
-  "waHyperfocusCount": "- Hiperfoco: *{count} registros*",
+  "waHyperfocusCount": "{count, plural, =1{- Hiperfoco: *1 registro*} other{- Hiperfoco: *{count} registros*}}",
   "@waHyperfocusCount": {
     "placeholders": {
       "count": {
@@ -1253,7 +1308,7 @@
       }
     }
   },
-  "waSensoryCount": "- Sobrecarga sensorial: *{count} vezes*",
+  "waSensoryCount": "{count, plural, =1{- Sobrecarga sensorial: *1 vez*} other{- Sobrecarga sensorial: *{count} vezes*}}",
   "@waSensoryCount": {
     "placeholders": {
       "count": {
@@ -1343,14 +1398,16 @@
     }
   },
   "deleteMedConfirmButton": "Remover",
-  "greetingName": "você",
+  "greetingMorningPlain": "Bom dia",
+  "greetingAfternoonPlain": "Boa tarde",
+  "greetingEveningPlain": "Boa noite",
+  "profileUnnamedTitle": "Seu perfil",
   "patientDisplayName": "Paciente",
   "profileNameLabel": "Nome ou apelido",
   "profileNameHint": "Seu nome ou apelido",
   "profileNameEmpty": "Sem nome. Toque para editar",
   "profileClinicalSectionSubtitle": "Resumo para a sessão: WhatsApp, card ou PDF",
   "profileAndSettingsTitle": "Perfil e ajustes",
-  "profileOpenTooltip": "Meu perfil",
   "profileEditButton": "Editar perfil",
   "profileEditSheetTitle": "Editar perfil",
   "profileEditSave": "Salvar",
@@ -1419,7 +1476,7 @@
   },
   "onboardingHealthDenied": "Sem acesso ao app de saúde por enquanto. Dá pra ligar depois no card de sono.",
   "onboardingPermissionsTitle": "Avisos e calendário",
-  "onboardingPermissionsBody": "Notificações para os avisos de remédio e tarefa. Calendário para marcar os dias que você salva. Dá para mudar nos Ajustes depois.",
+  "onboardingPermissionsBody": "Notificações para os avisos de remédio e tarefa. Calendário para guardar um evento a cada check-in ou nota salva. Dá para mudar nos Ajustes depois.",
   "onboardingPermissionsNote": "Sem esses acessos o app funciona, só sem os avisos e o calendário.",
   "onboardingContinue": "Liberar acessos",
   "onboardingNext": "Continuar",
@@ -1534,6 +1591,7 @@
   "routineNotesEmpty": "Nenhuma nota hoje.",
   "routineNotesWrite": "Escrever nota",
   "routineNotesSaveButton": "Salvar nota",
+  "dayCardNoteKind": "Nota",
   "routineNoteSaved": "Nota salva.",
   "routineTimelineEmpty": "Nada salvo hoje. Quando você salvar, entra aqui com a hora.",
   "routineCalendarTitle": "Meus dias",
@@ -1541,7 +1599,7 @@
   "routineCalendarNext": "Próximo mês",
   "routineCalendarEventTitle": "Rotina",
   "exportRoutineHeading": "Rotina salva",
-  "exportRoutineCount": "{count} registros no período",
+  "exportRoutineCount": "{count, plural, =1{1 registro no período} other{{count} registros no período}}",
   "@exportRoutineCount": {
     "placeholders": {
       "count": {
@@ -1550,7 +1608,7 @@
     }
   },
   "exportRoutineAnchorEmpty": "Sem Foco do dia",
-  "exportRoutineWater": "{count, plural, =1{Água: 1 copo} other{Água: {count} copos}}",
+  "exportRoutineWater": "{count, plural, =0{Água: nenhum copo} =1{Água: 1 copo} other{Água: {count} copos}}",
   "@exportRoutineWater": {
     "placeholders": {
       "count": {
@@ -1607,6 +1665,33 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "homeEntryToday": "Hoje, {time}",
+  "@homeEntryToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEntryYesterday": "Ontem, {time}",
+  "@homeEntryYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEntryOnDate": "{date}, {time}",
+  "@homeEntryOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
       }
     }
   },

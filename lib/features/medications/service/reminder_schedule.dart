@@ -70,6 +70,14 @@ int doseNotificationId({
 
 int snoozeNotificationId(String logId) => _stableId('snooze|$logId');
 
+/// Uma pergunta "Tomou?" por tentativa da mesma dose.
+int doseCheckNotificationId(String logId, int attempt) =>
+    _stableId('check|$logId|$attempt');
+
+/// Minutos depois do "Vou tomar" em que a pergunta chega. Sem resposta, ela
+/// para depois da última.
+const doseCheckDelaysMinutes = [10, 20, 30];
+
 int _stableId(String key) {
   var hash = 0x811c9dc5;
   for (final unit in key.codeUnits) {
@@ -82,10 +90,20 @@ int _stableId(String key) {
 
 const medicationDoseKind = 'dose';
 const medicationSnoozeKind = 'snooze';
+const medicationCheckKind = 'check';
 const medicationActionTaken = 'taken';
 const medicationActionSnooze = 'snooze';
+const medicationActionAcknowledge = 'acknowledge';
+const medicationActionNotYet = 'not_yet';
 
-enum ReminderLaunchIntent { ignore, openMedications, taken, snooze }
+enum ReminderLaunchIntent {
+  ignore,
+  openMedications,
+  taken,
+  snooze,
+  acknowledge,
+  notYet,
+}
 
 /// O que fazer com a notificação que abriu o app ou foi tocada.
 ReminderLaunchIntent reminderLaunchIntent({
@@ -108,11 +126,23 @@ ReminderLaunchIntent reminderLaunchIntent({
   if (decoded == null) return ReminderLaunchIntent.ignore;
   if (action == medicationActionTaken) return ReminderLaunchIntent.taken;
   if (action == medicationActionSnooze) return ReminderLaunchIntent.snooze;
+  if (action == medicationActionAcknowledge) {
+    return ReminderLaunchIntent.acknowledge;
+  }
+  if (action == medicationActionNotYet) return ReminderLaunchIntent.notYet;
   return ReminderLaunchIntent.ignore;
 }
 
 String medicationDoseCategoryId(String languageCode) =>
     'medication_dose_$languageCode';
+
+/// Aviso de dose com "Vou tomar" e "Adiar".
+String medicationDoseConfirmCategoryId(String languageCode) =>
+    'medication_dose_confirm_$languageCode';
+
+/// Pergunta "Tomou?" com "Tomei" e "Ainda não".
+String medicationCheckCategoryId(String languageCode) =>
+    'medication_check_$languageCode';
 
 class ReminderPayload {
   const ReminderPayload({
@@ -122,6 +152,7 @@ class ReminderPayload {
     required this.time,
     this.logId,
     this.minutes,
+    this.confirm = false,
   });
 
   final String kind;
@@ -131,6 +162,9 @@ class ReminderPayload {
   final String? logId;
   final int? minutes;
 
+  /// Remédio que pede confirmação: o botão principal é "Vou tomar".
+  final bool confirm;
+
   String encode() {
     return jsonEncode({
       'kind': kind,
@@ -139,6 +173,7 @@ class ReminderPayload {
       'time': time,
       if (logId != null) 'logId': logId,
       if (minutes != null) 'minutes': minutes,
+      if (confirm) 'confirm': true,
     });
   }
 
@@ -164,6 +199,7 @@ class ReminderPayload {
         time: time,
         logId: map['logId'] as String?,
         minutes: map['minutes'] is int ? map['minutes'] as int : null,
+        confirm: map['confirm'] == true,
       );
     } catch (_) {
       return null;

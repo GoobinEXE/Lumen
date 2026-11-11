@@ -16,7 +16,7 @@ class UnstuckSheet extends StatefulWidget {
   static Future<void> show(BuildContext context) {
     return showLumenSheet<void>(
       context: context,
-      builder: (ctx) => const LumenKeyboardInset(child: UnstuckSheet()),
+      builder: (ctx) => const UnstuckSheet(),
     );
   }
 
@@ -114,236 +114,234 @@ class _UnstuckSheetState extends State<UnstuckSheet>
     final timerLabel =
         '${_timerSeconds ~/ 60}:${(_timerSeconds % 60).toString().padLeft(2, '0')}';
 
-    return Material(
-      color: AppColors.backgroundDark,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(color: AppColors.textLight),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    final isLastStep = _currentStep == microSteps.length - 1;
+    return GlassSheet(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      footer: _GradientCta(
+        label: isLastStep ? l10n.finishUnstuckButton : step['action']!,
+        onPressed: isLastStep && _timerSeconds > 0
+            ? null
+            : () => _advance(microSteps, l10n),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _AssistantOrb(controller: _orbController),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _AssistantOrb(controller: _orbController),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 6),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.unstuck.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
-                            ),
-                            child: Text(
-                              l10n.unstuckModeBadge,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppColors.unstuck,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            l10n.unstuckSheetTitle,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.unstuckSheetSubtitle,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.unstuck.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                      child: Text(
+                        l10n.unstuckModeBadge,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.unstuck,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.close_rounded,
-                        color: isDark
-                            ? AppColors.textMutedDark
-                            : AppColors.textMuted,
+                    Text(
+                      l10n.unstuckSheetTitle,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
                       ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.unstuckSheetSubtitle,
+                      style: theme.textTheme.bodyMedium,
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 22),
-
-                Row(
-                  children: List.generate(3, (index) {
-                    final active = index <= _currentStep;
-                    return Expanded(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        height: 6,
-                        margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
-                        decoration: BoxDecoration(
-                          color: active
-                              ? AppColors.unstuck
-                              : (isDark
-                                    ? AppColors.surfaceContainerHighestDark
-                                    : AppColors.surfaceContainerHighestLight),
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                          boxShadow: active
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.unstuck.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                      ),
-                    );
-                  }),
+              ),
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: isDark ? AppColors.textMutedDark : AppColors.textMuted,
                 ),
+              ),
+            ],
+          ),
 
-                const SizedBox(height: 22),
+          const SizedBox(height: 22),
 
-                AnimatedSwitcher(
-                  duration: reduceMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 220),
-                  transitionBuilder: (child, animation) {
-                    final offset = Tween<Offset>(
-                      begin: const Offset(0.04, 0),
-                      end: Offset.zero,
-                    ).animate(animation);
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(position: offset, child: child),
-                    );
-                  },
-                  child: Semantics(
-                    key: ValueKey(_currentStep),
-                    container: true,
-                    excludeSemantics: true,
-                    label: '${step['title']!}. ${step['instruction']!}',
-                    child: GlassSurface(
-                      borderRadius: AppRadii.card,
-                      padding: const EdgeInsets.all(18),
-                      tint: AppColors.unstuck,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            step['title']!,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.unstuck,
+          Row(
+            children: List.generate(3, (index) {
+              final active = index <= _currentStep;
+              return Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  height: 6,
+                  margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
+                  decoration: BoxDecoration(
+                    color: active
+                        ? AppColors.unstuck
+                        : (isDark
+                              ? AppColors.surfaceContainerHighestDark
+                              : AppColors.surfaceContainerHighestLight),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    boxShadow: active
+                        ? [
+                            BoxShadow(
+                              color: AppColors.unstuck.withValues(alpha: 0.35),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            step['instruction']!,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontSize: 15,
-                              height: 1.45,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          ]
+                        : null,
                   ),
                 ),
+              );
+            }),
+          ),
 
-                const SizedBox(height: 24),
-                // Reserva altura do timer em todos os steps (anti CLS).
-                Visibility(
-                  visible: _currentStep == 2,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: Center(
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          width: 140,
-                          height: 140,
-                          child: CustomPaint(
-                            painter: _TimerRingPainter(
-                              progress: _timerRunning ? progress : 0,
-                              trackColor: isDark
-                                  ? AppColors.surfaceContainerHighestDark
-                                  : AppColors.surfaceContainerHighestLight,
-                              progressColor: AppColors.unstuck,
-                            ),
-                            child: Center(
-                              child: Semantics(
-                                liveRegion: true,
-                                excludeSemantics: true,
-                                label: timerLabel,
-                                child: Text(
-                                  timerLabel,
-                                  style: TextStyle(
-                                    fontSize: 36,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.5,
-                                    color: _timerRunning
-                                        ? AppColors.unstuck
-                                        : theme.textTheme.bodyLarge?.color,
-                                  ),
+          const SizedBox(height: 22),
+
+          AnimatedSwitcher(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            transitionBuilder: (child, animation) {
+              final offset = Tween<Offset>(
+                begin: const Offset(0.04, 0),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: offset, child: child),
+              );
+            },
+            child: Semantics(
+              key: ValueKey(_currentStep),
+              container: true,
+              excludeSemantics: true,
+              label: '${step['title']!}. ${step['instruction']!}',
+              child: SizedBox(
+                width: double.infinity,
+                child: GlassSurface(
+                  borderRadius: AppRadii.card,
+                  padding: const EdgeInsets.all(18),
+                  tint: AppColors.unstuck,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        step['title']!,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          // Coral puro some sobre o fundo coral claro.
+                          color: isDark
+                              ? AppColors.unstuck
+                              : Color.lerp(
+                                  AppColors.unstuck,
+                                  Colors.black,
+                                  0.35,
                                 ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        step['instruction']!,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 15,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+          // O minuto do passo 3 aparece esmaecido desde o início: a
+          // gaveta não muda de altura e não sobra um vão vazio.
+          ExcludeSemantics(
+            excluding: !isLastStep,
+            child: AnimatedOpacity(
+              opacity: isLastStep ? 1 : 0.32,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              child: Center(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: 140,
+                      height: 140,
+                      child: CustomPaint(
+                        painter: _TimerRingPainter(
+                          progress: _timerRunning ? progress : 0,
+                          trackColor: isDark
+                              ? AppColors.surfaceContainerHighestDark
+                              : AppColors.surfaceContainerHighestLight,
+                          progressColor: AppColors.unstuck,
+                        ),
+                        child: Center(
+                          child: Semantics(
+                            liveRegion: true,
+                            excludeSemantics: true,
+                            label: timerLabel,
+                            child: Text(
+                              timerLabel,
+                              style: TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.5,
+                                color: _timerRunning
+                                    ? AppColors.unstuck
+                                    : theme.textTheme.bodyLarge?.color,
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          height: 48,
-                          child: (!_timerRunning && _timerSeconds == 60)
-                              ? ElevatedButton.icon(
-                                  onPressed: _startTimer,
-                                  icon: const Icon(Icons.play_arrow_rounded),
-                                  label: Text(l10n.startTimerButton),
-                                )
-                              : (_timerRunning
-                                    ? Text(
-                                        l10n.unstuckTimerHint,
-                                        style: TextStyle(
-                                          fontStyle: FontStyle.italic,
-                                          color: isDark
-                                              ? AppColors.textMutedDark
-                                              : AppColors.textMuted,
-                                        ),
-                                      )
-                                    : const SizedBox.shrink()),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 48,
+                      child: !isLastStep
+                          ? const SizedBox.shrink()
+                          : (!_timerRunning && _timerSeconds == 60)
+                          ? ElevatedButton.icon(
+                              onPressed: _startTimer,
+                              icon: const Icon(Icons.play_arrow_rounded),
+                              label: Text(l10n.startTimerButton),
+                            )
+                          : (_timerRunning
+                                ? Text(
+                                    l10n.unstuckTimerHint,
+                                    style: TextStyle(
+                                      fontStyle: FontStyle.italic,
+                                      color: isDark
+                                          ? AppColors.textMutedDark
+                                          : AppColors.textMuted,
+                                    ),
+                                  )
+                                : const SizedBox.shrink()),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 24),
-
-                _GradientCta(
-                  label: _currentStep < microSteps.length - 1
-                      ? step['action']!
-                      : l10n.finishUnstuckButton,
-                  onPressed:
-                      _currentStep == microSteps.length - 1 && _timerSeconds > 0
-                      ? null
-                      : () => _advance(microSteps, l10n),
-                ),
-                const SizedBox(height: 6),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -399,6 +397,7 @@ class _GradientCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -413,15 +412,19 @@ class _GradientCta extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadii.button),
               color: AppColors.unstuck,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.unstuck.withValues(
-                    alpha: enabled ? 0.28 : 0.1,
-                  ),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              // No escuro a sombra borrada sobre o vidro vira um retângulo
+              // cinza atrás do botão; o coral já se destaca sozinho.
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.unstuck.withValues(
+                          alpha: enabled ? 0.28 : 0.1,
+                        ),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Material(
               color: Colors.transparent,
@@ -433,8 +436,9 @@ class _GradientCta extends StatelessWidget {
                 child: Center(
                   child: Text(
                     label,
+                    // Texto escuro: branco sobre o coral fica abaixo de 3:1.
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textDark,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,

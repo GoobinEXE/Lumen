@@ -141,3 +141,19 @@ List<CareContact> refillRequestContacts(List<CareContact> contacts) {
     ...withPhone.where((c) => c.role != CareContactRole.psychiatrist),
   ];
 }
+
+/// Telefone para leitura. Número brasileiro salvo só em dígitos vira
+/// "+55 11 99999-0000"; o que a pessoa digitou com espaço, traço ou
+/// parêntese, e número de outro país, ficam como estão.
+String formatPhoneForDisplay(String raw) {
+  final value = raw.trim();
+  if (!RegExp(r'^\+?\d+$').hasMatch(value)) return value;
+  final digits = value.startsWith('+') ? value.substring(1) : value;
+  if (!digits.startsWith('55')) return value;
+  final local = digits.substring(2);
+  if (local.length != 10 && local.length != 11) return value;
+  final number = local.substring(2);
+  final split = number.length - 4;
+  return '+55 ${local.substring(0, 2)} '
+      '${number.substring(0, split)}-${number.substring(split)}';
+}

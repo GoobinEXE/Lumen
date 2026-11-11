@@ -24,8 +24,6 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<key>FLTEnableFlutterGPU</key>
-	<true/>
 	<key>FLTEnableImpeller</key>
 	<true/>
 	<key>LSApplicationQueriesSchemes</key>
@@ -41,9 +39,9 @@
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Remédios e tarefas no nível Alarme tocam como despertador, em tela cheia e mesmo no silencioso, até você tocar em Tomar, Concluir ou Adiar.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>O Lumen cria um evento no Calendário cada vez que você salva o dia, com o Foco do dia e o que você marcou.</string>
+	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>O Lumen cria um evento no Calendário cada vez que você salva o dia, com o Foco do dia e o que você marcou.</string>
+	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>O Lumen lê sono, batimentos, HRV, passos, exercício, estado emocional, luz do dia, exposição a som, remédios, altura, peso, sexo biológico e data de nascimento. Com isso, cruza recuperação com humor e preenche seu perfil.</string>
 	<key>NSHealthUpdateUsageDescription</key>

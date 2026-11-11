@@ -7,11 +7,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    debugLumenForceFakeGlass = true;
+    debugLumenForceFlutterGlass = true;
   });
 
   tearDown(() {
-    debugLumenForceFakeGlass = false;
+    debugLumenForceFlutterGlass = false;
   });
 
   testWidgets(

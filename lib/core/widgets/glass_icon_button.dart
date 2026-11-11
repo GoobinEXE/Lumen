@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/lumen_glass_style.dart';
-import 'native_glass_backdrop.dart';
 
-/// Botão circular 44×44 — Liquid Glass no iOS; [IconButton] tonal no Android.
+/// Botão circular 44×44 — Liquid Glass nativo no iOS 26+ ([LumenGlass]),
+/// círculo opaco abaixo disso; [IconButton] tonal no Android.
 class GlassIconButton extends StatelessWidget {
   const GlassIconButton({
     super.key,
@@ -64,13 +64,18 @@ class GlassIconButton extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(_radius),
-                boxShadow: lumenGlassShadow(
-                  isDark: isDark,
-                  role: LumenGlassRole.chip,
-                ),
+                // O vidro nativo traz a própria sombra.
+                boxShadow: lumenUsesNativeGlass(context)
+                    ? const []
+                    : lumenGlassShadow(
+                        isDark: isDark,
+                        role: LumenGlassRole.chip,
+                      ),
               ),
-              child: _ButtonMaterial(
-                interactive: enabled,
+              child: LumenGlass(
+                role: LumenGlassRole.appBar,
+                cornerRadius: _radius,
+                circle: true,
                 child: SizedBox(
                   width: _size,
                   height: _size,
@@ -82,38 +87,6 @@ class GlassIconButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Vidro do sistema (iOS 26+, "Seguir sistema") ou o shader [LumenGlass].
-class _ButtonMaterial extends StatelessWidget {
-  const _ButtonMaterial({required this.interactive, required this.child});
-
-  final bool interactive;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    const radius = GlassIconButton._radius;
-    if (!lumenUsesNativeGlass(context)) {
-      return LumenGlass(
-        role: LumenGlassRole.chip,
-        cornerRadius: radius,
-        interactive: interactive,
-        child: child,
-      );
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: NativeGlassBackdrop(cornerRadius: radius),
-          ),
-          child,
-        ],
       ),
     );
   }

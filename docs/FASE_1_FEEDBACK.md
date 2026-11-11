@@ -94,6 +94,24 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 | N09 | Profissionais na Pasta | Pasta clínica → editar um profissional. Esperado: quem tem a próxima consulta vem primeiro; a seção aparece mesmo com o app de saúde carregando. | pendente |
 | N10 | Água no app Saúde | Com a sincronização ligada, some 3 copos rápido e confira 3 no Saúde; some 1 e tire 1 em menos de 3 s e confira que nada foi escrito. | pendente |
 
+### Acabamento (2026-11-11)
+
+Auditoria no simulador do iPhone 17 com dados de exemplo, no claro e no escuro. Falta repetir no iPhone 11.
+
+| ID | O que testar | Como e o que esperar | Resultado |
+|----|--------------|----------------------|-----------|
+| A01 | Texto corrido | Abra Início e Dia. Esperado: letras do texto corrido com o espaçamento normal do iPhone, sem aparência esticada. | pendente |
+| A02 | Nome do humor | Faça um check-in tocando em Bem. Esperado: "Bem" no card do Dia, em Meus dias e no PDF. | pendente |
+| A03 | Unidade do estoque | Cadastre um comprimido e um líquido. Esperado: "comprimidos" e "doses" no card e no Estoque; o campo do cadastro muda com a forma. | pendente |
+| A04 | Remédios sem buraco | Role a aba Remédios. Esperado: Estoque logo abaixo das doses; dosagem encostada no fim da linha. | pendente |
+| A05 | Exportar sem sono | Com o app de saúde desligado, abra a Pasta clínica. Esperado: "Sem dados de sono" no card, no WhatsApp e no PDF, sem 0,0h nem alerta de REM. | pendente |
+| A06 | Singular e vírgula | Com um registro só de sobrecarga, veja o card e o texto do WhatsApp. Esperado: "1 registro", "1 vez" e horas com vírgula (6,5h). | pendente |
+| A07 | Telefone | Pasta clínica → Meus profissionais. Esperado: "+55 11 99999-0000". | pendente |
+| A08 | Outros idiomas | Mude o idioma do app para inglês. Esperado: Início, Dia e gavetas sem frase em português. | pendente |
+| A09 | Vou tomar | Remédio no nível Alarme, aviso na hora: toque em Vou tomar. Esperado: o som para, o card em Remédios e o Início mostram a dose esperando confirmação, e a dose não conta como tomada. | pendente |
+| A10 | Pergunta depois | Depois do Vou tomar, espere 10 minutos. Esperado: "Já tomou {nome}?" com Tomei e Ainda não; Tomei marca a dose e para as perguntas; Ainda não traz a pergunta de novo. | pendente |
+| A11 | Desligar a confirmação | No cadastro do remédio, desligue Confirmar a dose. Esperado: o aviso volta a ter Tomar, que marca a dose direto. | pendente |
+
 ---
 
 ## Triagem dos achados
@@ -111,6 +129,15 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 | Item | O que apareceu | Destino | Status |
 |------|----------------|---------|--------|
 | Navegação | Labirinto e redundância entre Início, Dia e Perfil; "Salvar o dia" criava check-in com valores padrão; toque no aviso de tarefa não abria nada | Navegação 2, versão 0.6.0 (GDD I9) | feito, falta testar no iPhone (N01 a N10) |
+| Exportação | Sem noite lida do app de saúde, card, WhatsApp e PDF mostravam "0.0h" de sono e alerta de REM | correção imediata (dado inventado) | feito, falta testar (A05) |
+| Exportação | "1 registros", "1 vezes", ponto decimal em português, linhas da rotina no card sem a data | correção de copy | feito, falta testar (A06) |
+| Tipografia | Texto corrido no iOS herdava o espaçamento de letras do Material (+0,5) | correção de layout | feito, falta testar (A01) |
+| Check-in | O mesmo registro aparecia como Bem, Bom e Agradável conforme a tela | correção de copy | feito, falta testar (A02) |
+| Remédios | Buraco antes do Estoque; "cápsulas" para comprimido; ícone do comprimido parecia caixa desmarcada; dosagem solta no meio da linha | correção de layout e copy | feito, falta testar (A03, A04) |
+| Idiomas | 37 textos da 0.6.0 sem inglês, espanhol e japonês; 23 chaves órfãs no espanhol; textos falando em "salvar o dia" | correção de copy | feito, falta testar (A08) |
+| Pasta clínica e Perfil | Telefone em dígitos crus; interruptor verde do sistema; ícone de coração em altura e peso | correção de layout | feito, falta testar (A07) |
+| Remédios | A pessoa tocava em Tomar no aviso, se distraía antes de tomar e o app não lembrava de novo | função nova pedida na subfase (GDD M10) | feito, falta testar (A09 a A11) |
+| Onboarding | O último passo exige nome, nascimento, tom, altura, peso e sexo biológico; o GDD (§7 e §8 F6b) dizia que tudo é opcional | decisão da pessoa em 2026-11-11: o perfil continua obrigatório; o GDD foi ajustado | feito |
 
 ---
 
@@ -125,5 +152,7 @@ Os 35 itens marcados como ok, ou com a correção feita e o item testado de novo
 | Data | Nota |
 |------|------|
 | 2026-10-31 | Build 0.5.0 (11) enviado ao TestFlight; o roteiro vale para o iPhone 11 e para quem instalar pelo TestFlight |
+| 2026-11-11 | Confirmação da dose (M10): Vou tomar, pergunta em 10, 20 e 30 minutos; itens A09 a A11 |
+| 2026-11-11 | Acabamento: auditoria no simulador, oito achados corrigidos; o perfil do onboarding continua obrigatório por decisão da pessoa; itens A01 a A08 |
 | 2026-11-02 | Navegação 2 (0.6.0): caminhos do roteiro corrigidos e itens N01 a N10 |
 | 2026-10-31 | Criação: roteiro V01 a V35 a partir das entregas 1.1 a 1.8 e do reparo do Conectar; lista espelhada no app Lembretes; passo 1 → `em andamento` |

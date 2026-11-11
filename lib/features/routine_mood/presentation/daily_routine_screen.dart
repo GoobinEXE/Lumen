@@ -100,28 +100,60 @@ class DailyRoutineScreen extends ConsumerWidget {
                 style: TextStyle(fontSize: 13, height: 1.4, color: muted),
               ),
               const SizedBox(height: AppSpacing.section),
-              GlassSurface(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.card,
-                  vertical: 10,
-                ),
-                child: Row(
-                  children: [
-                    Icon(AppIcons.unstuck, size: 20, color: AppColors.unstuck),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.diaUnstuckPrompt,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
+              Semantics(
+                button: true,
+                label: l10n.diaUnstuckOpen,
+                hint: l10n.diaUnstuckPrompt,
+                excludeSemantics: true,
+                child: GlassSurface(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.card,
+                    vertical: 12,
+                  ),
+                  onTap: () => UnstuckSheet.show(context),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColors.unstuck.withValues(
+                            alpha: isDark ? 0.22 : 0.14,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          AppIcons.unstuck,
+                          size: 20,
+                          color: AppColors.unstuck,
                         ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () => UnstuckSheet.show(context),
-                      child: Text(l10n.diaUnstuckOpen),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.diaUnstuckOpen,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.diaUnstuckPrompt,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                                fontSize: kMinBodySecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(AppIcons.chevron, size: 20, color: muted),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.section),
@@ -157,6 +189,8 @@ class DailyRoutineScreen extends ConsumerWidget {
                       child: TextButton.icon(
                         style: TextButton.styleFrom(
                           minimumSize: const Size(0, kMinTapTarget),
+                          // Ícone na mesma margem do texto do card.
+                          padding: const EdgeInsets.only(right: 12),
                         ),
                         onPressed: () => openTasksHub(context),
                         icon: const Icon(AppIcons.tasks, size: 18),
@@ -418,26 +452,67 @@ class _TodayChecklist extends ConsumerWidget {
               ? l10n.dayFocusEmptyHint
               : '${l10n.taskDayAnchorBadge}: $focus',
           excludeSemantics: true,
-          child: Row(
-            children: [
-              Icon(AppIcons.anchor, size: 18, color: accent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  focus.isEmpty ? l10n.dayFocusEmptyHint : focus,
-                  style: focus.isEmpty
-                      ? theme.textTheme.bodySmall?.copyWith(color: muted)
-                      : theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(
+              color: accent.withValues(
+                alpha: focus.isEmpty
+                    ? (isDark ? 0.08 : 0.06)
+                    : (isDark ? 0.16 : 0.10),
+              ),
+              borderRadius: BorderRadius.circular(AppRadii.input),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(
+                    focus.isEmpty ? Icons.anchor_outlined : AppIcons.anchor,
+                    size: 18,
+                    color: focus.isEmpty ? muted : accent,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: focus.isEmpty
+                      ? Text(
+                          l10n.dayFocusEmptyHint,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: muted,
+                            fontSize: kMinBodySecondary,
+                          ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.taskDayAnchorBadge,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              focus,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         ListView.builder(
           shrinkWrap: true,
+          // Sem isso o ListView soma o recuo da barra de abas do MediaQuery.
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: todayTasks.length,
           itemBuilder: (context, index) {
@@ -447,41 +522,73 @@ class _TodayChecklist extends ConsumerWidget {
             final reminder = task.timeOfDay == null
                 ? null
                 : l10n.taskReminderChip(task.timeOfDay!);
+            Future<void> toggle() async {
+              HapticFeedback.selectionClick();
+              await ref.read(tasksListProvider.notifier).toggleComplete(task);
+            }
+
             return Row(
               children: [
                 Expanded(
                   child: Semantics(
                     checked: isDone,
                     label: task.title,
-                    child: CheckboxListTile(
-                      value: isDone,
-                      title: Text(
-                        task.title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: isAnchor
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          decoration: isDone
-                              ? TextDecoration.lineThrough
-                              : null,
+                    excludeSemantics: true,
+                    onTap: toggle,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadii.input),
+                      onTap: toggle,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: kMinTapTarget + 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Checkbox(
+                              value: isDone,
+                              onChanged: (_) => toggle(),
+                              activeColor: AppColors.primary,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      task.title,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: isAnchor
+                                                ? FontWeight.w700
+                                                : FontWeight.w400,
+                                            color: isDone ? muted : null,
+                                            decoration: isDone
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                    ),
+                                    if (reminder != null)
+                                      Text(
+                                        reminder,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: muted,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      subtitle: reminder == null
-                          ? null
-                          : Text(
-                              reminder,
-                              style: TextStyle(fontSize: 12, color: muted),
-                            ),
-                      activeColor: AppColors.primary,
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      onChanged: (_) async {
-                        HapticFeedback.selectionClick();
-                        await ref
-                            .read(tasksListProvider.notifier)
-                            .toggleComplete(task);
-                      },
                     ),
                   ),
                 ),
@@ -527,84 +634,100 @@ class _WaterCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final muted = AppColors.mutedText(isDark);
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                l10n.waterGlassesLabel,
-                style: const TextStyle(fontSize: 14),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${(glasses * 250).clamp(0, 2000)}',
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 20,
-                color: AppColors.primary,
-              ),
-            ),
-            Text(l10n.waterGoalSuffix, style: TextStyle(color: muted)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        ExcludeSemantics(
-          child: Row(
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var i = 0; i < 8; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: Icon(
-                    AppIcons.water,
-                    size: 22,
-                    color: i < glasses
-                        ? AppColors.primary
-                        : muted.withValues(alpha: 0.35),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '${(glasses * 250).clamp(0, 2000)}',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: accent,
+                    ),
                   ),
+                  Flexible(
+                    child: Text(
+                      l10n.waterGoalSuffix,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ExcludeSemantics(
+                child: Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (var i = 0; i < 8; i++)
+                      Icon(
+                        i < glasses ? Icons.water_drop_rounded : AppIcons.water,
+                        size: 20,
+                        color: i < glasses
+                            ? accent
+                            : muted.withValues(alpha: 0.4),
+                      ),
+                  ],
                 ),
+              ),
             ],
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            IconButton(
-              tooltip: l10n.waterRemoveTooltip,
-              constraints: const BoxConstraints(
-                minWidth: kMinTapTarget,
-                minHeight: kMinTapTarget,
+        const SizedBox(width: 12),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: isDark ? 0.14 : 0.08),
+            borderRadius: BorderRadius.circular(kMinTapTarget),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: l10n.waterRemoveTooltip,
+                constraints: const BoxConstraints(
+                  minWidth: kMinTapTarget,
+                  minHeight: kMinTapTarget,
+                ),
+                color: accent,
+                icon: const Icon(Icons.remove_rounded),
+                onPressed: glasses > 0 ? () => onChange(-1) : null,
               ),
-              icon: const Icon(Icons.remove_circle_outline),
-              onPressed: glasses > 0 ? () => onChange(-1) : null,
-            ),
-            Text(
-              '$glasses',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              AppIcons.water,
-              size: 18,
-              color: isDark ? AppColors.primaryLight : AppColors.primary,
-            ),
-            IconButton(
-              tooltip: l10n.waterAddTooltip,
-              constraints: const BoxConstraints(
-                minWidth: kMinTapTarget,
-                minHeight: kMinTapTarget,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 20),
+                child: Text(
+                  '$glasses',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              icon: const Icon(Icons.add_circle_outline),
-              onPressed: () => onChange(1),
-            ),
-          ],
+              IconButton(
+                tooltip: l10n.waterAddTooltip,
+                constraints: const BoxConstraints(
+                  minWidth: kMinTapTarget,
+                  minHeight: kMinTapTarget,
+                ),
+                color: accent,
+                icon: const Icon(Icons.add_rounded),
+                onPressed: () => onChange(1),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -665,6 +788,8 @@ class _NotesPreview extends StatelessWidget {
           child: TextButton.icon(
             style: TextButton.styleFrom(
               minimumSize: const Size(0, kMinTapTarget),
+              // Ícone na mesma margem do texto do card.
+              padding: const EdgeInsets.only(right: 12),
             ),
             onPressed: onWrite,
             icon: const Icon(AppIcons.edit, size: 18),

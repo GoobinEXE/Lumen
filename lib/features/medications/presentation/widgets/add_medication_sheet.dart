@@ -5,6 +5,7 @@ import 'package:noa/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../integrations/healthkit_bridge/healthkit_bridge.dart';
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/localization/l10n_labels.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -54,6 +55,9 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
   int _keptTotalStock = 30;
   String _shapeIcon = 'capsule';
   ReminderLevel _reminderLevel = ReminderLevel.alarm;
+
+  /// `null` até a pessoa mexer no interruptor: segue o nível do aviso.
+  bool? _confirmDose;
   bool _isSaving = false;
 
   /// Vínculo com o app Saúde; grava só no Salvar.
@@ -139,6 +143,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     _keptTotalStock = existing.totalStock;
     _shapeIcon = existing.shapeIcon;
     _reminderLevel = existing.reminderLevel;
+    _confirmDose = existing.confirmDose;
     _appleConceptId = existing.appleConceptId;
     _rxNormCode = existing.rxNormCode;
     if (existing.isLinkedToAppleHealth) _resolveAppleName();
@@ -325,6 +330,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       rxNormCode: _rxNormCode,
       source: _sourceForSave(existing),
       reminderLevel: _reminderLevel,
+      confirmDose: _confirmDose,
     );
 
     try {
@@ -460,28 +466,34 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
         ),
       ],
     );
-    final durationEditor = Row(
-      children: [
-        IconButton(
-          onPressed: _durationHours <= 1
-              ? null
-              : () => setState(() => _durationHours--),
-          icon: const Icon(Icons.remove_rounded),
-        ),
-        Expanded(
-          child: Text(
-            l10n.medWindowHours(_durationHours),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleSmall,
+    final durationEditor = DecoratedBox(
+      decoration: BoxDecoration(
+        color: fieldFill,
+        borderRadius: BorderRadius.circular(AppRadii.input),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: _durationHours <= 1
+                ? null
+                : () => setState(() => _durationHours--),
+            icon: const Icon(Icons.remove_rounded),
           ),
-        ),
-        IconButton(
-          onPressed: _durationHours >= 24
-              ? null
-              : () => setState(() => _durationHours++),
-          icon: const Icon(AppIcons.add),
-        ),
-      ],
+          Expanded(
+            child: Text(
+              l10n.medWindowHours(_durationHours),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+          IconButton(
+            onPressed: _durationHours >= 24
+                ? null
+                : () => setState(() => _durationHours++),
+            icon: const Icon(AppIcons.add),
+          ),
+        ],
+      ),
     );
     final healthAvailable =
         ref.watch(appleHealthMedsAvailableProvider).valueOrNull ?? false;
@@ -575,8 +587,10 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       focusNode: _stockFocus,
       scrollPadding: lumenSheetFieldScrollPadding,
       keyboardType: TextInputType.number,
+      // O teclado numérico do iPhone não tem tecla de fechar.
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       decoration: InputDecoration(
-        labelText: l10n.medCapsulesInBottleLabel,
+        labelText: medicationStockFieldLabel(l10n, _shapeIcon),
         filled: true,
         fillColor: fieldFill,
         border: OutlineInputBorder(
@@ -650,28 +664,13 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
 
               const SizedBox(height: AppSpacing.section),
 
-              if (narrow) ...[
-                timesEditor,
-                durationEditor,
-                const SizedBox(height: 12),
-                stockField,
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          timesEditor,
-                          durationEditor,
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: stockField),
-                  ],
-                ),
+              // Horários, janela e estoque um embaixo do outro: em duas
+              // colunas os rótulos quebravam linha no iPhone.
+              timesEditor,
+              const SizedBox(height: 8),
+              durationEditor,
+              const SizedBox(height: 16),
+              stockField,
 
               const SizedBox(height: AppSpacing.section),
 
@@ -679,6 +678,18 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
                 l10n: l10n,
                 value: _reminderLevel,
                 onChanged: (level) => setState(() => _reminderLevel = level),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile.adaptive(
+                applyCupertinoTheme: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.medConfirmDoseTitle),
+                subtitle: Text(l10n.medConfirmDoseSubtitle),
+                value: _confirmDose ?? _reminderLevel == ReminderLevel.alarm,
+                onChanged: (value) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _confirmDose = value);
+                },
               ),
 
               if (healthAvailable) ...[

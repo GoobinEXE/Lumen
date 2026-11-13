@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -48,11 +49,17 @@ class GlassNavBar extends StatelessWidget {
     required this.destinations,
     required this.position,
     required this.onSelected,
+    this.selectedIndex,
   });
 
   final List<GlassNavDestination> destinations;
   final double position;
   final ValueChanged<int> onSelected;
+
+  /// Aba de destino do shell. A barra nativa usa este valor, e não o
+  /// [position] da animação: assim a pílula vai direto ao toque, sem passar
+  /// pelas abas do meio.
+  final int? selectedIndex;
 
   static const double horizontalInset = 20;
   static const double bottomGap = 10;
@@ -60,9 +67,25 @@ class GlassNavBar extends StatelessWidget {
   static const double barHeight = AppSpacing.navBar;
   static const double materialBarHeight = 72;
 
-  /// Altura que a `UITabBar` do iOS 26 relata: barra de 49 pt + 14 pt de
-  /// folga para a pílula de vidro.
+  /// Barra do sistema sem a faixa do indicador de início: 49 pt + 14 pt de
+  /// folga que o pacote deixa acima para a pílula de vidro.
   static const double nativeBarHeight = 63;
+
+  /// Folga acima da `UITabBar` dentro da view nativa (pílula ao trocar de
+  /// aba). Conteúdo pode passar por ela.
+  static const double nativePillRoom = 14;
+
+  /// Altura medida da barra nativa, já com a faixa do indicador de início
+  /// que a `UITabBar` inclui. `null` até o primeiro layout.
+  static final ValueNotifier<double?> nativeExtent = ValueNotifier<double?>(
+    null,
+  );
+
+  static double _nativeExtentOf(BuildContext context) {
+    return nativeExtent.value ??
+        MediaQuery.viewPaddingOf(context).bottom + nativeBarHeight;
+  }
+
   static const Key lensKey = Key('nav-lens');
   static const Key nativeBarKey = Key('nav-native');
 
@@ -87,6 +110,10 @@ class GlassNavBar extends StatelessWidget {
     if (lumenUsesMaterialChrome()) {
       return contentGap;
     }
+    if (lumenUsesNativeGlass(context)) {
+      // A barra do sistema encosta na borda e já cobre o indicador.
+      return _nativeExtentOf(context) - nativePillRoom + contentGap;
+    }
     final indicator = MediaQuery.viewPaddingOf(context).bottom;
     return indicator + bottomGap + heightFor(context) + contentGap;
   }
@@ -99,7 +126,7 @@ class GlassNavBar extends StatelessWidget {
     if (lumenUsesMaterialChrome()) {
       return 0;
     }
-    return bottomGap + heightFor(context) + contentGap;
+    return reservedBottom(context) - MediaQuery.viewPaddingOf(context).bottom;
   }
 
   /// Inset horizontal da dock no shell (0 no Material edge-to-edge).
@@ -107,9 +134,13 @@ class GlassNavBar extends StatelessWidget {
     return lumenUsesMaterialChrome() ? 0 : horizontalInset;
   }
 
-  /// Gap sob a dock até o home indicator (0 no Material).
-  static double shellBottomGap() {
-    return lumenUsesMaterialChrome() ? 0 : bottomGap;
+  /// Distância da dock até a borda de baixo da tela.
+  ///
+  /// Material e barra nativa: 0 (a `UITabBar` já guarda o indicador de
+  /// início). Cápsula do Flutter: indicador + [bottomGap].
+  static double shellBottomOffset(BuildContext context) {
+    if (lumenUsesMaterialChrome() || lumenUsesNativeGlass(context)) return 0;
+    return MediaQuery.viewPaddingOf(context).bottom + bottomGap;
   }
 
   @override
@@ -138,7 +169,7 @@ class GlassNavBar extends StatelessWidget {
     if (lumenUsesNativeGlass(context)) {
       return _NativeTabBar(
         destinations: destinations,
-        selected: selected,
+        selected: (selectedIndex ?? selected).clamp(0, count - 1),
         onSelected: onSelected,
       );
     }
@@ -147,8 +178,9 @@ class GlassNavBar extends StatelessWidget {
     final height = heightFor(context);
     final level = LumenGlassScope.levelOf(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     return SizedBox(
       height: height,
@@ -169,8 +201,9 @@ class GlassNavBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(height / 2),
               boxShadow: [
                 BoxShadow(
-                  color: (isDark ? Colors.black : AppColors.shadow)
-                      .withValues(alpha: isDark ? 0.22 : 0.08),
+                  color: (isDark ? Colors.black : AppColors.shadow).withValues(
+                    alpha: isDark ? 0.22 : 0.08,
+                  ),
                   blurRadius: 28,
                   offset: const Offset(0, 10),
                   spreadRadius: -4,
@@ -226,28 +259,71 @@ class _NativeTabBar extends StatelessWidget {
     return Align(
       key: GlassNavBar.nativeBarKey,
       alignment: Alignment.bottomCenter,
-      child: CNTabBar(
-        items: [
-          for (final destination in destinations)
-            CNTabBarItem(
-              label: destination.label,
-              icon: destination.symbol == null
-                  ? null
-                  : CNSymbol(destination.symbol!, size: symbolSize),
-              activeIcon: destination.selectedSymbol == null
-                  ? null
-                  : CNSymbol(destination.selectedSymbol!, size: symbolSize),
-              customIcon: destination.symbol == null ? destination.icon : null,
-              activeCustomIcon: destination.selectedSymbol == null
-                  ? destination.selectedIcon
-                  : null,
-            ),
-        ],
-        currentIndex: selected,
-        onTap: onSelected,
-        tint: AppColors.primary,
+      child: _SizeReporter(
+        onSize: (size) {
+          if (size.width > 0) GlassNavBar.nativeExtent.value = size.height;
+        },
+        child: CNTabBar(
+          items: [
+            for (final destination in destinations)
+              CNTabBarItem(
+                label: destination.label,
+                icon: destination.symbol == null
+                    ? null
+                    : CNSymbol(destination.symbol!, size: symbolSize),
+                activeIcon: destination.selectedSymbol == null
+                    ? null
+                    : CNSymbol(destination.selectedSymbol!, size: symbolSize),
+                customIcon: destination.symbol == null
+                    ? destination.icon
+                    : null,
+                activeCustomIcon: destination.selectedSymbol == null
+                    ? destination.selectedIcon
+                    : null,
+              ),
+          ],
+          currentIndex: selected,
+          onTap: onSelected,
+          tint: AppColors.primary,
+        ),
       ),
     );
+  }
+}
+
+/// Avisa o tamanho do filho depois do layout (a barra nativa mede a si
+/// própria e o shell reserva exatamente esse espaço).
+class _SizeReporter extends SingleChildRenderObjectWidget {
+  const _SizeReporter({required this.onSize, required super.child});
+
+  final ValueChanged<Size> onSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSizeReporter(onSize);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSizeReporter renderObject,
+  ) {
+    renderObject.onSize = onSize;
+  }
+}
+
+class _RenderSizeReporter extends RenderProxyBox {
+  _RenderSizeReporter(this.onSize);
+
+  ValueChanged<Size> onSize;
+  Size? _last;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final current = size;
+    if (current == _last) return;
+    _last = current;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onSize(current));
   }
 }
 
@@ -276,9 +352,7 @@ class _NavDockChrome extends StatelessWidget {
     final radius = height / 2;
     final lensRadius = lensHeight / 2;
     final contrast = lumenGlassNeedsContrastBorder(level);
-    final rimAlpha = contrast
-        ? (isDark ? 0.28 : 0.55)
-        : (isDark ? 0.10 : 0.42);
+    final rimAlpha = contrast ? (isDark ? 0.28 : 0.55) : (isDark ? 0.10 : 0.42);
     final rimWidth = contrast ? 1.0 : 0.75;
 
     return ClipRRect(

@@ -56,8 +56,7 @@ class MoodRepository {
   Future<Set<DateTime>> markedCivilDays() {
     return _synchronized(() async {
       return {
-        for (final key in _indexByDay().keys)
-          DateTime.parse('${key}T00:00:00'),
+        for (final key in _indexByDay().keys) DateTime.parse('${key}T00:00:00'),
       };
     });
   }
@@ -68,16 +67,13 @@ class MoodRepository {
     final cached = _cache;
     if (cached != null && _rawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<MoodEntry>(
-      raw,
-      (map) {
-        try {
-          return MoodEntry.fromMap(map);
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<MoodEntry>(raw, (map) {
+      try {
+        return MoodEntry.fromMap(map);
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadablePayload = true;
       _cache = const [];

@@ -3,21 +3,54 @@ package dev.prism.lumen
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.util.Log
+import com.samsung.android.sdk.health.data.HealthDataService
+import com.samsung.android.sdk.health.data.HealthDataStore
+import com.samsung.android.sdk.health.data.data.HealthDataPoint
+import com.samsung.android.sdk.health.data.data.UserDataPoint
+import com.samsung.android.sdk.health.data.error.ErrorCode
+import com.samsung.android.sdk.health.data.error.HealthDataException
+import com.samsung.android.sdk.health.data.error.ResolvablePlatformException
+import com.samsung.android.sdk.health.data.permission.AccessType
+import com.samsung.android.sdk.health.data.permission.Permission
+import com.samsung.android.sdk.health.data.request.DataType
+import com.samsung.android.sdk.health.data.request.DataTypes
+import com.samsung.android.sdk.health.data.request.LocalDateFilter
+import com.samsung.android.sdk.health.data.request.LocalDateGroup
+import com.samsung.android.sdk.health.data.request.LocalDateGroupUnit
+import com.samsung.android.sdk.health.data.request.LocalTimeFilter
+import com.samsung.android.sdk.health.data.request.LocalTimeGroup
+import com.samsung.android.sdk.health.data.request.LocalTimeGroupUnit
+import com.samsung.android.sdk.health.data.request.Ordering
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Ponte Samsung Health.
+ * Ponte Samsung Health (Samsung Health Data SDK 1.1.0, AAR em `libs/`).
  *
- * Detecta o app Samsung Health. Quando o AAR do Samsung Health Data SDK
- * estiver em `android/app/libs/` e a classe HealthDataService existir,
- * [isSdkLinked] fica true e connect/read/write passam a usar o SDK.
- * Sem o AAR, o Flutter cai no Health Connect (fallback do facade).
+ * Só leitura: sono com estágios, passos, exercício e perfil. Gravar no
+ * Samsung Health exige a parceria da Samsung, então água e atenção plena
+ * seguem pelo Health Connect (fallback do facade em Dart).
+ *
+ * Sem parceria aprovada, a leitura só funciona com o developer mode do
+ * Samsung Health ligado no aparelho de teste.
  */
 class SamsungHealthBridge(
     private val activity: MainActivity,
 ) : MethodChannel.MethodCallHandler {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var lastStatus = STATUS_UNKNOWN
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
@@ -27,18 +60,35 @@ class SamsungHealthBridge(
         when (call.method) {
             "isAvailable" -> result.success(isSamsungHealthInstalled())
             "isSdkLinked" -> result.success(isSdkLinked())
-            "connect" -> result.success(connect())
-            "requestPermissions" -> result.success(false)
-            "hasPermissions" -> result.success(false)
+            "status" -> result.success(lastStatus)
             "resolveError" -> result.success(openSamsungHealthOrStore())
-            "readSleep" -> result.success(emptyList<Map<String, Any?>>())
-            "readRecovery" -> result.success(emptyList<Map<String, Any?>>())
-            "readDemographics" -> result.success(null)
+            "connect" -> launch(result) { connect() }
+            "requestPermissions" -> launch(result) { requestPermissions() }
+            "hasPermissions" -> launch(result) { hasPermissions() }
+            "readSleep" -> launch(result) { readSleep(call.argument<Int>("days") ?: 7) }
+            "readRecovery" -> launch(result) { readRecovery(call.argument<Int>("days") ?: 14) }
+            "readDemographics" -> launch(result) { readDemographics() }
+            // Escrita pede a parceria Samsung; o Dart grava no Health Connect.
             "writeWater" -> result.success(false)
             "writeMindfulnessExercise" -> result.success(false)
             else -> result.notImplemented()
         }
     }
+
+    private fun launch(result: MethodChannel.Result, block: suspend () -> Any?) {
+        scope.launch {
+            val value = try {
+                // Leitura que trava vira resposta vazia; o Dart cai no Health Connect.
+                withTimeoutOrNull(CALL_TIMEOUT_MS) { block() }
+            } catch (e: Exception) {
+                Log.w(TAG, "Samsung Health falhou", e)
+                null
+            }
+            result.success(value)
+        }
+    }
+
+    // ---- disponibilidade -------------------------------------------------
 
     private fun isSamsungHealthInstalled(): Boolean {
         return try {
@@ -50,6 +100,7 @@ class SamsungHealthBridge(
     }
 
     private fun isSdkLinked(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         return try {
             Class.forName("com.samsung.android.sdk.health.data.HealthDataService")
             true
@@ -58,12 +109,180 @@ class SamsungHealthBridge(
         }
     }
 
-    private fun connect(): Boolean {
-        if (!isSdkLinked()) return false
-        // Com o AAR linkado, a integração completa do HealthDataStore
-        // entra aqui (partner Samsung + permissões por DataType).
-        return false
+    private fun store(): HealthDataStore? {
+        if (!isSdkLinked() || !isSamsungHealthInstalled()) return null
+        return HealthDataService.getStore(activity.applicationContext)
     }
+
+    /** Testa a conexão com uma consulta de permissão, sem abrir nada na tela. */
+    private suspend fun connect(): Boolean {
+        val store = store()
+        if (store == null) {
+            lastStatus = if (isSamsungHealthInstalled()) STATUS_UNSUPPORTED else STATUS_NOT_INSTALLED
+            return false
+        }
+        return try {
+            // Samsung Health instalado mas sem responder (desativado, sem
+            // cadastro) não pode segurar os cards: passou do limite, é falha.
+            val granted = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
+                store.getGrantedPermissions(READ_PERMISSIONS)
+            }
+            if (granted == null) {
+                lastStatus = STATUS_TIMEOUT
+                return false
+            }
+            lastStatus = STATUS_READY
+            true
+        } catch (e: HealthDataException) {
+            lastStatus = statusFor(e)
+            Log.i(TAG, "connect: ${e.errorCode} ${e.errorMessage}")
+            false
+        }
+    }
+
+    private suspend fun requestPermissions(): Boolean {
+        val store = store() ?: return false
+        return try {
+            var granted = store.getGrantedPermissions(READ_PERMISSIONS)
+            if (!granted.containsAll(READ_PERMISSIONS)) {
+                granted = store.requestPermissions(READ_PERMISSIONS, activity)
+            }
+            lastStatus = STATUS_READY
+            granted.isNotEmpty()
+        } catch (e: HealthDataException) {
+            lastStatus = statusFor(e)
+            if (e is ResolvablePlatformException && e.hasResolution) {
+                e.resolve(activity)
+            }
+            false
+        }
+    }
+
+    private suspend fun hasPermissions(): Boolean {
+        val store = store() ?: return false
+        return try {
+            store.getGrantedPermissions(READ_PERMISSIONS).isNotEmpty()
+        } catch (_: HealthDataException) {
+            false
+        }
+    }
+
+    private fun statusFor(e: HealthDataException): String = when {
+        e is ResolvablePlatformException -> when (e.errorCode) {
+            ErrorCode.ERR_OLD_VERSION_PLATFORM -> STATUS_OLD_VERSION
+            ErrorCode.ERR_PLATFORM_NOT_INITIALIZED -> STATUS_NOT_INITIALIZED
+            ErrorCode.ERR_PLATFORM_DISABLED -> STATUS_DISABLED
+            ErrorCode.ERR_PLATFORM_NOT_INSTALLED -> STATUS_NOT_INSTALLED
+            else -> STATUS_ERROR
+        }
+        e.errorCode == ErrorCode.ERR_INVALID_CALLER ||
+            e.errorCode == ErrorCode.ERR_ACCESS_CONTROL ||
+            e.errorCode == ErrorCode.ERR_INVALID_PLATFORM_SIGNATURE -> STATUS_NOT_AUTHORIZED
+        else -> STATUS_ERROR
+    }
+
+    // ---- leitura ---------------------------------------------------------
+
+    /**
+     * Sessões de sono cruas (início, fim, duração e estágios em epoch ms).
+     * A montagem da noite por dia de despertar fica no Dart
+     * (`SamsungSleepMapper`), onde tem teste.
+     */
+    private suspend fun readSleep(days: Int): List<Map<String, Any?>> {
+        val store = store() ?: return emptyList()
+        val end = LocalDateTime.now()
+        val start = end.toLocalDate().minusDays(days.toLong()).atStartOfDay()
+        val request = DataTypes.SLEEP.readDataRequestBuilder
+            .setLocalTimeFilter(LocalTimeFilter.of(start, end))
+            .setOrdering(Ordering.DESC)
+            .build()
+        return store.readData(request).dataList.mapNotNull { sleepPoint(it) }
+    }
+
+    private fun sleepPoint(point: HealthDataPoint): Map<String, Any?>? {
+        val endTime = point.endTime ?: return null
+        val sessions = point.getValue(DataType.SleepType.SESSIONS) ?: emptyList()
+        val stages = sessions.flatMap { session ->
+            (session.stages ?: emptyList()).map { stage ->
+                mapOf(
+                    "startMs" to stage.startTime.toEpochMilli(),
+                    "endMs" to stage.endTime.toEpochMilli(),
+                    "stage" to stage.stage.name,
+                )
+            }
+        }
+        return mapOf(
+            "startMs" to point.startTime.toEpochMilli(),
+            "endMs" to endTime.toEpochMilli(),
+            "durationMinutes" to point.getValue(DataType.SleepType.DURATION)?.toMinutes(),
+            "stages" to stages,
+        )
+    }
+
+    /**
+     * Passos e minutos de exercício por dia. FC de repouso e HRV não existem
+     * no Samsung Health Data SDK; o facade completa pelo Health Connect.
+     */
+    private suspend fun readRecovery(days: Int): List<Map<String, Any?>> {
+        val store = store() ?: return emptyList()
+        val today = LocalDate.now()
+        val first = today.minusDays(days.toLong() - 1)
+
+        val steps = mutableMapOf<LocalDate, Long>()
+        val stepsRequest = DataType.StepsType.TOTAL.requestBuilder
+            .setLocalTimeFilterWithGroup(
+                LocalTimeFilter.of(first.atStartOfDay(), LocalDateTime.now()),
+                LocalTimeGroup.of(LocalTimeGroupUnit.DAILY, 1),
+            )
+            .setOrdering(Ordering.ASC)
+            .build()
+        for (item in store.aggregateData(stepsRequest).dataList) {
+            val value = item.value ?: continue
+            steps[LocalDateTime.ofInstant(item.startTime, ZoneId.systemDefault()).toLocalDate()] = value
+        }
+
+        val exercise = mutableMapOf<LocalDate, Double>()
+        val exerciseRequest = DataType.ExerciseType.TOTAL_DURATION.requestBuilder
+            .setLocalDateFilterWithGroup(
+                LocalDateFilter.of(first, today),
+                LocalDateGroup.of(LocalDateGroupUnit.DAILY, 1),
+            )
+            .setOrdering(Ordering.ASC)
+            .build()
+        for (item in store.aggregateData(exerciseRequest).dataList) {
+            val value = item.value ?: continue
+            exercise[LocalDateTime.ofInstant(item.startTime, ZoneId.systemDefault()).toLocalDate()] = value.toMinutes().toDouble()
+        }
+
+        return (steps.keys + exercise.keys)
+            .sortedDescending()
+            .map { day ->
+                mapOf(
+                    "date" to day.atStartOfDay().toString(),
+                    "steps" to steps[day]?.toInt(),
+                    "exerciseMinutes" to exercise[day],
+                )
+            }
+    }
+
+    private suspend fun readDemographics(): Map<String, Any?>? {
+        val store = store() ?: return null
+        val request = DataTypes.USER_PROFILE.readDataRequestBuilder.build()
+        val profile: UserDataPoint = store.readData(request).dataList.firstOrNull() ?: return null
+        val sex = when (profile.getValue(DataType.UserProfileDataType.GENDER)) {
+            DataType.UserProfileDataType.Gender.GENDER_MALE -> "male"
+            DataType.UserProfileDataType.Gender.GENDER_FEMALE -> "female"
+            else -> null
+        }
+        return mapOf(
+            "birthDate" to profile.getValue(DataType.UserProfileDataType.DATE_OF_BIRTH),
+            "heightCm" to profile.getValue(DataType.UserProfileDataType.HEIGHT)?.toDouble(),
+            "weightKg" to profile.getValue(DataType.UserProfileDataType.WEIGHT)?.toDouble(),
+            "biologicalSex" to sex,
+        )
+    }
+
+    // ---- abrir o app -----------------------------------------------------
 
     private fun openSamsungHealthOrStore(): Boolean {
         return try {
@@ -100,5 +319,33 @@ class SamsungHealthBridge(
     companion object {
         const val CHANNEL = "dev.prism.lumen/samsung_health_bridge"
         const val SAMSUNG_HEALTH_PACKAGE = "com.sec.android.app.shealth"
+        private const val TAG = "SamsungHealthBridge"
+
+        const val STATUS_UNKNOWN = "unknown"
+        const val STATUS_READY = "ready"
+        const val STATUS_NOT_INSTALLED = "notInstalled"
+        const val STATUS_UNSUPPORTED = "unsupported"
+        const val STATUS_OLD_VERSION = "oldVersion"
+        const val STATUS_NOT_INITIALIZED = "notInitialized"
+        const val STATUS_DISABLED = "disabled"
+        const val STATUS_NOT_AUTHORIZED = "notAuthorized"
+        const val STATUS_ERROR = "error"
+        const val STATUS_TIMEOUT = "timeout"
+
+        private const val CONNECT_TIMEOUT_MS = 4_000L
+        // Pedido de permissão espera a pessoa responder na tela do Samsung.
+        private const val CALL_TIMEOUT_MS = 120_000L
+
+        // Lazy: só toca nas classes do SDK quando a ponte for usada (Android 10+).
+        private val READ_PERMISSIONS: Set<Permission> by lazy {
+            readPermissions()
+        }
+
+        private fun readPermissions(): Set<Permission> = setOf(
+            Permission.of(DataTypes.SLEEP, AccessType.READ),
+            Permission.of(DataTypes.STEPS, AccessType.READ),
+            Permission.of(DataTypes.EXERCISE, AccessType.READ),
+            Permission.of(DataTypes.USER_PROFILE, AccessType.READ),
+        )
     }
 }

@@ -20,7 +20,7 @@ Esta subfase não traz função nova. O que o teste achar vira correção na sé
 
 1. Siga a lista do Lembretes na ordem; cada item diz onde tocar e o que deve aparecer.
 2. Deu certo: marque o item como concluído.
-3. Deu errado: escreva na nota do item o que apareceu (print ajuda) e mande o ID aqui na conversa, ou use Perfil e ajustes → Sobre → Mandar feedback com o ID no texto.
+3. Deu errado: escreva na nota do item o que apareceu (print ajuda) e mande o ID aqui na conversa, ou use Perfil → engrenagem → Ajustes → Sobre → Mandar feedback com o ID no texto.
 4. Itens do app Saúde (V10 a V20) precisam de um remédio cadastrado no app Saúde do iPhone, com horário.
 
 ---
@@ -43,7 +43,7 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 
 | ID | Etapa | O que testar | Como e o que esperar | Resultado |
 |----|-------|--------------|----------------------|-----------|
-| V01 | Conectar / atualização | Conectar ao app Saúde abre uma folha só | Início → avatar → Perfil e ajustes → Saúde → Conectar. Esperado: uma única folha do app Saúde com todos os tipos; depois de Permitir, a gaveta fecha sozinha. | pendente |
+| V01 | Conectar / atualização | Conectar ao app Saúde abre uma folha só | Início → avatar → engrenagem → Ajustes → Saúde → Conectar. Esperado: uma única folha do app Saúde com todos os tipos; depois de Permitir, a gaveta fecha sozinha. | pendente |
 | V02 | Conectar / atualização | Dados antigos continuam depois da atualização | Abra Início, Dia e Remédios. Esperado: check-ins, remédios, doses e tarefas de antes seguem lá. | pendente |
 | V03 | 1.1 | Pasta clínica: seção Doses no WhatsApp | Pasta clínica → 7 dias → Copiar texto. Esperado: bloco *Doses* com uma linha por remédio (tomadas, puladas, sem registro). | pendente |
 | V04 | 1.1 | Linha do Check-in some quando há dose registrada | No mesmo texto do WhatsApp, a linha 'Remédio tomado: X de Y registros' não aparece se houver dose no período. | pendente |
@@ -84,7 +84,7 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 | ID | O que testar | Como e o que esperar | Resultado |
 |----|--------------|----------------------|-----------|
 | N01 | Início só lê | Abra o Início. Esperado: avatar, Hoje, Sono, Recuperação, Seus padrões e Meus dias; nada de profissionais nem cards de Tarefas. | pendente |
-| N02 | Perfil e ajustes numa tela | Toque no avatar. Esperado: cartão de identidade e, abaixo, os ajustes; trocar o tema funciona. | pendente |
+| N02 | Perfil e Ajustes separados | Toque no avatar. Esperado: só o cartão de identidade, sem a barra de abas; tocar no cartão edita. A engrenagem abre Ajustes, também sem a barra, sem seção de vidro; trocar o tema funciona e o voltar devolve o Início. | pendente |
 | N03 | Tarefas na pilha do Dia | Dia → Ver todas as tarefas → voltar. Esperado: volta ao Dia, com a aba Dia marcada o tempo todo. | pendente |
 | N04 | Aba guarda onde parou | Abra a Central de Tarefas, vá a Remédios e volte ao Dia. Esperado: a Central continua aberta; tocar de novo em Dia volta à raiz. | pendente |
 | N05 | Água grava no toque | Some e tire água, feche o app de vez e reabra. Esperado: o valor continua e nenhum check-in novo aparece. | pendente |
@@ -111,6 +111,7 @@ Auditoria no simulador do iPhone 17 com dados de exemplo, no claro e no escuro. 
 | A09 | Vou tomar | Remédio no nível Alarme, aviso na hora: toque em Vou tomar. Esperado: o som para, o card em Remédios e o Início mostram a dose esperando confirmação, e a dose não conta como tomada. | pendente |
 | A10 | Pergunta depois | Depois do Vou tomar, espere 10 minutos. Esperado: "Já tomou {nome}?" com Tomei e Ainda não; Tomei marca a dose e para as perguntas; Ainda não traz a pergunta de novo. | pendente |
 | A11 | Desligar a confirmação | No cadastro do remédio, desligue Confirmar a dose. Esperado: o aviso volta a ter Tomar, que marca a dose direto. | pendente |
+| A12 | Barra de vidro | iPhone com iOS 26+. Role o Início até o fim. Esperado: a barra perto da borda de baixo, como nos apps do sistema, e o último card inteiro acima dela. Toque de Início em Remédios: a pílula vai direto, sem parar em Dia. | pendente |
 
 ---
 

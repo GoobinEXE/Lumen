@@ -30,14 +30,17 @@ final todayDayStateProvider = Provider<DayState>((ref) {
 });
 
 /// Cards de hoje (check-ins e notas salvas), sem o registro do dia.
-final todaySnapshotsProvider = FutureProvider<List<RoutineSnapshot>>((ref) async {
+final todaySnapshotsProvider = FutureProvider<List<RoutineSnapshot>>((
+  ref,
+) async {
   final repo = ref.watch(routineRepositoryProvider);
   return routineCards(repo.getSnapshotsForDate(DateTime.now()));
 });
 
 /// Cards dos últimos 31 dias, base do export. O registro do dia fica fora.
-final recentRoutineSnapshotsProvider =
-    FutureProvider<List<RoutineSnapshot>>((ref) async {
+final recentRoutineSnapshotsProvider = FutureProvider<List<RoutineSnapshot>>((
+  ref,
+) async {
   final repo = ref.watch(routineRepositoryProvider);
   final start = DateTime.now().subtract(const Duration(days: 31));
   return routineCards(repo.snapshotsSince(start));
@@ -153,11 +156,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
       date: current.date,
       microHabits: current.microHabits,
     );
-    await mirror(
-      snapshotId: snapshot.id,
-      previous: previous,
-      current: current,
-    );
+    await mirror(snapshotId: snapshot.id, previous: previous, current: current);
     await _writeCalendarEvent(repo, snapshot);
     _ref.invalidate(todayDayStateProvider);
     _ref.invalidate(todaySnapshotsProvider);
@@ -186,11 +185,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
   ) async {
     final prefs = _ref.read(sharedPreferencesProvider);
     if (snapshot.calendarEventId != null ||
-        SyncLedger.contains(
-          prefs,
-          SyncLedger.calendarSnapshots,
-          snapshot.id,
-        )) {
+        SyncLedger.contains(prefs, SyncLedger.calendarSnapshots, snapshot.id)) {
       return;
     }
     final l10n = _ref.read(appLocalizationsProvider);
@@ -202,11 +197,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
       notes: routineCalendarNotes(l10n, snapshot),
     );
     if (eventId == null || eventId.isEmpty) return;
-    await SyncLedger.remember(
-      prefs,
-      SyncLedger.calendarSnapshots,
-      snapshot.id,
-    );
+    await SyncLedger.remember(prefs, SyncLedger.calendarSnapshots, snapshot.id);
     await repo.setCalendarEventId(
       savedAt: snapshot.savedAt,
       snapshotId: snapshot.id,

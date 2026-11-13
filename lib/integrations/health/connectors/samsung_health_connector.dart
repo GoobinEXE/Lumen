@@ -17,21 +17,20 @@ import '../models/sleep_record.dart';
 /// ficam de fora de [supportedCapabilities] para o facade cair no Health Connect.
 class SamsungHealthConnector implements HealthAppConnector {
   SamsungHealthConnector({SamsungHealthBridge? bridge})
-      : _bridge = bridge ?? SamsungHealthBridge();
+    : _bridge = bridge ?? SamsungHealthBridge();
 
   final SamsungHealthBridge _bridge;
 
   bool _sdkReady = false;
 
+  /// O Data SDK 1.1.0 lê sono com estágios, passos, exercício e perfil.
+  /// FC de repouso, HRV e a escrita (sem parceria Samsung) vêm do Health
+  /// Connect pelo fallback do facade.
   static const Set<HealthCapability> _capabilities = {
     HealthCapability.sleep,
-    HealthCapability.heartRate,
-    HealthCapability.restingHeartRate,
     HealthCapability.steps,
     HealthCapability.exercise,
     HealthCapability.demographics,
-    HealthCapability.waterWrite,
-    HealthCapability.mindfulnessWrite,
   };
 
   @override
@@ -45,6 +44,18 @@ class SamsungHealthConnector implements HealthAppConnector {
 
   @override
   Future<bool> isAvailable() => _bridge.isAvailable();
+
+  /// Conecta o SDK, se ele estiver no app, e diz se dá para ler por aqui.
+  Future<bool> isReady() async {
+    if (!_sdkReady) await initialize();
+    return _sdkReady;
+  }
+
+  /// Abre o Samsung Health, ou a loja quando ele falta.
+  Future<bool> openApp() => _bridge.openApp();
+
+  /// Por que a conexão falhou, para a tela explicar (ver [SamsungHealthBridge.status]).
+  Future<String> status() => _bridge.status();
 
   @override
   Future<void> initialize() async {
@@ -88,8 +99,7 @@ class SamsungHealthConnector implements HealthAppConnector {
   @override
   Future<List<DailyEnvironmentSnapshot>> getEnvironmentHistory({
     int days = 14,
-  }) async =>
-      const [];
+  }) async => const [];
 
   @override
   Future<HealthDemographics> readDemographics() async {
@@ -136,8 +146,7 @@ class SamsungHealthConnector implements HealthAppConnector {
     required String appleConceptId,
     required DateTime start,
     required DateTime end,
-  }) async =>
-      const [];
+  }) async => const [];
 
   @override
   String sourceName(AppLocalizations l10n) => l10n.healthSourceSamsung;

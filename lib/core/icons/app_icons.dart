@@ -57,6 +57,8 @@ class AppIcons {
   static const IconData chat = Icons.chat_outlined;
   static const IconData copy = Icons.copy_rounded;
   static const IconData image = Icons.image_outlined;
+  static const IconData camera = Icons.photo_camera_outlined;
+  static const IconData photoLibrary = Icons.photo_library_outlined;
   static const IconData pdf = Icons.picture_as_pdf_outlined;
   static const IconData share = Icons.ios_share_rounded;
   static const IconData health = Icons.health_and_safety_outlined;

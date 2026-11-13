@@ -13,7 +13,9 @@ class ShareCardExporter {
     required String shareSubject,
   }) async {
     try {
-      final boundary = repaintKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final boundary =
+          repaintKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) return false;
 
       // Renderiza com densidade de pixels para alta resolução (3.0x para telas retina)
@@ -30,11 +32,7 @@ class ShareCardExporter {
 
         final xFile = XFile(file.path, mimeType: 'image/png');
         await SharePlus.instance.share(
-          ShareParams(
-            files: [xFile],
-            text: shareTitle,
-            subject: shareSubject,
-          ),
+          ShareParams(files: [xFile], text: shareTitle, subject: shareSubject),
         );
         return true;
       } finally {

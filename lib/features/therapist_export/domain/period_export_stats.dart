@@ -72,7 +72,8 @@ class PeriodExportStats {
     final topLabels = labelCounts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    final somFromApple = appleHealthSomCount +
+    final somFromApple =
+        appleHealthSomCount +
         moodEntries
             .where(
               (m) =>
@@ -86,27 +87,35 @@ class PeriodExportStats {
       avgRemHours: _avg(remHours) ?? 0.0,
       deficitNights: sleepRecords.where((s) => s.hasSleepDeficit).length,
       sleepNights: sleepRecords.length,
-      paralyzedCount:
-          moodEntries.where((m) => m.focus == FocusState.paralyzed).length,
-      hyperfocusCount:
-          moodEntries.where((m) => m.focus == FocusState.hyperfocus).length,
-      scatteredCount:
-          moodEntries.where((m) => m.focus == FocusState.scattered).length,
-      focusedCount:
-          moodEntries.where((m) => m.focus == FocusState.focused).length,
+      paralyzedCount: moodEntries
+          .where((m) => m.focus == FocusState.paralyzed)
+          .length,
+      hyperfocusCount: moodEntries
+          .where((m) => m.focus == FocusState.hyperfocus)
+          .length,
+      scatteredCount: moodEntries
+          .where((m) => m.focus == FocusState.scattered)
+          .length,
+      focusedCount: moodEntries
+          .where((m) => m.focus == FocusState.focused)
+          .length,
       sensoryCount: moodEntries.where((m) => m.sensoryOverload).length,
       medCount: moodEntries.where((m) => m.tookMedication).length,
       topEmotionLabels: topLabels,
       avgHrv: _avgNullable(recoverySnapshots.map((r) => r.hrvMs)),
-      avgRestingHeartRate:
-          _avgNullable(recoverySnapshots.map((r) => r.restingHeartRate)),
+      avgRestingHeartRate: _avgNullable(
+        recoverySnapshots.map((r) => r.restingHeartRate),
+      ),
       avgSteps: _avgNullable(recoverySnapshots.map((r) => r.steps?.toDouble())),
-      avgExerciseMinutes:
-          _avgNullable(recoverySnapshots.map((r) => r.exerciseMinutes)),
-      avgDaylightMinutes:
-          _avgNullable(recoverySnapshots.map((r) => r.timeInDaylightMinutes)),
-      avgNoiseDb:
-          _avgNullable(recoverySnapshots.map((r) => r.avgEnvironmentalDb)),
+      avgExerciseMinutes: _avgNullable(
+        recoverySnapshots.map((r) => r.exerciseMinutes),
+      ),
+      avgDaylightMinutes: _avgNullable(
+        recoverySnapshots.map((r) => r.timeInDaylightMinutes),
+      ),
+      avgNoiseDb: _avgNullable(
+        recoverySnapshots.map((r) => r.avgEnvironmentalDb),
+      ),
       somFromAppleCount: somFromApple,
     );
   }

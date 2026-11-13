@@ -10,10 +10,7 @@ PdfReportStyle getPdfReportStyle(SharedPreferences prefs) {
   return PdfReportStyleStorage.fromStorage(prefs.getString(pdfReportStyleKey));
 }
 
-Future<void> setPdfReportStyle(
-  SharedPreferences prefs,
-  PdfReportStyle style,
-) {
+Future<void> setPdfReportStyle(SharedPreferences prefs, PdfReportStyle style) {
   return prefs.setString(pdfReportStyleKey, style.storageValue);
 }
 

@@ -107,6 +107,18 @@ class _FakeHealth implements HealthService {
   bool get shouldGuideToHealthConnect => false;
 
   @override
+  bool get samsungHealthInstalled => false;
+
+  @override
+  bool get offersSourceChoice => false;
+
+  @override
+  String? get samsungStatus => null;
+
+  @override
+  Future<bool> openSamsungHealth() async => false;
+
+  @override
   Future<void> initialize() async {}
 
   @override

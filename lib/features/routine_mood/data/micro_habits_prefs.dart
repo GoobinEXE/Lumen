@@ -5,11 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String microHabitsTemplateKey = 'noa_micro_habits_template';
 
 List<String> defaultMicroHabits(AppLocalizations l10n) => [
-      l10n.microHabitSun,
-      l10n.microHabitWater,
-      l10n.microHabitScreenPause,
-      l10n.microHabitStretch,
-    ];
+  l10n.microHabitSun,
+  l10n.microHabitWater,
+  l10n.microHabitScreenPause,
+  l10n.microHabitStretch,
+];
 
 List<String> getMicroHabitsTemplate(
   SharedPreferences prefs,
@@ -20,8 +20,9 @@ List<String> getMicroHabitsTemplate(
     return List<String>.from(defaultMicroHabits(l10n));
   }
   try {
-    final list =
-        (jsonDecode(raw) as List<dynamic>).map((e) => e.toString()).toList();
+    final list = (jsonDecode(raw) as List<dynamic>)
+        .map((e) => e.toString())
+        .toList();
     return list;
   } catch (_) {
     return List<String>.from(defaultMicroHabits(l10n));

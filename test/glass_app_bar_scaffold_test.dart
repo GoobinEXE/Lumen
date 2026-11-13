@@ -40,10 +40,7 @@ void main() {
                   color: Colors.red,
                   child: ListView(
                     padding: const EdgeInsets.only(top: 16),
-                    children: const [
-                      Text('primeiro'),
-                      SizedBox(height: 1200),
-                    ],
+                    children: const [Text('primeiro'), SizedBox(height: 1200)],
                   ),
                 );
               },
@@ -53,12 +50,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final reserved =
-          GlassAppBar.reservedTop(tester.element(find.byType(GlassAppBar)));
-      expect(
-        reserved,
-        statusTop + kToolbarHeight + GlassAppBar.verticalGap,
+      final reserved = GlassAppBar.reservedTop(
+        tester.element(find.byType(GlassAppBar)),
       );
+      expect(reserved, statusTop + kToolbarHeight + GlassAppBar.verticalGap);
 
       final bodyBox =
           tester.renderObject(find.byKey(const Key('glass-body'))) as RenderBox;

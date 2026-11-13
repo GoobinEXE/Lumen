@@ -77,8 +77,9 @@ void main() {
       await openSheet(tester);
 
       expect(find.text(l10n.newMedicationSheetTitle), findsOneWidget);
-      final heightBefore =
-          tester.getSize(find.byType(AddMedicationSheet)).height;
+      final heightBefore = tester
+          .getSize(find.byType(AddMedicationSheet))
+          .height;
 
       const keyboard = 320.0;
       tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);

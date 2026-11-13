@@ -172,18 +172,15 @@ class TaskRepository {
     final cached = _cache;
     if (cached != null && _rawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<TaskItem>(
-      raw,
-      (map) {
-        try {
-          final task = TaskItem.fromMap(map);
-          if (task.id.isEmpty || task.title.isEmpty) return null;
-          return task;
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<TaskItem>(raw, (map) {
+      try {
+        final task = TaskItem.fromMap(map);
+        if (task.id.isEmpty || task.title.isEmpty) return null;
+        return task;
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadablePayload = true;
       _cache = const [];

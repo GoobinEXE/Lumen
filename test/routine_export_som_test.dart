@@ -135,58 +135,64 @@ void main() {
   });
 
   group('estado emocional do período fica legível com uma fonte só', () {
-    test('só MoodEntry (sem SoM de rotina) aparece nas palavras do período', () {
-      final l10n = lookupAppLocalizations(const Locale('pt'));
-      final message = WhatsappTextFormatter.formatSummary(
-        patientName: 'Marcelo P.',
-        sleepRecords: const [],
-        moodEntries: [
-          MoodEntry(
-            id: 'mood-1',
-            timestamp: DateTime(2026, 10, 6, 9),
-            valence: 3,
-            energy: EnergyLevel.balanced,
-            focus: FocusState.focused,
-            emotionLabels: const {'grateful'},
-          ),
-        ],
-        l10n: l10n,
-        // Sem routineLines: a única fonte emocional é o MoodEntry.
-      );
-
-      expect(message, contains(l10n.waTopWordsHeader));
-      expect(message, contains('Grato(a)'));
-    });
-
-    test('só SoM do snapshot (sem MoodEntry) aparece nas palavras do período', () {
-      final l10n = lookupAppLocalizations(const Locale('pt'));
-      final routineLines = routineExportLines(
-        snapshots: [
-          RoutineSnapshot(
-            id: 's-som',
-            savedAt: DateTime(2026, 10, 6, 21),
-            mainFocusAnchor: 'Foco',
-            stateOfMind: StateOfMindEntry(
-              labels: const {'calm'},
-              timestamp: DateTime(2026, 10, 6, 20),
+    test(
+      'só MoodEntry (sem SoM de rotina) aparece nas palavras do período',
+      () {
+        final l10n = lookupAppLocalizations(const Locale('pt'));
+        final message = WhatsappTextFormatter.formatSummary(
+          patientName: 'Marcelo P.',
+          sleepRecords: const [],
+          moodEntries: [
+            MoodEntry(
+              id: 'mood-1',
+              timestamp: DateTime(2026, 10, 6, 9),
+              valence: 3,
+              energy: EnergyLevel.balanced,
+              focus: FocusState.focused,
+              emotionLabels: const {'grateful'},
             ),
-          ),
-        ],
-        now: DateTime(2026, 10, 7),
-        periodDays: 7,
-        hideIntimateNotes: true,
-      );
+          ],
+          l10n: l10n,
+          // Sem routineLines: a única fonte emocional é o MoodEntry.
+        );
 
-      final message = WhatsappTextFormatter.formatSummary(
-        patientName: 'Marcelo P.',
-        sleepRecords: const [],
-        moodEntries: const [], // Nenhum check-in isolado nesse período.
-        routineLines: routineLines,
-        l10n: l10n,
-      );
+        expect(message, contains(l10n.waTopWordsHeader));
+        expect(message, contains('Grato(a)'));
+      },
+    );
 
-      expect(message, contains(l10n.waTopWordsHeader));
-      expect(message, contains('Calmo(a)'));
-    });
+    test(
+      'só SoM do snapshot (sem MoodEntry) aparece nas palavras do período',
+      () {
+        final l10n = lookupAppLocalizations(const Locale('pt'));
+        final routineLines = routineExportLines(
+          snapshots: [
+            RoutineSnapshot(
+              id: 's-som',
+              savedAt: DateTime(2026, 10, 6, 21),
+              mainFocusAnchor: 'Foco',
+              stateOfMind: StateOfMindEntry(
+                labels: const {'calm'},
+                timestamp: DateTime(2026, 10, 6, 20),
+              ),
+            ),
+          ],
+          now: DateTime(2026, 10, 7),
+          periodDays: 7,
+          hideIntimateNotes: true,
+        );
+
+        final message = WhatsappTextFormatter.formatSummary(
+          patientName: 'Marcelo P.',
+          sleepRecords: const [],
+          moodEntries: const [], // Nenhum check-in isolado nesse período.
+          routineLines: routineLines,
+          l10n: l10n,
+        );
+
+        expect(message, contains(l10n.waTopWordsHeader));
+        expect(message, contains('Calmo(a)'));
+      },
+    );
   });
 }

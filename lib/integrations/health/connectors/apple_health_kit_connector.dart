@@ -17,7 +17,7 @@ import '../plugin_health_store.dart';
 /// Connector iOS via HealthKit (`package:health` + HealthKitBridge).
 class AppleHealthKitConnector implements HealthAppConnector {
   AppleHealthKitConnector({PluginHealthStore? store})
-      : _store = store ?? PluginHealthStore();
+    : _store = store ?? PluginHealthStore();
 
   final PluginHealthStore _store;
 
@@ -132,15 +132,13 @@ class AppleHealthKitConnector implements HealthAppConnector {
   Future<bool> writeWaterIntake({
     required DateTime when,
     required double liters,
-  }) =>
-      _store.writeWaterIntake(when: when, liters: liters);
+  }) => _store.writeWaterIntake(when: when, liters: liters);
 
   @override
   Future<bool> writeMindfulnessSession({
     required DateTime start,
     required DateTime end,
-  }) =>
-      _store.writeMindfulnessIos(start: start, end: end);
+  }) => _store.writeMindfulnessIos(start: start, end: end);
 
   @override
   Future<bool> writeStateOfMind(StateOfMindEntry entry) =>
@@ -178,12 +176,11 @@ class AppleHealthKitConnector implements HealthAppConnector {
     required String appleConceptId,
     required DateTime start,
     required DateTime end,
-  }) =>
-      HealthKitBridge.readDoseEvents(
-        appleConceptId: appleConceptId,
-        start: start,
-        end: end,
-      );
+  }) => HealthKitBridge.readDoseEvents(
+    appleConceptId: appleConceptId,
+    start: start,
+    end: end,
+  );
 
   @override
   String sourceName(AppLocalizations l10n) => l10n.healthSourceApple;

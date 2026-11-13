@@ -52,9 +52,10 @@ class StateOfMindLabels {
   static List<String> sortedIds(String languageCode) {
     final copy = List<String>.from(ids);
     copy.sort(
-      (a, b) => label(a, languageCode)
-          .toLowerCase()
-          .compareTo(label(b, languageCode).toLowerCase()),
+      (a, b) => label(
+        a,
+        languageCode,
+      ).toLowerCase().compareTo(label(b, languageCode).toLowerCase()),
     );
     return copy;
   }
@@ -91,12 +92,7 @@ class StateOfMindLabels {
       'es': 'Avergonzado/a',
       'ja': '恥ずかしい',
     },
-    'brave': {
-      'pt': 'Corajoso(a)',
-      'en': 'Brave',
-      'es': 'Valiente',
-      'ja': '勇敢',
-    },
+    'brave': {'pt': 'Corajoso(a)', 'en': 'Brave', 'es': 'Valiente', 'ja': '勇敢'},
     'calm': {'pt': 'Calmo(a)', 'en': 'Calm', 'es': 'Calmado/a', 'ja': '落ち着き'},
     'confident': {
       'pt': 'Confiante',
@@ -214,12 +210,7 @@ class StateOfMindLabels {
       'es': 'Apasionado/a',
       'ja': '情熱',
     },
-    'peaceful': {
-      'pt': 'Em paz',
-      'en': 'Peaceful',
-      'es': 'En paz',
-      'ja': '穏やか',
-    },
+    'peaceful': {'pt': 'Em paz', 'en': 'Peaceful', 'es': 'En paz', 'ja': '穏やか'},
     'proud': {
       'pt': 'Orgulhoso(a)',
       'en': 'Proud',

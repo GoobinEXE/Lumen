@@ -301,15 +301,11 @@ class AppTheme {
     );
   }
 
-  static ThemeData get lightTheme => themeFor(
-        brightness: Brightness.light,
-        materialChrome: _materialChrome,
-      );
+  static ThemeData get lightTheme =>
+      themeFor(brightness: Brightness.light, materialChrome: _materialChrome);
 
-  static ThemeData get darkTheme => themeFor(
-        brightness: Brightness.dark,
-        materialChrome: _materialChrome,
-      );
+  static ThemeData get darkTheme =>
+      themeFor(brightness: Brightness.dark, materialChrome: _materialChrome);
 
   static ThemeData iosEngineTheme({required Brightness brightness}) =>
       themeFor(brightness: brightness, materialChrome: false);
@@ -337,10 +333,10 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      splashFactory:
-          materialChrome ? InkSparkle.splashFactory : NoSplash.splashFactory,
-      highlightColor:
-          materialChrome ? null : Colors.transparent,
+      splashFactory: materialChrome
+          ? InkSparkle.splashFactory
+          : NoSplash.splashFactory,
+      highlightColor: materialChrome ? null : Colors.transparent,
       splashColor: materialChrome ? null : Colors.transparent,
       hoverColor: isDark
           ? Colors.white.withValues(alpha: 0.06)
@@ -353,8 +349,9 @@ class AppTheme {
         brightness: brightness,
       ),
       colorScheme: scheme,
-      pageTransitionsTheme:
-          materialChrome ? _materialTransitions : _cupertinoTransitions,
+      pageTransitionsTheme: materialChrome
+          ? _materialTransitions
+          : _cupertinoTransitions,
       scaffoldBackgroundColor: scaffold,
       dividerColor: isDark
           ? Colors.white.withValues(alpha: 0.08)
@@ -387,13 +384,13 @@ class AppTheme {
         backgroundColor: materialChrome
             ? scheme.surfaceContainerHighest
             : (isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.04)),
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.black.withValues(alpha: 0.04)),
         selectedColor: materialChrome
             ? scheme.secondaryContainer
             : (isDark
-                ? AppColors.primary.withValues(alpha: 0.35)
-                : AppColors.primarySoft),
+                  ? AppColors.primary.withValues(alpha: 0.35)
+                  : AppColors.primarySoft),
         labelStyle: TextStyle(
           color: isDark ? AppColors.textLight : AppColors.textDark,
           fontSize: 13,
@@ -411,13 +408,12 @@ class AppTheme {
         showCheckmark: false,
       ),
       cardTheme: CardThemeData(
-        color: materialChrome
-            ? scheme.surfaceContainerLow
-            : Colors.transparent,
+        color: materialChrome ? scheme.surfaceContainerLow : Colors.transparent,
         elevation: materialChrome ? 0 : 0,
         shadowColor: materialChrome ? null : Colors.transparent,
-        surfaceTintColor:
-            materialChrome ? scheme.surfaceTint : Colors.transparent,
+        surfaceTintColor: materialChrome
+            ? scheme.surfaceTint
+            : Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
@@ -425,8 +421,9 @@ class AppTheme {
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: materialChrome ? scheme.surface : Colors.transparent,
-        surfaceTintColor:
-            materialChrome ? scheme.surfaceTint : Colors.transparent,
+        surfaceTintColor: materialChrome
+            ? scheme.surfaceTint
+            : Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: materialChrome ? 1 : 0,
         centerTitle: false,
@@ -504,16 +501,16 @@ class AppTheme {
         fillColor: materialChrome
             ? scheme.surfaceContainerHighest.withValues(alpha: 0.55)
             : (isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.55)),
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.white.withValues(alpha: 0.55)),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.input),
           borderSide: BorderSide(
             color: materialChrome
                 ? scheme.outlineVariant
                 : (isDark
-                    ? AppColors.cardBorderDark
-                    : AppColors.glassBorderLight.withValues(alpha: 0.8)),
+                      ? AppColors.cardBorderDark
+                      : AppColors.glassBorderLight.withValues(alpha: 0.8)),
           ),
         ),
         enabledBorder: OutlineInputBorder(
@@ -522,8 +519,8 @@ class AppTheme {
             color: materialChrome
                 ? scheme.outlineVariant
                 : (isDark
-                    ? AppColors.cardBorderDark
-                    : AppColors.glassBorderLight.withValues(alpha: 0.8)),
+                      ? AppColors.cardBorderDark
+                      : AppColors.glassBorderLight.withValues(alpha: 0.8)),
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -555,21 +552,24 @@ class AppTheme {
         backgroundColor: materialChrome
             ? scheme.surfaceContainerHigh
             : (isDark
-                ? AppColors.cardDark.withValues(alpha: 0.94)
-                : AppColors.cardLight.withValues(alpha: 0.92)),
+                  ? AppColors.cardDark.withValues(alpha: 0.94)
+                  : AppColors.cardLight.withValues(alpha: 0.92)),
         elevation: materialChrome ? 3 : 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.sheet),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor:
-            materialChrome ? scheme.surfaceContainerLow : Colors.transparent,
+        backgroundColor: materialChrome
+            ? scheme.surfaceContainerLow
+            : Colors.transparent,
         elevation: materialChrome ? 1 : 0,
-        modalBackgroundColor:
-            materialChrome ? scheme.surfaceContainerLow : Colors.transparent,
-        surfaceTintColor:
-            materialChrome ? scheme.surfaceTint : Colors.transparent,
+        modalBackgroundColor: materialChrome
+            ? scheme.surfaceContainerLow
+            : Colors.transparent,
+        surfaceTintColor: materialChrome
+            ? scheme.surfaceTint
+            : Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadii.sheet),

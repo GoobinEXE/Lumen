@@ -17,7 +17,7 @@ import '../plugin_health_store.dart';
 /// Connector genérico Android via Health Connect (`package:health`).
 class HealthConnectConnector implements HealthAppConnector {
   HealthConnectConnector({PluginHealthStore? store})
-      : _store = store ?? PluginHealthStore();
+    : _store = store ?? PluginHealthStore();
 
   final PluginHealthStore _store;
 
@@ -46,8 +46,7 @@ class HealthConnectConnector implements HealthAppConnector {
   Future<void> initialize() => _store.configure();
 
   @override
-  Future<bool> requestPermissions() =>
-      _store.requestAuthorization(ios: false);
+  Future<bool> requestPermissions() => _store.requestAuthorization(ios: false);
 
   @override
   Future<bool> hasPermissions() => _store.hasPermissions(ios: false);
@@ -63,8 +62,7 @@ class HealthConnectConnector implements HealthAppConnector {
   @override
   Future<List<DailyEnvironmentSnapshot>> getEnvironmentHistory({
     int days = 14,
-  }) async =>
-      const [];
+  }) async => const [];
 
   @override
   Future<HealthDemographics> readDemographics() =>
@@ -74,15 +72,13 @@ class HealthConnectConnector implements HealthAppConnector {
   Future<bool> writeWaterIntake({
     required DateTime when,
     required double liters,
-  }) =>
-      _store.writeWaterIntake(when: when, liters: liters);
+  }) => _store.writeWaterIntake(when: when, liters: liters);
 
   @override
   Future<bool> writeMindfulnessSession({
     required DateTime start,
     required DateTime end,
-  }) =>
-      _store.writeMindfulnessWorkout(start: start, end: end);
+  }) => _store.writeMindfulnessWorkout(start: start, end: end);
 
   @override
   Future<bool> writeStateOfMind(StateOfMindEntry entry) async => false;
@@ -105,8 +101,7 @@ class HealthConnectConnector implements HealthAppConnector {
     required String appleConceptId,
     required DateTime start,
     required DateTime end,
-  }) async =>
-      const [];
+  }) async => const [];
 
   @override
   String sourceName(AppLocalizations l10n) => l10n.healthSourceHealthConnect;

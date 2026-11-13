@@ -437,9 +437,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
               ),
               if (_times.length > 1)
                 IconButton(
-                  tooltip: l10n.medRemoveTimeTooltip(
-                    _times[i].format(context),
-                  ),
+                  tooltip: l10n.medRemoveTimeTooltip(_times[i].format(context)),
                   onPressed: () => setState(() => _times.removeAt(i)),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -573,10 +571,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
             icon: const Icon(AppIcons.health, size: 18),
             label: Text(
               l10n.medHealthLinkChoose,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
         ],
@@ -603,130 +598,130 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       child: Form(
         key: _formKey,
         child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _isEditing
-                          ? l10n.editMedicationSheetTitle
-                          : l10n.newMedicationSheetTitle,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _isEditing
+                        ? l10n.editMedicationSheetTitle
+                        : l10n.newMedicationSheetTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            Text(
+              l10n.frequentSuggestionsLabel,
+              style: TextStyle(
+                fontSize: kMinBodySecondary,
+                color: AppColors.mutedText(isDark),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: _presetsFor(l10n).map((p) {
+                return GlassActionChip(
+                  icon: AppIcons.forMedicationShape(p['icon'] as String),
+                  label: p['name'] as String,
+                  onTap: () => _applyPreset(p),
+                );
+              }).toList(),
+            ),
+
+            const SizedBox(height: AppSpacing.section),
+
+            if (narrow) ...[
+              nameField,
+              const SizedBox(height: 12),
+              dosageField,
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: nameField),
+                  const SizedBox(width: 10),
+                  Expanded(flex: 2, child: dosageField),
                 ],
               ),
-              const SizedBox(height: 12),
 
-              Text(
-                l10n.frequentSuggestionsLabel,
-                style: TextStyle(
-                  fontSize: kMinBodySecondary,
-                  color: AppColors.mutedText(isDark),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: _presetsFor(l10n).map((p) {
-                  return GlassActionChip(
-                    icon: AppIcons.forMedicationShape(p['icon'] as String),
-                    label: p['name'] as String,
-                    onTap: () => _applyPreset(p),
-                  );
-                }).toList(),
-              ),
+            const SizedBox(height: AppSpacing.section),
 
+            // Horários, janela e estoque um embaixo do outro: em duas
+            // colunas os rótulos quebravam linha no iPhone.
+            timesEditor,
+            const SizedBox(height: 8),
+            durationEditor,
+            const SizedBox(height: 16),
+            stockField,
+
+            const SizedBox(height: AppSpacing.section),
+
+            ReminderLevelPicker(
+              l10n: l10n,
+              value: _reminderLevel,
+              onChanged: (level) => setState(() => _reminderLevel = level),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile.adaptive(
+              applyCupertinoTheme: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.medConfirmDoseTitle),
+              subtitle: Text(l10n.medConfirmDoseSubtitle),
+              value: _confirmDose ?? _reminderLevel == ReminderLevel.alarm,
+              onChanged: (value) {
+                HapticFeedback.selectionClick();
+                setState(() => _confirmDose = value);
+              },
+            ),
+
+            if (healthAvailable) ...[
               const SizedBox(height: AppSpacing.section),
-
-              if (narrow) ...[
-                nameField,
-                const SizedBox(height: 12),
-                dosageField,
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 3, child: nameField),
-                    const SizedBox(width: 10),
-                    Expanded(flex: 2, child: dosageField),
-                  ],
-                ),
-
-              const SizedBox(height: AppSpacing.section),
-
-              // Horários, janela e estoque um embaixo do outro: em duas
-              // colunas os rótulos quebravam linha no iPhone.
-              timesEditor,
-              const SizedBox(height: 8),
-              durationEditor,
-              const SizedBox(height: 16),
-              stockField,
-
-              const SizedBox(height: AppSpacing.section),
-
-              ReminderLevelPicker(
-                l10n: l10n,
-                value: _reminderLevel,
-                onChanged: (level) => setState(() => _reminderLevel = level),
-              ),
-              const SizedBox(height: 8),
-              SwitchListTile.adaptive(
-                applyCupertinoTheme: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.medConfirmDoseTitle),
-                subtitle: Text(l10n.medConfirmDoseSubtitle),
-                value: _confirmDose ?? _reminderLevel == ReminderLevel.alarm,
-                onChanged: (value) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _confirmDose = value);
-                },
-              ),
-
-              if (healthAvailable) ...[
-                const SizedBox(height: AppSpacing.section),
-                healthLinkSection,
-              ],
-
-              const SizedBox(height: AppSpacing.section),
-
-              TextField(
-                controller: _instructionsController,
-                focusNode: _instructionsFocus,
-                scrollPadding: lumenSheetFieldScrollPadding,
-                decoration: InputDecoration(
-                  labelText: l10n.medInstructionsLabel,
-                  hintText: l10n.medInstructionsHint,
-                  filled: true,
-                  fillColor: fieldFill,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadii.input),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : () => _save(l10n),
-                  child: BusyButtonChild(
-                    busy: _isSaving,
-                    label: Text(l10n.saveMedicationButton),
-                  ),
-                ),
-              ),
+              healthLinkSection,
             ],
+
+            const SizedBox(height: AppSpacing.section),
+
+            TextField(
+              controller: _instructionsController,
+              focusNode: _instructionsFocus,
+              scrollPadding: lumenSheetFieldScrollPadding,
+              decoration: InputDecoration(
+                labelText: l10n.medInstructionsLabel,
+                hintText: l10n.medInstructionsHint,
+                filled: true,
+                fillColor: fieldFill,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.input),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _isSaving ? null : () => _save(l10n),
+                child: BusyButtonChild(
+                  busy: _isSaving,
+                  label: Text(l10n.saveMedicationButton),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

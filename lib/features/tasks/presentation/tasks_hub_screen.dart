@@ -122,14 +122,9 @@ class _Group extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.card),
             child: Row(
               children: [
-                Icon(
-                  AppIcons.tasks,
-                  color: AppColors.mutedText(isDark),
-                ),
+                Icon(AppIcons.tasks, color: AppColors.mutedText(isDark)),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(empty, style: theme.textTheme.bodyMedium),
-                ),
+                Expanded(child: Text(empty, style: theme.textTheme.bodyMedium)),
               ],
             ),
           )
@@ -142,11 +137,7 @@ class _Group extends ConsumerWidget {
 }
 
 class _TaskRow extends ConsumerWidget {
-  const _TaskRow({
-    required this.task,
-    required this.now,
-    required this.isDark,
-  });
+  const _TaskRow({required this.task, required this.now, required this.isDark});
 
   final TaskItem task;
   final DateTime now;

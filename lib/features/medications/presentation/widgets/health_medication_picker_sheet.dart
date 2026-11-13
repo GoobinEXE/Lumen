@@ -89,9 +89,7 @@ class _HealthMedicationPickerSheetState
     final items = _items;
 
     final shareButton = TextButton.icon(
-      style: TextButton.styleFrom(
-        minimumSize: const Size(0, kMinTapTarget),
-      ),
+      style: TextButton.styleFrom(minimumSize: const Size(0, kMinTapTarget)),
       onPressed: _requesting ? null : _requestAccess,
       icon: const Icon(AppIcons.health, size: 18),
       label: BusyButtonChild(
@@ -215,10 +213,7 @@ class _HealthMedicationRow extends StatelessWidget {
           AppIcons.medication,
           color: enabled ? AppColors.primary : muted,
         ),
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: subtitle == null
             ? null
             : Text(

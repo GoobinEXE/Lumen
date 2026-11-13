@@ -191,131 +191,129 @@ class _CareContactEditorSheetState
         AppSpacing.sheetBottom,
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _editing
-                  ? l10n.careContactEditorTitleEdit
-                  : l10n.careContactEditorTitleNew,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _editing
+                ? l10n.careContactEditorTitleEdit
+                : l10n.careContactEditorTitleNew,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 16),
-            Text(l10n.careContactRoleLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<CareContactRole>(
-              initialValue: _role,
-              decoration: _decoration(isDark),
-              borderRadius: BorderRadius.circular(AppRadii.input),
-              items: [
-                for (final role in CareContactRole.values)
-                  DropdownMenuItem<CareContactRole>(
-                    value: role,
-                    child: Text(careContactRoleLabel(l10n, role)),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.careContactRoleLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<CareContactRole>(
+            initialValue: _role,
+            decoration: _decoration(isDark),
+            borderRadius: BorderRadius.circular(AppRadii.input),
+            items: [
+              for (final role in CareContactRole.values)
+                DropdownMenuItem<CareContactRole>(
+                  value: role,
+                  child: Text(careContactRoleLabel(l10n, role)),
+                ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => _role = value);
+            },
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.careContactNameLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _nameController,
+            focusNode: _nameFocus,
+            scrollPadding: lumenSheetFieldScrollPadding,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.name],
+            decoration: _decoration(isDark, hint: l10n.careContactNameHint),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.careContactPhoneLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _phoneController,
+            focusNode: _phoneFocus,
+            scrollPadding: lumenSheetFieldScrollPadding,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            decoration: _decoration(isDark, hint: l10n.careContactPhoneHint),
+            onSubmitted: (_) => _save(l10n),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.careContactAppointmentLabel,
+            style: theme.textTheme.labelLarge,
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                    minimumSize: const Size(0, kMinTapTarget),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.input),
+                    ),
                   ),
-              ],
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => _role = value);
-              },
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.careContactNameLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _nameController,
-              focusNode: _nameFocus,
-              scrollPadding: lumenSheetFieldScrollPadding,
-              textInputAction: TextInputAction.next,
-              textCapitalization: TextCapitalization.words,
-              autofillHints: const [AutofillHints.name],
-              decoration: _decoration(isDark, hint: l10n.careContactNameHint),
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.careContactPhoneLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _phoneController,
-              focusNode: _phoneFocus,
-              scrollPadding: lumenSheetFieldScrollPadding,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.telephoneNumber],
-              decoration: _decoration(isDark, hint: l10n.careContactPhoneHint),
-              onSubmitted: (_) => _save(l10n),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.careContactAppointmentLabel,
-              style: theme.textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
-                      ),
-                      minimumSize: const Size(0, kMinTapTarget),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadii.input),
-                      ),
-                    ),
-                    onPressed: _saving ? null : _pickAppointment,
-                    icon: const Icon(AppIcons.calendar, size: 18),
-                    label: Text(
-                      _nextAppointment == null
-                          ? l10n.careContactAppointmentPick
-                          : careContactAppointmentText(l10n, _nextAppointment!),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
+                  onPressed: _saving ? null : _pickAppointment,
+                  icon: const Icon(AppIcons.calendar, size: 18),
+                  label: Text(
+                    _nextAppointment == null
+                        ? l10n.careContactAppointmentPick
+                        : careContactAppointmentText(l10n, _nextAppointment!),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
-                if (_nextAppointment != null)
-                  IconButton(
-                    tooltip: l10n.careContactAppointmentClear,
-                    constraints: const BoxConstraints(
-                      minWidth: kMinTapTarget,
-                      minHeight: kMinTapTarget,
-                    ),
-                    onPressed: _saving
-                        ? null
-                        : () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _nextAppointment = null);
-                          },
-                    icon: const Icon(Icons.close_rounded),
+              ),
+              if (_nextAppointment != null)
+                IconButton(
+                  tooltip: l10n.careContactAppointmentClear,
+                  constraints: const BoxConstraints(
+                    minWidth: kMinTapTarget,
+                    minHeight: kMinTapTarget,
                   ),
-              ],
+                  onPressed: _saving
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _nextAppointment = null);
+                        },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              onPressed: _saving ? null : () => _save(l10n),
+              child: Text(l10n.saveButton),
             ),
-            const SizedBox(height: 24),
+          ),
+          if (_editing) ...[
+            const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                ),
-                onPressed: _saving ? null : () => _save(l10n),
-                child: Text(l10n.saveButton),
+              child: TextButton(
+                onPressed: _saving ? null : () => _delete(l10n),
+                child: Text(l10n.careContactDeleteButton),
               ),
             ),
-            if (_editing) ...[
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: _saving ? null : () => _delete(l10n),
-                  child: Text(l10n.careContactDeleteButton),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
+      ),
     );
   }
 }

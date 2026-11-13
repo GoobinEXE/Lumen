@@ -102,7 +102,8 @@ class RoutineRepository {
       final existing = getSnapshotsForDate(now);
       final current = existing.where((s) => s.isDayState).firstOrNull;
       final base = dayStateFrom(existing);
-      final carrier = current ??
+      final carrier =
+          current ??
           RoutineSnapshot(
             id: const Uuid().v4(),
             savedAt: now,
@@ -192,8 +193,9 @@ class RoutineRepository {
   Future<void> _write(DateTime date, List<RoutineSnapshot> snapshots) async {
     final key = _getKey(date);
     if (_blockedKeys.contains(key)) return;
-    final raw =
-        jsonEncode(snapshots.map((snapshot) => snapshot.toMap()).toList());
+    final raw = jsonEncode(
+      snapshots.map((snapshot) => snapshot.toMap()).toList(),
+    );
     await _prefs.setString(key, raw);
     _snapshotCache[key] = List<RoutineSnapshot>.from(snapshots)
       ..sort((a, b) => a.savedAt.compareTo(b.savedAt));

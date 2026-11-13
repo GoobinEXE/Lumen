@@ -14,51 +14,57 @@ void main() {
       repo = RoutineRepository(prefs);
     });
 
-    test('dia sem snapshot: cria exatamente um snapshot mínimo com o SoM', () async {
-      final day = DateTime(2026, 10, 7, 9);
-      final entry = StateOfMindEntry(
-        valence: 0.4,
-        labels: const {'calm'},
-        timestamp: day,
-      );
-
-      final result = await repo.mergeTodayStateOfMind(entry);
-
-      final snapshots = repo.getSnapshotsForDate(day);
-      expect(snapshots, hasLength(1));
-      expect(snapshots.single.id, result.id);
-      expect(snapshots.single.stateOfMind?.labels, contains('calm'));
-      // Defaults honestos: sem hábitos/âncora, água 0, sem dado de saúde.
-      expect(snapshots.single.mainFocusAnchor, isEmpty);
-      expect(snapshots.single.microHabits, isEmpty);
-      expect(snapshots.single.completedHabits, isEmpty);
-      expect(snapshots.single.waterGlasses, 0);
-    });
-
-    test('segunda chamada no mesmo dia atualiza o mesmo snapshot (mesmo id)', () async {
-      final day = DateTime(2026, 10, 7, 9);
-      final first = await repo.mergeTodayStateOfMind(
-        StateOfMindEntry(
-          valence: -0.5,
-          labels: const {'tired'},
+    test(
+      'dia sem snapshot: cria exatamente um snapshot mínimo com o SoM',
+      () async {
+        final day = DateTime(2026, 10, 7, 9);
+        final entry = StateOfMindEntry(
+          valence: 0.4,
+          labels: const {'calm'},
           timestamp: day,
-        ),
-      );
+        );
 
-      final second = await repo.mergeTodayStateOfMind(
-        StateOfMindEntry(
-          valence: 0.6,
-          labels: const {'happy'},
-          timestamp: day.add(const Duration(hours: 5)),
-        ),
-      );
+        final result = await repo.mergeTodayStateOfMind(entry);
 
-      final snapshots = repo.getSnapshotsForDate(day);
-      expect(snapshots, hasLength(1), reason: 'não multiplica snapshots');
-      expect(second.id, first.id, reason: 'merge in-place no mesmo registro');
-      expect(snapshots.single.stateOfMind?.labels, contains('happy'));
-      expect(snapshots.single.stateOfMind?.valence, 0.6);
-    });
+        final snapshots = repo.getSnapshotsForDate(day);
+        expect(snapshots, hasLength(1));
+        expect(snapshots.single.id, result.id);
+        expect(snapshots.single.stateOfMind?.labels, contains('calm'));
+        // Defaults honestos: sem hábitos/âncora, água 0, sem dado de saúde.
+        expect(snapshots.single.mainFocusAnchor, isEmpty);
+        expect(snapshots.single.microHabits, isEmpty);
+        expect(snapshots.single.completedHabits, isEmpty);
+        expect(snapshots.single.waterGlasses, 0);
+      },
+    );
+
+    test(
+      'segunda chamada no mesmo dia atualiza o mesmo snapshot (mesmo id)',
+      () async {
+        final day = DateTime(2026, 10, 7, 9);
+        final first = await repo.mergeTodayStateOfMind(
+          StateOfMindEntry(
+            valence: -0.5,
+            labels: const {'tired'},
+            timestamp: day,
+          ),
+        );
+
+        final second = await repo.mergeTodayStateOfMind(
+          StateOfMindEntry(
+            valence: 0.6,
+            labels: const {'happy'},
+            timestamp: day.add(const Duration(hours: 5)),
+          ),
+        );
+
+        final snapshots = repo.getSnapshotsForDate(day);
+        expect(snapshots, hasLength(1), reason: 'não multiplica snapshots');
+        expect(second.id, first.id, reason: 'merge in-place no mesmo registro');
+        expect(snapshots.single.stateOfMind?.labels, contains('happy'));
+        expect(snapshots.single.stateOfMind?.valence, 0.6);
+      },
+    );
 
     test('N chamadas no mesmo dia não multiplicam snapshots', () async {
       final day = DateTime(2026, 10, 7, 8);
@@ -76,55 +82,61 @@ void main() {
       expect(snapshots.single.stateOfMind?.valence, closeTo(0.5, 1e-9));
     });
 
-    test('dia com snapshot existente: funde SoM no último sem criar novo', () async {
-      final day = DateTime(2026, 10, 7, 7);
-      // Card de nota: sem SoM, mas com fechamento (não é o registro do dia).
-      await repo.appendSnapshot(
-        RoutineSnapshot(
-          id: 'snap-rotina',
-          savedAt: day,
-          mainFocusAnchor: 'Terminar o rascunho',
-          waterGlasses: 2,
-          completedHabits: const {'Ler'},
-          eveningReflection: 'Dia puxado',
-        ),
-      );
+    test(
+      'dia com snapshot existente: funde SoM no último sem criar novo',
+      () async {
+        final day = DateTime(2026, 10, 7, 7);
+        // Card de nota: sem SoM, mas com fechamento (não é o registro do dia).
+        await repo.appendSnapshot(
+          RoutineSnapshot(
+            id: 'snap-rotina',
+            savedAt: day,
+            mainFocusAnchor: 'Terminar o rascunho',
+            waterGlasses: 2,
+            completedHabits: const {'Ler'},
+            eveningReflection: 'Dia puxado',
+          ),
+        );
 
-      final merged = await repo.mergeTodayStateOfMind(
-        StateOfMindEntry(
-          valence: 0.3,
-          labels: const {'focused'},
-          timestamp: day.add(const Duration(hours: 10)),
-        ),
-      );
+        final merged = await repo.mergeTodayStateOfMind(
+          StateOfMindEntry(
+            valence: 0.3,
+            labels: const {'focused'},
+            timestamp: day.add(const Duration(hours: 10)),
+          ),
+        );
 
-      final snapshots = repo.getSnapshotsForDate(day);
-      expect(snapshots, hasLength(1));
-      expect(merged.id, 'snap-rotina');
-      // Preserva o resto do snapshot e só atualiza o SoM.
-      expect(snapshots.single.mainFocusAnchor, 'Terminar o rascunho');
-      expect(snapshots.single.waterGlasses, 2);
-      expect(snapshots.single.completedHabits, contains('Ler'));
-      expect(snapshots.single.stateOfMind?.labels, contains('focused'));
-    });
+        final snapshots = repo.getSnapshotsForDate(day);
+        expect(snapshots, hasLength(1));
+        expect(merged.id, 'snap-rotina');
+        // Preserva o resto do snapshot e só atualiza o SoM.
+        expect(snapshots.single.mainFocusAnchor, 'Terminar o rascunho');
+        expect(snapshots.single.waterGlasses, 2);
+        expect(snapshots.single.completedHabits, contains('Ler'));
+        expect(snapshots.single.stateOfMind?.labels, contains('focused'));
+      },
+    );
 
-    test('registro do dia não recebe o SoM: o check-in vira card próprio', () async {
-      final day = DateTime(2026, 10, 7, 7);
-      final carrier = await repo.mergeTodayDayState(now: day, waterDelta: 2);
+    test(
+      'registro do dia não recebe o SoM: o check-in vira card próprio',
+      () async {
+        final day = DateTime(2026, 10, 7, 7);
+        final carrier = await repo.mergeTodayDayState(now: day, waterDelta: 2);
 
-      final merged = await repo.mergeTodayStateOfMind(
-        StateOfMindEntry(
-          valence: 0.3,
-          timestamp: day.add(const Duration(hours: 2)),
-        ),
-      );
+        final merged = await repo.mergeTodayStateOfMind(
+          StateOfMindEntry(
+            valence: 0.3,
+            timestamp: day.add(const Duration(hours: 2)),
+          ),
+        );
 
-      final snapshots = repo.getSnapshotsForDate(day);
-      expect(snapshots, hasLength(2));
-      expect(merged.id, isNot(carrier.id));
-      final stillCarrier = snapshots.firstWhere((s) => s.id == carrier.id);
-      expect(stillCarrier.isDayState, isTrue);
-      expect(stillCarrier.waterGlasses, 2);
-    });
+        final snapshots = repo.getSnapshotsForDate(day);
+        expect(snapshots, hasLength(2));
+        expect(merged.id, isNot(carrier.id));
+        final stillCarrier = snapshots.firstWhere((s) => s.id == carrier.id);
+        expect(stillCarrier.isDayState, isTrue);
+        expect(stillCarrier.waterGlasses, 2);
+      },
+    );
   });
 }

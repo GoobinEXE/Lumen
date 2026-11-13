@@ -64,8 +64,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     final theme = Theme.of(context);
     final canPop = ModalRoute.of(context)?.canPop ?? false;
-    final showLeading = leading != null ||
-        (automaticallyImplyLeading && canPop);
+    final showLeading =
+        leading != null || (automaticallyImplyLeading && canPop);
     final titleWidget = title;
     final trailing = actions ?? const <Widget>[];
 
@@ -83,24 +83,26 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: NavigationToolbar(
             leading: showLeading
                 ? (leading ??
-                    GlassIconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).backButtonTooltip,
-                      icon: CupertinoIcons.back,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ))
+                      GlassIconButton(
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).backButtonTooltip,
+                        icon: CupertinoIcons.back,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ))
                 : null,
             middle: titleWidget == null
                 ? null
                 : Semantics(
                     header: true,
                     child: DefaultTextStyle(
-                      style: (theme.appBarTheme.titleTextStyle ??
-                              theme.textTheme.titleMedium!)
-                          .copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurface,
-                      ),
+                      style:
+                          (theme.appBarTheme.titleTextStyle ??
+                                  theme.textTheme.titleMedium!)
+                              .copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: theme.colorScheme.onSurface,
+                              ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -211,24 +213,19 @@ class GlassScaffold extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Theme.of(context).scaffoldBackgroundColor.withValues(
-                              alpha: 0.55,
-                            ),
-                        Theme.of(context).scaffoldBackgroundColor.withValues(
-                              alpha: 0,
-                            ),
+                        Theme.of(
+                          context,
+                        ).scaffoldBackgroundColor.withValues(alpha: 0.55),
+                        Theme.of(
+                          context,
+                        ).scaffoldBackgroundColor.withValues(alpha: 0),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: bar,
-            ),
+            Positioned(top: 0, left: 0, right: 0, child: bar),
           ],
         ],
       ),

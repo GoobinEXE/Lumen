@@ -7,6 +7,7 @@ import 'health_app_source.dart';
 import 'health_capability.dart';
 import 'health_connector_selector.dart';
 import 'health_service.dart';
+import 'health_source_preference.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
 import 'models/health_demographics.dart';
@@ -14,13 +15,20 @@ import 'models/sleep_record.dart';
 
 /// Facade de produto: escolhe connectors e faz fallback por capability.
 class FacadeHealthService implements HealthService {
-  FacadeHealthService({HealthConnectorSelector? selector})
-      : _selector = selector ?? HealthConnectorSelector();
+  FacadeHealthService({
+    HealthConnectorSelector? selector,
+    this.preference = HealthSourcePreference.automatic,
+  }) : _selector = selector ?? HealthConnectorSelector();
 
   final HealthConnectorSelector _selector;
 
+  /// Fonte escolhida em Ajustes (só conta no Android).
+  final HealthSourcePreference preference;
+
   HealthAppConnector? _primary;
   HealthAppConnector? _fallback;
+  bool _samsungInstalled = false;
+  String? _samsungStatus;
   bool _resolved = false;
 
   @override
@@ -31,11 +39,28 @@ class FacadeHealthService implements HealthService {
   bool get shouldGuideToHealthConnect =>
       activeSource == HealthAppSource.healthConnect;
 
+  @override
+  bool get samsungHealthInstalled => _samsungInstalled;
+
+  @override
+  bool get offersSourceChoice => _selector.offersSourceChoice;
+
+  @override
+  String? get samsungStatus => _samsungStatus;
+
+  @override
+  Future<bool> openSamsungHealth() async {
+    if (!offersSourceChoice) return false;
+    return _selector.openSamsungHealth();
+  }
+
   Future<void> _ensureResolved() async {
     if (_resolved) return;
-    final selected = await _selector.resolve();
+    final selected = await _selector.resolve(preference: preference);
     _primary = selected.primary;
     _fallback = selected.fallback;
+    _samsungInstalled = selected.samsungInstalled;
+    _samsungStatus = selected.samsungStatus;
     _resolved = true;
   }
 
@@ -176,8 +201,8 @@ class FacadeHealthService implements HealthService {
   }) async {
     await _ensureResolved();
     final connector = _forCapability(HealthCapability.waterWrite);
-    final ok = await connector?.writeWaterIntake(when: when, liters: liters) ??
-        false;
+    final ok =
+        await connector?.writeWaterIntake(when: when, liters: liters) ?? false;
     if (ok) return true;
     if (connector != _fallback &&
         _fallback != null &&
@@ -194,10 +219,8 @@ class FacadeHealthService implements HealthService {
   }) async {
     await _ensureResolved();
     final connector = _forCapability(HealthCapability.mindfulnessWrite);
-    final ok = await connector?.writeMindfulnessSession(
-          start: start,
-          end: end,
-        ) ??
+    final ok =
+        await connector?.writeMindfulnessSession(start: start, end: end) ??
         false;
     if (ok) return true;
     if (connector != _fallback &&
@@ -261,14 +284,8 @@ class FacadeHealthService implements HealthService {
 
   @override
   String sourceName(AppLocalizations l10n) {
-    final primary = _primary;
-    if (primary == null) return l10n.healthSourceUnavailable;
-    // Samsung detectado mas sem SDK: rótulo Samsung + dados via HC.
-    if (primary.source == HealthAppSource.samsungHealth &&
-        !primary.supports(HealthCapability.sleep) &&
-        _fallback != null) {
-      return l10n.healthSourceSamsung;
-    }
+    // Antes de resolver, o rótulo é o da plataforma, não "indisponível".
+    final primary = _primary ?? _selector.platformDefault;
     return primary.sourceName(l10n);
   }
 }

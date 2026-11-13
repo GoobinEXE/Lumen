@@ -5,30 +5,21 @@ import 'package:noa/core/theme/lumen_glass_style.dart';
 void main() {
   test('resolveLumenGlassLevel: reduce transparency força solid', () {
     expect(
-      resolveLumenGlassLevel(
-        reduceTransparency: true,
-        highContrast: true,
-      ),
+      resolveLumenGlassLevel(reduceTransparency: true, highContrast: true),
       LumenGlassLevel.solid,
     );
   });
 
   test('resolveLumenGlassLevel: high contrast vira tinted', () {
     expect(
-      resolveLumenGlassLevel(
-        reduceTransparency: false,
-        highContrast: true,
-      ),
+      resolveLumenGlassLevel(reduceTransparency: false, highContrast: true),
       LumenGlassLevel.tinted,
     );
   });
 
   test('resolveLumenGlassLevel: padrão clear', () {
     expect(
-      resolveLumenGlassLevel(
-        reduceTransparency: false,
-        highContrast: false,
-      ),
+      resolveLumenGlassLevel(reduceTransparency: false, highContrast: false),
       LumenGlassLevel.clear,
     );
   });

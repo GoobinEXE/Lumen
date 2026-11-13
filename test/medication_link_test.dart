@@ -46,16 +46,22 @@ void main() {
       expect(cleared.source, MedicationSource.local);
     });
 
-    test('remédio local vinculado vira linked; importado continua appleHealth', () {
-      expect(sourceAfterLink(med('a'), linked: true), MedicationSource.linked);
-      expect(
-        sourceAfterLink(
-          med('b', source: MedicationSource.appleHealth),
-          linked: true,
-        ),
-        MedicationSource.appleHealth,
-      );
-    });
+    test(
+      'remédio local vinculado vira linked; importado continua appleHealth',
+      () {
+        expect(
+          sourceAfterLink(med('a'), linked: true),
+          MedicationSource.linked,
+        );
+        expect(
+          sourceAfterLink(
+            med('b', source: MedicationSource.appleHealth),
+            linked: true,
+          ),
+          MedicationSource.appleHealth,
+        );
+      },
+    );
 
     test('vínculo sobrevive a toMap e fromMap', () {
       final linked = med('a', concept: 'c1', source: MedicationSource.linked);

@@ -16,6 +16,19 @@ abstract class HealthService {
   /// True quando a UI deve explicar o caminho OEM → Health Connect.
   bool get shouldGuideToHealthConnect;
 
+  /// Android: o app Samsung Health está instalado. Vale depois de [initialize].
+  bool get samsungHealthInstalled;
+
+  /// Android: a pessoa pode escolher entre Samsung Health e Health Connect.
+  bool get offersSourceChoice;
+
+  /// Android: por que o Samsung Health não conectou (null quando conectou ou
+  /// não foi pedido). Vale depois de [initialize].
+  String? get samsungStatus;
+
+  /// Android: abre o Samsung Health (ou a loja). False fora do Android.
+  Future<bool> openSamsungHealth();
+
   Future<void> initialize();
 
   /// Permissões do connector ativo (e fallback, se houver).

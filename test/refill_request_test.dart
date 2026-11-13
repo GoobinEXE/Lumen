@@ -4,7 +4,11 @@ import 'package:noa/features/therapist_export/domain/care_contact.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
 void main() {
-  CareContact contact(String id, CareContactRole role, {String phone = '55119'}) {
+  CareContact contact(
+    String id,
+    CareContactRole role, {
+    String phone = '55119',
+  }) {
     return CareContact(
       id: id,
       role: role,
@@ -27,9 +31,7 @@ void main() {
 
     test('sem contato com telefone devolve lista vazia', () {
       expect(
-        refillRequestContacts([
-          contact('a', CareContactRole.other, phone: ''),
-        ]),
+        refillRequestContacts([contact('a', CareContactRole.other, phone: '')]),
         isEmpty,
       );
     });

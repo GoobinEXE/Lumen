@@ -5,8 +5,9 @@ import '../../features/state_of_mind/domain/state_of_mind_entry.dart';
 
 /// Ponte nativa iOS para tipos HealthKit não cobertos pelo pacote `health`.
 class HealthKitBridge {
-  static const MethodChannel _channel =
-      MethodChannel('dev.prism.lumen/healthkit_bridge');
+  static const MethodChannel _channel = MethodChannel(
+    'dev.prism.lumen/healthkit_bridge',
+  );
 
   static bool get isSupported => !kIsWeb && Platform.isIOS;
 
@@ -45,10 +46,11 @@ class HealthKitBridge {
   }) async {
     if (!isSupported) return const [];
     try {
-      final raw = await _channel.invokeMethod<List<dynamic>>('readStateOfMind', {
-        'startMs': start.millisecondsSinceEpoch,
-        'endMs': end.millisecondsSinceEpoch,
-      });
+      final raw = await _channel
+          .invokeMethod<List<dynamic>>('readStateOfMind', {
+            'startMs': start.millisecondsSinceEpoch,
+            'endMs': end.millisecondsSinceEpoch,
+          });
       if (raw == null) return const [];
       return raw.map((e) {
         final map = Map<String, dynamic>.from(e as Map);
@@ -58,11 +60,13 @@ class HealthKitBridge {
             orElse: () => StateOfMindKind.dailyMood,
           ),
           valence: (map['valence'] as num?)?.toDouble() ?? 0,
-          labels: (map['labels'] as List<dynamic>?)
+          labels:
+              (map['labels'] as List<dynamic>?)
                   ?.map((x) => x.toString())
                   .toSet() ??
               {},
-          associations: (map['associations'] as List<dynamic>?)
+          associations:
+              (map['associations'] as List<dynamic>?)
                   ?.map((x) => x.toString())
                   .toSet() ??
               {},
@@ -113,9 +117,7 @@ class HealthKitBridge {
         'endMs': end.millisecondsSinceEpoch,
       });
       if (raw == null) return const {};
-      return raw.map(
-        (k, v) => MapEntry(k.toString(), (v as num).toDouble()),
-      );
+      return raw.map((k, v) => MapEntry(k.toString(), (v as num).toDouble()));
     } catch (e) {
       debugPrint('[HealthKitBridge] $method: $e');
       return const {};
@@ -142,19 +144,23 @@ class HealthKitBridge {
     try {
       final raw = await _channel.invokeMethod<List<dynamic>>('readMedications');
       if (raw == null) return const [];
-      return raw.map((e) {
-        final map = Map<String, dynamic>.from(e as Map);
-        return HealthKitMedicationInfo(
-          appleConceptId: map['id']?.toString() ??
-              map['appleConceptId']?.toString() ??
-              '',
-          name: map['name']?.toString() ?? '',
-          nickname: map['nickname']?.toString(),
-          form: map['form']?.toString(),
-          rxNormCode: map['rxNormCode']?.toString(),
-          isActive: map['isActive'] as bool? ?? true,
-        );
-      }).where((m) => m.appleConceptId.isNotEmpty).toList();
+      return raw
+          .map((e) {
+            final map = Map<String, dynamic>.from(e as Map);
+            return HealthKitMedicationInfo(
+              appleConceptId:
+                  map['id']?.toString() ??
+                  map['appleConceptId']?.toString() ??
+                  '',
+              name: map['name']?.toString() ?? '',
+              nickname: map['nickname']?.toString(),
+              form: map['form']?.toString(),
+              rxNormCode: map['rxNormCode']?.toString(),
+              isActive: map['isActive'] as bool? ?? true,
+            );
+          })
+          .where((m) => m.appleConceptId.isNotEmpty)
+          .toList();
     } catch (e) {
       debugPrint('[HealthKitBridge] readMedications: $e');
       return const [];
@@ -197,8 +203,9 @@ class HealthKitBridge {
   static Future<bool> isMedicationsApiAvailable() async {
     if (!isSupported) return false;
     try {
-      final result =
-          await _channel.invokeMethod<bool>('isMedicationsApiAvailable');
+      final result = await _channel.invokeMethod<bool>(
+        'isMedicationsApiAvailable',
+      );
       return result ?? false;
     } catch (_) {
       return false;

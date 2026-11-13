@@ -9,11 +9,12 @@ import 'package:noa/core/providers.dart';
 import 'package:noa/core/theme/lumen_glass_style.dart';
 import 'package:noa/core/widgets/glass_app_bar.dart';
 import 'package:noa/core/widgets/glass_nav_bar.dart';
-import 'package:noa/core/widgets/lumen_shell.dart';
+import 'package:noa/app/lumen_shell.dart';
 import 'package:noa/features/calendar/presentation/routine_calendar_screen.dart';
 import 'package:noa/features/home/presentation/home_ficha_screen.dart';
 import 'package:noa/features/medications/presentation/medications_screen.dart';
 import 'package:noa/features/profile/presentation/profile_screen.dart';
+import 'package:noa/features/settings/presentation/settings_screen.dart';
 import 'package:noa/features/routine_mood/presentation/daily_routine_screen.dart';
 import 'package:noa/features/tasks/service/task_notification_bus.dart';
 import 'package:noa/features/tasks/presentation/tasks_hub_screen.dart';
@@ -33,9 +34,9 @@ void main() {
     });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('flutter_timezone'),
-      (call) async => 'America/Sao_Paulo',
-    );
+          const MethodChannel('flutter_timezone'),
+          (call) async => 'America/Sao_Paulo',
+        );
     await initializeDateFormatting('pt');
     l10n = lookupAppLocalizations(const Locale('pt'));
   });
@@ -44,9 +45,9 @@ void main() {
     debugLumenForceFlutterGlass = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('flutter_timezone'),
-      null,
-    );
+          const MethodChannel('flutter_timezone'),
+          null,
+        );
   });
 
   Future<void> pumpShell(WidgetTester tester) async {
@@ -121,8 +122,7 @@ void main() {
     Finder target, {
     required Finder scrollable,
   }) async {
-    final h =
-        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final h = tester.view.physicalSize.height / tester.view.devicePixelRatio;
     for (var i = 0; i < 20; i++) {
       if (target.evaluate().isNotEmpty && onScreen(tester, target)) {
         final box = tester.renderObject(target.first) as RenderBox;
@@ -151,11 +151,11 @@ void main() {
     expect(find.byType(MedicationsScreen), findsNothing);
   });
 
-  /// O avatar do cabeçalho é a única porta do Início para Perfil e ajustes.
+  /// O avatar do cabeçalho é a única porta do Início para o Perfil.
   Finder homeAvatar() => find
       .descendant(
         of: find.byType(HomeFichaScreen),
-        matching: find.byTooltip(l10n.profileAndSettingsTitle).hitTestable(),
+        matching: find.byTooltip(l10n.profileTitle).hitTestable(),
       )
       .first;
 
@@ -171,7 +171,7 @@ void main() {
     expect(identical(before, afterPush), isTrue);
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(onScreen(tester, find.byType(ProfileScreen)), isTrue);
-    expect(find.text(l10n.profileAndSettingsTitle), findsOneWidget);
+    expect(find.text(l10n.profileTitle), findsWidgets);
 
     Navigator.of(tester.element(find.byType(ProfileScreen))).pop();
     await tester.pump();
@@ -249,30 +249,42 @@ void main() {
     expect(find.text(l10n.sendWhatsAppTitle), findsWidgets);
   });
 
-  testWidgets('avatar do Início abre Perfil e ajustes', (
+  testWidgets('avatar abre o Perfil por cima das abas, com a engrenagem', (
     tester,
   ) async {
     await pumpShell(tester);
 
     await tester.tap(homeAvatar());
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 700));
 
     final profile = find.byType(ProfileScreen);
     expect(onScreen(tester, profile), isTrue);
-    expect(find.text(l10n.profileAndSettingsTitle), findsOneWidget);
+    // Uma porta para editar (o cartão): sem lápis na app bar.
     expect(
       find.descendant(
         of: profile,
         matching: find.byTooltip(l10n.profileEditButton),
       ),
-      findsOneWidget,
-    );
-    // Ajustes moram na mesma tela: sem engrenagem para outra pilha.
-    expect(
-      find.descendant(of: profile, matching: find.byTooltip('Configurações')),
       findsNothing,
     );
+    expect(
+      find.descendant(
+        of: profile,
+        matching: find.byTooltip(l10n.settingsScreenTitle),
+      ),
+      findsOneWidget,
+    );
+    // Só o perfil: as seções de ajuste ficam atrás da engrenagem.
+    expect(
+      find.descendant(
+        of: profile,
+        matching: find.text(l10n.settingsThemeTitle),
+      ),
+      findsNothing,
+    );
+    // A barra de abas fica coberta: volta-se pelo botão.
+    expect(find.byType(GlassNavBar).hitTestable(), findsNothing);
   });
 
   Future<void> settleRoute(WidgetTester tester) async {
@@ -280,30 +292,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
   }
 
-  testWidgets('Perfil e ajustes mostra as seções de ajuste', (tester) async {
+  testWidgets('a engrenagem do Perfil abre os Ajustes, sem a barra de abas', (
+    tester,
+  ) async {
     await pumpShell(tester);
 
     await tester.tap(homeAvatar());
     await settleRoute(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ProfileScreen),
+        matching: find.byTooltip(l10n.settingsScreenTitle),
+      ),
+    );
+    await settleRoute(tester);
 
-    final profile = find.byType(ProfileScreen);
+    final settings = find.byType(SettingsScreen);
+    expect(onScreen(tester, settings), isTrue);
     for (final title in [
       l10n.settingsThemeTitle,
       l10n.settingsLanguageTitle,
       l10n.settingsNotificationsTitle,
     ]) {
       expect(
-        find.descendant(of: profile, matching: find.text(title)),
+        find.descendant(of: settings, matching: find.text(title)),
         findsOneWidget,
       );
     }
-    // A Pasta clínica é aba; o horário silencioso mora na Central.
-    for (final gone in [l10n.navClinicalFolder, l10n.taskManageQuietHours]) {
-      expect(
-        find.descendant(of: profile, matching: find.text(gone)),
-        findsNothing,
-      );
-    }
+    expect(find.byType(GlassNavBar).hitTestable(), findsNothing);
   });
 
   Future<void> openTasksFromDay(WidgetTester tester) async {
@@ -371,18 +387,23 @@ void main() {
     expect(onScreen(tester, find.byType(DailyRoutineScreen)), isTrue);
   });
 
-  testWidgets('a barra preserva a pilha do Início', (tester) async {
+  testWidgets('voltar do Perfil devolve o Início com a barra de abas', (
+    tester,
+  ) async {
     await pumpShell(tester);
 
     await tester.tap(homeAvatar());
     await settleRoute(tester);
     expect(onScreen(tester, find.byType(ProfileScreen)), isTrue);
 
-    await tester.tap(navLabel(l10n.navRoutine));
+    final back = MaterialLocalizations.of(
+      tester.element(find.byType(ProfileScreen)),
+    ).backButtonTooltip;
+    await tester.tap(find.byTooltip(back).hitTestable().first);
     await settleRoute(tester);
-    await tester.tap(navLabel(l10n.navHome));
-    await settleRoute(tester);
-    expect(onScreen(tester, find.byType(ProfileScreen)), isTrue);
+    expect(find.byType(ProfileScreen), findsNothing);
+    expect(onScreen(tester, find.byType(HomeFichaScreen)), isTrue);
+    expect(find.byType(GlassNavBar).hitTestable(), findsWidgets);
   });
 
   testWidgets('atalho abre a aba de destino na raiz sem mexer na origem', (
@@ -493,48 +514,46 @@ void main() {
     },
   );
 
-  testWidgets(
-    'tap em Ver calendário abre sem depender de frame de scroll',
-    (tester) async {
-      await pumpShell(tester);
+  testWidgets('tap em Ver calendário abre sem depender de frame de scroll', (
+    tester,
+  ) async {
+    await pumpShell(tester);
 
-      final home = find.byType(HomeFichaScreen);
-      final calendarCard = find.text(l10n.homeOpenCalendar);
-      final homeScroll = find.descendant(
-        of: home,
-        matching: find.byType(Scrollable),
-      );
-      await revealForTap(tester, calendarCard, scrollable: homeScroll);
-      await tester.pumpAndSettle();
+    final home = find.byType(HomeFichaScreen);
+    final calendarCard = find.text(l10n.homeOpenCalendar);
+    final homeScroll = find.descendant(
+      of: home,
+      matching: find.byType(Scrollable),
+    );
+    await revealForTap(tester, calendarCard, scrollable: homeScroll);
+    await tester.pumpAndSettle();
 
-      await tester.tap(calendarCard);
+    await tester.tap(calendarCard);
 
-      expect(Navigator.of(tester.element(home)).canPop(), isTrue);
+    expect(Navigator.of(tester.element(home)).canPop(), isTrue);
 
-      await tester.pump();
-      expect(find.byType(RoutineCalendarScreen), findsOneWidget);
-      expect(onScreen(tester, appBarTitle(l10n.routineCalendarTitle)), isTrue);
-    },
-  );
+    await tester.pump();
+    expect(find.byType(RoutineCalendarScreen), findsOneWidget);
+    expect(onScreen(tester, appBarTitle(l10n.routineCalendarTitle)), isTrue);
+  });
 
-  testWidgets(
-    'toques repetidos em Tarefas não empilham vários Hubs',
-    (tester) async {
-      await pumpShell(tester);
-      await tester.tap(navLabel(l10n.navRoutine));
-      await settleRoute(tester);
+  testWidgets('toques repetidos em Tarefas não empilham vários Hubs', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    await tester.tap(navLabel(l10n.navRoutine));
+    await settleRoute(tester);
 
-      final context = tester.element(find.byType(DailyRoutineScreen));
-      for (var i = 0; i < 5; i++) {
-        openTasksHub(context);
-      }
-      await settleRoute(tester);
+    final context = tester.element(find.byType(DailyRoutineScreen));
+    for (var i = 0; i < 5; i++) {
+      openTasksHub(context);
+    }
+    await settleRoute(tester);
 
-      expect(find.byType(TasksHubScreen), findsOneWidget);
-      expect(
-        Navigator.of(tester.element(find.byType(TasksHubScreen))).canPop(),
-        isTrue,
-      );
-    },
-  );
+    expect(find.byType(TasksHubScreen), findsOneWidget);
+    expect(
+      Navigator.of(tester.element(find.byType(TasksHubScreen))).canPop(),
+      isTrue,
+    );
+  });
 }

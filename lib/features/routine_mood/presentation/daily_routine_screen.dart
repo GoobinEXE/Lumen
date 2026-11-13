@@ -11,7 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
-import '../../../core/widgets/lumen_shell.dart';
+import '../../../app/lumen_shell.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';

@@ -35,8 +35,7 @@ class MedicationLog {
   bool get isPending => !isTaken && !skipped && !isSnoozed;
 
   /// Aviso visto com "Vou tomar" e dose ainda não confirmada.
-  bool get awaitsConfirmation =>
-      acknowledgedAt != null && !isTaken && !skipped;
+  bool get awaitsConfirmation => acknowledgedAt != null && !isTaken && !skipped;
 
   MedicationLog copyWith({
     String? id,

@@ -8,10 +8,11 @@ import '../../features/medications/service/reminder_schedule.dart';
 import '../../features/tasks/domain/task_reminder_schedule.dart';
 import '../../integrations/system/system_alarm.dart';
 
-typedef LocalNotificationHandler = Future<void> Function(
-  NotificationResponse response, {
-  required bool notifyUi,
-});
+typedef LocalNotificationHandler =
+    Future<void> Function(
+      NotificationResponse response, {
+      required bool notifyUi,
+    });
 
 /// Init única do plugin — dose e tarefa compartilham categorias Darwin.
 class LocalNotificationsHost {

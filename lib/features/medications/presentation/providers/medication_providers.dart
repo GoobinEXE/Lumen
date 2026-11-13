@@ -95,13 +95,12 @@ class TodayMedicationLogsNotifier
       final meds = await _repository.getMedications();
       // Não aguardar: fuso/plugin podem nunca completar em teste.
       unawaited(
-        _reminderService.syncIfNeeded(
-          meds,
-          _ref.read(appLocalizationsProvider),
-        ).catchError((Object e) {
-          _checkedSchedule = false;
-          debugPrint('[Medications] lembretes: $e');
-        }),
+        _reminderService
+            .syncIfNeeded(meds, _ref.read(appLocalizationsProvider))
+            .catchError((Object e) {
+              _checkedSchedule = false;
+              debugPrint('[Medications] lembretes: $e');
+            }),
       );
     } catch (e) {
       _checkedSchedule = false;

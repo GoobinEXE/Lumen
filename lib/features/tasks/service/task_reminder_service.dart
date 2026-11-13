@@ -28,7 +28,7 @@ const taskSystemAlarmGroup = 'task';
 
 class TaskReminderService {
   TaskReminderService(this._prefs, {SystemAlarm? systemAlarm})
-      : _systemAlarm = systemAlarm ?? SystemAlarm();
+    : _systemAlarm = systemAlarm ?? SystemAlarm();
 
   final SharedPreferences _prefs;
   final SystemAlarm _systemAlarm;
@@ -67,9 +67,7 @@ class TaskReminderService {
     }
   }
 
-  static Future<void> handleBackgroundResponse(
-    NotificationResponse response,
-  ) {
+  static Future<void> handleBackgroundResponse(NotificationResponse response) {
     return handleResponse(response, notifyUi: false);
   }
 
@@ -222,8 +220,13 @@ class TaskReminderService {
       systemAlarmOn: alarmStatus == SystemAlarmStatus.authorized,
     );
     final peeked = await _androidMode(prompt: false);
-    final peekedSignature =
-        _signature(expected, peeked, l10n.localeName, quiet, alarmStatus);
+    final peekedSignature = _signature(
+      expected,
+      peeked,
+      l10n.localeName,
+      quiet,
+      alarmStatus,
+    );
     final stored = _read();
     if (!force && stored.signature == peekedSignature) return;
 
@@ -440,8 +443,8 @@ class TaskReminderService {
       interruptionLevel: quietOnIos
           ? InterruptionLevel.passive
           : alarmLike
-              ? InterruptionLevel.timeSensitive
-              : InterruptionLevel.active,
+          ? InterruptionLevel.timeSensitive
+          : InterruptionLevel.active,
       categoryIdentifier: taskReminderCategoryId(languageCode),
     );
 
@@ -536,13 +539,14 @@ class TaskReminderService {
     TaskQuietHours quiet,
     SystemAlarmStatus alarmStatus,
   ) {
-    final ids = items
-        .map(
-          (item) =>
-              '${item.id}@${item.when.toIso8601String()}:${item.level.storageKey}',
-        )
-        .toList()
-      ..sort();
+    final ids =
+        items
+            .map(
+              (item) =>
+                  '${item.id}@${item.when.toIso8601String()}:${item.level.storageKey}',
+            )
+            .toList()
+          ..sort();
     return '${mode.name}|$locale|${alarmStatus.name}|${quiet.startHour}:${quiet.startMinute}-${quiet.endHour}:${quiet.endMinute}|${ids.join(',')}';
   }
 
@@ -567,10 +571,7 @@ class TaskReminderService {
   Future<void> _write(_StoredSchedule stored) {
     return _prefs.setString(
       _scheduleKey,
-      jsonEncode({
-        'ids': stored.ids,
-        'signature': stored.signature,
-      }),
+      jsonEncode({'ids': stored.ids, 'signature': stored.signature}),
     );
   }
 }
@@ -596,14 +597,9 @@ class _PlannedTask {
 }
 
 class _StoredSchedule {
-  const _StoredSchedule({
-    required this.ids,
-    required this.signature,
-  });
+  const _StoredSchedule({required this.ids, required this.signature});
 
-  const _StoredSchedule.empty()
-      : ids = const [],
-        signature = '';
+  const _StoredSchedule.empty() : ids = const [], signature = '';
 
   final List<int> ids;
   final String signature;

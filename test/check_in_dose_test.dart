@@ -27,10 +27,10 @@ void main() {
 
   group('checkInDoseStatus', () {
     test('dose tomada hoje marca o chip e não sobra dose a marcar', () {
-      final status = checkInDoseStatus(
-        [dose('a', 8, taken: true), dose('b', 13)],
-        now,
-      );
+      final status = checkInDoseStatus([
+        dose('a', 8, taken: true),
+        dose('b', 13),
+      ], now);
 
       expect(status.anyTaken, isTrue);
       expect(status.dueDose, isNull);
@@ -48,32 +48,38 @@ void main() {
         checkInDoseStatus([dose('a', 14, minute: 10)], now).dueDose?.id,
         'a',
       );
-      expect(checkInDoseStatus([dose('b', 15, minute: 30)], now).dueDose, isNull);
+      expect(
+        checkInDoseStatus([dose('b', 15, minute: 30)], now).dueDose,
+        isNull,
+      );
     });
 
     test('entre várias, vale a dose mais perto de agora', () {
-      final status = checkInDoseStatus([dose('manha', 8), dose('tarde', 14)], now);
+      final status = checkInDoseStatus([
+        dose('manha', 8),
+        dose('tarde', 14),
+      ], now);
 
       expect(status.dueDose?.id, 'tarde');
     });
 
     test('pulada e adiada ainda ativa ficam de fora', () {
-      final status = checkInDoseStatus(
-        [
-          dose('pulada', 8, skipped: true),
-          dose('adiada', 13, snoozedUntil: now.add(const Duration(minutes: 10))),
-        ],
-        now,
-      );
+      final status = checkInDoseStatus([
+        dose('pulada', 8, skipped: true),
+        dose('adiada', 13, snoozedUntil: now.add(const Duration(minutes: 10))),
+      ], now);
 
       expect(status.dueDose, isNull);
     });
 
     test('adiada que já venceu volta a ser devida', () {
-      final status = checkInDoseStatus(
-        [dose('adiada', 13, snoozedUntil: now.subtract(const Duration(minutes: 5)))],
-        now,
-      );
+      final status = checkInDoseStatus([
+        dose(
+          'adiada',
+          13,
+          snoozedUntil: now.subtract(const Duration(minutes: 5)),
+        ),
+      ], now);
 
       expect(status.dueDose?.id, 'adiada');
     });

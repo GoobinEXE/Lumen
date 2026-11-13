@@ -27,6 +27,7 @@ import '../domain/export_adherence.dart';
 import '../domain/export_period.dart';
 import '../domain/export_tasks.dart';
 import '../domain/pdf_report_style.dart';
+import '../service/care_context_export.dart';
 import '../service/therapist_pdf_generator.dart';
 import '../service/therapist_pdf_share.dart';
 
@@ -55,6 +56,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     required List<RoutineExportLine> routineLines,
     required List<TaskExportLine> taskLines,
     required List<DoseAdherence> doseAdherence,
+    required List<String> careLines,
     required PdfReportStyle style,
     required AppLocalizations l10n,
   }) {
@@ -67,6 +69,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       routineLines: routineLines,
       taskLines: taskLines,
       doseAdherence: doseAdherence,
+      careLines: careLines,
       tasksHeading: l10n.exportTasksHeading,
       tasksNone: l10n.exportTasksNone,
       tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -80,9 +83,12 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = ref.watch(appLocalizationsProvider);
-    final patientName = profileDisplayName(
-      ref.watch(userProfileProvider),
-      l10n.patientDisplayName,
+    final profile = ref.watch(userProfileProvider);
+    final patientName = profileDisplayName(profile, l10n.patientDisplayName);
+    final careLines = careContextExportLines(
+      profile.careContext,
+      l10n,
+      hideIntimateNotes: widget.hideIntimateNotes,
     );
     final sleepAsync = ref.watch(exportSleepHistoryProvider(widget.periodDays));
     final moodAsync = ref.watch(moodEntriesProvider);
@@ -252,6 +258,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
                   routineLines: routineLines,
                   taskLines: taskLines,
                   doseAdherence: doseAdherence,
+                  careLines: careLines,
                   style: pdfStyle,
                   l10n: l10n,
                 ),

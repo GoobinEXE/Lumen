@@ -37,17 +37,17 @@ class SystemAlarmSpec {
   final DateTime? at;
 
   Map<String, Object?> toMap() => {
-        'ref': ref,
-        'title': title,
-        'stopLabel': stopLabel,
-        if (snoozeLabel != null) 'snoozeLabel': snoozeLabel,
-        'snoozeMinutes': snoozeMinutes,
-        'payload': payload,
-        if (hour != null) 'hour': hour,
-        if (minute != null) 'minute': minute,
-        if (weekdays.isNotEmpty) 'weekdays': weekdays,
-        if (at != null) 'atMs': at!.millisecondsSinceEpoch,
-      };
+    'ref': ref,
+    'title': title,
+    'stopLabel': stopLabel,
+    if (snoozeLabel != null) 'snoozeLabel': snoozeLabel,
+    'snoozeMinutes': snoozeMinutes,
+    'payload': payload,
+    if (hour != null) 'hour': hour,
+    if (minute != null) 'minute': minute,
+    if (weekdays.isNotEmpty) 'weekdays': weekdays,
+    if (at != null) 'atMs': at!.millisecondsSinceEpoch,
+  };
 }
 
 enum SystemAlarmAction { stop, snooze }
@@ -69,7 +69,7 @@ class SystemAlarmTap {
 /// Os serviços de lembrete chamam esta API; a UI não abre o canal.
 class SystemAlarm {
   SystemAlarm({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(_channelName);
+    : _channel = channel ?? const MethodChannel(_channelName);
 
   static const String _channelName = 'dev.prism.lumen/system_alarm';
 
@@ -106,10 +106,16 @@ class SystemAlarm {
     }
   }
 
-  Future<void> cancelSnoozes({required String group, required String ref}) async {
+  Future<void> cancelSnoozes({
+    required String group,
+    required String ref,
+  }) async {
     if (!_platformHasAlarms) return;
     try {
-      await _channel.invokeMethod<void>('cancelRef', {'group': group, 'ref': ref});
+      await _channel.invokeMethod<void>('cancelRef', {
+        'group': group,
+        'ref': ref,
+      });
     } on PlatformException catch (e) {
       debugPrint('[SystemAlarm] cancelRef: $e');
     } on MissingPluginException {

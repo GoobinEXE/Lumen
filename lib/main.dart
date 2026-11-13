@@ -1,6 +1,8 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noa/l10n/app_localizations.dart';
@@ -9,11 +11,11 @@ import 'core/localization/locale_provider.dart';
 import 'core/providers.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/glass_level_provider.dart';
 import 'core/theme/lumen_glass_level.dart';
 import 'core/theme/lumen_glass_style.dart';
 import 'core/theme/theme_mode_provider.dart';
-import 'core/widgets/lumen_shell.dart';
+import 'app/lumen_shell.dart';
+import 'features/profile/presentation/profile_photo.dart';
 import 'core/notifications/local_notifications_background.dart';
 import 'core/notifications/local_notifications_host.dart';
 import 'features/medications/service/medication_reminder_service.dart';
@@ -21,21 +23,20 @@ import 'features/tasks/service/task_reminder_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A fonte do PDF (Noto Sans) é OFL: a licença vai junto em Sobre › Licenças.
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(const ['Noto Sans'], text);
+  });
 
   // Inicializa SharedPreferences para armazenamento local offline-first
   final sharedPreferences = await SharedPreferences.getInstance();
   LocalNotificationsHost.bindBackground(localNotificationsBackground);
   // Handlers antes do consumeLaunch — cold start aplica taken/complete.
-  LocalNotificationsHost.medicationHandler =
-      (response, {required notifyUi}) => MedicationReminderService.handleResponse(
-            response,
-            notifyUi: notifyUi,
-          );
-  LocalNotificationsHost.taskHandler =
-      (response, {required notifyUi}) => TaskReminderService.handleResponse(
-            response,
-            notifyUi: notifyUi,
-          );
+  LocalNotificationsHost.medicationHandler = (response, {required notifyUi}) =>
+      MedicationReminderService.handleResponse(response, notifyUi: notifyUi);
+  LocalNotificationsHost.taskHandler = (response, {required notifyUi}) =>
+      TaskReminderService.handleResponse(response, notifyUi: notifyUi);
   await LocalNotificationsHost.consumeLaunch();
   await LocalNotificationsHost.consumeSystemAlarmTaps(notifyUi: false);
 
@@ -62,6 +63,13 @@ class _LumenAppState extends ConsumerState<LumenApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Foto tirada enquanto o Android fechou o app (memória baixa).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      recoverLostProfilePhoto(
+        ProviderScope.containerOf(context, listen: false),
+      );
+    });
   }
 
   @override
@@ -119,9 +127,9 @@ class _LumenAppState extends ConsumerState<LumenApp>
         WidgetsBinding.instance.platformDispatcher.platformBrightness;
     final brightness = _resolveBrightness(themeMode, platformBrightness);
 
-    final glassA11y = ref.watch(lumenGlassAccessibilityProvider).valueOrNull ??
+    final glassA11y =
+        ref.watch(lumenGlassAccessibilityProvider).valueOrNull ??
         const LumenGlassAccessibility();
-    final glassPreference = ref.watch(glassLevelPreferenceProvider);
 
     if (lumenUsesLiquidGlass()) {
       final materialTheme = AppTheme.iosEngineTheme(brightness: brightness);
@@ -148,17 +156,14 @@ class _LumenAppState extends ConsumerState<LumenApp>
         builder: (context, child) {
           final level = resolveLumenGlassLevel(
             reduceTransparency: glassA11y.reduceTransparency,
-            highContrast: MediaQuery.highContrastOf(context) ||
-                glassA11y.highContrast,
-            preference: glassPreference.overrideLevel,
+            highContrast:
+                MediaQuery.highContrastOf(context) || glassA11y.highContrast,
           );
           return Theme(
             data: materialTheme,
             child: LumenGlassScope(
               level: level,
               reduceTransparency: glassA11y.reduceTransparency,
-              followsSystem:
-                  glassPreference == LumenGlassPreference.system,
               child: DefaultTextStyle(
                 style: materialTheme.textTheme.bodyMedium!,
                 child: Material(

@@ -14,12 +14,15 @@ import '../../onboarding/presentation/onboarding_profile_form.dart';
 import '../data/user_profile_repository.dart';
 import '../domain/user_profile.dart';
 import 'profile_labels.dart';
+import 'profile_photo.dart';
+import 'profile_sections.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_icon_button.dart';
-import '../../../core/widgets/glass_nav_bar.dart';
 
-/// Perfil e ajustes: o cartão de identidade e, abaixo, as seções de ajuste.
+/// Perfil: identidade, acompanhamento, ritmo e, por último, o tempo com o
+/// Lumen. Cada card abre a própria gaveta; a engrenagem abre os Ajustes.
+/// Abre por cima das abas, sem a barra de navegação.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -30,31 +33,33 @@ class ProfileScreen extends ConsumerWidget {
 
     return GlassScaffold(
       appBar: GlassAppBar(
-        title: Text(l10n.profileAndSettingsTitle),
+        title: Text(l10n.profileTitle),
         actions: [
           GlassIconButton(
-            tooltip: l10n.profileEditButton,
-            icon: AppIcons.edit,
-            onPressed: () => _openEditSheet(context, profile),
+            tooltip: l10n.settingsScreenTitle,
+            icon: AppIcons.settings,
+            onPressed: () => openSettingsScreen(context),
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.screenH,
-            AppSpacing.screenV,
-            AppSpacing.screenH,
-            GlassNavBar.reservedBottom(context),
-          ),
-          children: [
-            _ProfileHeaderCard(profile: profile),
-            const SizedBox(height: AppSpacing.section),
-            const SettingsSections(),
-          ],
+      // Rola até a borda; o fim da lista fica acima do indicador de início.
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.screenV,
+          AppSpacing.screenH,
+          AppSpacing.screenV + MediaQuery.paddingOf(context).bottom,
         ),
+        children: [
+          _ProfileHeaderCard(profile: profile),
+          const SizedBox(height: AppSpacing.section),
+          ProfileCareSection(profile: profile),
+          const SizedBox(height: AppSpacing.section),
+          ProfileRhythmSection(profile: profile),
+          // O menos relevante: discreto, no fim da tela.
+          const SizedBox(height: AppSpacing.section * 1.5),
+          const ProfileUsageLine(),
+        ],
       ),
     );
   }
@@ -77,35 +82,41 @@ class _ProfileHeaderCard extends ConsumerWidget {
     final chips = <Widget>[];
     final age = profile.ageYears;
     if (age != null) {
-      chips.add(_InfoChip(icon: AppIcons.person, label: l10n.profileAgeYears(age)));
+      chips.add(
+        _InfoChip(icon: AppIcons.person, label: l10n.profileAgeYears(age)),
+      );
     }
     final height = profile.heightCm;
     if (height != null) {
-      chips.add(_InfoChip(
-        icon: AppIcons.height,
-        label: l10n.profileHeightChip(_metricText(height)),
-      ));
+      chips.add(
+        _InfoChip(
+          icon: AppIcons.height,
+          label: l10n.profileHeightChip(_metricText(height)),
+        ),
+      );
     }
     final weight = profile.weightKg;
     if (weight != null) {
-      chips.add(_InfoChip(
-        icon: AppIcons.weight,
-        label: l10n.profileWeightChip(_metricText(weight)),
-      ));
+      chips.add(
+        _InfoChip(
+          icon: AppIcons.weight,
+          label: l10n.profileWeightChip(_metricText(weight)),
+        ),
+      );
     }
     final sex = profile.biologicalSex;
     if (sex != null && sex.isNotEmpty) {
-      chips.add(_InfoChip(
-        icon: AppIcons.person,
-        label: biologicalSexLabel(l10n, sex),
-      ));
+      chips.add(
+        _InfoChip(icon: AppIcons.person, label: biologicalSexLabel(l10n, sex)),
+      );
     }
-    chips.add(_InfoChip(
-      icon: AppIcons.chat,
-      label: voiceToneLabel(l10n, profile.voiceToneProfile),
-    ));
+    chips.add(
+      _InfoChip(
+        icon: AppIcons.chat,
+        label: voiceToneLabel(l10n, profile.voiceToneProfile),
+      ),
+    );
 
-    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final savedName = profile.trimmedName;
 
     return GlassSurface(
@@ -120,24 +131,47 @@ class _ProfileHeaderCard extends ConsumerWidget {
         width: double.infinity,
         child: Column(
           children: [
-            ExcludeSemantics(
-              child: Container(
-                width: 72,
-                height: 72,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.16),
-                ),
-                child: savedName == null
-                    ? Icon(AppIcons.person, size: 32, color: accent)
-                    : Text(
-                        savedName.characters.first.toUpperCase(),
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.w700,
+            // A foto tem porta própria; o resto do cartão edita o perfil.
+            Semantics(
+              button: true,
+              label: l10n.profilePhotoChange,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  openProfilePhotoSheet(context, ref);
+                },
+                child: ExcludeSemantics(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ProfilePhotoCircle(size: 72, name: savedName),
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.primary,
+                            border: Border.all(
+                              color: isDark
+                                  ? AppColors.cardDark
+                                  : AppColors.cardLight,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Icon(
+                            AppIcons.camera,
+                            size: 14,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -303,9 +337,7 @@ class _InfoChip extends StatelessWidget {
         color: isDark ? AppColors.cardDark : AppColors.cardLight,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         border: Border.all(
-          color: isDark
-              ? AppColors.cardBorderDark
-              : AppColors.cardBorderLight,
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight,
         ),
       ),
       child: Row(

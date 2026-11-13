@@ -142,7 +142,10 @@ void main() {
     );
     expect(connect, findsOneWidget);
     expect(tester.widget<ElevatedButton>(connect).onPressed, isNotNull);
-    expect(find.widgetWithText(TextButton, l10n.onboardingSkip), findsOneWidget);
+    expect(
+      find.widgetWithText(TextButton, l10n.onboardingSkip),
+      findsOneWidget,
+    );
   });
 
   testWidgets('formulário com lacunas do Health só pede o que faltou', (

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../health/models/daily_recovery_snapshot.dart';
 import '../health/models/health_demographics.dart';
 import '../health/models/sleep_record.dart';
+import 'samsung_sleep_mapper.dart';
 
 /// Ponte nativa Android para o Samsung Health Data SDK.
 ///
@@ -14,7 +15,7 @@ import '../health/models/sleep_record.dart';
 /// usa Health Connect como fallback de dados.
 class SamsungHealthBridge {
   SamsungHealthBridge({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(_channelName);
+    : _channel = channel ?? const MethodChannel(_channelName);
 
   static const String _channelName = 'dev.prism.lumen/samsung_health_bridge';
   static const String samsungHealthPackage = 'com.sec.android.app.shealth';
@@ -42,6 +43,17 @@ class SamsungHealthBridge {
       return result ?? false;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Último estado da conexão (`ready`, `notAuthorized`, `oldVersion`,
+  /// `notInitialized`, `disabled`, `notInstalled`, `unsupported`, `error`).
+  Future<String> status() async {
+    if (!isSupported) return 'unsupported';
+    try {
+      return await _channel.invokeMethod<String>('status') ?? 'unknown';
+    } catch (_) {
+      return 'unknown';
     }
   }
 
@@ -94,14 +106,17 @@ class SamsungHealthBridge {
         'days': days,
       });
       if (raw == null) return const [];
-      return raw
-          .map((e) => SleepRecord.fromMap(Map<String, dynamic>.from(e as Map)))
-          .toList();
+      return SamsungSleepMapper.nights(
+        raw.map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+      );
     } catch (e) {
       debugPrint('[SamsungHealthBridge] readSleep: $e');
       return const [];
     }
   }
+
+  /// Abre o Samsung Health (ou a loja), para atualizar ou terminar o cadastro.
+  Future<bool> openApp() => resolveError();
 
   Future<List<DailyRecoverySnapshot>> readRecovery({int days = 14}) async {
     if (!isSupported) return const [];
@@ -160,11 +175,11 @@ class SamsungHealthBridge {
   }) async {
     if (!isSupported || !end.isAfter(start)) return false;
     try {
-      final result =
-          await _channel.invokeMethod<bool>('writeMindfulnessExercise', {
-        'startMs': start.millisecondsSinceEpoch,
-        'endMs': end.millisecondsSinceEpoch,
-      });
+      final result = await _channel
+          .invokeMethod<bool>('writeMindfulnessExercise', {
+            'startMs': start.millisecondsSinceEpoch,
+            'endMs': end.millisecondsSinceEpoch,
+          });
       return result ?? false;
     } catch (e) {
       debugPrint('[SamsungHealthBridge] writeMindfulnessExercise: $e');

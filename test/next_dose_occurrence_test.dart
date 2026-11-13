@@ -58,14 +58,8 @@ void main() {
         );
 
         expect(slots, hasLength(2));
-        expect(
-          slots.map((slot) => slot.time).toList(),
-          ['08:00', '14:00'],
-        );
-        expect(
-          slots.every((slot) => slot.weekday == DateTime.friday),
-          isTrue,
-        );
+        expect(slots.map((slot) => slot.time).toList(), ['08:00', '14:00']);
+        expect(slots.every((slot) => slot.weekday == DateTime.friday), isTrue);
         expect(slots[0].at, DateTime(2026, 9, 25, 8));
         expect(slots[1].at, DateTime(2026, 9, 25, 14));
       },
@@ -124,23 +118,20 @@ void main() {
       },
     );
 
-    test(
-      'é distinto para o mesmo horário em dias da semana diferentes',
-      () {
-        final monday = doseNotificationId(
-          medicationId: 'med-1',
-          time: '08:00',
-          weekday: DateTime.monday,
-        );
-        final tuesday = doseNotificationId(
-          medicationId: 'med-1',
-          time: '08:00',
-          weekday: DateTime.tuesday,
-        );
+    test('é distinto para o mesmo horário em dias da semana diferentes', () {
+      final monday = doseNotificationId(
+        medicationId: 'med-1',
+        time: '08:00',
+        weekday: DateTime.monday,
+      );
+      final tuesday = doseNotificationId(
+        medicationId: 'med-1',
+        time: '08:00',
+        weekday: DateTime.tuesday,
+      );
 
-        expect(monday, isNot(tuesday));
-      },
-    );
+      expect(monday, isNot(tuesday));
+    });
 
     test(
       'três horários do mesmo remédio em dois dias geram 6 ids distintos',

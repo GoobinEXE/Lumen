@@ -26,6 +26,7 @@ import '../domain/export_adherence.dart';
 import '../domain/export_period.dart';
 import '../domain/export_tasks.dart';
 import '../domain/pdf_report_style.dart';
+import '../service/care_context_export.dart';
 import '../service/share_card_exporter.dart';
 import '../service/therapist_pdf_generator.dart';
 import '../service/therapist_pdf_share.dart';
@@ -122,6 +123,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     required List<RoutineExportLine> routineLines,
     required List<TaskExportLine> taskLines,
     required List<DoseAdherence> doseAdherence,
+    required List<String> careLines,
     required int appleSomCount,
   }) async {
     if (_busySharePdf) return;
@@ -137,6 +139,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
         routineLines: routineLines,
         taskLines: taskLines,
         doseAdherence: doseAdherence,
+        careLines: careLines,
         tasksHeading: l10n.exportTasksHeading,
         tasksNone: l10n.exportTasksNone,
         tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -315,6 +318,11 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                             now: DateTime.now(),
                             periodDays: _periodDays,
                           );
+                          final careLines = careContextExportLines(
+                            profile.careContext,
+                            l10n,
+                            hideIntimateNotes: _hideIntimateNotes,
+                          );
                           final formattedText =
                               WhatsappTextFormatter.formatSummary(
                                 patientName: patientName,
@@ -326,6 +334,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                                 routineLines: routineLines,
                                 taskLines: taskLines,
                                 doseAdherence: doseAdherence,
+                                careLines: careLines,
                                 tasksHeading: l10n.exportTasksHeading,
                                 tasksNone: l10n.exportTasksNone,
                                 tasksCompletedMarker:
@@ -466,6 +475,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                                   routineLines: routineLines,
                                   taskLines: taskLines,
                                   doseAdherence: doseAdherence,
+                                  careLines: careLines,
                                   appleSomCount: appleSomCount,
                                 ),
                                 secondaryAction: TextButton.icon(

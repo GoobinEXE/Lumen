@@ -57,7 +57,9 @@ List<TaskExportLine> taskExportLines({
     }
   }
 
-  completed.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+  completed.sort(
+    (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+  );
   open.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
 
   return [...completed, ...open];

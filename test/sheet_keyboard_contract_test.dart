@@ -124,8 +124,7 @@ void main() {
         );
       }
 
-      if (src.contains('showLumenSheet') &&
-          src.contains('useSafeArea: true')) {
+      if (src.contains('showLumenSheet') && src.contains('useSafeArea: true')) {
         violations.add(
           '$rel: showLumenSheet(..., useSafeArea: true) — proibido',
         );
@@ -141,7 +140,9 @@ void main() {
       }
     }
 
-    final surface = File('lib/core/theme/glass_surface.dart').readAsStringSync();
+    final surface = File(
+      'lib/core/theme/glass_surface.dart',
+    ).readAsStringSync();
     if (!surface.contains('useRootNavigator: useRootNavigator') &&
         !surface.contains('useRootNavigator: true')) {
       violations.add(
@@ -157,28 +158,26 @@ void main() {
     );
   });
 
-  test(
-    'shell, GlassScaffold e abas raiz desligam resizeToAvoidBottomInset',
-    () {
-      const required = [
-        'lib/core/widgets/lumen_shell.dart',
-        'lib/core/widgets/glass_app_bar.dart',
-        'lib/features/medications/presentation/medications_screen.dart',
-        'lib/features/home/presentation/home_ficha_screen.dart',
-        'lib/features/routine_mood/presentation/daily_routine_screen.dart',
-        'lib/features/therapist_export/presentation/clinical_folder_screen.dart',
-        'lib/features/onboarding/presentation/first_launch_onboarding.dart',
-      ];
-      for (final path in required) {
-        final file = File(path);
-        expect(file.existsSync(), isTrue, reason: path);
-        expect(
-          file.readAsStringSync().contains('resizeToAvoidBottomInset: false'),
-          isTrue,
-          reason: '$path deve ter resizeToAvoidBottomInset: false '
-              '(senão tab bar sobe com o teclado)',
-        );
-      }
-    },
-  );
+  test('shell, GlassScaffold e abas raiz desligam resizeToAvoidBottomInset', () {
+    const required = [
+      'lib/app/lumen_shell.dart',
+      'lib/core/widgets/glass_app_bar.dart',
+      'lib/features/medications/presentation/medications_screen.dart',
+      'lib/features/home/presentation/home_ficha_screen.dart',
+      'lib/features/routine_mood/presentation/daily_routine_screen.dart',
+      'lib/features/therapist_export/presentation/clinical_folder_screen.dart',
+      'lib/features/onboarding/presentation/first_launch_onboarding.dart',
+    ];
+    for (final path in required) {
+      final file = File(path);
+      expect(file.existsSync(), isTrue, reason: path);
+      expect(
+        file.readAsStringSync().contains('resizeToAvoidBottomInset: false'),
+        isTrue,
+        reason:
+            '$path deve ter resizeToAvoidBottomInset: false '
+            '(senão tab bar sobe com o teclado)',
+      );
+    }
+  });
 }

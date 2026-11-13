@@ -98,8 +98,9 @@ class TherapistPdfGenerator {
 
   static Future<void> _ensureFonts() async {
     if (_fontRegular != null && _fontBold != null) return;
-    _fontRegularData ??=
-        await rootBundle.load('assets/fonts/NotoSans-Regular.ttf');
+    _fontRegularData ??= await rootBundle.load(
+      'assets/fonts/NotoSans-Regular.ttf',
+    );
     _fontBoldData ??= await rootBundle.load('assets/fonts/NotoSans-Bold.ttf');
     _fontRegular = pw.Font.ttf(_fontRegularData!);
     _fontBold = pw.Font.ttf(_fontBoldData!);
@@ -116,6 +117,7 @@ class TherapistPdfGenerator {
     List<RoutineExportLine> routineLines = const [],
     List<TaskExportLine> taskLines = const [],
     List<DoseAdherence> doseAdherence = const [],
+    List<String> careLines = const [],
     String? tasksHeading,
     String? tasksNone,
     String? tasksCompletedMarker,
@@ -257,6 +259,7 @@ class TherapistPdfGenerator {
               patientName: patientName,
               periodDays: periodDays,
               issuedAt: dateFormat.format(DateTime.now()),
+              careLines: careLines,
             ),
             pw.SizedBox(height: 16),
             _sectionTitle(l10n.pdfAtAGlanceTitle, palette),
@@ -430,11 +433,31 @@ class TherapistPdfGenerator {
             _sectionTitle(l10n.pdfSection2Executive, palette),
             pw.SizedBox(height: 8),
             ..._chunkRows([
-              _statBox(palette, l10n.pdfStatParalyzed, l10n.pdfReportsLabel(paralyzedCount)),
-              _statBox(palette, l10n.pdfStatScattered, l10n.pdfReportsLabel(scatteredCount)),
-              _statBox(palette, l10n.pdfStatFocused, l10n.pdfReportsLabel(focusedCount)),
-              _statBox(palette, l10n.pdfStatHyperfocus, l10n.pdfReportsLabel(hyperfocusCount)),
-              _statBox(palette, l10n.pdfStatSensory, l10n.pdfTimesLabel(sensoryCount)),
+              _statBox(
+                palette,
+                l10n.pdfStatParalyzed,
+                l10n.pdfReportsLabel(paralyzedCount),
+              ),
+              _statBox(
+                palette,
+                l10n.pdfStatScattered,
+                l10n.pdfReportsLabel(scatteredCount),
+              ),
+              _statBox(
+                palette,
+                l10n.pdfStatFocused,
+                l10n.pdfReportsLabel(focusedCount),
+              ),
+              _statBox(
+                palette,
+                l10n.pdfStatHyperfocus,
+                l10n.pdfReportsLabel(hyperfocusCount),
+              ),
+              _statBox(
+                palette,
+                l10n.pdfStatSensory,
+                l10n.pdfTimesLabel(sensoryCount),
+              ),
             ], perRow: 3),
             if (topLabels.isNotEmpty) ...[
               pw.SizedBox(height: 10),
@@ -695,6 +718,7 @@ class TherapistPdfGenerator {
     required String patientName,
     required int periodDays,
     required String issuedAt,
+    List<String> careLines = const [],
   }) {
     final content = pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -732,6 +756,19 @@ class TherapistPdfGenerator {
                   fontSize: 10.5,
                 ),
               ),
+              // Acompanhamento informado pela pessoa: título e linhas.
+              for (var i = 0; i < careLines.length; i++) ...[
+                pw.SizedBox(height: i == 0 ? 6 : 2),
+                pw.Text(
+                  careLines[i],
+                  style: pw.TextStyle(
+                    font: i == 0 ? _fontBold : _fontRegular,
+                    color: i == 0 ? palette.ink : palette.muted,
+                    fontSize: 9.5,
+                    fontWeight: i == 0 ? pw.FontWeight.bold : null,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -796,15 +833,15 @@ class TherapistPdfGenerator {
   }
 
   static TherapistPdfKpi _kpi(_PdfPalette palette) => TherapistPdfKpi(
-        accent: palette.accent,
-        ink: palette.ink,
-        muted: palette.muted,
-        cardFill: palette.cardFill,
-        cardBorder: palette.cardBorder,
-        kpiRadius: palette.kpiRadius,
-        fontRegular: _fontRegular!,
-        fontBold: _fontBold!,
-      );
+    accent: palette.accent,
+    ink: palette.ink,
+    muted: palette.muted,
+    cardFill: palette.cardFill,
+    cardBorder: palette.cardBorder,
+    kpiRadius: palette.kpiRadius,
+    fontRegular: _fontRegular!,
+    fontBold: _fontBold!,
+  );
 
   static pw.Widget _kpiTile({
     required _PdfPalette palette,
@@ -813,12 +850,9 @@ class TherapistPdfGenerator {
     required String subtitle,
     PdfColor? fill,
   }) {
-    return _kpi(palette).tile(
-      title: title,
-      value: value,
-      subtitle: subtitle,
-      fill: fill,
-    );
+    return _kpi(
+      palette,
+    ).tile(title: title, value: value, subtitle: subtitle, fill: fill);
   }
 
   static pw.Widget _statBox(_PdfPalette palette, String title, String value) {

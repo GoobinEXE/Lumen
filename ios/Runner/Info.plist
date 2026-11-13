@@ -38,6 +38,10 @@
 	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Remédios e tarefas no nível Alarme tocam como despertador, em tela cheia e mesmo no silencioso, até você tocar em Tomar, Concluir ou Adiar.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>A câmera só abre quando você escolhe tirar uma foto para o seu perfil. A foto fica guardada neste celular.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Você escolhe uma foto para o seu perfil. O Lumen só recebe a foto escolhida, e ela fica guardada neste celular.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou.</string>
 	<key>NSCalendarsUsageDescription</key>

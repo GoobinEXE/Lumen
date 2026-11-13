@@ -17,7 +17,10 @@ Medication? medicationUsingConcept(
 
 /// Origem depois de mudar o vínculo: ligado ao app Saúde vira `linked`, sem
 /// vínculo volta a `local`. Remédio importado do app Saúde mantém a origem.
-MedicationSource sourceAfterLink(Medication medication, {required bool linked}) {
+MedicationSource sourceAfterLink(
+  Medication medication, {
+  required bool linked,
+}) {
   if (medication.source == MedicationSource.appleHealth && linked) {
     return MedicationSource.appleHealth;
   }

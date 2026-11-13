@@ -78,28 +78,27 @@ class TaskItem {
       completedPeriodKey: clearCompletedPeriodKey
           ? null
           : (completedPeriodKey ?? this.completedPeriodKey),
-      snoozedUntil:
-          clearSnoozedUntil ? null : (snoozedUntil ?? this.snoozedUntil),
+      snoozedUntil: clearSnoozedUntil
+          ? null
+          : (snoozedUntil ?? this.snoozedUntil),
       active: active ?? this.active,
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        if (timeOfDay != null) 'timeOfDay': timeOfDay,
-        'recurrence': recurrence.name,
-        'naggingIntervalMinutes': naggingIntervalMinutes,
-        'alertStyle': alertStyle.storageKey,
-        'weekdays': weekdays,
-        'dayOfMonth': dayOfMonth,
-        if (onceDate != null) 'onceDate': _dateOnly(onceDate!).toIso8601String(),
-        if (completedPeriodKey != null)
-          'completedPeriodKey': completedPeriodKey,
-        if (snoozedUntil != null)
-          'snoozedUntil': snoozedUntil!.toIso8601String(),
-        'active': active,
-      };
+    'id': id,
+    'title': title,
+    if (timeOfDay != null) 'timeOfDay': timeOfDay,
+    'recurrence': recurrence.name,
+    'naggingIntervalMinutes': naggingIntervalMinutes,
+    'alertStyle': alertStyle.storageKey,
+    'weekdays': weekdays,
+    'dayOfMonth': dayOfMonth,
+    if (onceDate != null) 'onceDate': _dateOnly(onceDate!).toIso8601String(),
+    if (completedPeriodKey != null) 'completedPeriodKey': completedPeriodKey,
+    if (snoozedUntil != null) 'snoozedUntil': snoozedUntil!.toIso8601String(),
+    'active': active,
+  };
 
   factory TaskItem.fromMap(Map<String, dynamic> map) {
     final onceRaw = map['onceDate'] as String?;
@@ -109,10 +108,11 @@ class TaskItem {
       title: map['title'] as String? ?? '',
       timeOfDay: map['timeOfDay'] as String?,
       recurrence: _recurrenceFrom(map['recurrence'] as String?),
-      naggingIntervalMinutes: (map['naggingIntervalMinutes'] as num?)?.toInt() ??
-          5,
+      naggingIntervalMinutes:
+          (map['naggingIntervalMinutes'] as num?)?.toInt() ?? 5,
       alertStyle: ReminderLevel.fromStorage(map['alertStyle'] as String?),
-      weekdays: (map['weekdays'] as List<dynamic>?)
+      weekdays:
+          (map['weekdays'] as List<dynamic>?)
               ?.map((e) => (e as num).toInt())
               .toList() ??
           const [1, 2, 3, 4, 5, 6, 7],

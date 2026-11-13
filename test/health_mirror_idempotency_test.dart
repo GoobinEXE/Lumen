@@ -16,37 +16,40 @@ import 'package:noa/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('o mesmo salvamento não espelha água, hábito e humor outra vez', () async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final health = _RecordingHealth();
-    final when = DateTime(2026, 10, 2, 9, 30);
-    final current = DailyRoutineState(
-      date: DateTime(2026, 10, 2),
-      waterGlasses: 2,
-      completedHabits: const {'Respirar um minuto'},
-      stateOfMind: StateOfMindEntry(timestamp: when, valence: 0.4),
-    );
-    final previous = DailyRoutineState(date: current.date);
-
-    Future<void> mirror() {
-      return RoutineHealthMirror.mirrorIfEnabled(
-        prefs: prefs,
-        healthService: health,
-        snapshotId: 'snap-1',
-        previous: previous,
-        current: current,
-        syncEnabled: true,
+  test(
+    'o mesmo salvamento não espelha água, hábito e humor outra vez',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final health = _RecordingHealth();
+      final when = DateTime(2026, 10, 2, 9, 30);
+      final current = DailyRoutineState(
+        date: DateTime(2026, 10, 2),
+        waterGlasses: 2,
+        completedHabits: const {'Respirar um minuto'},
+        stateOfMind: StateOfMindEntry(timestamp: when, valence: 0.4),
       );
-    }
+      final previous = DailyRoutineState(date: current.date);
 
-    await mirror();
-    await mirror();
+      Future<void> mirror() {
+        return RoutineHealthMirror.mirrorIfEnabled(
+          prefs: prefs,
+          healthService: health,
+          snapshotId: 'snap-1',
+          previous: previous,
+          current: current,
+          syncEnabled: true,
+        );
+      }
 
-    expect(health.waterWrites, 2);
-    expect(health.mindWrites, 1);
-    expect(health.somWrites, 1);
-  });
+      await mirror();
+      await mirror();
+
+      expect(health.waterWrites, 2);
+      expect(health.mindWrites, 1);
+      expect(health.somWrites, 1);
+    },
+  );
 
   test(
     'dois snapshots do mesmo dia (água 2 depois 3) espelham só o delta',
@@ -244,6 +247,18 @@ class _RecordingHealth implements HealthService {
   bool get shouldGuideToHealthConnect => true;
 
   @override
+  bool get samsungHealthInstalled => false;
+
+  @override
+  bool get offersSourceChoice => false;
+
+  @override
+  String? get samsungStatus => null;
+
+  @override
+  Future<bool> openSamsungHealth() async => false;
+
+  @override
   Future<void> initialize() async {}
 
   @override
@@ -275,15 +290,17 @@ class _RecordingHealth implements HealthService {
   }
 
   @override
-  Future<List<DailyEnvironmentSnapshot>> getEnvironmentHistory({int days = 14}) async =>
-      const [];
+  Future<List<DailyEnvironmentSnapshot>> getEnvironmentHistory({
+    int days = 14,
+  }) async => const [];
 
   @override
   Future<SleepRecord?> getLastNightSleep() async => null;
 
   @override
-  Future<List<DailyRecoverySnapshot>> getRecoveryHistory({int days = 14}) async =>
-      const [];
+  Future<List<DailyRecoverySnapshot>> getRecoveryHistory({
+    int days = 14,
+  }) async => const [];
 
   @override
   Future<List<SleepRecord>> getSleepHistory({int days = 7}) async => const [];

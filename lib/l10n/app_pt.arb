@@ -236,7 +236,7 @@
   "healthSyncDeniedMessage": "Sem permissão. Libere em Ajustes › Saúde › Acesso a Dados e Dispositivos.",
   "healthSyncConnectedLabel": "Sincronizado",
   "healthSyncSheetTitleAndroid": "Sincronizar com o app de saúde",
-  "healthSyncSheetSubtitleAndroid": "O Lumen usa o Samsung Health, se estiver instalado, ou o Health Connect. Você escolhe o que liberar.",
+  "healthSyncSheetSubtitleAndroid": "O Lumen lê o Health Connect ou o Samsung Health; a fonte fica em Ajustes. Você escolhe o que liberar.",
   "healthSyncReadTitleAndroid": "O que lemos",
   "healthSyncReadBodyAndroid": "Sono, batimentos, HRV, passos, exercício, altura e peso. Serve para cruzar a recuperação com o seu dia.",
   "healthSyncWriteTitleAndroid": "O que enviamos",
@@ -318,14 +318,6 @@
   "settingsAppearanceSection": "Aparência",
   "settingsThemeTitle": "Tema",
   "settingsThemeSubtitle": "Claro, escuro ou o mesmo do aparelho",
-  "settingsGlassTitle": "Aparência do vidro",
-  "settingsGlassSubtitle": "Como ficam as barras e os botões de vidro.",
-  "settingsGlassSystem": "Seguir sistema",
-  "settingsGlassClear": "Transparente",
-  "settingsGlassTinted": "Colorido",
-  "settingsGlassSolid": "Sólido",
-  "settingsGlassOpenSystem": "Abrir Ajustes do iPhone",
-  "settingsGlassOpenSystemHint": "Em Tela e Brilho › Liquid Glass e em Acessibilidade › Reduzir Transparência",
   "settingsLanguageSection": "Idioma",
   "settingsLanguageTitle": "Idioma do app",
   "settingsLanguageSubtitle": "{current}. Muda nos Ajustes do celular",
@@ -361,6 +353,67 @@
   "settingsFeedbackTile": "Mandar feedback",
   "settingsFeedbackSubtitle": "Conte um problema ou uma ideia",
   "settingsFeedbackOpenFailed": "Não deu para abrir o formulário. Tente de novo.",
+  "settingsAboutTile": "Sobre o Lumen",
+  "aboutScreenTitle": "Sobre",
+  "aboutVersion": "Versão {version} ({build})",
+  "@aboutVersion": {
+    "description": "Versão do app e número do build da loja",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.6.0"
+      },
+      "build": {
+        "type": "int",
+        "example": "13"
+      }
+    }
+  },
+  "aboutVersionCopyHint": "Toque para copiar a versão",
+  "aboutVersionCopied": "Versão copiada.",
+  "aboutTagline": "Apoio para o dia a dia com TDAH: humor, remédios, rotina e um resumo para levar à consulta.",
+  "aboutWhatTitle": "O que é o Lumen",
+  "aboutWhatBody": "O Lumen junta o check-in de humor, a agenda dos remédios, as tarefas do dia e o sono do app de saúde num lugar só. Assim você chega na consulta com o que aconteceu nas últimas semanas, e não só com o que lembra de ontem.",
+  "aboutMedicalTitle": "Não é um dispositivo médico",
+  "aboutMedicalBody": "O Lumen não faz diagnóstico, não indica tratamento e não substitui psiquiatra, psicólogo ou terapeuta. Mudar dose ou remédio, só com quem prescreveu.",
+  "aboutCrisisBody": "Se você está em crise ou pensando em se machucar, ligue 188 (CVV, 24 horas, de graça) ou 192 (SAMU). Fora do Brasil, ligue para o número de emergência do seu país.",
+  "@aboutCrisisBody": {
+    "description": "Linhas de apoio em crise. 188 e 192 são números do Brasil; manter os números e a menção ao Brasil na tradução."
+  },
+  "aboutDataTitle": "Seus dados",
+  "aboutDataBody": "Tudo o que você registra fica neste aparelho. O Lumen não tem conta, servidor nem nuvem, e não vende nem usa seus dados para anúncio. A LGPD garante acesso, correção e exclusão dos seus dados, e aqui isso está na sua mão: dá para tirar uma cópia em Exportar armazenamento, e desinstalar o app apaga o que ele guardou. O que já foi para o app de saúde fica lá.",
+  "aboutLegalTitle": "Informações legais",
+  "aboutTermsTile": "Termos de uso",
+  "aboutTermsSubtitle": "O que o app promete e o que fica com você",
+  "aboutLicensesTile": "Licenças de código aberto",
+  "aboutLicensesSubtitle": "Bibliotecas e fontes usadas no Lumen",
+  "aboutTrademarks": "Apple, Apple Health e HealthKit são marcas da Apple Inc. Android e Health Connect são marcas da Google LLC. Samsung Health é marca da Samsung Electronics. WhatsApp é marca da WhatsApp LLC. O Lumen não tem vínculo com essas empresas.",
+  "aboutCopyright": "© {year} Prism. Todos os direitos reservados.",
+  "@aboutCopyright": {
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2026"
+      }
+    }
+  },
+  "termsUpdated": "Última revisão: 11 de novembro de 2026",
+  "termsUseTitle": "Uso pessoal",
+  "termsUseBody": "Você recebe uma licença pessoal, gratuita, não exclusiva e intransferível para usar o Lumen no seu aparelho, sem fim comercial, enquanto o app estiver disponível na App Store ou no Google Play.",
+  "termsHealthTitle": "Saúde",
+  "termsHealthBody": "O Lumen organiza registros e mostra padrões. Ele não é dispositivo médico e não passou por avaliação da Anvisa. Um insight mostra que duas coisas apareceram juntas nos seus dados, não que uma causou a outra. Decisão de tratamento é sua com seus profissionais de saúde.",
+  "termsRemindersTitle": "Lembretes",
+  "termsRemindersBody": "Os avisos de remédio e de tarefa saem pelo sistema do aparelho. Foco, Não Perturbe, economia de bateria e permissão negada podem atrasar ou segurar um aviso. Para uma dose que não pode faltar, tenha outro lembrete além do Lumen.",
+  "termsDataTitle": "Seus dados e o backup",
+  "termsDataBody": "Os dados ficam no aparelho e são seus. O backup também é: se o aparelho se perder, for formatado ou o app for desinstalado sem uma cópia exportada, os registros não voltam. O que você compartilha (PDF, WhatsApp, imagem) passa a seguir as regras de quem recebe.",
+  "termsThirdPartyTitle": "Serviços de terceiros",
+  "termsThirdPartyBody": "Apple Health, Health Connect, Samsung Health, o calendário do aparelho e o WhatsApp têm termos próprios. O Lumen só lê ou grava neles o que você liberar, e a permissão pode ser tirada a qualquer hora nos ajustes do sistema.",
+  "termsIpTitle": "Propriedade",
+  "termsIpBody": "Nome, marca, ícone, textos, design e código do Lumen são da Prism. Não é permitido copiar, revender, descompilar ou distribuir o app fora das lojas oficiais. As bibliotecas de código aberto seguem as licenças listadas em Sobre.",
+  "termsWarrantyTitle": "Versão em teste e responsabilidade",
+  "termsWarrantyBody": "O Lumen ainda está em desenvolvimento (versões 0.x) e pode ter falhas. Ele é oferecido como está, sem garantia de funcionar sem interrupção. Dentro do que a lei permite, a Prism não responde por dano vindo do uso do app. Isso não tira nenhum direito do Código de Defesa do Consumidor.",
+  "termsChangesTitle": "Mudanças e lei aplicável",
+  "termsChangesBody": "Estes termos podem mudar com novas versões, e a data no topo mostra a última revisão. Valem as leis do Brasil, incluindo a LGPD (Lei 13.709/2018). Para dúvidas, use Mandar feedback em Ajustes.",
   "brandSignatureFrom": "from",
   "@brandSignatureFrom": {
     "description": "Assinatura da marca-mãe no formato 'from Meta'. Fica em inglês em todos os idiomas, igual à abertura nativa do app."
@@ -878,6 +931,27 @@
   "healthSourceApple": "Saúde",
   "healthSourceHealthConnect": "Health Connect",
   "healthSourceSamsung": "Samsung Health",
+  "settingsHealthSourceTitle": "Fonte dos dados de saúde",
+  "healthSourceSubtitle": "Automático usa o Samsung Health quando ele libera a leitura e o Health Connect no resto. Água e atenção plena vão sempre para o Health Connect.",
+  "healthSourceAutomatic": "Automático",
+  "healthSourceActive": "Lendo agora: {source}",
+  "@healthSourceActive": {
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "Health Connect"
+      }
+    }
+  },
+  "healthSourceSamsungNotAuthorized": "O Samsung Health ainda não liberou o Lumen. Enquanto isso, os dados vêm do Health Connect.",
+  "healthSourceSamsungOldVersion": "Atualize o Samsung Health na loja para o Lumen ler por ele.",
+  "healthSourceSamsungNotInitialized": "Abra o Samsung Health e termine a configuração inicial.",
+  "healthSourceSamsungDisabled": "O Samsung Health está desativado neste celular. Ative nos ajustes do sistema.",
+  "healthSourceSamsungUnsupported": "A leitura pelo Samsung Health pede Android 10 ou mais novo. Os dados vêm do Health Connect.",
+  "healthSourceSamsungFailed": "Não deu para conectar ao Samsung Health. Os dados vêm do Health Connect.",
+  "healthSourceSwitching": "Trocando a fonte…",
+  "healthSourceOpenSamsung": "Abrir Samsung Health",
+  "healthSyncSamsungGuideBody": "No Samsung Health, abra Configurações › Health Connect e ligue a sincronização. Assim o sono e os batimentos chegam ao Lumen pelo Health Connect.",
   "insightCollectingTitle": "Ainda juntando dados",
   "insightCollectingDescHealth": "Com 3 a 5 dias de registros e de dados do app de saúde, seus padrões aparecem aqui.",
   "@insightCollectingDescHealth": {
@@ -1407,7 +1481,8 @@
   "profileNameHint": "Seu nome ou apelido",
   "profileNameEmpty": "Sem nome. Toque para editar",
   "profileClinicalSectionSubtitle": "Resumo para a sessão: WhatsApp, card ou PDF",
-  "profileAndSettingsTitle": "Perfil e ajustes",
+  "profileTitle": "Perfil",
+  "settingsScreenTitle": "Ajustes",
   "profileEditButton": "Editar perfil",
   "profileEditSheetTitle": "Editar perfil",
   "profileEditSave": "Salvar",
@@ -1496,7 +1571,7 @@
   "onboardingBirthDateLabel": "Data de nascimento",
   "onboardingBirthDatePick": "Escolher data",
   "onboardingVoiceToneLabel": "Jeito de falar com você",
-  "onboardingVoiceToneHint": "Dá para trocar depois.",
+  "onboardingVoiceToneHint": "Como o Lumen escreve para você. Dá para trocar depois.",
   "voiceToneRelaxed": "Despojado",
   "voiceToneCasual": "Casual",
   "voiceToneNeutral": "Direto ao ponto",
@@ -1884,5 +1959,138 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileCareTitle": "Seu acompanhamento",
+  "profileCareSubtitle": "O que você conta sobre o seu cuidado. O Lumen não faz diagnóstico; estas respostas só aparecem no resumo para o profissional.",
+  "profileCareEmpty": "Toque para preencher, se quiser.",
+  "profileCareStatusLabel": "Situação",
+  "careStatusDiagnosed": "Com diagnóstico de um profissional",
+  "careStatusInEvaluation": "Em avaliação",
+  "careStatusNotInformed": "Prefiro não dizer",
+  "profileCarePresentationLabel": "Tipo informado pelo profissional",
+  "carePresentationInattentive": "Desatenção",
+  "carePresentationHyperactive": "Hiperatividade e impulsividade",
+  "carePresentationCombined": "Combinado",
+  "carePresentationNotSure": "Não sei",
+  "carePresentationNotInformed": "Não informar",
+  "profileCareSinceLabel": "Desde (ano)",
+  "profileCareSinceInvalid": "Use um ano entre {min} e {max}.",
+  "@profileCareSinceInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCareSinceValue": "Desde {year}",
+  "@profileCareSinceValue": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCareNoteLabel": "Anotação para o profissional",
+  "profileCareNoteHint": "Ex.: a tarde é o pior horário",
+  "profileCareNoteIntimate": "A anotação fica de fora do resumo quando \"Ocultar notas íntimas\" está ligado.",
+  "profileRhythmTitle": "Seu ritmo",
+  "profileRhythmSubtitle": "Seus horários de costume. Ajudam o Lumen a ler o seu dia.",
+  "profileRhythmEmpty": "Toque para contar quando costuma acordar e dormir.",
+  "profileRhythmWake": "Costuma acordar",
+  "profileRhythmSleep": "Costuma dormir",
+  "profileRhythmWorkDays": "Dias de trabalho ou estudo",
+  "profileRhythmPick": "Escolher",
+  "profileRhythmClear": "Limpar horário",
+  "profileRhythmWakeValue": "Acorda {time}",
+  "@profileRhythmWakeValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRhythmSleepValue": "Dorme {time}",
+  "@profileRhythmSleepValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRhythmPlannedHours": "{hours} h de sono previsto",
+  "@profileRhythmPlannedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "profileRhythmPlannedHoursMinutes": "{hours} h {minutes} min de sono previsto",
+  "@profileRhythmPlannedHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "profileRhythmNoWorkDays": "Sem dias fixos",
+  "profileUsageLine": "Usando o Lumen desde {date} · {count, plural, =1{1 dia com registro} other{{count} dias com registro}}",
+  "@profileUsageLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "exportCareHeading": "Acompanhamento (informado pela pessoa)",
+  "exportCareStatus": "Situação: {value}",
+  "@exportCareStatus": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCarePresentation": "Tipo: {value}",
+  "@exportCarePresentation": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCareNote": "Anotação: {value}",
+  "@exportCareNote": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePhotoTitle": "Foto do perfil",
+  "profilePhotoSubtitle": "A foto fica só neste celular.",
+  "profilePhotoGallery": "Escolher da galeria",
+  "profilePhotoCamera": "Tirar foto",
+  "profilePhotoRemove": "Remover foto",
+  "profilePhotoChange": "Trocar foto do perfil",
+  "profilePhotoCameraIntroTitle": "Tirar uma foto",
+  "profilePhotoCameraIntroBody": "Para tirar a foto, o celular vai pedir acesso à câmera. Ela só abre agora, e a foto fica guardada neste celular.",
+  "profilePhotoCameraIntroContinue": "Continuar",
+  "profilePhotoNotNow": "Agora não",
+  "profilePhotoCameraDeniedTitle": "Sem acesso à câmera",
+  "profilePhotoLibraryDeniedTitle": "Sem acesso às fotos",
+  "profilePhotoDeniedBody": "O acesso está desligado. Para usar, libere nos ajustes do celular, na ficha do Lumen.",
+  "profilePhotoOpenSettings": "Abrir ajustes",
+  "profilePhotoNoCamera": "Este aparelho não tem câmera disponível. Escolha uma foto da galeria.",
+  "profilePhotoFailed": "Não deu para salvar a foto. Tente de novo."
 }

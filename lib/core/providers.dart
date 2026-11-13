@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import '../features/health_sync/data/health_source_prefs.dart';
 import '../features/health_sync/data/health_sync_prefs.dart';
 import '../features/health_sync/service/routine_health_mirror.dart';
 import '../features/routine_mood/data/mood_repository.dart';
 import '../features/routine_mood/domain/mood_entry.dart';
 import '../features/sleep_analytics/domain/correlation_engine.dart';
 import '../integrations/health/facade_health_service.dart';
+import '../integrations/health/health_app_source.dart';
 import '../integrations/health/health_service.dart';
+import '../integrations/health/health_source_preference.dart';
 import '../integrations/health/models/daily_environment_snapshot.dart';
 import '../integrations/health/models/daily_recovery_snapshot.dart';
 import '../integrations/health/models/sleep_record.dart';
@@ -18,21 +21,66 @@ import 'localization/locale_provider.dart';
 
 /// Provedor de SharedPreferences (inicializado no main)
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('SharedPreferences precisa ser inicializado no main');
+  throw UnimplementedError(
+    'SharedPreferences precisa ser inicializado no main',
+  );
 });
 
 /// Alarme do sistema (AlarmKit, iOS 26+). No-op fora do iPhone.
 final systemAlarmProvider = Provider<SystemAlarm>((ref) => SystemAlarm());
 
 /// Permissão de alarmes do sistema; o seletor de nível mostra quando falta.
-final systemAlarmStatusProvider =
-    FutureProvider.autoDispose<SystemAlarmStatus>((ref) {
-  return ref.watch(systemAlarmProvider).status();
+final systemAlarmStatusProvider = FutureProvider.autoDispose<SystemAlarmStatus>(
+  (ref) {
+    return ref.watch(systemAlarmProvider).status();
+  },
+);
+
+/// Fonte de saúde escolhida em Ajustes (só conta no Android).
+final healthSourcePreferenceProvider =
+    StateNotifierProvider<
+      HealthSourcePreferenceNotifier,
+      HealthSourcePreference
+    >((ref) {
+      return HealthSourcePreferenceNotifier(
+        ref.watch(sharedPreferencesProvider),
+      );
+    });
+
+/// Serviço de Saúde (HealthKit / Samsung Health / Health Connect). Trocar a
+/// fonte em Ajustes recria o serviço e recarrega sono e recuperação.
+final healthServiceProvider = Provider<HealthService>((ref) {
+  return FacadeHealthService(
+    preference: ref.watch(healthSourcePreferenceProvider),
+  );
 });
 
-/// Serviço de Saúde (HealthKit / Samsung Health / Health Connect)
-final healthServiceProvider = Provider<HealthService>((ref) {
-  return FacadeHealthService();
+/// Estado da fonte de saúde para Ajustes e para a gaveta de consentimento.
+class HealthSourceStatus {
+  const HealthSourceStatus({
+    required this.active,
+    required this.offersChoice,
+    required this.samsungInstalled,
+    this.samsungStatus,
+  });
+
+  final HealthAppSource active;
+  final bool offersChoice;
+  final bool samsungInstalled;
+  final String? samsungStatus;
+}
+
+final healthSourceStatusProvider = FutureProvider<HealthSourceStatus>((
+  ref,
+) async {
+  final health = ref.watch(healthServiceProvider);
+  await health.initialize();
+  return HealthSourceStatus(
+    active: health.activeSource,
+    offersChoice: health.offersSourceChoice,
+    samsungInstalled: health.samsungHealthInstalled,
+    samsungStatus: health.samsungStatus,
+  );
 });
 
 /// Histórico de Sono dos últimos 14 dias
@@ -50,14 +98,15 @@ const int kHealthHistoryDays = 14;
 /// com o histórico (pull-to-refresh, consent do Health).
 final exportSleepHistoryProvider =
     FutureProvider.family<List<SleepRecord>, int>((ref, days) async {
-  final base = await ref.watch(sleepHistoryProvider.future);
-  if (days <= kHealthHistoryDays) return base;
-  return ref.watch(healthServiceProvider).getSleepHistory(days: days);
-});
+      final base = await ref.watch(sleepHistoryProvider.future);
+      if (days <= kHealthHistoryDays) return base;
+      return ref.watch(healthServiceProvider).getSleepHistory(days: days);
+    });
 
 /// Histórico de recuperação (HRV, FC repouso, passos, exercício)
-final recoveryHistoryProvider =
-    FutureProvider<List<DailyRecoverySnapshot>>((ref) async {
+final recoveryHistoryProvider = FutureProvider<List<DailyRecoverySnapshot>>((
+  ref,
+) async {
   final healthService = ref.watch(healthServiceProvider);
   await healthService.initialize();
   return healthService.getRecoveryHistory(days: kHealthHistoryDays);
@@ -66,40 +115,43 @@ final recoveryHistoryProvider =
 /// Recuperação do período do export, com a mesma regra do sono.
 final exportRecoveryHistoryProvider =
     FutureProvider.family<List<DailyRecoverySnapshot>, int>((ref, days) async {
-  final base = await ref.watch(recoveryHistoryProvider.future);
-  if (days <= kHealthHistoryDays) return base;
-  return ref.watch(healthServiceProvider).getRecoveryHistory(days: days);
-});
+      final base = await ref.watch(recoveryHistoryProvider.future);
+      if (days <= kHealthHistoryDays) return base;
+      return ref.watch(healthServiceProvider).getRecoveryHistory(days: days);
+    });
 
 /// Histórico de ambiente (luz + áudio ambiental/fones) — iOS bridge.
 final environmentHistoryProvider =
     FutureProvider<List<DailyEnvironmentSnapshot>>((ref) async {
-  final healthService = ref.watch(healthServiceProvider);
-  await healthService.initialize();
-  return healthService.getEnvironmentHistory(days: 14);
-});
+      final healthService = ref.watch(healthServiceProvider);
+      await healthService.initialize();
+      return healthService.getEnvironmentHistory(days: 14);
+    });
 
 /// Histórico de State of Mind do Apple Health (iOS 18+).
-final appleStateOfMindHistoryProvider =
-    FutureProvider<List<StateOfMindEntry>>((ref) async {
+final appleStateOfMindHistoryProvider = FutureProvider<List<StateOfMindEntry>>((
+  ref,
+) async {
   final healthService = ref.watch(healthServiceProvider);
   await healthService.initialize();
   return healthService.getStateOfMindHistory(days: 14);
 });
 
 /// Snapshot de recuperação mais recente
-final lastRecoveryProvider =
-    Provider<AsyncValue<DailyRecoverySnapshot?>>((ref) {
+final lastRecoveryProvider = Provider<AsyncValue<DailyRecoverySnapshot?>>((
+  ref,
+) {
   final historyAsync = ref.watch(recoveryHistoryProvider);
   return historyAsync.whenData((list) => list.isNotEmpty ? list.first : null);
 });
 
 /// Snapshot de ambiente mais recente
-final lastEnvironmentProvider =
-    Provider<AsyncValue<DailyEnvironmentSnapshot?>>((ref) {
-  final historyAsync = ref.watch(environmentHistoryProvider);
-  return historyAsync.whenData((list) => list.isNotEmpty ? list.first : null);
-});
+final lastEnvironmentProvider = Provider<AsyncValue<DailyEnvironmentSnapshot?>>(
+  (ref) {
+    final historyAsync = ref.watch(environmentHistoryProvider);
+    return historyAsync.whenData((list) => list.isNotEmpty ? list.first : null);
+  },
+);
 
 /// Sono da noite anterior
 final lastNightSleepProvider = Provider<AsyncValue<SleepRecord?>>((ref) {

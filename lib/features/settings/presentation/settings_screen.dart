@@ -10,17 +10,19 @@ import '../../../core/localization/locale_provider.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/glass_level_provider.dart';
 import '../../../core/theme/glass_surface.dart';
-import '../../../core/theme/lumen_glass_style.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../integrations/system/system_settings.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
+import '../../health_sync/presentation/health_source_section.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 import '../../routine_mood/presentation/routine_providers.dart';
+import '../domain/app_version.dart';
 import '../service/feedback_form_launcher.dart';
+import 'about_screen.dart';
 import '../service/local_data_export.dart';
 import '../service/privacy_policy_launcher.dart';
+import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../../core/widgets/glass_toast.dart';
 import '../../../core/widgets/prism_signature.dart';
@@ -41,6 +43,36 @@ final privacyPolicyLauncherProvider = Provider<PrivacyPolicyLauncher>((ref) {
   return const PrivacyPolicyLauncher();
 });
 
+/// Abre os Ajustes por cima das abas (sem a barra de navegação).
+void openSettingsScreen(BuildContext context) {
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+}
+
+/// Ajustes do app: tema, idioma, acessos, dados e sobre.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = ref.watch(appLocalizationsProvider);
+    return GlassScaffold(
+      appBar: GlassAppBar(title: Text(l10n.settingsScreenTitle)),
+      // Rola até a borda; o fim da lista fica acima do indicador de início.
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.screenV,
+          AppSpacing.screenH,
+          AppSpacing.screenV + MediaQuery.paddingOf(context).bottom,
+        ),
+        children: const [SettingsSections()],
+      ),
+    );
+  }
+}
+
 /// Seções de ajustes que aparecem em Perfil e ajustes, abaixo do cartão de
 /// identidade. É um [Column]: quem embute cuida do scroll.
 class SettingsSections extends ConsumerWidget {
@@ -52,12 +84,10 @@ class SettingsSections extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final themeMode = ref.watch(themeModeProvider);
-    final glassPreference = ref.watch(glassLevelPreferenceProvider);
     final healthSync = ref.watch(healthSyncEnabledProvider);
+    final sourceStatus = ref.watch(healthSourceStatusProvider).valueOrNull;
     final locale = ref.watch(activeLocaleProvider);
     final muted = AppColors.mutedText(isDark);
-    // Os níveis só mudam algo onde há vidro nativo (iOS 26+).
-    final showGlassControls = lumenNativeGlassAvailable();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,60 +149,6 @@ class SettingsSections extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (showGlassControls) ...[
-                const SizedBox(height: 20),
-                Text(
-                  l10n.settingsGlassTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.settingsGlassSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final option in LumenGlassPreference.values)
-                      GlassChip(
-                        label: _glassPreferenceLabel(l10n, option),
-                        selected: glassPreference == option,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          ref
-                              .read(glassLevelPreferenceProvider.notifier)
-                              .setPreference(option);
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    // Sem recuo lateral: o texto alinha com os rótulos acima.
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      alignment: Alignment.centerLeft,
-                    ),
-                    onPressed: () => _openSystem(
-                      context,
-                      ref,
-                      SystemSettingsTarget.app,
-                      l10n,
-                    ),
-                    child: Text(l10n.settingsGlassOpenSystem),
-                  ),
-                ),
-                Text(
-                  l10n.settingsGlassOpenSystemHint,
-                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                ),
-              ],
             ],
           ),
         ),
@@ -241,6 +217,13 @@ class SettingsSections extends ConsumerWidget {
             ],
           ),
         ),
+        // Só aparece quando há o que escolher: Android com Samsung Health.
+        if (sourceStatus != null &&
+            sourceStatus.offersChoice &&
+            sourceStatus.samsungInstalled) ...[
+          const SizedBox(height: 12),
+          HealthSourceSection(status: sourceStatus),
+        ],
         const SizedBox(height: AppSpacing.section),
         _SectionLabel(text: l10n.settingsDataSection),
         GlassSurface(
@@ -261,6 +244,17 @@ class SettingsSections extends ConsumerWidget {
         GlassSurface(
           child: Column(
             children: [
+              _SettingsTile(
+                icon: AppIcons.spa,
+                title: l10n.settingsAboutTile,
+                subtitle: l10n.aboutVersion(AppVersion.name, AppVersion.build),
+                trailing: Icon(AppIcons.forward, size: 16, color: muted),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  openAboutScreen(context);
+                },
+              ),
+              Divider(height: 1, color: AppColors.glassBorder(isDark)),
               _SettingsTile(
                 icon: AppIcons.lock,
                 title: l10n.settingsPrivacyTitle,
@@ -297,18 +291,6 @@ class SettingsSections extends ConsumerWidget {
       default:
         return l10n.portuguese;
     }
-  }
-
-  String _glassPreferenceLabel(
-    AppLocalizations l10n,
-    LumenGlassPreference preference,
-  ) {
-    return switch (preference) {
-      LumenGlassPreference.system => l10n.settingsGlassSystem,
-      LumenGlassPreference.clear => l10n.settingsGlassClear,
-      LumenGlassPreference.tinted => l10n.settingsGlassTinted,
-      LumenGlassPreference.solid => l10n.settingsGlassSolid,
-    };
   }
 
   Future<void> _openSystem(

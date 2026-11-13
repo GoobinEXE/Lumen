@@ -33,12 +33,20 @@ void main() {
   group('doseAdherenceForPeriod', () {
     test('conta tomada, pulada e sem registro por remédio', () {
       final logs = [
-        dose('a', DateTime(2026, 10, 29, 8), takenAt: DateTime(2026, 10, 29, 8, 5)),
+        dose(
+          'a',
+          DateTime(2026, 10, 29, 8),
+          takenAt: DateTime(2026, 10, 29, 8, 5),
+        ),
         dose('b', DateTime(2026, 10, 30, 8), skipped: true),
         dose('c', DateTime(2026, 10, 31, 8)),
       ];
 
-      final result = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 7);
+      final result = doseAdherenceForPeriod(
+        logs: logs,
+        now: now,
+        periodDays: 7,
+      );
 
       expect(result, hasLength(1));
       expect(result.single.taken, 1);
@@ -49,11 +57,19 @@ void main() {
 
     test('dose com horário depois de agora não entra na conta', () {
       final logs = [
-        dose('a', DateTime(2026, 10, 31, 8), takenAt: DateTime(2026, 10, 31, 8)),
+        dose(
+          'a',
+          DateTime(2026, 10, 31, 8),
+          takenAt: DateTime(2026, 10, 31, 8),
+        ),
         dose('b', DateTime(2026, 10, 31, 20)),
       ];
 
-      final result = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 7);
+      final result = doseAdherenceForPeriod(
+        logs: logs,
+        now: now,
+        periodDays: 7,
+      );
 
       expect(result.single.total, 1);
       expect(result.single.unmarked, 0);
@@ -68,7 +84,11 @@ void main() {
         ),
       ];
 
-      final result = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 7);
+      final result = doseAdherenceForPeriod(
+        logs: logs,
+        now: now,
+        periodDays: 7,
+      );
 
       expect(result.single.unmarked, 1);
       expect(result.single.skipped, 0);
@@ -76,12 +96,24 @@ void main() {
 
     test('log antes do início do período fica de fora', () {
       final logs = [
-        dose('old', DateTime(2026, 10, 20, 8), takenAt: DateTime(2026, 10, 20, 8)),
-        dose('new', DateTime(2026, 10, 30, 8), takenAt: DateTime(2026, 10, 30, 8)),
+        dose(
+          'old',
+          DateTime(2026, 10, 20, 8),
+          takenAt: DateTime(2026, 10, 20, 8),
+        ),
+        dose(
+          'new',
+          DateTime(2026, 10, 30, 8),
+          takenAt: DateTime(2026, 10, 30, 8),
+        ),
       ];
 
       final week = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 7);
-      final month = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 30);
+      final month = doseAdherenceForPeriod(
+        logs: logs,
+        now: now,
+        periodDays: 30,
+      );
 
       expect(week.single.taken, 1);
       expect(month.single.taken, 2);
@@ -89,7 +121,11 @@ void main() {
 
     test('remédios diferentes ficam separados e em ordem de nome', () {
       final logs = [
-        dose('a', DateTime(2026, 10, 30, 8), takenAt: DateTime(2026, 10, 30, 8)),
+        dose(
+          'a',
+          DateTime(2026, 10, 30, 8),
+          takenAt: DateTime(2026, 10, 30, 8),
+        ),
         dose(
           'b',
           DateTime(2026, 10, 30, 22),
@@ -99,7 +135,11 @@ void main() {
         ),
       ];
 
-      final result = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 7);
+      final result = doseAdherenceForPeriod(
+        logs: logs,
+        now: now,
+        periodDays: 7,
+      );
 
       expect(result.map((d) => d.medicationName), [
         'Melatonina 3 mg',
@@ -117,10 +157,18 @@ void main() {
           name: 'Venvanse 20 mg',
           takenAt: DateTime(2026, 10, 29, 8),
         ),
-        dose('b', DateTime(2026, 10, 30, 8), takenAt: DateTime(2026, 10, 30, 8)),
+        dose(
+          'b',
+          DateTime(2026, 10, 30, 8),
+          takenAt: DateTime(2026, 10, 30, 8),
+        ),
       ];
 
-      final result = doseAdherenceForPeriod(logs: logs, now: now, periodDays: 7);
+      final result = doseAdherenceForPeriod(
+        logs: logs,
+        now: now,
+        periodDays: 7,
+      );
 
       expect(result.single.medicationName, 'Venvanse 30 mg');
       expect(result.single.taken, 2);
@@ -165,7 +213,9 @@ void main() {
       expect(message, contains('*Doses*'));
       expect(
         message,
-        contains('- Venvanse 30 mg: 5 de 7 tomadas · 1 pulada · 1 sem registro'),
+        contains(
+          '- Venvanse 30 mg: 5 de 7 tomadas · 1 pulada · 1 sem registro',
+        ),
       );
       expect(message, isNot(contains('Remédio tomado:')));
     });
@@ -211,14 +261,13 @@ void main() {
         DateTime(2026, 9, 25),
       ];
 
-      expect(
-        datedInPeriod(dates, (d) => d, now: now, periodDays: 7),
-        [DateTime(2026, 10, 30)],
-      );
-      expect(
-        datedInPeriod(dates, (d) => d, now: now, periodDays: 30),
-        [DateTime(2026, 10, 30), DateTime(2026, 10, 20)],
-      );
+      expect(datedInPeriod(dates, (d) => d, now: now, periodDays: 7), [
+        DateTime(2026, 10, 30),
+      ]);
+      expect(datedInPeriod(dates, (d) => d, now: now, periodDays: 30), [
+        DateTime(2026, 10, 30),
+        DateTime(2026, 10, 20),
+      ]);
     });
 
     test('Check-in sai no export sem a nota livre', () {

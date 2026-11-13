@@ -37,6 +37,7 @@ class CorrelationInsight {
   final String description;
   final String actionableAdvice;
   final double correlationPercentage;
+
   /// Chave de ícone Material (ver [AppIcons.forInsight])
   final String iconKey;
 
@@ -150,7 +151,8 @@ class CorrelationEngine {
       for (final mood in moodEntries) {
         final snap = recoveryByDay[civilDayKey(mood.timestamp)];
 
-        final hardHrv = mood.focus == FocusState.paralyzed ||
+        final hardHrv =
+            mood.focus == FocusState.paralyzed ||
             mood.energy == EnergyLevel.drained ||
             mood.emotionLabels.contains('overwhelmed') ||
             mood.emotionLabels.contains('stressed');
@@ -159,7 +161,8 @@ class CorrelationEngine {
           if (snap != null && snap.hasLowHrv) lowHrvHardDays++;
         }
 
-        final hardMove = mood.focus == FocusState.paralyzed ||
+        final hardMove =
+            mood.focus == FocusState.paralyzed ||
             mood.focus == FocusState.scattered ||
             mood.energy == EnergyLevel.drained;
         if (hardMove) {
@@ -167,7 +170,8 @@ class CorrelationEngine {
           if (snap != null && snap.hasLowSteps) lowStepsHard++;
         }
 
-        final lowMood = mood.valence <= 2 ||
+        final lowMood =
+            mood.valence <= 2 ||
             mood.emotionLabels.contains('sad') ||
             mood.emotionLabels.contains('drained');
         if (lowMood && snap != null) {

@@ -134,8 +134,9 @@ class RoutineHealthMirror {
   }) async {
     if (wasMindfulnessSyncedToday(prefs, current.date)) return;
 
-    final newlyCompleted =
-        current.completedHabits.difference(previous.completedHabits);
+    final newlyCompleted = current.completedHabits.difference(
+      previous.completedHabits,
+    );
     final hasBreathing = newlyCompleted.any(isBreathingMindfulnessHabit);
     if (!hasBreathing) return;
 
@@ -229,8 +230,11 @@ class RoutineHealthMirror {
   }) async {
     if (!syncEnabled) return local;
 
-    final end = DateTime(local.date.year, local.date.month, local.date.day)
-        .add(const Duration(days: 1));
+    final end = DateTime(
+      local.date.year,
+      local.date.month,
+      local.date.day,
+    ).add(const Duration(days: 1));
     final start = DateTime(local.date.year, local.date.month, local.date.day);
     final all = await healthService.getStateOfMindHistory(days: 14);
     final remote = all
@@ -238,10 +242,13 @@ class RoutineHealthMirror {
         .toList();
     if (remote.isEmpty) return local;
 
-    final fromApple =
-        remote.first.copyWith(source: StateOfMindSource.appleHealth);
-    final merged =
-        StateOfMindEntry.mergePreferNewest(local.stateOfMind, fromApple);
+    final fromApple = remote.first.copyWith(
+      source: StateOfMindSource.appleHealth,
+    );
+    final merged = StateOfMindEntry.mergePreferNewest(
+      local.stateOfMind,
+      fromApple,
+    );
     if (merged == null || identical(merged, local.stateOfMind)) return local;
     return local.copyWith(stateOfMind: merged);
   }

@@ -22,6 +22,9 @@ class GlassChip extends StatelessWidget {
   final Widget? avatar;
   final Color? selectedColor;
 
+  /// Espaço do check (ícone 16 + respiro) no chip do iOS.
+  static const double _checkSlot = 22;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -30,65 +33,122 @@ class GlassChip extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     if (lumenUsesMaterialChrome()) {
+      // M3 filter chip: desligado é contorno sobre a superfície; ligado é
+      // preenchido na cor do acento, com check e borda, para a escolha se
+      // ler de longe (o tom pastel antigo sumia ao lado do desligado).
+      final scheme = theme.colorScheme;
+      final ink = isDark ? AppColors.textLight : AppColors.textDark;
+      final fill = Color.alphaBlend(
+        accent.withValues(alpha: isDark ? 0.34 : 0.18),
+        scheme.surface,
+      );
+      // O check fica num espaço fixo dentro do rótulo, e o peso da fonte não
+      // muda: o chip mantém a largura e os vizinhos não andam no Wrap.
+      final Widget lead = selected
+          ? Icon(
+              Icons.check_rounded,
+              size: 18,
+              color: isDark ? AppColors.textLight : accent,
+            )
+          : (avatar ?? const SizedBox.shrink());
+      final hasLead = selected || avatar != null;
       return FilterChip(
-        label: Text(label),
-        avatar: avatar,
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (hasLead)
+              SizedBox(width: _checkSlot, child: lead)
+            else
+              const SizedBox(width: _checkSlot / 2),
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: selected ? ink : scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (!hasLead) const SizedBox(width: _checkSlot / 2),
+          ],
+        ),
         selected: selected,
         showCheckmark: false,
+        backgroundColor: scheme.surface,
+        selectedColor: fill,
+        // Borda com a mesma espessura nos dois estados (a espessura entra na
+        // largura do chip); a escolha se lê pela cor, fundo e check.
+        side: BorderSide(
+          color: selected ? accent : scheme.outlineVariant,
+          width: 1.5,
+        ),
         onSelected: onTap == null
             ? null
             : (_) {
                 if (!reduceMotion) HapticFeedback.selectionClick();
                 onTap!();
               },
-        selectedColor: selectedColor == null
-            ? null
-            : Color.alphaBlend(
-                accent.withValues(alpha: 0.28),
-                theme.colorScheme.secondaryContainer,
-              ),
       );
     }
 
-    final textColor = selected
-        ? (isDark ? AppColors.textLight : AppColors.textDark)
-        : AppColors.mutedText(isDark);
+    // iOS: chip sólido (vidro só no chrome). Desligado tem contorno visível
+    // sobre a gaveta branca; ligado tem fundo na cor do acento, borda, check
+    // e texto em negrito, como no Android, para a escolha se ler de longe.
+    final ink = isDark ? AppColors.textLight : AppColors.textDark;
+    final textColor = selected ? ink : AppColors.mutedText(isDark);
+    final fill = selected
+        ? accent.withValues(alpha: isDark ? 0.32 : 0.16)
+        : (isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.black.withValues(alpha: 0.035));
+    final borderColor = selected
+        ? accent
+        : (isDark
+              ? Colors.white.withValues(alpha: 0.18)
+              : Colors.black.withValues(alpha: 0.14));
 
-    Widget pill = LumenGlass(
-      role: LumenGlassRole.chip,
-      tint: selected ? accent : null,
-      // Chip de formulário: muitos por tela, sem platform view.
-      forceSolid: true,
+    Widget pill = DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(AppRadii.chip),
+        border: Border.all(color: borderColor, width: selected ? 1.6 : 1),
+      ),
+      // Mesma largura ligado e desligado: o check ocupa o espaço do respiro
+      // lateral e o peso da fonte não muda. Assim os chips vizinhos não
+      // andam no Wrap e um toque rápido não cai no chip errado.
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: EdgeInsets.fromLTRB(
+          selected || avatar != null ? 12 : 12 + _checkSlot / 2,
+          8,
+          selected || avatar != null ? 14 : 14 + _checkSlot / 2,
+          8,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (avatar != null) ...[avatar!, const SizedBox(width: 6)],
-            Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: textColor,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            if (selected)
+              SizedBox(
+                width: _checkSlot,
+                child: Icon(
+                  Icons.check_rounded,
+                  size: 16,
+                  color: isDark ? AppColors.textLight : accent,
+                ),
+              )
+            else if (avatar != null)
+              SizedBox(width: _checkSlot, child: avatar),
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: textColor,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-
-    // Sem borda, o chip desligado some sobre a gaveta branca.
-    pill = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadii.chip),
-        border: Border.all(
-          color: selected
-              ? accent.withValues(alpha: 0.55)
-              : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight),
-          width: selected ? 1.2 : 1,
-        ),
-      ),
-      child: pill,
     );
 
     if (onTap == null) return pill;

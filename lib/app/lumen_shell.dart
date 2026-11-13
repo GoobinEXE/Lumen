@@ -3,25 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/calendar/presentation/routine_calendar_screen.dart';
-import '../../features/home/presentation/home_ficha_screen.dart';
-import '../../features/medications/presentation/medications_screen.dart';
-import '../../features/medications/presentation/providers/medication_providers.dart';
-import '../../features/medications/service/medication_notification_bus.dart';
-import '../../features/onboarding/presentation/first_launch_onboarding.dart';
-import '../../features/profile/presentation/profile_screen.dart';
-import '../../features/routine_mood/presentation/daily_routine_screen.dart';
-import '../../features/tasks/presentation/task_providers.dart';
-import '../../features/tasks/service/task_notification_bus.dart';
-import '../../features/tasks/presentation/tasks_hub_screen.dart';
-import '../../features/therapist_export/presentation/clinical_folder_screen.dart';
+import '../features/calendar/presentation/routine_calendar_screen.dart';
+import '../features/home/presentation/home_ficha_screen.dart';
+import '../features/medications/presentation/medications_screen.dart';
+import '../features/medications/presentation/providers/medication_providers.dart';
+import '../features/medications/service/medication_notification_bus.dart';
+import '../features/onboarding/presentation/first_launch_onboarding.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import '../features/routine_mood/presentation/daily_routine_screen.dart';
+import '../features/tasks/presentation/task_providers.dart';
+import '../features/tasks/service/task_notification_bus.dart';
+import '../features/tasks/presentation/tasks_hub_screen.dart';
+import '../features/therapist_export/presentation/clinical_folder_screen.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
-import '../icons/app_icons.dart';
-import '../notifications/local_notifications_host.dart';
-import '../localization/locale_provider.dart';
-import '../theme/lumen_glass_style.dart';
-import 'glass_nav_bar.dart';
+import '../core/icons/app_icons.dart';
+import '../core/notifications/local_notifications_host.dart';
+import '../core/localization/locale_provider.dart';
+import '../core/theme/lumen_glass_style.dart';
+import '../core/widgets/glass_nav_bar.dart';
+import 'shell_notification_router.dart';
 
 const _homeRoute = '/';
 const _routineRoute = '/routine';
@@ -47,11 +48,7 @@ void openClinicalFolderScreen(BuildContext context) {
 /// Empilha [builder] na pilha dona [tab], nunca na aba de quem chamou.
 /// A pilha volta à raiz antes do push, então toques repetidos deixam uma
 /// tela só.
-void _pushOnTab(
-  _LumenShellScope scope,
-  _ShellTab tab,
-  WidgetBuilder builder,
-) {
+void _pushOnTab(_LumenShellScope scope, _ShellTab tab, WidgetBuilder builder) {
   scope.openTab(tab);
   void push(int retriesLeft) {
     final nav = scope.navigatorFor(tab);
@@ -89,17 +86,13 @@ void openRoutineCalendarScreen(BuildContext context) {
   );
 }
 
-/// Perfil e ajustes: pilha do Início. Sem shell (testes), empilha no
-/// [Navigator] do próprio contexto.
+/// Perfil: abre no navegador raiz, por cima das abas, sem a barra de
+/// navegação; volta pelo botão ou pelo gesto.
 void openProfileScreen(BuildContext context) {
-  final scope = context.getInheritedWidgetOfExactType<_LumenShellScope>();
-  if (scope == null) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
-    return;
-  }
-  _pushOnTab(scope, _ShellTab.home, (_) => const ProfileScreen());
+  Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
 }
 
 class _LumenShellScope extends InheritedWidget {
@@ -148,48 +141,35 @@ class _LumenShellState extends ConsumerState<LumenShell>
   int _index = _ShellTab.home.index;
   bool _nestedPopInProgress = false;
   bool _stackRefreshQueued = false;
+
   /// Destino da animação do PageView em curso; as páginas do meio do
   /// caminho não viram aba ativa.
   int? _animatingTo;
-  late final VoidCallback _onOpenMedications;
-  late final VoidCallback _onOpenRoutine;
-  int _seenOpens = 0;
-  int _seenRoutineOpens = 0;
-  DateTime? _lastMedsNavigation;
-  DateTime? _lastRoutineNavigation;
+  late final ShellNotificationRouter _notificationRouter;
 
   @override
   void initState() {
     super.initState();
+    // A barra nativa mede a si própria; a reserva sob as abas acompanha.
+    GlassNavBar.nativeExtent.addListener(_onNativeBarMeasured);
     _observers = List<_StackObserver>.generate(
       _ShellTab.values.length,
       (_) => _StackObserver(_onStackChanged),
     );
     WidgetsBinding.instance.addObserver(this);
-    _seenOpens = MedicationNotificationBus.openMedications.value;
-    _onOpenMedications = () {
-      final next = MedicationNotificationBus.openMedications.value;
-      if (next == _seenOpens) return;
-      _seenOpens = next;
-      _openMedicationsFromAlarm();
-    };
-    MedicationNotificationBus.openMedications.addListener(_onOpenMedications);
-    if (_seenOpens > 0) {
+    _notificationRouter = ShellNotificationRouter(
+      medications: MedicationNotificationBus.openMedications,
+      routine: TaskNotificationBus.openRoutine,
+      onOpenMedications: () => _openTab(_ShellTab.meds),
+      onOpenRoutine: () => _openTab(_ShellTab.routine),
+    );
+    final pending = _notificationRouter.start();
+    if (pending.medications || pending.routine) {
+      // App aberto pelo toque na notificação: a aba abre depois do 1º frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openMedicationsFromAlarm();
-      });
-    }
-    _seenRoutineOpens = TaskNotificationBus.openRoutine.value;
-    _onOpenRoutine = () {
-      final next = TaskNotificationBus.openRoutine.value;
-      if (next == _seenRoutineOpens) return;
-      _seenRoutineOpens = next;
-      _openRoutineFromAlarm();
-    };
-    TaskNotificationBus.openRoutine.addListener(_onOpenRoutine);
-    if (_seenRoutineOpens > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openRoutineFromAlarm();
+        if (!mounted) return;
+        if (pending.medications) _notificationRouter.openMedications();
+        if (pending.routine) _notificationRouter.openRoutine();
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -200,11 +180,9 @@ class _LumenShellState extends ConsumerState<LumenShell>
 
   @override
   void dispose() {
+    GlassNavBar.nativeExtent.removeListener(_onNativeBarMeasured);
     WidgetsBinding.instance.removeObserver(this);
-    MedicationNotificationBus.openMedications.removeListener(
-      _onOpenMedications,
-    );
-    TaskNotificationBus.openRoutine.removeListener(_onOpenRoutine);
+    _notificationRouter.dispose();
     _pageController.dispose();
     _activeCanPopNotifier.dispose();
     super.dispose();
@@ -243,6 +221,10 @@ class _LumenShellState extends ConsumerState<LumenShell>
     if (_tabHistory.last == index) return;
     _tabHistory.remove(index);
     _tabHistory.add(index);
+  }
+
+  void _onNativeBarMeasured() {
+    if (mounted) setState(() {});
   }
 
   /// Toque na tab bar: cada aba guarda onde parou. Tocar na aba ativa volta
@@ -297,7 +279,8 @@ class _LumenShellState extends ConsumerState<LumenShell>
     }
     // Android: jump evita ~280 ms de animatedBuilder + glass a cada frame
     // na troca de aba (principal fonte de travamento relatada nos testes).
-    final skipPageAnim = MediaQuery.disableAnimationsOf(context) ||
+    final skipPageAnim =
+        MediaQuery.disableAnimationsOf(context) ||
         (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
     if (skipPageAnim) {
       _animatingTo = null;
@@ -357,28 +340,6 @@ class _LumenShellState extends ConsumerState<LumenShell>
     _syncActiveCanPop();
   }
 
-  void _openMedicationsFromAlarm() {
-    if (!mounted) return;
-    final now = DateTime.now();
-    final last = _lastMedsNavigation;
-    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
-      return;
-    }
-    _lastMedsNavigation = now;
-    _openTab(_ShellTab.meds);
-  }
-
-  void _openRoutineFromAlarm() {
-    if (!mounted) return;
-    final now = DateTime.now();
-    final last = _lastRoutineNavigation;
-    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
-      return;
-    }
-    _lastRoutineNavigation = now;
-    _openTab(_ShellTab.routine);
-  }
-
   ScrollPhysics _pagePhysics(BuildContext context, {required bool canPop}) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (reduceMotion || canPop) {
@@ -425,6 +386,16 @@ class _LumenShellState extends ConsumerState<LumenShell>
   }
 
   Widget _buildTabBar(AppLocalizations l10n) {
+    if (lumenUsesNativeGlass(context)) {
+      // Barra do sistema: segue a aba de destino, sem reconstruir a cada
+      // quadro da animação de página.
+      return GlassNavBar(
+        position: _index.toDouble(),
+        selectedIndex: _index,
+        onSelected: _onNavSelected,
+        destinations: _destinations(l10n),
+      );
+    }
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _pageController,
@@ -516,8 +487,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
                     Positioned(
                       left: GlassNavBar.shellHorizontalInset(),
                       right: GlassNavBar.shellHorizontalInset(),
-                      bottom: shellMedia.viewPadding.bottom +
-                          GlassNavBar.shellBottomGap(),
+                      bottom: GlassNavBar.shellBottomOffset(context),
                       child: _buildTabBar(l10n),
                     ),
                   ],
@@ -642,4 +612,3 @@ class _StackObserver extends NavigatorObserver {
     onChanged();
   }
 }
-

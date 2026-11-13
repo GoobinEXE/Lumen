@@ -10,17 +10,18 @@ List<String> describeRoutineExportLine({
   required DateFormat timeFormat,
   String languageCode = 'pt',
 }) {
-  final anchor =
-      line.anchor.isEmpty ? l10n.exportRoutineAnchorEmpty : line.anchor;
+  final anchor = line.anchor.isEmpty
+      ? l10n.exportRoutineAnchorEmpty
+      : line.anchor;
   final when =
       '${dateFormat.format(line.savedAt)} ${timeFormat.format(line.savedAt)}';
   final som = line.stateOfMind;
   final somLabels = som == null
       ? ''
       : som.labels
-          .map((id) => StateOfMindLabels.label(id, languageCode))
-          .where((t) => t.isNotEmpty)
-          .join(', ');
+            .map((id) => StateOfMindLabels.label(id, languageCode))
+            .where((t) => t.isNotEmpty)
+            .join(', ');
   return [
     l10n.homeRoutineSnapshotLine(when, anchor),
     l10n.exportRoutineWater(line.waterGlasses),

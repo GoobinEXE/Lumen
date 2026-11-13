@@ -49,13 +49,19 @@ void main() {
 
     test('dose marcada no Lumen não muda', () {
       final taken = pending('local-8h', eight).copyWith(takenAt: eight);
-      final skipped = pending('local-14h', DateTime(2026, 10, 30, 14))
-          .copyWith(skipped: true);
+      final skipped = pending(
+        'local-14h',
+        DateTime(2026, 10, 30, 14),
+      ).copyWith(skipped: true);
 
       final result = merge(
         [taken, skipped],
         [
-          HealthDoseRecord(status: 'skipped', loggedAt: eight, scheduledAt: eight),
+          HealthDoseRecord(
+            status: 'skipped',
+            loggedAt: eight,
+            scheduledAt: eight,
+          ),
           HealthDoseRecord(
             status: 'taken',
             loggedAt: DateTime(2026, 10, 30, 14, 3),
@@ -68,13 +74,20 @@ void main() {
     });
 
     test('dose adiada no Lumen recebe o status do Saúde', () {
-      final snoozed = pending('local-8h', eight).copyWith(
-        snoozedUntil: eight.add(const Duration(minutes: 15)),
-      );
+      final snoozed = pending(
+        'local-8h',
+        eight,
+      ).copyWith(snoozedUntil: eight.add(const Duration(minutes: 15)));
 
       final result = merge(
         [snoozed],
-        [HealthDoseRecord(status: 'skipped', loggedAt: eight, scheduledAt: eight)],
+        [
+          HealthDoseRecord(
+            status: 'skipped',
+            loggedAt: eight,
+            scheduledAt: eight,
+          ),
+        ],
       );
 
       final log = result.updated.single;
@@ -83,14 +96,12 @@ void main() {
     });
 
     test('sem log no horário, entra um log novo com id fixo', () {
-      final first = merge(
-        const [],
-        [HealthDoseRecord(status: 'taken', loggedAt: eight, scheduledAt: eight)],
-      );
-      final again = merge(
-        first.added,
-        [HealthDoseRecord(status: 'taken', loggedAt: eight, scheduledAt: eight)],
-      );
+      final first = merge(const [], [
+        HealthDoseRecord(status: 'taken', loggedAt: eight, scheduledAt: eight),
+      ]);
+      final again = merge(first.added, [
+        HealthDoseRecord(status: 'taken', loggedAt: eight, scheduledAt: eight),
+      ]);
 
       expect(first.added.single.id, 'apple_${eight.millisecondsSinceEpoch}_m1');
       expect(again.isEmpty, isTrue);
@@ -111,8 +122,16 @@ void main() {
       final result = merge(
         [pending('local-8h', eight)],
         [
-          HealthDoseRecord(status: 'snoozed', loggedAt: eight, scheduledAt: eight),
-          HealthDoseRecord(status: 'unknown', loggedAt: eight, scheduledAt: eight),
+          HealthDoseRecord(
+            status: 'snoozed',
+            loggedAt: eight,
+            scheduledAt: eight,
+          ),
+          HealthDoseRecord(
+            status: 'unknown',
+            loggedAt: eight,
+            scheduledAt: eight,
+          ),
         ],
       );
 
@@ -128,7 +147,11 @@ void main() {
             loggedAt: eight.add(const Duration(minutes: 10)),
             scheduledAt: eight,
           ),
-          HealthDoseRecord(status: 'skipped', loggedAt: eight, scheduledAt: eight),
+          HealthDoseRecord(
+            status: 'skipped',
+            loggedAt: eight,
+            scheduledAt: eight,
+          ),
         ],
       );
 
@@ -137,33 +160,40 @@ void main() {
   });
 
   group('MedicationRepository.applyHealthDoses', () {
-    test('desconta o estoque uma vez e não duplica na segunda leitura', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final repo = MedicationRepository(prefs);
-      await repo.saveMedication(
-        const Medication(
-          id: 'm1',
-          name: 'Venvanse',
-          dosage: '30 mg',
-          scheduledTimes: ['08:00'],
-          totalStock: 30,
-          remainingStock: 10,
-        ),
-      );
-      await repo.addExternalLog(pending('local-8h', eight));
-      final events = [
-        HealthDoseRecord(status: 'taken', loggedAt: eight, scheduledAt: eight),
-      ];
+    test(
+      'desconta o estoque uma vez e não duplica na segunda leitura',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final repo = MedicationRepository(prefs);
+        await repo.saveMedication(
+          const Medication(
+            id: 'm1',
+            name: 'Venvanse',
+            dosage: '30 mg',
+            scheduledTimes: ['08:00'],
+            totalStock: 30,
+            remainingStock: 10,
+          ),
+        );
+        await repo.addExternalLog(pending('local-8h', eight));
+        final events = [
+          HealthDoseRecord(
+            status: 'taken',
+            loggedAt: eight,
+            scheduledAt: eight,
+          ),
+        ];
 
-      await repo.applyHealthDoses(merge(await repo.getAllLogs(), events));
-      await repo.applyHealthDoses(merge(await repo.getAllLogs(), events));
+        await repo.applyHealthDoses(merge(await repo.getAllLogs(), events));
+        await repo.applyHealthDoses(merge(await repo.getAllLogs(), events));
 
-      final logs = await repo.getAllLogs();
-      expect(logs, hasLength(1));
-      expect(logs.single.isTaken, isTrue);
-      final meds = await repo.getMedications();
-      expect(meds.single.remainingStock, 9);
-    });
+        final logs = await repo.getAllLogs();
+        expect(logs, hasLength(1));
+        expect(logs.single.isTaken, isTrue);
+        final meds = await repo.getMedications();
+        expect(meds.single.remainingStock, 9);
+      },
+    );
   });
 }

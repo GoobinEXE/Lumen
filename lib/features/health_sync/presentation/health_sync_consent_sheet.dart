@@ -89,23 +89,27 @@ class _HealthSyncConsentSheetState
     final showOemGuide =
         _ready && _isAndroid && health.shouldGuideToHealthConnect;
 
-    final title =
-        _isAndroid ? l10n.healthSyncSheetTitleAndroid : l10n.healthSyncSheetTitle;
+    final title = _isAndroid
+        ? l10n.healthSyncSheetTitleAndroid
+        : l10n.healthSyncSheetTitle;
     final subtitle = _isAndroid
         ? l10n.healthSyncSheetSubtitleAndroid
         : l10n.healthSyncSheetSubtitle;
-    final readTitle =
-        _isAndroid ? l10n.healthSyncReadTitleAndroid : l10n.healthSyncReadTitle;
-    final readBody =
-        _isAndroid ? l10n.healthSyncReadBodyAndroid : l10n.healthSyncReadBody;
+    final readTitle = _isAndroid
+        ? l10n.healthSyncReadTitleAndroid
+        : l10n.healthSyncReadTitle;
+    final readBody = _isAndroid
+        ? l10n.healthSyncReadBodyAndroid
+        : l10n.healthSyncReadBody;
     final writeTitle = _isAndroid
         ? l10n.healthSyncWriteTitleAndroid
         : l10n.healthSyncWriteTitle;
     final writeBody = _isAndroid
         ? l10n.healthSyncWriteBodyAndroid
         : l10n.healthSyncWriteBody;
-    final medsNote =
-        _isAndroid ? l10n.healthSyncMedsNoteAndroid : l10n.healthSyncMedsNote;
+    final medsNote = _isAndroid
+        ? l10n.healthSyncMedsNoteAndroid
+        : l10n.healthSyncMedsNote;
     final systemNote = _isAndroid
         ? l10n.healthSyncSystemNoteAndroid
         : l10n.healthSyncSystemNote;
@@ -169,7 +173,11 @@ class _HealthSyncConsentSheetState
             _InfoBlock(
               icon: AppIcons.health,
               title: l10n.healthSyncOemGuideTitle,
-              body: l10n.healthSyncOemGuideBody,
+              // Samsung Health instalado sem leitura direta: o caminho é
+              // ligar a sincronização dele com o Health Connect.
+              body: health.samsungHealthInstalled
+                  ? l10n.healthSyncSamsungGuideBody
+                  : l10n.healthSyncOemGuideBody,
               isDark: isDark,
             ),
             const SizedBox(height: 12),
@@ -208,7 +216,8 @@ class _HealthSyncConsentSheetState
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Theme.of(context)
+                        color:
+                            Theme.of(context)
                                 .elevatedButtonTheme
                                 .style
                                 ?.foregroundColor

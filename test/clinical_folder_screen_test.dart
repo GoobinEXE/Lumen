@@ -26,9 +26,9 @@ void main() {
   setUp(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('flutter_timezone'),
-      (call) async => 'America/Sao_Paulo',
-    );
+          const MethodChannel('flutter_timezone'),
+          (call) async => 'America/Sao_Paulo',
+        );
     await initializeDateFormatting('pt');
     l10n = lookupAppLocalizations(const Locale('pt'));
   });
@@ -36,9 +36,9 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('flutter_timezone'),
-      null,
-    );
+          const MethodChannel('flutter_timezone'),
+          null,
+        );
   });
 
   /// Snapshot de hoje com pauta e fechamento, para o toggle ter algo para
@@ -85,15 +85,12 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           activeLocaleProvider.overrideWithValue(const Locale('pt', 'BR')),
           sleepHistoryProvider.overrideWith(
-            (ref) async => sleepFails
-                ? throw StateError('Saúde indisponível')
-                : const [],
+            (ref) async =>
+                sleepFails ? throw StateError('Saúde indisponível') : const [],
           ),
           recoveryHistoryProvider.overrideWith((ref) async => const []),
           recentRoutineSnapshotsProvider.overrideWith(
-            (ref) async => [
-              RoutineSnapshot.fromMap(snapshotMapOf(now)),
-            ],
+            (ref) async => [RoutineSnapshot.fromMap(snapshotMapOf(now))],
           ),
         ],
         child: MaterialApp(
@@ -119,23 +116,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'mostra o toggle de notas íntimas, desligado por padrão',
-    (tester) async {
-      await pumpClinicalFolder(tester);
+  testWidgets('mostra o toggle de notas íntimas, desligado por padrão', (
+    tester,
+  ) async {
+    await pumpClinicalFolder(tester);
 
-      final toggleFinder = find.byType(SwitchListTile);
-      expect(toggleFinder, findsOneWidget);
-      expect(find.text(l10n.hideIntimateNotes), findsOneWidget);
-      expect(find.text(l10n.hideIntimateNotesHelp), findsOneWidget);
+    final toggleFinder = find.byType(SwitchListTile);
+    expect(toggleFinder, findsOneWidget);
+    expect(find.text(l10n.hideIntimateNotes), findsOneWidget);
+    expect(find.text(l10n.hideIntimateNotesHelp), findsOneWidget);
 
-      final switchTile = tester.widget<SwitchListTile>(toggleFinder);
-      expect(switchTile.value, isTrue);
+    final switchTile = tester.widget<SwitchListTile>(toggleFinder);
+    expect(switchTile.value, isTrue);
 
-      // Padrão seguro: pauta/fechamento não aparecem na pasta.
-      expect(find.text(l10n.therapyNotesSectionTitle), findsNothing);
-    },
-  );
+    // Padrão seguro: pauta/fechamento não aparecem na pasta.
+    expect(find.text(l10n.therapyNotesSectionTitle), findsNothing);
+  });
 
   testWidgets(
     'desligar o toggle revela a seção de pauta/fechamento para a terapia',
@@ -155,10 +151,7 @@ void main() {
       // Com o toggle desligado, a seção "Para a terapia" aparece com a
       // pauta e o fechamento do snapshot do dia.
       expect(find.text(l10n.therapyNotesSectionTitle), findsOneWidget);
-      expect(
-        find.textContaining('Fechei o dia exausto'),
-        findsWidgets,
-      );
+      expect(find.textContaining('Fechei o dia exausto'), findsWidgets);
       expect(
         find.textContaining('Falar sobre ansiedade antes de dormir'),
         findsWidgets,
@@ -166,44 +159,42 @@ void main() {
     },
   );
 
-  testWidgets(
-    'religar o toggle esconde de novo a pauta/fechamento',
-    (tester) async {
-      await pumpClinicalFolder(tester);
+  testWidgets('religar o toggle esconde de novo a pauta/fechamento', (
+    tester,
+  ) async {
+    await pumpClinicalFolder(tester);
 
-      await tester.tap(find.byType(SwitchListTile));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.therapyNotesSectionTitle), findsOneWidget);
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.therapyNotesSectionTitle), findsOneWidget);
 
-      await tester.tap(find.byType(SwitchListTile));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
 
-      final switchTile = tester.widget<SwitchListTile>(
-        find.byType(SwitchListTile),
-      );
-      expect(switchTile.value, isTrue);
-      expect(find.text(l10n.therapyNotesSectionTitle), findsNothing);
-    },
-  );
+    final switchTile = tester.widget<SwitchListTile>(
+      find.byType(SwitchListTile),
+    );
+    expect(switchTile.value, isTrue);
+    expect(find.text(l10n.therapyNotesSectionTitle), findsNothing);
+  });
 
-  testWidgets(
-    'mostra chips de estilo do PDF e o botão de compartilhar',
-    (tester) async {
-      await pumpClinicalFolder(tester);
+  testWidgets('mostra chips de estilo do PDF e o botão de compartilhar', (
+    tester,
+  ) async {
+    await pumpClinicalFolder(tester);
 
-      expect(find.text(l10n.pdfStyleSectionLabel), findsOneWidget);
-      expect(find.text(l10n.pdfStyleClinicalLabel), findsOneWidget);
-      expect(find.text(l10n.pdfStyleLumenLabel), findsOneWidget);
+    expect(find.text(l10n.pdfStyleSectionLabel), findsOneWidget);
+    expect(find.text(l10n.pdfStyleClinicalLabel), findsOneWidget);
+    expect(find.text(l10n.pdfStyleLumenLabel), findsOneWidget);
 
-      await tester.scrollUntilVisible(
-        find.text(l10n.sharePdfButton),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text(l10n.sharePdfButton), findsOneWidget);
-      expect(find.text(l10n.viewPdfButton), findsOneWidget);
-    },
-  );
+    await tester.scrollUntilVisible(
+      find.text(l10n.sharePdfButton),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(l10n.sharePdfButton), findsOneWidget);
+    expect(find.text(l10n.viewPdfButton), findsOneWidget);
+  });
 
   testWidgets(
     'Meus profissionais ficam na Pasta mesmo com o app de saúde em erro',

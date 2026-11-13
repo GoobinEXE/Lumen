@@ -37,7 +37,8 @@ class ReminderLevelPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(theme.brightness == Brightness.dark);
-    final denied = value == ReminderLevel.alarm &&
+    final denied =
+        value == ReminderLevel.alarm &&
         ref.watch(systemAlarmStatusProvider).value == SystemAlarmStatus.denied;
 
     return Column(

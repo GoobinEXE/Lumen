@@ -30,7 +30,7 @@ String medicationSystemAlarmRef(String medicationId, String time) =>
 
 class MedicationReminderService {
   MedicationReminderService(this._prefs, {SystemAlarm? systemAlarm})
-      : _systemAlarm = systemAlarm ?? SystemAlarm();
+    : _systemAlarm = systemAlarm ?? SystemAlarm();
 
   final SharedPreferences _prefs;
   final SystemAlarm _systemAlarm;
@@ -70,18 +70,17 @@ class MedicationReminderService {
     }
   }
 
-  static Future<void> handleBackgroundResponse(
-    NotificationResponse response,
-  ) {
+  static Future<void> handleBackgroundResponse(NotificationResponse response) {
     return handleResponse(response, notifyUi: false);
   }
 
   Future<void> initialize(AppLocalizations l10n) async {
     _l10n = l10n;
     if (!_handlerBound) {
-      LocalNotificationsHost.medicationHandler = (response, {required notifyUi}) {
-        return handleResponse(response, notifyUi: notifyUi);
-      };
+      LocalNotificationsHost.medicationHandler =
+          (response, {required notifyUi}) {
+            return handleResponse(response, notifyUi: notifyUi);
+          };
       _handlerBound = true;
     }
     await LocalNotificationsHost.ensureInitialized(l10n);
@@ -130,7 +129,8 @@ class MedicationReminderService {
         details: _details(
           l10n,
           level,
-          systemAlarmOn: level == ReminderLevel.alarm &&
+          systemAlarmOn:
+              level == ReminderLevel.alarm &&
               await _systemAlarm.status() == SystemAlarmStatus.authorized,
           confirm: confirm,
         ),
@@ -321,8 +321,12 @@ class MedicationReminderService {
       systemAlarmOn: alarmStatus == SystemAlarmStatus.authorized,
     );
     final peeked = await _androidMode(prompt: false);
-    final peekedSignature =
-        _signature(expected, peeked, l10n.localeName, alarmStatus);
+    final peekedSignature = _signature(
+      expected,
+      peeked,
+      l10n.localeName,
+      alarmStatus,
+    );
     final stored = _read();
     if (!force && stored.signature == peekedSignature) return;
 
@@ -552,8 +556,8 @@ class MedicationReminderService {
       interruptionLevel: quietOnIos
           ? InterruptionLevel.passive
           : level.atLeastHighlighted
-              ? InterruptionLevel.timeSensitive
-              : InterruptionLevel.active,
+          ? InterruptionLevel.timeSensitive
+          : InterruptionLevel.active,
       categoryIdentifier: confirm
           ? medicationDoseConfirmCategoryId(languageCode)
           : medicationDoseCategoryId(languageCode),
@@ -754,13 +758,14 @@ class MedicationReminderService {
     String locale,
     SystemAlarmStatus alarmStatus,
   ) {
-    final ids = doses
-        .map(
-          (dose) =>
-              '${dose.id}:${dose.level.storageKey}${dose.confirm ? ':c' : ''}',
-        )
-        .toList()
-      ..sort();
+    final ids =
+        doses
+            .map(
+              (dose) =>
+                  '${dose.id}:${dose.level.storageKey}${dose.confirm ? ':c' : ''}',
+            )
+            .toList()
+          ..sort();
     return '${mode.name}|$locale|${alarmStatus.name}|${ids.join(',')}';
   }
 

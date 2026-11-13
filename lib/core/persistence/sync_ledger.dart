@@ -25,11 +25,7 @@ class SyncLedger {
     return read.ids.contains(id);
   }
 
-  static Future<void> remember(
-    SharedPreferences prefs,
-    String key,
-    String id,
-  ) {
+  static Future<void> remember(SharedPreferences prefs, String key, String id) {
     return PersistenceLocks.syncLedger.synchronized(() async {
       if (id.isEmpty) return;
       final read = _read(prefs, key);

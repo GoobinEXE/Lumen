@@ -82,10 +82,13 @@ void main() {
         contact('sem-2'),
       ];
 
-      expect(
-        contactsByNextAppointment(contacts, now).map((c) => c.id),
-        ['perto', 'longe', 'sem-1', 'passou', 'sem-2'],
-      );
+      expect(contactsByNextAppointment(contacts, now).map((c) => c.id), [
+        'perto',
+        'longe',
+        'sem-1',
+        'passou',
+        'sem-2',
+      ]);
     });
   });
 }

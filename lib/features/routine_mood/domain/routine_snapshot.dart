@@ -54,8 +54,7 @@ class RoutineSnapshot {
       id: id,
       savedAt: savedAt,
       mainFocusAnchor: mainFocusAnchor ?? this.mainFocusAnchor,
-      stateOfMind:
-          clearStateOfMind ? null : (stateOfMind ?? this.stateOfMind),
+      stateOfMind: clearStateOfMind ? null : (stateOfMind ?? this.stateOfMind),
       eveningReflection: eveningReflection,
       microHabits: microHabits,
       completedHabits: completedHabits,
@@ -146,11 +145,13 @@ class RoutineSnapshot {
       mainFocusAnchor: map['mainFocusAnchor'] as String? ?? '',
       stateOfMind: som,
       eveningReflection: map['eveningReflection'] as String? ?? '',
-      microHabits: (map['microHabits'] as List<dynamic>?)
+      microHabits:
+          (map['microHabits'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      completedHabits: (map['completedHabits'] as List<dynamic>?)
+      completedHabits:
+          (map['completedHabits'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toSet() ??
           const {},

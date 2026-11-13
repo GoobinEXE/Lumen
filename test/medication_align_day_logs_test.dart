@@ -24,7 +24,9 @@ void main() {
       ),
     ];
     final result = MedicationRepository.alignDayLogs(day, [med], existing);
-    final minutes = result.map((l) => '${l.scheduledTime.hour}:${l.scheduledTime.minute}').toSet();
+    final minutes = result
+        .map((l) => '${l.scheduledTime.hour}:${l.scheduledTime.minute}')
+        .toSet();
     expect(minutes, {'8:0', '14:0'});
     expect(result.where((l) => l.id == 'l1').single.isTaken, isTrue);
   });

@@ -8,8 +8,10 @@ import '../../routine_mood/presentation/routine_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../domain/day_digest.dart';
 
-final dayDigestProvider =
-    FutureProvider.family<DayDigest, DateTime>((ref, day) async {
+final dayDigestProvider = FutureProvider.family<DayDigest, DateTime>((
+  ref,
+  day,
+) async {
   final civil = DayDigest.civilDay(day);
   final moodRepo = ref.watch(moodRepositoryProvider);
   final routineRepo = ref.watch(routineRepositoryProvider);

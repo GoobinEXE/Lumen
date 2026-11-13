@@ -49,10 +49,7 @@ void main() {
     expect(find.text(l10n.brandSignatureFrom), findsOneWidget);
     expect(find.text(l10n.brandSignatureName), findsOneWidget);
     expect(find.byType(PrismMonogramTile), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(l10n.brandSignatureSemantics),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel(l10n.brandSignatureSemantics), findsOneWidget);
     semantics.dispose();
   });
 
@@ -65,25 +62,32 @@ void main() {
     expect(name.style?.color, AppColors.prismMarfim);
   });
 
-  testWidgets('ladrilho cresce com o texto até 40 px e nunca fica abaixo de 24', (
-    tester,
-  ) async {
-    await tester.pumpWidget(host(const PrismSignature()));
-    expect(tester.getSize(find.byType(PrismMonogramTile)), const Size(24, 24));
+  testWidgets(
+    'ladrilho cresce com o texto até 40 px e nunca fica abaixo de 24',
+    (tester) async {
+      await tester.pumpWidget(host(const PrismSignature()));
+      expect(
+        tester.getSize(find.byType(PrismMonogramTile)),
+        const Size(24, 24),
+      );
 
-    await tester.pumpWidget(
-      host(
-        const PrismSignature(),
-        textScaler: const TextScaler.linear(1.5),
-      ),
-    );
-    expect(tester.getSize(find.byType(PrismMonogramTile)), const Size(36, 36));
+      await tester.pumpWidget(
+        host(const PrismSignature(), textScaler: const TextScaler.linear(1.5)),
+      );
+      expect(
+        tester.getSize(find.byType(PrismMonogramTile)),
+        const Size(36, 36),
+      );
 
-    await tester.pumpWidget(
-      host(const PrismSignature(), textScaler: const TextScaler.linear(3)),
-    );
-    expect(tester.getSize(find.byType(PrismMonogramTile)), const Size(40, 40));
-  });
+      await tester.pumpWidget(
+        host(const PrismSignature(), textScaler: const TextScaler.linear(3)),
+      );
+      expect(
+        tester.getSize(find.byType(PrismMonogramTile)),
+        const Size(40, 40),
+      );
+    },
+  );
 
   testWidgets('Configurações termina com a assinatura depois de Sobre', (
     tester,

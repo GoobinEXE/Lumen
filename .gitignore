@@ -53,3 +53,13 @@ key.properties
 
 # Generated from the ARB sources; do not commit
 lib/l10n/app_localizations*.dart
+
+# Builds para enviar às lojas / instalar direto
+release/
+
+# Chaves de envio às lojas (ficam fora do repositório)
+*.p8
+*service-account*.json
+
+# SDK proprietário da Samsung: baixar da conta de desenvolvedor (ver android/app/libs/README.md)
+android/app/libs/*.aar

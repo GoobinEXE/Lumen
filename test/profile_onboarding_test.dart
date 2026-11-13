@@ -182,16 +182,17 @@ void main() {
   });
 
   test('onboarding não aparece se já houver dados locais', () async {
-    SharedPreferences.setMockInitialValues({
-      'noa_mood_entries_v2': '[]',
-    });
+    SharedPreferences.setMockInitialValues({'noa_mood_entries_v2': '[]'});
     final prefs = await SharedPreferences.getInstance();
     expect(shouldShowFirstLaunchOnboarding(prefs), isFalse);
     expect(prefs.getBool(onboardingDoneKey), isTrue);
   });
 
   group('OnboardingProfileDraft', () {
-    final emptyProfile = UserProfile(id: 'u1', updatedAt: DateTime(2026, 10, 6));
+    final emptyProfile = UserProfile(
+      id: 'u1',
+      updatedAt: DateTime(2026, 10, 6),
+    );
 
     test('sem Health exige todos os campos antes de concluir', () {
       final draft = OnboardingProfileDraft.fromProfile(emptyProfile);
@@ -200,7 +201,10 @@ void main() {
         draft.requiredFromUser,
         equals(OnboardingProfileField.values.toSet()),
       );
-      expect(draft.missingFields, equals(OnboardingProfileField.values.toSet()));
+      expect(
+        draft.missingFields,
+        equals(OnboardingProfileField.values.toSet()),
+      );
       expect(draft.isComplete, isFalse);
     });
 
@@ -245,18 +249,19 @@ void main() {
     });
 
     test('rascunho completo vira perfil com importedFromHealth', () {
-      final draft = OnboardingProfileDraft.fromProfile(
-        emptyProfile,
-        demographics: ProfileDemographics(
-          birthDate: DateTime(1998, 5, 20),
-          weightKg: 62.5,
-          heightCm: 168,
-          biologicalSex: 'female',
-        ),
-      ).copyWith(
-        name: '  Ana ',
-        voiceToneProfile: VoiceToneProfile.femaleAdult,
-      );
+      final draft =
+          OnboardingProfileDraft.fromProfile(
+            emptyProfile,
+            demographics: ProfileDemographics(
+              birthDate: DateTime(1998, 5, 20),
+              weightKg: 62.5,
+              heightCm: 168,
+              biologicalSex: 'female',
+            ),
+          ).copyWith(
+            name: '  Ana ',
+            voiceToneProfile: VoiceToneProfile.femaleAdult,
+          );
       expect(draft.isComplete, isTrue);
 
       final profile = draft.applyTo(emptyProfile);
@@ -290,8 +295,10 @@ void main() {
     test('campo vazio não conta como inválido; fora da faixa conta', () {
       final base = OnboardingProfileDraft.fromProfile(emptyProfile);
       expect(base.hasInvalidMetrics, isFalse);
-      expect(base.copyWith(heightCm: 168, weightKg: 62).hasInvalidMetrics,
-          isFalse);
+      expect(
+        base.copyWith(heightCm: 168, weightKg: 62).hasInvalidMetrics,
+        isFalse,
+      );
       expect(base.copyWith(heightCm: 1.68).hasInvalidMetrics, isTrue);
       expect(base.copyWith(weightKg: 62500).hasInvalidMetrics, isTrue);
       // Limpar o campo volta a ser branco, não erro.

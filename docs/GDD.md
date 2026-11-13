@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.22 · **Data:** 2026-11-11  
+> **Versão do doc:** 1.23 · **Data:** 2026-11-11  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -86,7 +86,7 @@ Dois pilares complementares no mesmo app:
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | [SemVer](https://semver.org/lang/pt-BR/) em `pubspec.yaml`: `MAJOR.MINOR.PATCH`. Atual: `0.6.0` (série 0, antes do lançamento; a Navegação 2 mudou telas e fluxo sem mexer no formato dos dados salvos). `1.0.0` é o primeiro lançamento público. O `+N` do Flutter é só o build da loja e sobe a cada envio |
+| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `0.7.0 (15)`. `1.0.0` é o primeiro lançamento público |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -130,7 +130,7 @@ Persona de produto do PRD (nome dinâmico na UI via perfil local, `H14`):
 
 ### Persona C — Usuário Android (secundário)
 
-- Mesma UX local; saúde via `HealthAppConnector` (Samsung Health quando instalado, senão Health Connect). Apps OEM (Mi/Huawei/Garmin) → instrução para ligar no Health Connect. SoM / ambiente / meds no app de saúde = no-op ou vazio.
+- Mesma UX local; saúde via `HealthAppConnector`. A pessoa escolhe a fonte em Ajustes (Automático, Samsung Health ou Health Connect); o Samsung Health só é usado quando o SDK conecta. Apps OEM (Mi/Huawei/Garmin) → instrução para ligar no Health Connect. SoM / ambiente / meds no app de saúde = no-op ou vazio.
 
 ---
 
@@ -291,8 +291,8 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 | ID | Feature | Status | Arquivo-chave |
 |----|---------|--------|---------------|
 | H01 | Saudação + subtítulo + avatar | ✅ | `home_ficha_screen.dart` |
-| H02 | Tema claro/escuro/sistema | ✅ | `SettingsSections` em Perfil e ajustes |
-| H03 | Idioma pelo sistema | ✅ | atalho em Perfil e ajustes abre o idioma do SO / do app |
+| H02 | Tema claro/escuro/sistema | ✅ | `SettingsSections` em Ajustes |
+| H03 | Idioma pelo sistema | ✅ | atalho em Ajustes abre o idioma do SO / do app |
 | H04 | CTA Check-in | ✅ | única porta: linha de humor na aba **Dia**, que abre `CheckInSheet` |
 | H05 | CTA Des-Trava | ✅ | só na aba **Dia** (linha “Travou…? Abrir Des-Trava” → `UnstuckSheet`) |
 | H06 | Atalho Rotina / Foco do dia | ✅ | card no Início com o Foco atual e X de Y tarefas → aba Dia na raiz |
@@ -303,8 +303,8 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 | H11 | Insights “padrões do cérebro” | ✅ | no Início |
 | H12 | Lista entradas recentes (mood) | ✅ | seção Meus dias do Início, com Ver calendário; tap abre DayDigest; vazio tem o botão Fazer check-in |
 | H13 | Pull-to-refresh | ✅ | Início (sono / recuperação / mood) |
-| H14 | Perfil / nome dinâmico | ✅ | avatar no cabeçalho do Início → `ProfileScreen` (Perfil e ajustes); editar fica só nessa tela |
-| H15 | Hub de configurações | ✅ | seções de ajuste dentro de `ProfileScreen`, sem tela própria |
+| H14 | Perfil / nome dinâmico | ✅ | avatar no cabeçalho do Início → `ProfileScreen` (Perfil), por cima das abas e sem a barra de navegação. Ordem: cartão do perfil (toque edita), Seu acompanhamento (`CareContext`: situação, tipo informado pelo profissional, desde, anotação; texto diz que o Lumen não diagnostica), Seu ritmo (`DailyRhythm`: acorda, dorme, sono previsto, dias de trabalho ou estudo) e, por último e discreta, a linha de tempo com o Lumen (`LumenUsage`: desde quando e dias com registro, sem meta nem sequência). Cada card abre a própria gaveta (`profile_sections.dart`). Foto do perfil (`profile_photo.dart`, `ProfilePhotoService`, pacote `image_picker`): tocar no avatar abre a gaveta com galeria (seletor do sistema, sem permissão), câmera (aviso do app antes do pedido do sistema, só na primeira vez) e remover; acesso negado mostra aviso com Abrir ajustes. O arquivo fica em `Documents/profile_photo/` e o perfil guarda só o nome (`photoFileName`); no Android, foto tirada com o app fechado pelo sistema é recuperada na abertura. Aparece no Perfil e no avatar do Início; não vai para PDF nem WhatsApp. Nenhum app de saúde expõe foto de perfil |
+| H15 | Hub de configurações | ✅ | `SettingsScreen` (Ajustes), aberto pela engrenagem do Perfil, também sem a barra de navegação |
 | H16 | Contatos profissionais (múltiplos) | ✅ | `CareContact` / `noa_care_contacts_v1`; papéis terapeuta/psicólogo/psiquiatra/outro; moram na Pasta clínica (`CareContactsSection`) |
 
 ### 6.2 Check-in (mood)
@@ -393,7 +393,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | HS04 | Mirror água / mindfulness / SoM | ✅ | |
 | HS05 | Health Connect Android completo | ✅ | connector genérico + exercício/mindfulness workout + rationale |
 | HS06 | Onboarding sync no primeiro uso | ✅ | intro 1ª abertura + consent Health |
-| HS07 | Samsung Health Data SDK + seletor | ✅ | bridge + fallback HC; AAR opcional em `android/app/libs/` |
+| HS07 | Samsung Health Data SDK + seletor | 🟡 | Data SDK 1.1.0 (`android/app/libs/samsung-health-data-api-1.1.0.aar`, gson, coroutines, parcelize; `tools:overrideLibrary` mantém o minSdk 26 e a ponte só roda no Android 10+). `SamsungHealthBridge.kt` lê sono com estágios, passos, exercício e perfil; FC de repouso e HRV não existem no SDK e vêm do HC. Escrita fica no HC (gravar no Samsung Health pede parceria). Ajustes › Fonte dos dados de saúde (`HealthSourceSection`, card com `GlassChip` no padrão do Tema; só Android com o Samsung Health instalado): Automático / Samsung Health / Health Connect em `noa_android_health_source_v1`. O card diz a fonte lida agora e por que o Samsung não conectou (sem liberação, versão antiga, cadastro pendente, desativado, sem resposta), com Abrir Samsung Health quando abrir resolve. Trocar de fonte com a sincronização ligada pede a permissão da fonte nova e recarrega sono e recuperação. O Samsung tem 4 s para responder no Kotlin e 6 s no Dart; passou disso, a fonte é o Health Connect e os cards não ficam esperando. A noite do Samsung é montada no Dart (`SamsungSleepMapper`, com teste). Sem o Samsung, a gaveta de consentimento ensina a ligar Samsung Health › Configurações › Health Connect. Falta: parceria Samsung (package + SHA-256 do certificado de assinatura do Play) para a leitura sair do developer mode, e teste em aparelho real |
 
 ### 6.8 Pasta clínica (export)
 
@@ -436,7 +436,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | P07 | Analytics de produto | ❌ | |
 | P08 | Perfis de tom de voz humanizados | 🔮 | sem fase nesta rodada; continua só no backlog |
 | P09 | Onboarding & Perfil Local (opcional) | ✅ | Wizard de 1ª abertura + `ProfileScreen` (avatar do Início); sem tipo sanguíneo e sem aba própria no shell |
-| P10 | Hub de Configurações | ✅ | seções em Perfil e ajustes; `SystemSettings`; export `noa_*`; horário silencioso mora na Central de Tarefas; Sobre: “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
+| P10 | Hub de Configurações | ✅ | Ajustes (engrenagem do Perfil); `SystemSettings`; export `noa_*`; horário silencioso mora na Central de Tarefas; Sobre: “Sobre o Lumen” (`AboutScreen`) mostra versão e build (`AppVersion`, travado no `pubspec.yaml` por teste; toque copia), o que o app é, aviso de que não é dispositivo médico com CVV 188 e SAMU 192, dados e LGPD, Termos de uso (gaveta), Privacidade, Licenças de código aberto (`showLicensePage`, com a OFL da Noto Sans), marcas de terceiros e copyright Prism; “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
 | P11 | Navegação: um papel por aba | ✅ | 4 abas (Início · Dia · Remédios · Pasta clínica). Início olha, Dia faz. Meus dias na pilha do Início; Central de Tarefas na pilha do Dia; Pasta clínica por `openClinicalFolderScreen`. Cada aba guarda a própria pilha na troca pela barra; atalho e notificação abrem o destino na raiz. Sem `go_router` (FUT-52). Regras no §10. Stitch em `Design/Stitch/new/` |
 | P12 | Assinatura “from Prism” | ✅ | `lib/core/widgets/prism_signature.dart`; regra de uso na §2. PNGs da abertura nativa gerados do mesmo vetor, claro e escuro |
 
@@ -612,6 +612,9 @@ Mapeamento de contexto pessoal para calibragem do app e contexto da futura LLM. 
 | heightCm | double? | Altura em cm |
 | biologicalSex | String? | Sexo biológico (para correlações hormonais/fase lútea) |
 | voiceToneProfile | VoiceToneProfile | Perfil de tom de voz selecionado |
+| careContext | CareContext | Situação (com diagnóstico / em avaliação), tipo informado pelo profissional, ano de início e anotação; tudo opcional e declarado pela pessoa |
+| rhythm | DailyRhythm | Horário habitual de acordar e de dormir (HH:mm) e dias de trabalho ou estudo (1–7) |
+| photoFileName | String? | Nome do arquivo da foto em `Documents/profile_photo/` (só o nome, porque a pasta muda entre atualizações no iOS) |
 | importedFromHealth | bool | Flag indicando se dados foram importados do Health |
 | updatedAt | DateTime | Data da última alteração local |
 
@@ -692,14 +695,14 @@ Primeira abertura, sem dado local ainda → FirstLaunchOnboarding
 ### F7 — Editar o perfil depois da 1ª abertura
 
 ```
-Início (avatar) → Perfil e ajustes (ProfileScreen)
-  → lápis na app bar ou toque no cartão → OnboardingProfileForm → noa_user_profile_v1
+Início (avatar) → Perfil (ProfileScreen, sem a barra de abas)
+  → toque no cartão → OnboardingProfileForm → noa_user_profile_v1
 ```
 
 ### F7b — Ajustes
 
 ```
-Início (avatar) → Perfil e ajustes (ProfileScreen), seções abaixo do cartão
+Início (avatar) → Perfil → engrenagem → Ajustes (SettingsScreen, sem a barra de abas)
   → Tema · Idioma/SO · notificações · Saúde · calendário · export JSON
   → Sobre → Mandar feedback → formulário externo (URL só em `FeedbackFormConfig` / dart-define; sem dado de saúde)
 ```
@@ -738,17 +741,17 @@ A matriz abaixo é o catálogo dessa regra (ponte mútua, função local com syn
 
 ### 9.1 Integrações atuais do Lumen (iOS primário)
 
-Android: **Samsung Health** (Data SDK quando o AAR/partner estiver linkado) **ou** **Health Connect** (fallback / aparelhos sem Samsung). Outros apps OEM → UX instruindo sync com Health Connect. Contrato: `HealthAppConnector` + `FacadeHealthService`.
+Android: a pessoa escolhe em Ajustes entre **Samsung Health** (Data SDK 1.1.0; leitura só com o SDK conectado, o que exige a parceria Samsung fora do developer mode) e **Health Connect**. Automático usa o Samsung quando conecta e o HC no resto. Outros apps OEM → UX instruindo sync com Health Connect. Contrato: `HealthAppConnector` + `FacadeHealthService`.
 
 | Dado | Direção | Via |
 |------|---------|-----|
-| Sono (estágios) | ← | plugin `health` / Samsung bridge |
-| HRV, RHR, passos, exercício | ← | plugin `health` (HC) / Samsung + gap HC |
+| Sono (estágios) | ← | plugin `health` / Samsung Data SDK (noite mais longa por dia de despertar) |
+| HRV, RHR, passos, exercício | ← | plugin `health` (HC) / Samsung só passos e exercício; HRV e RHR sempre do HC |
 | Perfil (altura, peso, nascimento, sexo) | ← | plugin / Samsung profile (`readDemographics`; iOS os 4, Android HC altura/peso) |
 | Time in daylight, áudio | ← | `HealthKitBridge` |
 | State of Mind | ↔ | bridge |
 | Medicamentos / dose events | ← | bridge (iOS 26+; a API não aceita escrita de terceiros) |
-| Água / mindfulness | → | plugin / Samsung (Android mindfulness = workout meditação) |
+| Água / mindfulness | → | plugin (HC no Android; mindfulness = workout meditação). Escrita no Samsung Health espera a parceria |
 
 ### 9.2 Matriz completa de paridade: Apple HealthKit ↔ Android Health Connect
 
@@ -924,7 +927,7 @@ doloc.io a partir de `app_pt.arb` → en/es/ja. Ver [i18n.md](./i18n.md).
 
 ### i18n
 
-A fonte das strings é `lib/l10n/app_pt.arb`, lida por `AppLocalizations.of(context)` ou `appLocalizationsProvider`. O locale segue a preferência do **sistema**, sem seletor no app; o atalho em Perfil e ajustes abre o SO. Labels de SoM usam mapas por `languageCode`, fora do ARB.
+A fonte das strings é `lib/l10n/app_pt.arb`, lida por `AppLocalizations.of(context)` ou `appLocalizationsProvider`. O locale segue a preferência do **sistema**, sem seletor no app; o atalho em Ajustes abre o SO. Labels de SoM usam mapas por `languageCode`, fora do ARB.
 
 ### Tema
 
@@ -936,9 +939,9 @@ A fonte das strings é `lib/l10n/app_pt.arb`, lida por `AppLocalizations.of(cont
   - Primária/CTA `#1FAF8A`, soft `#E3F4EE`; acento sage `#5F7A6C` / soft `#E8EEEA`; Des-Trava coral `#FF8A5C`
   - Fundo claro sage-stone `#F2F5F3` (sem lilás); escuro `#141816`; cards `#FFFFFF` / `#1C211E`
   - `AppSpacing.section` 24; raios `card` 24, `sheet` 36, `input` 18 (`button` / `buttonMaterial` inalterados)
-  - Nível de vidro: prefs `noa_glass_level_v1` (Seguir sistema / Transparente / Colorido / Sólido, só iOS); senão Reduzir Transparência → `solid`; Aumentar Contraste → `tinted` + borda; padrão `clear`. Sem API pública para Transparente/Colorido do iOS 26.1 (`SystemSettings.accessibilityFlags`). Spec: `docs/DESIGN_LIQUID_GLASS.md`
+  - Nível de vidro: vem só do sistema (desde 2026-11-11 o app não tem seletor nem atalho para isso). Reduzir Transparência → `solid`; Aumentar Contraste → `tinted` + borda; padrão `clear`. A chave antiga `noa_glass_level_v1` deixou de ser lida. Spec: `docs/DESIGN_LIQUID_GLASS.md`
 - Wrappers: `GlassSurface`, `GlassSheet`, `GlassChip` e o toast são sólidos no iOS; `GlassNavBar`, `GlassIconButton` (inclusive os da `GlassAppBar`) e `LumenFab` usam o vidro do sistema no iOS 26+; Android resolve para M3
-- Vidro nativo (`cupertino_native_better ^2.6.0`, desde 2026-11-11): no iOS 26+ a `GlassNavBar` é o `CNTabBar` (a `UITabBar` do sistema, com SF Symbols) e os botões circulares e o FAB usam `LiquidGlassContainer`. "Seguir sistema" e "Colorido" usam o vidro `regular` (Colorido com tinta da cor do card), "Transparente" o `clear`, e "Sólido" desenha tudo opaco pelo Flutter. No iOS 17–25 o chrome é opaco e a seção Aparência do vidro some de Ajustes. Gate: `lumenUsesNativeGlass`. O `CNTabBarRouteObserver` no `CupertinoApp` tira o vidro de trás de gavetas e diálogos. Detalhe em `docs/DESIGN_LIQUID_GLASS.md`
+- Vidro nativo (`cupertino_native_better ^2.6.0`, desde 2026-11-11): no iOS 26+ a `GlassNavBar` é o `CNTabBar` (a `UITabBar` do sistema, com SF Symbols) e os botões circulares e o FAB usam `LiquidGlassContainer`. O vidro é sempre o `regular`: o Liquid Glass de Ajustes do iPhone decide o resto. Com Aumentar Contraste ganha a tinta da cor do card; com Reduzir Transparência o Flutter desenha tudo opaco. No iOS 17–25 o chrome é opaco. A barra nativa encosta na borda de baixo (a `UITabBar` já guarda o indicador de início), mede a própria altura (`GlassNavBar.nativeExtent`) e o shell reserva esse espaço sob as abas; a seleção segue a aba de destino, sem passar pelas do meio. Gate: `lumenUsesNativeGlass`. O `CNTabBarRouteObserver` no `CupertinoApp` tira o vidro de trás de gavetas e diálogos. Detalhe em `docs/DESIGN_LIQUID_GLASS.md`
 - Nav ativa usa primary (não acento); empty states com ícone + copy humana em `GlassSurface` sólido
 - iOS: Impeller ligado, sem `FLTEnableFlutterGPU` (só o shader antigo pedia); `LumenGlassScope` no `CupertinoApp.builder`
 - Os limites responsivos ficam em `responsive.dart` (`kMinBodySecondary` e outros).
@@ -977,11 +980,11 @@ Regras da navegação:
 
 O arrasto lateral entre abas continua, travado quando a aba tem tela empilhada. A aba Início não consome o back do aparelho (`PopScope` / gesto iOS).
 
-Portas canônicas (helpers em `lumen_shell.dart`):
+Portas canônicas (helpers em `lib/app/lumen_shell.dart`; o toque na notificação passa por `ShellNotificationRouter`, em `lib/app/shell_notification_router.dart`, que abre a aba uma vez a cada 2 s):
 
 - **Tarefas:** `openTasksHub` empilha `TasksHubScreen` na pilha do Dia, a partir de “Ver todas as tarefas”.
 - **Meus dias:** `openRoutineCalendarScreen` empilha na pilha do Início, a partir de “Ver calendário”.
-- **Perfil e ajustes:** `openProfileScreen` empilha na pilha do Início, a partir do avatar.
+- **Perfil:** `openProfileScreen` abre no navegador raiz, por cima das abas e sem a barra, a partir do avatar. A engrenagem do Perfil abre os Ajustes (`openSettingsScreen`) na mesma pilha raiz; volta-se pelo botão ou pelo gesto.
 - **Pasta clínica, Dia, Remédios:** `openClinicalFolderScreen`, `openRoutineScreen` e `openMedicationsScreen` abrem a aba na raiz.
 
 Check-in e Des-Trava moram só na aba Dia. O toque na notificação de remédio abre Remédios; o de tarefa abre o Dia.
@@ -1058,7 +1061,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] E1 Hub + WhatsApp formatter
 - [x] E2 Share card PNG
 - [x] E3 PDF generator rico
-- [x] E4 Perfil paciente (nome) — idade/diagnóstico ainda abertos
+- [x] E4 Perfil paciente: nome, e o acompanhamento informado pela pessoa no cabeçalho do PDF e do WhatsApp (`careContextExportLines`, marcado como informado por ela; a anotação segue "Ocultar notas íntimas"). O card visual não leva
 - [x] E5 Seletor de período 7/14/30 na UI: chips na Pasta clínica (T08)
 - [x] E6 Export mais completo no primeiro teste: PDF, WhatsApp e card levam os salvamentos da rotina (hora, Foco do dia, água, hábitos, medicação, reflexão e notas; o toggle esconde reflexão e pauta). A Fase 1 (etapa 1.1) fechou a adesão real de dose e o sono do período inteiro. Fase 0.3 (feedback) entregou o resto do item:
 
@@ -1438,7 +1441,9 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 | Contato profissional (sheet) | `lib/features/therapist_export/presentation/care_contact_editor_sheet.dart` |
 | DayDigest | `lib/features/calendar/domain/day_digest.dart` |
 | Central de Tarefas | `lib/features/tasks/presentation/tasks_hub_screen.dart` |
-| Perfil e ajustes | `lib/features/profile/presentation/profile_screen.dart` (seções em `settings_screen.dart`) |
+| Perfil | `lib/features/profile/presentation/profile_screen.dart` |
+| Ajustes | `lib/features/settings/presentation/settings_screen.dart` (`SettingsScreen` + `SettingsSections`) |
+| Sobre / Termos de uso | `lib/features/settings/presentation/about_screen.dart`, `terms_sheet.dart` |
 | Onboarding 1ª abertura | `lib/features/onboarding/presentation/first_launch_onboarding.dart` |
 
 ## Apêndice A2 — Referência visual

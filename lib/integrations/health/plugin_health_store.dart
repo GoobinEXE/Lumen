@@ -63,11 +63,11 @@ class PluginHealthStore {
   }
 
   List<HealthDataType> allTypes({required bool ios}) => [
-        ...sleepReadTypes,
-        ...recoveryReadTypes(ios: ios),
-        ...demographicsReadTypes(ios: ios),
-        ...writeTypes(ios: ios),
-      ];
+    ...sleepReadTypes,
+    ...recoveryReadTypes(ios: ios),
+    ...demographicsReadTypes(ios: ios),
+    ...writeTypes(ios: ios),
+  ];
 
   List<HealthDataAccess> allPermissions({required bool ios}) {
     final reads = [
@@ -145,8 +145,11 @@ class PluginHealthStore {
   }) async {
     if (kIsWeb || !Platform.isIOS || !end.isAfter(start)) return false;
     try {
-      final minutes =
-          end.difference(start).inMinutes.toDouble().clamp(1.0, 120.0);
+      final minutes = end
+          .difference(start)
+          .inMinutes
+          .toDouble()
+          .clamp(1.0, 120.0);
       return await _health.writeHealthData(
         value: minutes,
         type: HealthDataType.MINDFULNESS,
@@ -177,7 +180,9 @@ class PluginHealthStore {
         recordingMethod: RecordingMethod.manual,
       );
     } catch (e) {
-      debugPrint('[PluginHealthStore] Erro ao escrever mindfulness (workout): $e');
+      debugPrint(
+        '[PluginHealthStore] Erro ao escrever mindfulness (workout): $e',
+      );
       return false;
     }
   }
@@ -287,8 +292,7 @@ class PluginHealthStore {
                 hasExercise = true;
               }
             } else if (p.type == HealthDataType.WORKOUT) {
-              final minutes =
-                  p.dateTo.difference(p.dateFrom).inSeconds / 60.0;
+              final minutes = p.dateTo.difference(p.dateFrom).inSeconds / 60.0;
               if (minutes > 0) {
                 exerciseTotal += minutes;
                 hasExercise = true;
@@ -305,7 +309,7 @@ class PluginHealthStore {
               restingHeartRate: restingSamples.isEmpty
                   ? null
                   : restingSamples.reduce((a, b) => a + b) /
-                      restingSamples.length,
+                        restingSamples.length,
               steps: hasSteps ? stepsTotal.round() : null,
               exerciseMinutes: hasExercise ? exerciseTotal : null,
             ),

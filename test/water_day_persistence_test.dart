@@ -8,35 +8,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('água do dia civil sobrevive a save + reload', () {
-    test(
-      'reidratar os snapshots do dia restaura a água, não zera',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final prefs = await SharedPreferences.getInstance();
-        final repo = RoutineRepository(prefs);
-        final day = DateTime(2026, 10, 2, 9);
+    test('reidratar os snapshots do dia restaura a água, não zera', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = RoutineRepository(prefs);
+      final day = DateTime(2026, 10, 2, 9);
 
-        await repo.appendSnapshot(
-          RoutineSnapshot(
-            id: 'snap-1',
-            savedAt: day,
-            waterGlasses: 2,
-            stateOfMind: StateOfMindEntry(timestamp: day, valence: 0.1),
-          ),
-        );
+      await repo.appendSnapshot(
+        RoutineSnapshot(
+          id: 'snap-1',
+          savedAt: day,
+          waterGlasses: 2,
+          stateOfMind: StateOfMindEntry(timestamp: day, valence: 0.1),
+        ),
+      );
 
-        // Simula reabrir o app: SharedPreferences é lido de novo e um novo
-        // repositório é criado, como faria um novo `todayDayStateProvider`.
-        final reloadedPrefs = await SharedPreferences.getInstance();
-        final reloadedRepo = RoutineRepository(reloadedPrefs);
-        final rehydratedWater = dayStateFrom(
-          reloadedRepo.getSnapshotsForDate(day),
-        ).waterGlasses;
+      // Simula reabrir o app: SharedPreferences é lido de novo e um novo
+      // repositório é criado, como faria um novo `todayDayStateProvider`.
+      final reloadedPrefs = await SharedPreferences.getInstance();
+      final reloadedRepo = RoutineRepository(reloadedPrefs);
+      final rehydratedWater = dayStateFrom(
+        reloadedRepo.getSnapshotsForDate(day),
+      ).waterGlasses;
 
-        expect(rehydratedWater, 2);
-        expect(rehydratedWater, isNot(0));
-      },
-    );
+      expect(rehydratedWater, 2);
+      expect(rehydratedWater, isNot(0));
+    });
 
     test(
       'segundo snapshot do mesmo dia com água maior vence na reidratação',
@@ -96,17 +93,20 @@ void main() {
       },
     );
 
-    test('dia sem snapshot nenhum reidrata com água zero (comportamento esperado)', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final repo = RoutineRepository(prefs);
-      final day = DateTime(2026, 10, 3, 9);
+    test(
+      'dia sem snapshot nenhum reidrata com água zero (comportamento esperado)',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final repo = RoutineRepository(prefs);
+        final day = DateTime(2026, 10, 3, 9);
 
-      final rehydratedWater = dayStateFrom(
-        repo.getSnapshotsForDate(day),
-      ).waterGlasses;
+        final rehydratedWater = dayStateFrom(
+          repo.getSnapshotsForDate(day),
+        ).waterGlasses;
 
-      expect(rehydratedWater, 0);
-    });
+        expect(rehydratedWater, 0);
+      },
+    );
   });
 }

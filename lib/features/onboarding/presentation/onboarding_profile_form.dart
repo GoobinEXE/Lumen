@@ -94,9 +94,11 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
     final missing = _draft.missingFields;
     final heightText = _height.text.trim();
     final weightText = _weight.text.trim();
-    final heightInvalid = heightText.isNotEmpty &&
+    final heightInvalid =
+        heightText.isNotEmpty &&
         !OnboardingProfileDraft.isValidHeight(_draft.heightCm);
-    final weightInvalid = weightText.isNotEmpty &&
+    final weightInvalid =
+        weightText.isNotEmpty &&
         !OnboardingProfileDraft.isValidWeight(_draft.weightKg);
     final dateFormat = DateFormat.yMMMMd(l10n.localeName);
 
@@ -128,8 +130,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
         const SizedBox(height: AppSpacing.section),
         _FieldLabel(
           text: l10n.onboardingBirthDateLabel,
-          fromHealth:
-              _draft.healthFilled.contains(OnboardingProfileField.birthDate),
+          fromHealth: _draft.healthFilled.contains(
+            OnboardingProfileField.birthDate,
+          ),
           l10n: l10n,
         ),
         const SizedBox(height: 8),
@@ -167,10 +170,10 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final tone in VoiceToneProfile.values)
+            for (final tone in VoiceToneProfile.selectable)
               GlassChip(
                 label: voiceToneLabel(l10n, tone),
-                selected: _draft.voiceToneProfile == tone,
+                selected: _draft.voiceToneProfile?.register == tone,
                 onTap: () {
                   HapticFeedback.selectionClick();
                   _update(_draft.copyWith(voiceToneProfile: tone));
@@ -197,7 +200,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                         FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: decoration(
                       l10n.onboardingHeightLabel,
-                      error: heightInvalid ? l10n.onboardingInvalidNumber : null,
+                      error: heightInvalid
+                          ? l10n.onboardingInvalidNumber
+                          : null,
                     ),
                     onChanged: (value) {
                       final parsed = OnboardingProfileDraft.parseMetric(value);
@@ -209,8 +214,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       );
                     },
                   ),
-                  if (_draft.healthFilled
-                      .contains(OnboardingProfileField.heightCm))
+                  if (_draft.healthFilled.contains(
+                    OnboardingProfileField.heightCm,
+                  ))
                     _HealthTag(l10n: l10n),
                 ],
               ),
@@ -231,7 +237,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                         FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: decoration(
                       l10n.onboardingWeightLabel,
-                      error: weightInvalid ? l10n.onboardingInvalidNumber : null,
+                      error: weightInvalid
+                          ? l10n.onboardingInvalidNumber
+                          : null,
                     ),
                     onChanged: (value) {
                       final parsed = OnboardingProfileDraft.parseMetric(value);
@@ -243,8 +251,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       );
                     },
                   ),
-                  if (_draft.healthFilled
-                      .contains(OnboardingProfileField.weightKg))
+                  if (_draft.healthFilled.contains(
+                    OnboardingProfileField.weightKg,
+                  ))
                     _HealthTag(l10n: l10n),
                 ],
               ),
@@ -254,8 +263,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
         const SizedBox(height: AppSpacing.section),
         _FieldLabel(
           text: l10n.onboardingBiologicalSexLabel,
-          fromHealth: _draft.healthFilled
-              .contains(OnboardingProfileField.biologicalSex),
+          fromHealth: _draft.healthFilled.contains(
+            OnboardingProfileField.biologicalSex,
+          ),
           l10n: l10n,
         ),
         const SizedBox(height: 8),

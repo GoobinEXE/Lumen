@@ -32,6 +32,7 @@ class WhatsappTextFormatter {
     List<RoutineExportLine> routineLines = const [],
     List<TaskExportLine> taskLines = const [],
     List<DoseAdherence> doseAdherence = const [],
+    List<String> careLines = const [],
     String? tasksHeading,
     String? tasksNone,
     String? tasksCompletedMarker,
@@ -84,6 +85,10 @@ class WhatsappTextFormatter {
     );
     buffer.writeln(l10n.waGeneratedBy);
     buffer.writeln();
+    if (careLines.isNotEmpty) {
+      careLines.forEach(buffer.writeln);
+      buffer.writeln();
+    }
 
     buffer.writeln(l10n.waSectionSleep);
     if (sleepRecords.isEmpty) {

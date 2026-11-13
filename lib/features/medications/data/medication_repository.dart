@@ -77,7 +77,9 @@ class MedicationRepository {
     final meds = await _readMeds();
     if (_preserveUnreadableLogs || _preserveUnreadableMeds) {
       final day = civilDay(date);
-      return allLogs.where((log) => isSameCivilDay(log.scheduledTime, day)).toList();
+      return allLogs
+          .where((log) => isSameCivilDay(log.scheduledTime, day))
+          .toList();
     }
     final day = civilDay(date);
     final medsById = {for (final med in meds) med.id: med};
@@ -96,7 +98,8 @@ class MedicationRepository {
 
     final reconciled = alignDayLogs(day, meds, dayLogs);
     final changed =
-        reconciled.length != dayLogs.length || !_sameLogList(reconciled, dayLogs);
+        reconciled.length != dayLogs.length ||
+        !_sameLogList(reconciled, dayLogs);
     final droppedOrphans = allLogs.length != otherDays.length + dayLogs.length;
     if (changed || droppedOrphans) {
       await _saveLogs([...otherDays, ...reconciled]);
@@ -154,8 +157,9 @@ class MedicationRepository {
             ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
 
       final relocated = <MedicationLog>[];
-      final pairCount =
-          openSlots.length < movable.length ? openSlots.length : movable.length;
+      final pairCount = openSlots.length < movable.length
+          ? openSlots.length
+          : movable.length;
       for (var i = 0; i < pairCount; i++) {
         final log = movable[i];
         relocated.add(
@@ -315,9 +319,7 @@ class MedicationRepository {
       if (medIndex >= 0) {
         final med = meds[medIndex];
         if (med.remainingStock > 0) {
-          meds[medIndex] = med.copyWith(
-            remainingStock: med.remainingStock - 1,
-          );
+          meds[medIndex] = med.copyWith(remainingStock: med.remainingStock - 1);
           await _saveMedications(meds);
         }
       }
@@ -452,16 +454,13 @@ class MedicationRepository {
     final cached = _medsCache;
     if (cached != null && _medsRawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<Medication>(
-      raw,
-      (map) {
-        try {
-          return Medication.fromMap(map);
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<Medication>(raw, (map) {
+      try {
+        return Medication.fromMap(map);
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadableMeds = true;
       _medsCache = const [];
@@ -480,16 +479,13 @@ class MedicationRepository {
     final cached = _logsCache;
     if (cached != null && _logsRawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<MedicationLog>(
-      raw,
-      (map) {
-        try {
-          return MedicationLog.fromMap(map);
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<MedicationLog>(raw, (map) {
+      try {
+        return MedicationLog.fromMap(map);
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadableLogs = true;
       _logsCache = const [];

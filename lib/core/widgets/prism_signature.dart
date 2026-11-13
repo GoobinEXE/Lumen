@@ -110,40 +110,36 @@ class _PrismMonogramPainter extends CustomPainter {
     ..close();
 
   static final List<Path> _bands = [
-    Path()
-      ..addPolygon(const [
-        Offset(223.02, 0),
-        Offset(297.4, 74.85),
-        Offset(297.37, 81.78),
-        Offset(492.4, 81.78),
-        Offset(492.4, 0),
-      ], true),
-    Path()
-      ..addPolygon(const [
-        Offset(297.37, 81.78),
-        Offset(297.01, 163.32),
-        Offset(492.4, 163.32),
-        Offset(492.4, 81.78),
-      ], true),
-    Path()
-      ..addPolygon(const [
-        Offset(297.01, 163.32),
-        Offset(296.89, 190.02),
-        Offset(297.37, 190.05),
-        Offset(242.14, 245.1),
-        Offset(492.4, 245.1),
-        Offset(492.4, 163.32),
-      ], true),
-    Path()
-      ..addPolygon(const [
-        Offset(241.9, 245.35),
-        Offset(209.34, 277.8),
-        Offset(209.34, 277.91),
-        Offset(102.9, 277.91),
-        Offset(102.9, 327.13),
-        Offset(492.4, 327.13),
-        Offset(492.4, 245.35),
-      ], true),
+    Path()..addPolygon(const [
+      Offset(223.02, 0),
+      Offset(297.4, 74.85),
+      Offset(297.37, 81.78),
+      Offset(492.4, 81.78),
+      Offset(492.4, 0),
+    ], true),
+    Path()..addPolygon(const [
+      Offset(297.37, 81.78),
+      Offset(297.01, 163.32),
+      Offset(492.4, 163.32),
+      Offset(492.4, 81.78),
+    ], true),
+    Path()..addPolygon(const [
+      Offset(297.01, 163.32),
+      Offset(296.89, 190.02),
+      Offset(297.37, 190.05),
+      Offset(242.14, 245.1),
+      Offset(492.4, 245.1),
+      Offset(492.4, 163.32),
+    ], true),
+    Path()..addPolygon(const [
+      Offset(241.9, 245.35),
+      Offset(209.34, 277.8),
+      Offset(209.34, 277.91),
+      Offset(102.9, 277.91),
+      Offset(102.9, 327.13),
+      Offset(492.4, 327.13),
+      Offset(492.4, 245.35),
+    ], true),
     Path()..addRect(const Rect.fromLTWH(102.9, 327.38, 389.49, 81.78)),
   ];
 

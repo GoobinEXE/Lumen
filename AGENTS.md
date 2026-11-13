@@ -20,6 +20,7 @@ Na pasta do app:
 - `flutter run`
 - `flutter gen-l10n` — depois de editar só `lib/l10n/app_pt.arb`
 - `dart run tool/doloc.dart && flutter gen-l10n` — `API_TOKEN` no ambiente, nunca no arquivo
+- `tool/release.sh` — analyze, test, AAB/APK/IPA em `release/` e envio ao teste interno do Play e ao TestFlight quando `PLAY_SERVICE_ACCOUNT_JSON` e `ASC_KEY_ID`/`ASC_ISSUER_ID` estão no ambiente (chaves fora do repositório)
 
 A mudança fecha com `flutter analyze` sem issues e `flutter test` passando.
 
@@ -40,6 +41,7 @@ Dado persistido passa por Riverpod. `setState` fica no formulário da própria t
 
 ```
 lib/features/<feature>/{domain,data,service,presentation}
+lib/app/                          LumenShell (abas, pilhas, voltar) e roteamento dos avisos
 lib/core/                         tema, i18n, widgets
 lib/integrations/health/          HealthService facade + HealthAppConnector
 lib/integrations/samsung_health_bridge/
@@ -73,7 +75,7 @@ Cada gesto, texto, tema e aviso reusa a API do aparelho. A tela lê `MediaQuery`
 - Leitor de tela: `Semantics` no check-in, na dose e no Des-Trava.
 - Lista que cresce: `ListView.builder`. Gráfico: `RepaintBoundary`. Health no provider, no pull-to-refresh ou na sync incremental (`HKAnchoredObjectQuery` / `getChanges`, agregação no sistema). O `build` não lê HealthKit.
 - Dose: canal `medication_reminders`, ações e fuso do aparelho, em `medication_reminder_service.dart`. Compartilhar: `share_plus` e `printing`. WhatsApp: `url_launcher` + `canLaunchUrl`.
-- Saúde: a função existe nas duas plataformas (`docs/GDD.md` §9.0). Android escolhe `SamsungHealthConnector` quando o Samsung Health está instalado (Data SDK se o AAR estiver em `android/app/libs/`), senão `HealthConnectConnector`; gaps caem no HC. Apps OEM (Mi/Huawei/Garmin) → UX instrui sync com Health Connect. Ponte mútua só quando o connector e o par iOS têm o mesmo tipo. State of Mind, agenda de medicação, luz e áudio: espelho só no HealthKit; no Android ficam no domínio local. HRV é SDNN no iOS e RMSSD no Android.
+- Saúde: a função existe nas duas plataformas (`docs/GDD.md` §9.0). No Android a pessoa escolhe a fonte em Ajustes (Automático, Samsung Health ou Health Connect; `noa_android_health_source_v1`). `SamsungHealthConnector` (Data SDK 1.1.0 em `android/app/libs/`) só vira fonte quando conecta; senão `HealthConnectConnector`. FC de repouso, HRV e toda escrita (água, atenção plena) caem no HC. Apps OEM (Mi/Huawei/Garmin) → UX instrui sync com Health Connect. Ponte mútua só quando o connector e o par iOS têm o mesmo tipo. State of Mind, agenda de medicação, luz e áudio: espelho só no HealthKit; no Android ficam no domínio local. HRV é SDNN no iOS e RMSSD no Android.
 
 Widget, App Intent, relógio e Focus entram só quando o GDD promove o `FUT-*`. Até lá, a fluidez mora nas APIs desta seção.
 
@@ -150,7 +152,7 @@ Ficam de fora: `API_TOKEN`, `.env`, keystore e `lib/l10n/app_localizations*.dart
 
 Feature que mudou de estado atualiza @docs/GDD.md no mesmo commit, como a §16 descreve.
 
-A versão do app segue SemVer em `pubspec.yaml` (`MAJOR.MINOR.PATCH+BUILD`). Enquanto não houver lançamento público, permanece na série `0.y.z`. `MAJOR` sobe em quebra incompatível, `MINOR` em funcionalidade compatível, `PATCH` em correção. O `+BUILD` é o número da loja e sobe a cada envio, sem mudar o significado da versão.
+A versão segue `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml` e em `AppVersion`; regra completa e contagem em @docs/CHANGELOG.md. Cada item vale pontos (correção ou texto 1, ajuste visual ou robustez 2, ajuste de função 3, função pequena 2, função nova 10 cada; função pequena cabe numa tela existente, sem tela, rota, SDK ou dado de saúde novo). PATCH anda +5 em versão com função nova, senão pontos da versão ÷ 2. MINOR sai por marco (fase nova, área nova, fluxo principal novo, dado migrado) ou por volume aos 60 pontos; de 30 a 59 confira se um marco passou sem registro. Na MINOR a sobra se perde e a contagem zera. Pontos ficam só no changelog: nota de loja, Sobre e commit mostram só a versão. Envio sem PATCH novo sobe só o `+BUILD`. Versão publicada não volta. Antes do build de loja, registre os itens e confira a conta.
 
 ## Limites
 

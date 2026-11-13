@@ -11,7 +11,10 @@ import 'package:noa/integrations/system/system_alarm.dart';
 void main() {
   group('ReminderLevel', () {
     test('lê os valores JSON antigos do estilo de aviso da tarefa', () {
-      expect(ReminderLevel.fromStorage('notification'), ReminderLevel.notification);
+      expect(
+        ReminderLevel.fromStorage('notification'),
+        ReminderLevel.notification,
+      );
       expect(ReminderLevel.fromStorage('alarm'), ReminderLevel.highlighted);
       expect(ReminderLevel.fromStorage('insistent'), ReminderLevel.alarm);
       expect(ReminderLevel.fromStorage(null), ReminderLevel.notification);
@@ -34,19 +37,20 @@ void main() {
 
   group('Medication.reminderLevel', () {
     Map<String, dynamic> legacy() => {
-          'id': 'm1',
-          'name': 'Venvanse',
-          'dosage': '30mg',
-          'scheduledTimes': ['08:00'],
-        };
+      'id': 'm1',
+      'name': 'Venvanse',
+      'dosage': '30mg',
+      'scheduledTimes': ['08:00'],
+    };
 
     test('remédio salvo antes do campo vira Alarme', () {
       expect(Medication.fromMap(legacy()).reminderLevel, ReminderLevel.alarm);
     });
 
     test('ida e volta pelo mapa mantém o nível', () {
-      final med = Medication.fromMap(legacy())
-          .copyWith(reminderLevel: ReminderLevel.highlighted);
+      final med = Medication.fromMap(
+        legacy(),
+      ).copyWith(reminderLevel: ReminderLevel.highlighted);
       final again = Medication.fromMap(med.toMap());
       expect(again.reminderLevel, ReminderLevel.highlighted);
     });
@@ -79,7 +83,10 @@ void main() {
         taken.notificationResponseType,
         NotificationResponseType.selectedNotificationAction,
       );
-      expect(map(SystemAlarmAction.snooze, dose)!.actionId, medicationActionSnooze);
+      expect(
+        map(SystemAlarmAction.snooze, dose)!.actionId,
+        medicationActionSnooze,
+      );
       expect(
         reminderLaunchIntent(
           dismissed: false,

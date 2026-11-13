@@ -40,37 +40,40 @@ void main() {
       expect(deficitNight.totalHours, closeTo(5.25, 0.01));
     });
 
-    test('CorrelationEngine generates insights when REM deficit aligns with paralysis', () {
-      final now = DateTime.now();
-      final sleepRecords = [
-        SleepRecord(
-          date: now.subtract(const Duration(days: 1)),
-          bedtime: now.subtract(const Duration(days: 1, hours: 7)),
-          wakeTime: now.subtract(const Duration(days: 1)),
-          totalSleep: const Duration(hours: 5),
-          remSleep: const Duration(minutes: 45),
-        ),
-      ];
+    test(
+      'CorrelationEngine generates insights when REM deficit aligns with paralysis',
+      () {
+        final now = DateTime.now();
+        final sleepRecords = [
+          SleepRecord(
+            date: now.subtract(const Duration(days: 1)),
+            bedtime: now.subtract(const Duration(days: 1, hours: 7)),
+            wakeTime: now.subtract(const Duration(days: 1)),
+            totalSleep: const Duration(hours: 5),
+            remSleep: const Duration(minutes: 45),
+          ),
+        ];
 
-      final moodEntries = [
-        MoodEntry(
-          id: 'test-1',
-          timestamp: now.subtract(const Duration(hours: 12)),
-          valence: 2,
-          energy: EnergyLevel.drained,
-          focus: FocusState.paralyzed,
-        ),
-      ];
+        final moodEntries = [
+          MoodEntry(
+            id: 'test-1',
+            timestamp: now.subtract(const Duration(hours: 12)),
+            valence: 2,
+            energy: EnergyLevel.drained,
+            focus: FocusState.paralyzed,
+          ),
+        ];
 
-      final insights = CorrelationEngine.analyze(
-        sleepRecords: sleepRecords,
-        moodEntries: moodEntries,
-        copy: L10nCorrelationCopy(lookupAppLocalizations(const Locale('pt'))),
-      );
+        final insights = CorrelationEngine.analyze(
+          sleepRecords: sleepRecords,
+          moodEntries: moodEntries,
+          copy: L10nCorrelationCopy(lookupAppLocalizations(const Locale('pt'))),
+        );
 
-      expect(insights, isNotEmpty);
-      expect(insights.first.title, contains('Pouco REM e dias travados'));
-    });
+        expect(insights, isNotEmpty);
+        expect(insights.first.title, contains('Pouco REM e dias travados'));
+      },
+    );
 
     test('CorrelationEngine links low HRV with overwhelmed labels', () {
       final day = DateTime(2026, 9, 20);
@@ -100,10 +103,7 @@ void main() {
         copy: L10nCorrelationCopy(lookupAppLocalizations(const Locale('pt'))),
       );
 
-      expect(
-        insights.any((i) => i.title.contains('HRV')),
-        isTrue,
-      );
+      expect(insights.any((i) => i.title.contains('HRV')), isTrue);
     });
 
     test('StateOfMindEntry and labels serialize correctly', () {
@@ -122,56 +122,67 @@ void main() {
       expect(StateOfMindLabels.label('calm', 'pt'), equals('Calmo(a)'));
     });
 
-    test('StateOfMind label and association ids match Apple Health contract', () {
-      // Conjunto oficial completo HKStateOfMind.Label (iOS 18) — 38 casos.
-      const appleOfficialLabels = [
-        'amazed',
-        'amused',
-        'angry',
-        'annoyed',
-        'anxious',
-        'ashamed',
-        'brave',
-        'calm',
-        'confident',
-        'content',
-        'disappointed',
-        'discouraged',
-        'disgusted',
-        'drained',
-        'embarrassed',
-        'excited',
-        'frustrated',
-        'grateful',
-        'guilty',
-        'happy',
-        'hopeful',
-        'hopeless',
-        'indifferent',
-        'irritated',
-        'jealous',
-        'joyful',
-        'lonely',
-        'overwhelmed',
-        'passionate',
-        'peaceful',
-        'proud',
-        'relieved',
-        'sad',
-        'satisfied',
-        'scared',
-        'stressed',
-        'surprised',
-        'worried',
-      ];
-      expect(StateOfMindLabels.ids.length, equals(38));
-      expect(StateOfMindLabels.ids.toSet(), equals(appleOfficialLabels.toSet()));
-      expect(StateOfMindLabels.sortedIds('pt').length, equals(38));
-      expect(StateOfMindAssociations.ids.length, equals(18));
-      expect(StateOfMindAssociations.ids, containsAll(['work', 'selfCare', 'family']));
-      expect(StateOfMindKind.values.map((k) => k.name).toSet(),
-          containsAll(['dailyMood', 'momentary']));
-    });
+    test(
+      'StateOfMind label and association ids match Apple Health contract',
+      () {
+        // Conjunto oficial completo HKStateOfMind.Label (iOS 18) — 38 casos.
+        const appleOfficialLabels = [
+          'amazed',
+          'amused',
+          'angry',
+          'annoyed',
+          'anxious',
+          'ashamed',
+          'brave',
+          'calm',
+          'confident',
+          'content',
+          'disappointed',
+          'discouraged',
+          'disgusted',
+          'drained',
+          'embarrassed',
+          'excited',
+          'frustrated',
+          'grateful',
+          'guilty',
+          'happy',
+          'hopeful',
+          'hopeless',
+          'indifferent',
+          'irritated',
+          'jealous',
+          'joyful',
+          'lonely',
+          'overwhelmed',
+          'passionate',
+          'peaceful',
+          'proud',
+          'relieved',
+          'sad',
+          'satisfied',
+          'scared',
+          'stressed',
+          'surprised',
+          'worried',
+        ];
+        expect(StateOfMindLabels.ids.length, equals(38));
+        expect(
+          StateOfMindLabels.ids.toSet(),
+          equals(appleOfficialLabels.toSet()),
+        );
+        expect(StateOfMindLabels.sortedIds('pt').length, equals(38));
+        expect(StateOfMindAssociations.ids.length, equals(18));
+        expect(
+          StateOfMindAssociations.ids,
+          containsAll(['work', 'selfCare', 'family']),
+        );
+        expect(
+          StateOfMindKind.values.map((k) => k.name).toSet(),
+          containsAll(['dailyMood', 'momentary']),
+        );
+      },
+    );
 
     test('StateOfMindEntry mergePreferNewest keeps the latest source', () {
       final older = StateOfMindEntry(
@@ -242,8 +253,10 @@ void main() {
         takenAt: DateTime(2026, 9, 24, 8, 5),
         source: MedicationLogSource.appleHealth,
       );
-      expect(MedicationLog.fromMap(log.toMap()).source,
-          MedicationLogSource.appleHealth);
+      expect(
+        MedicationLog.fromMap(log.toMap()).source,
+        MedicationLogSource.appleHealth,
+      );
     });
 
     test('DailyEnvironmentSnapshot serializes daylight and audio', () {
@@ -324,10 +337,16 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final l10n = lookupAppLocalizations(const Locale('pt'));
-      expect(getMicroHabitsTemplate(prefs, l10n), equals(defaultMicroHabits(l10n)));
+      expect(
+        getMicroHabitsTemplate(prefs, l10n),
+        equals(defaultMicroHabits(l10n)),
+      );
 
       await setMicroHabitsTemplate(prefs, ['Caminhar', 'Hidratação']);
-      expect(getMicroHabitsTemplate(prefs, l10n), equals(['Caminhar', 'Hidratação']));
+      expect(
+        getMicroHabitsTemplate(prefs, l10n),
+        equals(['Caminhar', 'Hidratação']),
+      );
     });
 
     test('TherapistPdfGenerator generates non-empty PDF bytes', () async {
@@ -440,7 +459,10 @@ void main() {
       expect(restored.mainFocusAnchor, equals('Escrever projeto Flutter'));
       expect(restored.waterGlasses, equals(4));
       expect(restored.tookPrescribedMedication, isTrue);
-      expect(restored.therapistNotes, equals('Conversar sobre manejo de estímulos'));
+      expect(
+        restored.therapistNotes,
+        equals('Conversar sobre manejo de estímulos'),
+      );
       expect(restored.stateOfMind?.labels, contains('anxious'));
       expect(restored.microHabits, equals(['Caminhar', 'Água']));
       expect(map.containsKey('morningFeeling'), isFalse);
@@ -461,29 +483,32 @@ void main() {
       expect(restored.microHabits, equals(['A', 'B']));
     });
 
-    test('Medication identifies low stock warning for controlled prescriptions', () {
-      const medNormal = Medication(
-        id: 'm-1',
-        name: 'Venvanse',
-        dosage: '30mg',
-        scheduledTimes: ['08:00'],
-        totalStock: 28,
-        remainingStock: 15,
-        refillWarningThreshold: 5,
-      );
-      expect(medNormal.needsRefillWarning, isFalse);
+    test(
+      'Medication identifies low stock warning for controlled prescriptions',
+      () {
+        const medNormal = Medication(
+          id: 'm-1',
+          name: 'Venvanse',
+          dosage: '30mg',
+          scheduledTimes: ['08:00'],
+          totalStock: 28,
+          remainingStock: 15,
+          refillWarningThreshold: 5,
+        );
+        expect(medNormal.needsRefillWarning, isFalse);
 
-      const medLow = Medication(
-        id: 'm-2',
-        name: 'Venvanse',
-        dosage: '30mg',
-        scheduledTimes: ['08:00'],
-        totalStock: 28,
-        remainingStock: 4,
-        refillWarningThreshold: 5,
-      );
-      expect(medLow.needsRefillWarning, isTrue);
-    });
+        const medLow = Medication(
+          id: 'm-2',
+          name: 'Venvanse',
+          dosage: '30mg',
+          scheduledTimes: ['08:00'],
+          totalStock: 28,
+          remainingStock: 4,
+          refillWarningThreshold: 5,
+        );
+        expect(medLow.needsRefillWarning, isTrue);
+      },
+    );
 
     test('MedicationLog correctly reflects taken and pending states', () {
       final scheduled = DateTime.now();

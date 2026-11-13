@@ -85,29 +85,6 @@ bool lumenUsesNativeGlass(BuildContext context) {
   );
 }
 
-/// Variante do vidro nativo.
-///
-/// Seguir sistema e Colorido usam o vidro regular: o iOS aplica Reduzir
-/// Transparência e o controle Liquid Glass de Ajustes. Só a escolha
-/// explícita "Transparente" pede o vidro claro.
-CNGlassEffect lumenNativeGlassEffectOf({
-  required LumenGlassLevel level,
-  required bool followsSystem,
-}) {
-  if (!followsSystem && level == LumenGlassLevel.clear) {
-    return CNGlassEffect.clear;
-  }
-  return CNGlassEffect.regular;
-}
-
-/// [lumenNativeGlassEffectOf] lendo o [LumenGlassScope].
-CNGlassEffect lumenNativeGlassEffectFor(BuildContext context) {
-  return lumenNativeGlassEffectOf(
-    level: LumenGlassScope.levelOf(context),
-    followsSystem: LumenGlassScope.followsSystemOf(context),
-  );
-}
-
 /// Tinta do vidro nativo: Colorido deixa o vidro mais opaco com a cor do
 /// card; [tint] (ex.: CTA) tem prioridade.
 Color? lumenNativeGlassTint({
@@ -118,8 +95,9 @@ Color? lumenNativeGlassTint({
   if (tint != null) return tint;
   if (level != LumenGlassLevel.tinted) return null;
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  return (isDark ? AppColors.cardDark : AppColors.cardLight)
-      .withValues(alpha: 0.55);
+  return (isDark ? AppColors.cardDark : AppColors.cardLight).withValues(
+    alpha: 0.55,
+  );
 }
 
 /// Borda reforçada no chrome quando o nível pede contraste.
@@ -151,13 +129,11 @@ Color lumenGlassFallbackFill({
     LumenGlassRole.chip => isDark ? 0.92 : 0.94,
     _ => isDark ? 0.94 : 0.96,
   };
-  var fill = (isDark ? AppColors.cardDark : AppColors.cardLight)
-      .withValues(alpha: alpha);
+  var fill = (isDark ? AppColors.cardDark : AppColors.cardLight).withValues(
+    alpha: alpha,
+  );
   if (tint != null) {
-    fill = Color.alphaBlend(
-      tint.withValues(alpha: isDark ? 0.14 : 0.18),
-      fill,
-    );
+    fill = Color.alphaBlend(tint.withValues(alpha: isDark ? 0.14 : 0.18), fill);
   }
   return fill;
 }
@@ -200,10 +176,16 @@ class LumenGlass extends StatelessWidget {
       final level = LumenGlassScope.levelOf(context);
       return LiquidGlassContainer(
         config: LiquidGlassConfig(
-          effect: lumenNativeGlassEffectFor(context),
+          // Regular: o iOS aplica o controle Liquid Glass e Reduzir
+          // Transparência de Ajustes.
+          effect: CNGlassEffect.regular,
           shape: circle ? CNGlassEffectShape.circle : CNGlassEffectShape.rect,
           cornerRadius: circle ? null : radius,
-          tint: lumenNativeGlassTint(context: context, level: level, tint: tint),
+          tint: lumenNativeGlassTint(
+            context: context,
+            level: level,
+            tint: tint,
+          ),
           interactive: true,
         ),
         child: child,
@@ -258,4 +240,3 @@ List<BoxShadow> lumenGlassShadow({
     ),
   ];
 }
-

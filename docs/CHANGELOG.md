@@ -1,0 +1,117 @@
+# Lumen: versões e changelog
+
+Este arquivo guarda a regra de numeração, a contagem interna de pontos e as notas de versão. O `pubspec.yaml` e o `AppVersion` (`lib/features/settings/domain/app_version.dart`) seguem o que está aqui; o teste `test/app_version_test.dart` falha se os dois divergirem.
+
+## Como numerar (interno)
+
+Os pontos e a conta ficam só neste arquivo e nas conversas do time. Nota de loja, tela Sobre e commit mostram só o número da versão e o que mudou.
+
+Formato: `MAJOR.MINOR.PATCH+BUILD`. São três números porque a App Store só aceita três na versão visível.
+
+### Pontos
+
+Os pontos são a base; a versão só traduz a soma. Cada item de uma versão vale:
+
+| Item | Pontos | Como conferir |
+|------|-------:|---------------|
+| Correção de bug | 1 | Algo marcado ✅ no GDD volta a funcionar como descrito |
+| Texto, tradução ou acessibilidade | 1 | Muda só ARB, `Semantics` ou copy |
+| Ajuste visual numa tela | 2 | Muda layout, cor ou componente de tela existente, sem dado novo |
+| Robustez ou desempenho | 2 | Muda timeout, fallback, cache ou tratamento de erro, com teste novo |
+| Ajuste de uma função existente | 3 | Muda o comportamento de uma linha ✅ da §6, sem ID novo |
+| Função pequena | 2 | Capacidade nova que cabe numa tela que já existe e completa uma linha da §6 sem criar outra: não abre tela nem rota, não integra SDK de saúde e não lê nem grava dado de saúde novo. Usar o seletor do sistema (galeria, câmera, data) ou guardar um campo novo no perfil não a torna grande. Ex.: foto de perfil |
+| Função nova | 10 | Cria linha na §6 do GDD, leva uma de 🟡/❌ a ✅, integra SDK de saúde, lê ou grava dado de saúde novo, ou cria tela ou rota nova |
+
+Regras de soma:
+
+1. Cada item conta uma vez por versão, na linha mais alta que se aplica. Dez correções na mesma tela valem 1 ponto.
+2. Função nova vale 10 por versão, tenha ela uma ou várias funções novas. Os itens menores da mesma versão ficam absorvidos nesses 10.
+3. Na dúvida entre função pequena e função nova, vale a pequena se todos os critérios dela forem atendidos; basta um critério da função nova para ela ser nova.
+4. Mudança de uma só plataforma conta inteira; a versão é a mesma nas duas lojas.
+
+### PATCH
+
+O PATCH só cresce dentro da série e volta a 0 quando sai uma MINOR.
+
+- **Versão com função nova** (uma ou várias): **+5 PATCH**, fixo. Na contagem, cada função vale 10 pontos.
+- **Versão sem função nova:** **pontos da versão ÷ 2**, arredondado para baixo. Uma função pequena sozinha (2 pontos) anda 1 PATCH. Ponto ímpar fica guardado na contagem e entra na conta da próxima versão sem função nova.
+
+### MINOR
+
+A MINOR marca uma mudança drástica que ainda não é MAJOR. Ela sai por um de dois caminhos.
+
+**1. Por marco.** Basta um, e a soma de pontos não importa:
+
+| Marco | Como conferir |
+|-------|---------------|
+| Avanço de fase do roadmap | Fase nova aberta na §12 do GDD |
+| Área nova do app | Seção nova na §6 do GDD (prefixo novo, como CAL ou EXP) ou aba nova no `LumenShell` |
+| Fluxo principal novo | Muda como se faz check-in, se toma remédio ou se registra o dia, ou muda a navegação entre abas |
+| Dado salvo migrado | Formato novo de dado já gravado, com migração; se não migrar, é MAJOR |
+
+**2. Por volume.** Ao somar **60 pontos** na série sem nenhum marco: muitas melhorias juntas já mudaram o uso do app.
+
+Faixas da contagem:
+
+| Pontos na série | O que acontece |
+|----------------:|----------------|
+| 0 a 29 | PATCH normal |
+| 30 a 59 | Alerta: antes do build da loja, conferir se algum marco passou sem registro. Se não passou, segue PATCH |
+| 60 ou mais | MINOR por volume |
+
+Nos dois caminhos a versão sai `x.(y+1).0`, a sobra se perde e a contagem volta a 0. Exemplo: o 0.7.0 publicado trouxe três funções (30 pontos) e nenhum marco; pela regra seria `0.6.15`, com alerta.
+
+### MAJOR
+
+`1.0.0` é o primeiro lançamento público. Depois dele, MAJOR só sobe com dado salvo que não migra, função removida ou app repensado.
+
+### Envio à loja
+
+- O `+BUILD` sobe em todo envio e nunca repete.
+- Se a soma não completou um PATCH novo (uma correção de 1 ponto, por exemplo), o envio usa o mesmo número com `+BUILD` novo: `0.6.3+15` vira `0.6.3+16`.
+- Versão publicada não volta nem é renumerada.
+- Antes de gerar o build da loja, registre os itens na tabela abaixo e confira a conta.
+
+## Contagem atual (interno)
+
+Série `0.7`, aberta pelo envio de `0.7.0 (15)`. PATCH atual: 0. A próxima versão segue a regra do PATCH; `0.8.0` só com marco ou com 60 pontos.
+
+| Versão | Item | Tipo | Pontos |
+|--------|------|------|-------:|
+| 0.7.5 | Perfil: Seu acompanhamento, Seu ritmo e tempo com o Lumen; acompanhamento no PDF e no WhatsApp | Função nova | 10 |
+| 0.7.5 | Chips com largura fixa ao escolher (iOS e Android) e contorno visível no iOS; barra de status legível nas Licenças | absorvido pela função nova | 0 |
+| 0.7.6 | Foto do perfil: galeria ou câmera, remover, aviso antes da câmera e aviso de acesso negado | Função pequena | 2 |
+| próxima | Shell em `lib/app/` e roteamento dos avisos (remédio e tarefa) numa classe com teste próprio | Robustez | 2 |
+
+Acumulado: 14 pontos (faixa normal). Última versão: `0.7.6 (17)`. Os 2 pontos da próxima linha ainda não viraram versão: sozinhos, andam 1 PATCH (`0.7.7`).
+
+## Notas de versão
+
+Texto para a loja, sem pontos.
+
+### 0.7.6 (17), 2026-11-12
+
+- Foto no perfil: escolha da galeria ou tire uma foto. Ela aparece no Perfil e no Início, e fica só neste celular.
+
+### 0.7.5 (16), 2026-11-12
+
+- Perfil com dois blocos novos: Seu acompanhamento (o que você conta sobre o seu cuidado, para levar à consulta) e Seu ritmo (horários de acordar e dormir e dias de trabalho ou estudo).
+- O resumo para o profissional (PDF e WhatsApp) passa a trazer o acompanhamento que você preencheu.
+- Seleções mais fáceis de ver: a opção escolhida ganha check, borda e cor, e as opções não mudam de lugar ao tocar.
+- Correção da barra de status na tela de licenças.
+
+### 0.7.0 (15), 2026-11-12
+
+- Samsung Health Data SDK 1.1.0 no Android: sono com estágios, passos, exercício e perfil; FC de repouso, HRV e escrita seguem no Health Connect.
+- Ajustes › Fonte dos dados de saúde (Android com Samsung Health): Automático, Samsung Health ou Health Connect, com o motivo quando o Samsung não conecta.
+- Tela Sobre: versão, aviso de que não é dispositivo médico, CVV 188 e SAMU 192, dados e LGPD, termos de uso, licenças de código aberto.
+- Seletores do Android com escolha visível (check, borda e preenchimento).
+- Tom de voz com quatro opções de escrita; os antigos por gênero valem como Casual.
+
+### 0.6.0 (12 a 14)
+
+Navegação 2: Início só lê, Dia grava bloco a bloco, pilha própria por aba, profissionais na Pasta clínica. Vidro do sistema no iOS 26+.
+
+### 0.5.0 (11)
+
+Primeiro TestFlight: Fase 1, Bloco A.

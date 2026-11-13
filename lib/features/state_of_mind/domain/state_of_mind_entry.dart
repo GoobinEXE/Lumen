@@ -1,16 +1,11 @@
 /// Clone in-app do State of Mind da Apple (HKStateOfMind).
-enum StateOfMindKind {
-  momentary,
-  dailyMood,
-}
+enum StateOfMindKind { momentary, dailyMood }
 
-enum StateOfMindSource {
-  lumen,
-  appleHealth,
-}
+enum StateOfMindSource { lumen, appleHealth }
 
 class StateOfMindEntry {
   final StateOfMindKind kind;
+
   /// -1.0 (muito desagradável) … 1.0 (muito agradável)
   final double valence;
   final Set<String> labels;
@@ -88,11 +83,14 @@ class StateOfMindEntry {
         orElse: () => StateOfMindKind.dailyMood,
       ),
       valence: (map['valence'] as num?)?.toDouble() ?? 0.0,
-      labels: (map['labels'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ??
+      labels:
+          (map['labels'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ??
           const {},
       associations:
-          (map['associations'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ??
-              const {},
+          (map['associations'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toSet() ??
+          const {},
       timestamp: map['timestamp'] != null
           ? DateTime.parse(map['timestamp'] as String)
           : DateTime.now(),

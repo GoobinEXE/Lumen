@@ -16,8 +16,10 @@ class MoodEntry {
   final bool tookMedication;
   final bool sensoryOverload;
   final String? note;
+
   /// IDs HKStateOfMind.Label (ex: calm, overwhelmed)
   final Set<String> emotionLabels;
+
   /// Origem das palavras emocionais / check-in (Lumen ou Apple Health).
   final StateOfMindSource emotionSource;
 
@@ -66,8 +68,10 @@ class MoodEntry {
       sensoryOverload: map['sensoryOverload'] as bool? ?? false,
       note: map['note'] as String?,
       emotionLabels:
-          (map['emotionLabels'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ??
-              const {},
+          (map['emotionLabels'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toSet() ??
+          const {},
       emotionSource: StateOfMindSource.values.firstWhere(
         (s) => s.name == map['emotionSource'],
         orElse: () => StateOfMindSource.lumen,

@@ -69,10 +69,12 @@ HealthDoseMerge mergeHealthDoses({
       continue;
     }
 
-    final markedInLumen = current.source == MedicationLogSource.lumen &&
+    final markedInLumen =
+        current.source == MedicationLogSource.lumen &&
         (current.isTaken || current.skipped);
     if (markedInLumen) continue;
-    final sameStatus = current.source == MedicationLogSource.appleHealth &&
+    final sameStatus =
+        current.source == MedicationLogSource.appleHealth &&
         current.isTaken == event.isTaken &&
         current.skipped == event.isSkipped;
     if (sameStatus) continue;

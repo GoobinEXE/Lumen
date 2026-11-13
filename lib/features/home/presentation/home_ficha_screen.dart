@@ -12,10 +12,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
-import '../../../core/widgets/lumen_shell.dart';
+import '../../../app/lumen_shell.dart';
 import '../../calendar/presentation/day_digest_sheet.dart';
 import '../../medications/domain/medication_log.dart';
 import '../../medications/presentation/providers/medication_providers.dart';
+import '../../profile/presentation/profile_photo.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/day_state.dart';
 import '../../routine_mood/domain/mood_entry.dart';
@@ -166,23 +167,26 @@ class _SectionTitle extends StatelessWidget {
 
 /// Única porta do Início para Perfil e ajustes: a inicial da pessoa, ou o
 /// ícone de pessoa quando não há nome salvo.
-class _ProfileAvatarButton extends StatelessWidget {
+class _ProfileAvatarButton extends ConsumerWidget {
   const _ProfileAvatarButton({required this.name, required this.l10n});
 
   final String? name;
   final AppLocalizations l10n;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final saved = name;
+    final hasPhoto = ref.watch(profilePhotoFileProvider).valueOrNull != null;
     return GlassIconButton(
-      tooltip: l10n.profileAndSettingsTitle,
+      tooltip: l10n.profileTitle,
       icon: AppIcons.person,
       onPressed: () => openProfileScreen(context),
-      child: saved == null
+      child: hasPhoto
+          ? ExcludeSemantics(child: ProfilePhotoCircle(size: 40, name: saved))
+          : saved == null
           ? null
           : ExcludeSemantics(
               child: Text(

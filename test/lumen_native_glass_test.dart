@@ -53,40 +53,15 @@ void main() {
     });
   });
 
-  group('lumenNativeGlassEffectOf', () {
-    test('só Transparente escolhido no app pede o vidro claro', () {
-      expect(
-        lumenNativeGlassEffectOf(
-          level: LumenGlassLevel.clear,
-          followsSystem: false,
-        ),
-        CNGlassEffect.clear,
-      );
-      expect(
-        lumenNativeGlassEffectOf(
-          level: LumenGlassLevel.clear,
-          followsSystem: true,
-        ),
-        CNGlassEffect.regular,
-      );
-      expect(
-        lumenNativeGlassEffectOf(
-          level: LumenGlassLevel.tinted,
-          followsSystem: false,
-        ),
-        CNGlassEffect.regular,
-      );
-    });
-  });
-
   testWidgets('Android: gate Material, sem vidro nativo', (tester) async {
     expect(lumenUsesLiquidGlass(), isFalse);
     expect(lumenUsesMaterialChrome(), isTrue);
     expect(lumenNativeGlassAvailable(), isFalse);
   }, variant: _android);
 
-  testWidgets('Android: GlassSurface monta Card e GlassChip, FilterChip',
-      (tester) async {
+  testWidgets('Android: GlassSurface monta Card e GlassChip, FilterChip', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -111,8 +86,9 @@ void main() {
     expect(shadows.single.blurRadius, 20);
   }, variant: _ios);
 
-  testWidgets('GlassSurface em Column scrollável não dispara Infinity/NaN',
-      (tester) async {
+  testWidgets('GlassSurface em Column scrollável não dispara Infinity/NaN', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -149,8 +125,8 @@ void main() {
     setUp(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform_views, (_) async {
-        return null;
-      });
+            return null;
+          });
     });
 
     tearDown(() {
@@ -216,22 +192,26 @@ void main() {
     }
 
     testWidgets(
-        'iOS 27: barra de abas do sistema, botão e CTA em vidro nativo; '
-        'card e chip opacos', (tester) async {
-      await pumpChrome(tester, iosMajor: 27);
-      expect(find.byType(CNTabBar), findsOneWidget);
-      expect(find.byKey(GlassNavBar.lensKey), findsNothing);
-      // Botão da app bar + FAB. Card e chip ficam fora do vidro.
-      expect(find.byType(LiquidGlassContainer), findsNWidgets(2));
-      expect(find.text('card'), findsOneWidget);
-      expect(find.text('chip'), findsOneWidget);
-      // Esvazia os timers internos do pacote (preparo das platform views).
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 5));
-    }, variant: _ios);
+      'iOS 27: barra de abas do sistema, botão e CTA em vidro nativo; '
+      'card e chip opacos',
+      (tester) async {
+        await pumpChrome(tester, iosMajor: 27);
+        expect(find.byType(CNTabBar), findsOneWidget);
+        expect(find.byKey(GlassNavBar.lensKey), findsNothing);
+        // Botão da app bar + FAB. Card e chip ficam fora do vidro.
+        expect(find.byType(LiquidGlassContainer), findsNWidgets(2));
+        expect(find.text('card'), findsOneWidget);
+        expect(find.text('chip'), findsOneWidget);
+        // Esvazia os timers internos do pacote (preparo das platform views).
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 5));
+      },
+      variant: _ios,
+    );
 
-    testWidgets('iOS 25: cápsula opaca do Flutter, sem view nativa',
-        (tester) async {
+    testWidgets('iOS 25: cápsula opaca do Flutter, sem view nativa', (
+      tester,
+    ) async {
       await pumpChrome(tester, iosMajor: 25);
       expect(find.byType(CNTabBar), findsNothing);
       expect(find.byType(LiquidGlassContainer), findsNothing);

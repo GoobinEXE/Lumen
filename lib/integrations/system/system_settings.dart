@@ -18,7 +18,7 @@ enum SystemSettingsTarget {
 /// Abre telas do sistema. A UI chama só esta API — sem MethodChannel na tela.
 class SystemSettings {
   SystemSettings({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(_channelName);
+    : _channel = channel ?? const MethodChannel(_channelName);
 
   static const String _channelName = 'dev.prism.lumen/system_settings';
 

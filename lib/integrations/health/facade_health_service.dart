@@ -18,12 +18,23 @@ class FacadeHealthService implements HealthService {
   FacadeHealthService({
     HealthConnectorSelector? selector,
     this.preference = HealthSourcePreference.automatic,
-  }) : _selector = selector ?? HealthConnectorSelector();
+    this.samsungRetryAfter = const Duration(minutes: 1),
+    DateTime Function()? clock,
+  }) : _selector = selector ?? HealthConnectorSelector(),
+       _clock = clock ?? DateTime.now;
 
   final HealthConnectorSelector _selector;
 
   /// Fonte escolhida em Ajustes (só conta no Android).
   final HealthSourcePreference preference;
+
+  /// Com o Samsung Health escolhido e sem conexão, a próxima leitura depois
+  /// deste intervalo tenta de novo (abrir o app, puxar para atualizar).
+  final Duration samsungRetryAfter;
+  final DateTime Function() _clock;
+  DateTime? _resolvedAt;
+  bool _samsungReady = false;
+  Future<void>? _resolving;
 
   HealthAppConnector? _primary;
   HealthAppConnector? _fallback;
@@ -55,13 +66,49 @@ class FacadeHealthService implements HealthService {
   }
 
   Future<void> _ensureResolved() async {
-    if (_resolved) return;
-    final selected = await _selector.resolve(preference: preference);
-    _primary = selected.primary;
-    _fallback = selected.fallback;
-    _samsungInstalled = selected.samsungInstalled;
-    _samsungStatus = selected.samsungStatus;
-    _resolved = true;
+    if (_resolved && !_samsungRetryDue()) return;
+    await _resolve();
+  }
+
+  /// A pessoa escolheu o Samsung Health, ele ainda não conectou e já passou
+  /// [samsungRetryAfter] desde a última tentativa.
+  bool _samsungRetryDue() {
+    if (preference != HealthSourcePreference.samsungHealth) return false;
+    if (_samsungReady || !offersSourceChoice) return false;
+    final at = _resolvedAt;
+    return at != null && _clock().difference(at) >= samsungRetryAfter;
+  }
+
+  /// Uma resolução por vez: chamadas paralelas (sono, recuperação, status)
+  /// esperam a mesma tentativa em vez de abrir outras.
+  Future<void> _resolve() {
+    return _resolving ??= () async {
+      try {
+        final selected = await _selector.resolve(preference: preference);
+        _primary = selected.primary;
+        _fallback = selected.fallback;
+        _samsungInstalled = selected.samsungInstalled;
+        _samsungStatus = selected.samsungStatus;
+        _samsungReady = selected.samsungReady;
+        _resolvedAt = _clock();
+        _resolved = true;
+      } finally {
+        _resolving = null;
+      }
+    }();
+  }
+
+  @override
+  Future<void> retrySource() async {
+    if (!offersSourceChoice) return;
+    await _resolve();
+    await _primary?.initialize();
+  }
+
+  @override
+  Future<Map<String, Object?>> sourceDiagnostics() async {
+    if (!offersSourceChoice) return const {};
+    return _selector.samsungDiagnostics();
   }
 
   HealthAppConnector? _forCapability(HealthCapability capability) {

@@ -57,14 +57,39 @@ class SamsungHealthBridge {
     }
   }
 
-  Future<bool> connect() async {
+  /// Conecta ao SDK. [timeout] é quanto o Android espera o Samsung Health
+  /// responder; [force] tenta mesmo quando o pacote não aparece para o
+  /// sistema (Samsung Health instalado por fora da loja).
+  Future<bool> connect({
+    Duration timeout = const Duration(seconds: 4),
+    bool force = false,
+  }) async {
     if (!isSupported) return false;
     try {
-      final result = await _channel.invokeMethod<bool>('connect');
+      final result = await _channel.invokeMethod<bool>('connect', {
+        'timeoutMs': timeout.inMilliseconds,
+        'force': force,
+      });
       return result ?? false;
     } catch (e) {
       debugPrint('[SamsungHealthBridge] connect: $e');
       return false;
+    }
+  }
+
+  /// Aparelho, versões e o último erro do SDK, para a pessoa copiar.
+  Future<Map<String, Object?>> diagnostics() async {
+    if (!isSupported) return const {};
+    try {
+      final raw = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'diagnostics',
+      );
+      return {
+        for (final entry in (raw ?? const {}).entries)
+          entry.key.toString(): entry.value,
+      };
+    } catch (_) {
+      return const {};
     }
   }
 

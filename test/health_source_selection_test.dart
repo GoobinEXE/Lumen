@@ -27,8 +27,14 @@ class _FakeBridge extends SamsungHealthBridge {
   final bool installed;
   final bool linked;
   final bool connects;
-  final String statusValue;
+  String statusValue;
   int connectCalls = 0;
+  final List<Duration> timeouts = [];
+  final List<bool> forced = [];
+
+  /// Resultado por tentativa; depois da lista vale [connects]. Cada item
+  /// também troca o [statusValue] (ex.: `timeout` e depois `ready`).
+  List<(bool, String)> script = const [];
 
   @override
   Future<bool> isAvailable() async => installed;
@@ -40,11 +46,27 @@ class _FakeBridge extends SamsungHealthBridge {
   bool hangs = false;
 
   @override
-  Future<bool> connect() async {
+  Future<bool> connect({
+    Duration timeout = const Duration(seconds: 4),
+    bool force = false,
+  }) async {
     connectCalls++;
+    timeouts.add(timeout);
+    forced.add(force);
     if (hangs) return Completer<bool>().future;
+    if (connectCalls <= script.length) {
+      final (ok, status) = script[connectCalls - 1];
+      statusValue = status;
+      return ok;
+    }
     return connects;
   }
+
+  @override
+  Future<Map<String, Object?>> diagnostics() async => {
+    'manufacturer': 'Xiaomi',
+    'status': statusValue,
+  };
 
   @override
   Future<String> status() async => statusValue;
@@ -62,6 +84,7 @@ void main() {
       samsung: SamsungHealthConnector(bridge: bridge),
       healthConnect: HealthConnectConnector(),
       platform: platform,
+      delay: (_) async {},
     ).resolve(preference: preference);
   }
 
@@ -107,13 +130,104 @@ void main() {
     expect(bridge.connectCalls, 0);
   });
 
+  test('Samsung Health escolhido sem o pacote visível tenta o SDK mesmo '
+      'assim (instalado por fora da loja em celular de outra marca)', () async {
+    final bridge = _FakeBridge(installed: false, linked: true, connects: true);
+    final selected = await resolve(
+      bridge,
+      preference: HealthSourcePreference.samsungHealth,
+    );
+
+    expect(selected.primary.source, HealthAppSource.samsungHealth);
+    expect(selected.fallback?.source, HealthAppSource.healthConnect);
+    expect(selected.samsungReady, isTrue);
+    expect(bridge.forced, [true]);
+  });
+
+  test('automático sem o pacote visível não tenta o Samsung Health', () async {
+    final bridge = _FakeBridge(installed: false, linked: true, connects: true);
+    final selected = await resolve(bridge);
+
+    expect(selected.primary.source, HealthAppSource.healthConnect);
+    expect(bridge.connectCalls, 0);
+  });
+
+  test('automático tenta uma vez, curta e sem forçar', () async {
+    final bridge = _FakeBridge(
+      installed: true,
+      linked: true,
+      connects: false,
+      statusValue: 'timeout',
+    );
+    final selected = await resolve(bridge);
+
+    expect(selected.primary.source, HealthAppSource.healthConnect);
+    expect(bridge.connectCalls, 1);
+    expect(bridge.timeouts, [const Duration(seconds: 4)]);
+    expect(bridge.forced, [false]);
+    expect(selected.samsungStatus, 'timeout');
+  });
+
+  test('Samsung Health escolhido que demora a acordar conecta na 2ª '
+      'tentativa, com mais tempo', () async {
+    final bridge = _FakeBridge(installed: true, linked: true, connects: false)
+      ..script = [(false, 'timeout'), (true, 'ready')];
+    final selected = await resolve(
+      bridge,
+      preference: HealthSourcePreference.samsungHealth,
+    );
+
+    expect(selected.primary.source, HealthAppSource.samsungHealth);
+    expect(selected.samsungAttempts, 2);
+    expect(bridge.timeouts, [
+      const Duration(seconds: 6),
+      const Duration(seconds: 10),
+    ]);
+  });
+
+  test('Samsung Health escolhido que nunca responde esgota as três '
+      'tentativas e cai no Health Connect com o motivo', () async {
+    final bridge = _FakeBridge(
+      installed: true,
+      linked: true,
+      connects: false,
+      statusValue: 'timeout',
+    );
+    final selected = await resolve(
+      bridge,
+      preference: HealthSourcePreference.samsungHealth,
+    );
+
+    expect(selected.primary.source, HealthAppSource.healthConnect);
+    expect(selected.samsungAttempts, 3);
+    expect(selected.samsungStatus, 'timeout');
+    expect(bridge.timeouts.last, const Duration(seconds: 15));
+  });
+
+  test('erro que pede ação da pessoa não repete a tentativa', () async {
+    final bridge = _FakeBridge(
+      installed: true,
+      linked: true,
+      connects: false,
+      statusValue: 'notAuthorized',
+    );
+    final selected = await resolve(
+      bridge,
+      preference: HealthSourcePreference.samsungHealth,
+    );
+
+    expect(bridge.connectCalls, 1);
+    expect(selected.samsungStatus, 'notAuthorized');
+  });
+
   test(
-    'sem o Samsung Health instalado a escolha vira Health Connect',
+    'Samsung Health escolhido e ausente de verdade diz que não achou',
     () async {
       final bridge = _FakeBridge(
         installed: false,
         linked: true,
-        connects: true,
+        connects: false,
+        statusValue: 'notInstalled',
       );
       final selected = await resolve(
         bridge,
@@ -121,9 +235,99 @@ void main() {
       );
 
       expect(selected.primary.source, HealthAppSource.healthConnect);
-      expect(selected.samsungInstalled, isFalse);
+      expect(selected.samsungStatus, 'notInstalled');
+      expect(bridge.connectCalls, 1);
     },
   );
+
+  test(
+    'Android sem resposta nem do canal conta como timeout e tenta de novo',
+    () async {
+      final bridge = _FakeBridge(installed: true, linked: true, connects: true)
+        ..hangs = true;
+      final selected = await HealthConnectorSelector(
+        samsung: SamsungHealthConnector(bridge: bridge),
+        healthConnect: HealthConnectConnector(),
+        platform: TargetPlatform.android,
+        samsungTimeout: const Duration(milliseconds: 20),
+        delay: (_) async {},
+      ).resolve(preference: HealthSourcePreference.samsungHealth);
+
+      expect(selected.primary.source, HealthAppSource.healthConnect);
+      expect(selected.samsungStatus, 'timeout');
+      expect(bridge.connectCalls, 3);
+    },
+  );
+
+  test('facade com o Samsung Health escolhido tenta de novo depois de um '
+      'minuto e passa a ler por ele', () async {
+    var now = DateTime(2026, 11, 13, 9);
+    final bridge = _FakeBridge(installed: true, linked: true, connects: false)
+      ..script = [(false, 'notAuthorized'), (true, 'ready')];
+    final service = FacadeHealthService(
+      selector: HealthConnectorSelector(
+        samsung: SamsungHealthConnector(bridge: bridge),
+        healthConnect: HealthConnectConnector(),
+        platform: TargetPlatform.android,
+        delay: (_) async {},
+      ),
+      preference: HealthSourcePreference.samsungHealth,
+      clock: () => now,
+    );
+
+    await service.getEnvironmentHistory();
+    expect(service.activeSource, HealthAppSource.healthConnect);
+    expect(service.samsungStatus, 'notAuthorized');
+
+    now = now.add(const Duration(seconds: 30));
+    await service.getEnvironmentHistory();
+    expect(bridge.connectCalls, 1, reason: 'antes de um minuto não insiste');
+
+    now = now.add(const Duration(seconds: 31));
+    await service.getEnvironmentHistory();
+    expect(service.activeSource, HealthAppSource.samsungHealth);
+    expect(service.samsungStatus, 'ready');
+  });
+
+  test('Tentar de novo resolve na hora, sem esperar o minuto', () async {
+    final bridge = _FakeBridge(installed: true, linked: true, connects: false)
+      ..script = [(false, 'notInitialized'), (true, 'ready')];
+    final service = FacadeHealthService(
+      selector: HealthConnectorSelector(
+        samsung: SamsungHealthConnector(bridge: bridge),
+        healthConnect: HealthConnectConnector(),
+        platform: TargetPlatform.android,
+        delay: (_) async {},
+      ),
+      preference: HealthSourcePreference.samsungHealth,
+    );
+
+    await service.getEnvironmentHistory();
+    expect(service.activeSource, HealthAppSource.healthConnect);
+
+    await service.retrySource();
+    expect(service.activeSource, HealthAppSource.samsungHealth);
+    expect((await service.sourceDiagnostics())['manufacturer'], 'Xiaomi');
+  });
+
+  test('leituras em paralelo esperam a mesma tentativa', () async {
+    final bridge = _FakeBridge(installed: true, linked: true, connects: true);
+    final service = FacadeHealthService(
+      selector: HealthConnectorSelector(
+        samsung: SamsungHealthConnector(bridge: bridge),
+        healthConnect: HealthConnectConnector(),
+        platform: TargetPlatform.android,
+      ),
+      preference: HealthSourcePreference.samsungHealth,
+    );
+
+    await Future.wait([
+      service.getEnvironmentHistory(),
+      service.getEnvironmentHistory(),
+      service.getStateOfMindHistory(),
+    ]);
+    expect(bridge.connectCalls, 1);
+  });
 
   test('iPhone ignora a escolha e usa o app Saúde', () async {
     final bridge = _FakeBridge(installed: true, linked: true, connects: true);
@@ -194,20 +398,22 @@ void main() {
     },
   );
 
-  test('Samsung Health que não responde cai no Health Connect sem travar',
-      () async {
-    final bridge = _FakeBridge(installed: true, linked: true, connects: true)
-      ..hangs = true;
-    final selected = await HealthConnectorSelector(
-      samsung: SamsungHealthConnector(bridge: bridge),
-      healthConnect: HealthConnectConnector(),
-      platform: TargetPlatform.android,
-      samsungTimeout: const Duration(milliseconds: 50),
-    ).resolve();
+  test(
+    'Samsung Health que não responde cai no Health Connect sem travar',
+    () async {
+      final bridge = _FakeBridge(installed: true, linked: true, connects: true)
+        ..hangs = true;
+      final selected = await HealthConnectorSelector(
+        samsung: SamsungHealthConnector(bridge: bridge),
+        healthConnect: HealthConnectConnector(),
+        platform: TargetPlatform.android,
+        samsungTimeout: const Duration(milliseconds: 50),
+      ).resolve();
 
-    expect(selected.primary.source, HealthAppSource.healthConnect);
-    expect(selected.samsungInstalled, isTrue);
-  });
+      expect(selected.primary.source, HealthAppSource.healthConnect);
+      expect(selected.samsungInstalled, isTrue);
+    },
+  );
 
   test('antes de resolver, o rótulo é o da plataforma', () {
     final l10n = lookupAppLocalizations(const Locale('pt'));

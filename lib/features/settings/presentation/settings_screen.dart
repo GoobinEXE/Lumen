@@ -217,10 +217,9 @@ class SettingsSections extends ConsumerWidget {
             ],
           ),
         ),
-        // Só aparece quando há o que escolher: Android com Samsung Health.
-        if (sourceStatus != null &&
-            sourceStatus.offersChoice &&
-            sourceStatus.samsungInstalled) ...[
+        // Todo Android: o Samsung Health instalado por fora da loja pode não
+        // aparecer para o sistema e ainda precisa poder ser escolhido.
+        if (sourceStatus != null && sourceStatus.offersChoice) ...[
           const SizedBox(height: 12),
           HealthSourceSection(status: sourceStatus),
         ],

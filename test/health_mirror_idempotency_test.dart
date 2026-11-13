@@ -259,6 +259,12 @@ class _RecordingHealth implements HealthService {
   Future<bool> openSamsungHealth() async => false;
 
   @override
+  Future<void> retrySource() async {}
+
+  @override
+  Future<Map<String, Object?>> sourceDiagnostics() async => const {};
+
+  @override
   Future<void> initialize() async {}
 
   @override

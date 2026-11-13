@@ -82,12 +82,17 @@ Série `0.7`, aberta pelo envio de `0.7.0 (15)`. PATCH atual: 0. A próxima vers
 | 0.7.5 | Chips com largura fixa ao escolher (iOS e Android) e contorno visível no iOS; barra de status legível nas Licenças | absorvido pela função nova | 0 |
 | 0.7.6 | Foto do perfil: galeria ou câmera, remover, aviso antes da câmera e aviso de acesso negado | Função pequena | 2 |
 | próxima | Shell em `lib/app/` e roteamento dos avisos (remédio e tarefa) numa classe com teste próprio | Robustez | 2 |
+| próxima | Fonte de saúde no Android: Samsung Health escolhível em todo Android, tentativa forçada sem o pacote visível, até três tentativas com mais tempo, nova tentativa automática, Tentar de novo e detalhes técnicos | Ajuste de função existente | 3 |
 
-Acumulado: 14 pontos (faixa normal). Última versão: `0.7.6 (17)`. Os 2 pontos da próxima linha ainda não viraram versão: sozinhos, andam 1 PATCH (`0.7.7`).
+Acumulado: 17 pontos (faixa normal). Última versão: `0.7.6 (17)`. Os 5 pontos das linhas "próxima" ainda não viraram versão: sozinhos, andam 2 PATCH (`0.7.8`) e 1 ponto fica guardado.
 
 ## Notas de versão
 
 Texto para a loja, sem pontos.
+
+### Próxima (rascunho)
+
+- Android: dá para escolher o Samsung Health como fonte mesmo quando ele foi instalado por fora da loja. O Lumen insiste mais antes de ler pelo Health Connect e diz o que fazer quando o Samsung Health não responde.
 
 ### 0.7.6 (17), 2026-11-12
 

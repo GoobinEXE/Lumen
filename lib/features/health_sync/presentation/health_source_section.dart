@@ -8,8 +8,10 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_chip.dart';
+import '../../../core/widgets/glass_toast.dart';
 import '../../../integrations/health/health_app_source.dart';
 import '../../../integrations/health/health_source_preference.dart';
+import '../../settings/domain/app_version.dart';
 import '../data/health_sync_prefs.dart';
 
 /// Nome da fonte de saúde, como aparece na tela.
@@ -53,6 +55,10 @@ String? samsungStatusHint(AppLocalizations l10n, String? status) {
       return l10n.healthSourceSamsungDisabled;
     case 'unsupported':
       return l10n.healthSourceSamsungUnsupported;
+    case 'timeout':
+      return l10n.healthSourceSamsungTimeout;
+    case 'notInstalled':
+      return l10n.healthSourceSamsungNotFound;
     default:
       return l10n.healthSourceSamsungFailed;
   }
@@ -63,12 +69,41 @@ String? samsungStatusHint(AppLocalizations l10n, String? status) {
 bool samsungStatusOpensApp(String? status) =>
     status == 'oldVersion' ||
     status == 'notInitialized' ||
-    status == 'disabled';
+    status == 'disabled' ||
+    status == 'timeout';
+
+/// Estados em que vale tentar o Samsung Health de novo: tudo que não é
+/// sucesso nem limite do aparelho.
+bool samsungStatusCanRetry(String? status) =>
+    status != null &&
+    status != 'ready' &&
+    status != 'unknown' &&
+    status != 'unsupported';
+
+/// Texto técnico para a pessoa copiar e mandar quando o Samsung Health não
+/// conecta. Fica em inglês técnico de propósito: é para quem vai depurar.
+String samsungDiagnosticsText({
+  required Map<String, Object?> diagnostics,
+  required HealthSourcePreference preference,
+  required HealthSourceStatus status,
+}) {
+  final lines = <String>[
+    'Lumen ${AppVersion.name} (${AppVersion.build})',
+    'source.preference: ${preference.name}',
+    'source.active: ${status.active.name}',
+    'samsung.visible: ${status.samsungInstalled}',
+    'samsung.status: ${status.samsungStatus ?? '-'}',
+    for (final entry in diagnostics.entries)
+      'device.${entry.key}: ${entry.value ?? '-'}',
+  ];
+  return lines.join('\n');
+}
 
 /// Escolha da fonte de saúde no Android, no padrão do card de Tema.
 ///
-/// Só faz sentido com mais de uma fonte no aparelho: Ajustes mostra a seção
-/// quando o Samsung Health está instalado.
+/// Aparece em todo Android: o Samsung Health instalado por fora da loja
+/// pode não aparecer para o sistema, e a pessoa ainda precisa poder
+/// escolhê-lo. Escolhido, o Lumen tenta o SDK mesmo sem achar o pacote.
 class HealthSourceSection extends ConsumerStatefulWidget {
   const HealthSourceSection({super.key, required this.status});
 
@@ -79,8 +114,69 @@ class HealthSourceSection extends ConsumerStatefulWidget {
       _HealthSourceSectionState();
 }
 
-class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
+class _HealthSourceSectionState extends ConsumerState<HealthSourceSection>
+    with WidgetsBindingObserver {
   bool _switching = false;
+  bool _retrying = false;
+
+  /// A pessoa abriu o Samsung Health por aqui: na volta ao Lumen, tenta de
+  /// novo sem pedir outro toque.
+  bool _retryOnResume = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_retryOnResume) return;
+    _retryOnResume = false;
+    _retry();
+  }
+
+  void _invalidateHealth() {
+    ref.invalidate(sleepHistoryProvider);
+    ref.invalidate(recoveryHistoryProvider);
+    ref.invalidate(healthSourceStatusProvider);
+  }
+
+  Future<void> _retry() async {
+    if (_retrying || _switching) return;
+    setState(() => _retrying = true);
+    try {
+      await ref.read(healthServiceProvider).retrySource();
+      _invalidateHealth();
+    } finally {
+      if (mounted) setState(() => _retrying = false);
+    }
+  }
+
+  Future<void> _openSamsung() async {
+    final opened = await ref.read(healthServiceProvider).openSamsungHealth();
+    if (opened) _retryOnResume = true;
+  }
+
+  Future<void> _copyDiagnostics(AppLocalizations l10n) async {
+    HapticFeedback.selectionClick();
+    final diagnostics = await ref
+        .read(healthServiceProvider)
+        .sourceDiagnostics();
+    final text = samsungDiagnosticsText(
+      diagnostics: diagnostics,
+      preference: ref.read(healthSourcePreferenceProvider),
+      status: widget.status,
+    );
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) showGlassToast(context, l10n.healthSourceDiagnosticsCopied);
+  }
 
   Future<void> _choose(HealthSourcePreference value) async {
     if (_switching || ref.read(healthSourcePreferenceProvider) == value) {
@@ -94,8 +190,8 @@ class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
       // sem isso o Samsung Health ficaria escolhido e sem nada para ler.
       if (ref.read(healthSyncEnabledProvider)) {
         await ref.read(healthServiceProvider).requestPermissions();
-        ref.invalidate(sleepHistoryProvider);
-        ref.invalidate(recoveryHistoryProvider);
+        _invalidateHealth();
+      } else {
         ref.invalidate(healthSourceStatusProvider);
       }
     } finally {
@@ -111,9 +207,21 @@ class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
     final muted = AppColors.mutedText(isDark);
     final selected = ref.watch(healthSourcePreferenceProvider);
     final status = widget.status;
-    final hint = selected == HealthSourcePreference.healthConnect
-        ? null
-        : samsungStatusHint(l10n, status.samsungStatus);
+    final wantsSamsung = selected != HealthSourcePreference.healthConnect;
+    final hint = wantsSamsung
+        ? samsungStatusHint(l10n, status.samsungStatus)
+        : null;
+    // Automático só tenta o Samsung Health quando o sistema mostra o app;
+    // instalado por fora da loja, a saída é escolhê-lo à mão.
+    final hiddenHint =
+        selected == HealthSourcePreference.automatic && !status.samsungInstalled
+        ? l10n.healthSourceSamsungHidden
+        : null;
+    final busy = _switching || _retrying;
+    final canRetry =
+        wantsSamsung &&
+        status.active != HealthAppSource.samsungHealth &&
+        samsungStatusCanRetry(status.samsungStatus);
 
     return GlassSurface(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -140,7 +248,7 @@ class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
                 GlassChip(
                   label: _preferenceLabel(l10n, value),
                   selected: selected == value,
-                  onTap: _switching ? null : () => _choose(value),
+                  onTap: busy ? null : () => _choose(value),
                 ),
             ],
           ),
@@ -149,7 +257,7 @@ class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
             liveRegion: true,
             child: Row(
               children: [
-                if (_switching) ...[
+                if (busy) ...[
                   const SizedBox.square(
                     dimension: 14,
                     child: CircularProgressIndicator(strokeWidth: 2),
@@ -158,7 +266,9 @@ class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
                 ],
                 Expanded(
                   child: Text(
-                    _switching
+                    _retrying
+                        ? l10n.healthSourceRetrying
+                        : _switching
                         ? l10n.healthSourceSwitching
                         : l10n.healthSourceActive(
                             healthSourceLabel(l10n, status.active),
@@ -171,21 +281,39 @@ class _HealthSourceSectionState extends ConsumerState<HealthSourceSection> {
               ],
             ),
           ),
-          if (hint != null && !_switching) ...[
+          if (hiddenHint != null && !busy) ...[
+            const SizedBox(height: 6),
+            Text(
+              hiddenHint,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
+          ],
+          if (hint != null && !busy) ...[
             const SizedBox(height: 6),
             Text(
               hint,
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
-            if (samsungStatusOpensApp(status.samsungStatus))
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () =>
-                      ref.read(healthServiceProvider).openSamsungHealth(),
-                  child: Text(l10n.healthSourceOpenSamsung),
-                ),
-              ),
+            Wrap(
+              spacing: 4,
+              children: [
+                if (canRetry)
+                  TextButton(
+                    onPressed: _retry,
+                    child: Text(l10n.healthSourceRetry),
+                  ),
+                if (samsungStatusOpensApp(status.samsungStatus))
+                  TextButton(
+                    onPressed: _openSamsung,
+                    child: Text(l10n.healthSourceOpenSamsung),
+                  ),
+                if (canRetry)
+                  TextButton(
+                    onPressed: () => _copyDiagnostics(l10n),
+                    child: Text(l10n.healthSourceCopyDiagnostics),
+                  ),
+              ],
+            ),
           ],
         ],
       ),

@@ -29,6 +29,14 @@ abstract class HealthService {
   /// Android: abre o Samsung Health (ou a loja). False fora do Android.
   Future<bool> openSamsungHealth();
 
+  /// Android: volta a escolher a fonte agora (botão Tentar de novo, depois
+  /// de abrir o Samsung Health). Sem efeito fora do Android.
+  Future<void> retrySource();
+
+  /// Android: aparelho, versões e o último erro do Samsung Health, para a
+  /// pessoa copiar e mandar. Vazio fora do Android.
+  Future<Map<String, Object?>> sourceDiagnostics();
+
   Future<void> initialize();
 
   /// Permissões do connector ativo (e fallback, se houver).

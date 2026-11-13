@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +31,18 @@ class _FakeHealth implements HealthService {
     opens++;
     return true;
   }
+
+  int retries = 0;
+
+  @override
+  Future<void> retrySource() async => retries++;
+
+  @override
+  Future<Map<String, Object?>> sourceDiagnostics() async => {
+    'manufacturer': 'Xiaomi',
+    'model': 'POCO F3',
+    'samsungHealthVersion': '6.30.2 (630200)',
+  };
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -187,9 +200,8 @@ void main() {
     expect(health.opens, 1);
   });
 
-  testWidgets('Ajustes mostra a escolha só com Samsung Health instalado', (
-    tester,
-  ) async {
+  testWidgets('Ajustes mostra a escolha em todo Android, mesmo sem o '
+      'Samsung Health visível', (tester) async {
     await pump(
       tester,
       const SettingsSections(),
@@ -199,7 +211,112 @@ void main() {
         samsungInstalled: false,
       ),
     );
-    expect(find.byType(HealthSourceSection), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byType(HealthSourceSection),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byType(HealthSourceSection), findsOneWidget);
+  });
+
+  testWidgets('automático sem o Samsung Health visível explica que dá para '
+      'escolhê-lo à mão', (tester) async {
+    const hidden = HealthSourceStatus(
+      active: HealthAppSource.healthConnect,
+      offersChoice: true,
+      samsungInstalled: false,
+    );
+    await pump(
+      tester,
+      const HealthSourceSection(status: hidden),
+      status: hidden,
+    );
+    expect(find.text(l10n.healthSourceSamsungHidden), findsOneWidget);
+  });
+
+  group('Samsung Health escolhido sem resposta', () {
+    const timedOut = HealthSourceStatus(
+      active: HealthAppSource.healthConnect,
+      offersChoice: true,
+      samsungInstalled: false,
+      samsungStatus: 'timeout',
+    );
+
+    Future<void> pumpChosen(WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({
+        'noa_onboarding_done_v1': true,
+        HealthSourcePreference.prefsKey:
+            HealthSourcePreference.samsungHealth.name,
+      });
+      await pump(
+        tester,
+        const HealthSourceSection(status: timedOut),
+        status: timedOut,
+      );
+    }
+
+    testWidgets('mostra o motivo e as três saídas', (tester) async {
+      await pumpChosen(tester);
+      expect(find.text(l10n.healthSourceSamsungTimeout), findsOneWidget);
+      expect(find.text(l10n.healthSourceRetry), findsOneWidget);
+      expect(find.text(l10n.healthSourceOpenSamsung), findsOneWidget);
+      expect(find.text(l10n.healthSourceCopyDiagnostics), findsOneWidget);
+      expect(find.text(l10n.healthSourceSamsungHidden), findsNothing);
+    });
+
+    testWidgets('Tentar de novo resolve a fonte outra vez', (tester) async {
+      await pumpChosen(tester);
+      await tester.tap(find.text(l10n.healthSourceRetry));
+      await tester.pumpAndSettle();
+      expect(health.retries, 1);
+    });
+
+    testWidgets('abrir o Samsung Health tenta de novo na volta ao Lumen', (
+      tester,
+    ) async {
+      await pumpChosen(tester);
+      await tester.tap(find.text(l10n.healthSourceOpenSamsung));
+      await tester.pumpAndSettle();
+      expect(health.opens, 1);
+      expect(health.retries, 0);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(health.retries, 1);
+
+      // Só a volta logo depois de abrir conta.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(health.retries, 1);
+    });
+
+    testWidgets('copia os detalhes técnicos', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpChosen(tester);
+      await tester.tap(find.text(l10n.healthSourceCopyDiagnostics));
+      await tester.pump();
+      expect(copied, contains('source.preference: samsungHealth'));
+      expect(copied, contains('samsung.status: timeout'));
+      expect(copied, contains('device.manufacturer: Xiaomi'));
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    });
   });
 
   testWidgets('Ajustes mostra a escolha no Android com Samsung Health', (

@@ -51,6 +51,10 @@ class SamsungHealthBridge(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var lastStatus = STATUS_UNKNOWN
+    private var lastErrorCode: Int? = null
+    private var lastErrorMessage: String? = null
+    private var lastResolvable: ResolvablePlatformException? = null
+    private var lastConnectMs: Long? = null
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
@@ -61,8 +65,15 @@ class SamsungHealthBridge(
             "isAvailable" -> result.success(isSamsungHealthInstalled())
             "isSdkLinked" -> result.success(isSdkLinked())
             "status" -> result.success(lastStatus)
-            "resolveError" -> result.success(openSamsungHealthOrStore())
-            "connect" -> launch(result) { connect() }
+            "resolveError" -> result.success(resolveOrOpen())
+            "diagnostics" -> result.success(diagnostics())
+            "connect" -> launch(result) {
+                connect(
+                    timeoutMs = call.argument<Number>("timeoutMs")?.toLong()
+                        ?: CONNECT_TIMEOUT_MS,
+                    force = call.argument<Boolean>("force") ?: false,
+                )
+            }
             "requestPermissions" -> launch(result) { requestPermissions() }
             "hasPermissions" -> launch(result) { hasPermissions() }
             "readSleep" -> launch(result) { readSleep(call.argument<Int>("days") ?: 7) }
@@ -90,12 +101,23 @@ class SamsungHealthBridge(
 
     // ---- disponibilidade -------------------------------------------------
 
-    private fun isSamsungHealthInstalled(): Boolean {
+    private fun isSamsungHealthInstalled(): Boolean = packageVersion(SAMSUNG_HEALTH_PACKAGE) != null
+
+    /** Versão instalada do pacote, ou null quando o sistema não o mostra. */
+    private fun packageVersion(name: String): String? {
         return try {
-            activity.packageManager.getPackageInfo(SAMSUNG_HEALTH_PACKAGE, 0)
-            true
+            val info = activity.packageManager.getPackageInfo(name, 0)
+            val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+            "${info.versionName ?: "?"} ($code)"
         } catch (_: PackageManager.NameNotFoundException) {
-            false
+            null
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -109,24 +131,42 @@ class SamsungHealthBridge(
         }
     }
 
+    /**
+     * Store do SDK. Depois de um connect que deu certo, ele vale mesmo quando
+     * o sistema esconde o pacote (Samsung Health instalado por fora da loja
+     * num celular de outra marca): quem decide se o app existe é o SDK.
+     */
     private fun store(): HealthDataStore? {
-        if (!isSdkLinked() || !isSamsungHealthInstalled()) return null
+        if (!isSdkLinked()) return null
+        if (!isSamsungHealthInstalled() && lastStatus != STATUS_READY) return null
         return HealthDataService.getStore(activity.applicationContext)
     }
 
-    /** Testa a conexão com uma consulta de permissão, sem abrir nada na tela. */
-    private suspend fun connect(): Boolean {
-        val store = store()
-        if (store == null) {
-            lastStatus = if (isSamsungHealthInstalled()) STATUS_UNSUPPORTED else STATUS_NOT_INSTALLED
+    /**
+     * Testa a conexão com uma consulta de permissão, sem abrir nada na tela.
+     *
+     * [force]: a pessoa escolheu o Samsung Health. Tenta o SDK mesmo quando o
+     * pacote não aparece para o sistema; o próprio SDK diz se o app falta.
+     * [timeoutMs]: a primeira conexão acorda o Samsung Health, e em celulares
+     * que seguram apps em segundo plano isso passa de alguns segundos.
+     */
+    private suspend fun connect(timeoutMs: Long, force: Boolean): Boolean {
+        clearError()
+        if (!isSdkLinked()) {
+            lastStatus = STATUS_UNSUPPORTED
             return false
         }
+        if (!force && !isSamsungHealthInstalled()) {
+            lastStatus = STATUS_NOT_INSTALLED
+            return false
+        }
+        val started = System.currentTimeMillis()
         return try {
-            // Samsung Health instalado mas sem responder (desativado, sem
-            // cadastro) não pode segurar os cards: passou do limite, é falha.
-            val granted = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
+            val store = HealthDataService.getStore(activity.applicationContext)
+            val granted = withTimeoutOrNull(timeoutMs) {
                 store.getGrantedPermissions(READ_PERMISSIONS)
             }
+            lastConnectMs = System.currentTimeMillis() - started
             if (granted == null) {
                 lastStatus = STATUS_TIMEOUT
                 return false
@@ -134,10 +174,32 @@ class SamsungHealthBridge(
             lastStatus = STATUS_READY
             true
         } catch (e: HealthDataException) {
-            lastStatus = statusFor(e)
+            lastConnectMs = System.currentTimeMillis() - started
+            remember(e)
             Log.i(TAG, "connect: ${e.errorCode} ${e.errorMessage}")
             false
+        } catch (e: Exception) {
+            // Erro fora do SDK (serviço morto, binder recusado) não pode
+            // sumir: vira status para a tela e para o diagnóstico.
+            lastConnectMs = System.currentTimeMillis() - started
+            lastStatus = STATUS_ERROR
+            lastErrorMessage = "${e.javaClass.simpleName}: ${e.message}"
+            Log.w(TAG, "connect", e)
+            false
         }
+    }
+
+    private fun clearError() {
+        lastErrorCode = null
+        lastErrorMessage = null
+        lastResolvable = null
+    }
+
+    private fun remember(e: HealthDataException) {
+        lastStatus = statusFor(e)
+        lastErrorCode = e.errorCode
+        lastErrorMessage = e.errorMessage
+        lastResolvable = e as? ResolvablePlatformException
     }
 
     private suspend fun requestPermissions(): Boolean {
@@ -150,7 +212,7 @@ class SamsungHealthBridge(
             lastStatus = STATUS_READY
             granted.isNotEmpty()
         } catch (e: HealthDataException) {
-            lastStatus = statusFor(e)
+            remember(e)
             if (e is ResolvablePlatformException && e.hasResolution) {
                 e.resolve(activity)
             }
@@ -284,6 +346,38 @@ class SamsungHealthBridge(
 
     // ---- abrir o app -----------------------------------------------------
 
+    /**
+     * Resolve o último erro do SDK (atualizar, terminar a configuração,
+     * reativar) quando ele oferece saída; senão abre o Samsung Health.
+     */
+    private fun resolveOrOpen(): Boolean {
+        val pending = lastResolvable
+        if (pending != null && pending.hasResolution) {
+            return try {
+                pending.resolve(activity)
+                true
+            } catch (e: Exception) {
+                Log.w(TAG, "resolve", e)
+                openSamsungHealthOrStore()
+            }
+        }
+        return openSamsungHealthOrStore()
+    }
+
+    /** Dados técnicos da última tentativa, para a pessoa copiar e mandar. */
+    private fun diagnostics(): Map<String, Any?> = mapOf(
+        "manufacturer" to Build.MANUFACTURER,
+        "model" to Build.MODEL,
+        "androidSdk" to Build.VERSION.SDK_INT,
+        "samsungHealthVersion" to packageVersion(SAMSUNG_HEALTH_PACKAGE),
+        "healthPlatformVersion" to packageVersion(SAMSUNG_HEALTH_PLATFORM_PACKAGE),
+        "sdkLinked" to isSdkLinked(),
+        "status" to lastStatus,
+        "errorCode" to lastErrorCode,
+        "errorMessage" to lastErrorMessage,
+        "lastConnectMs" to lastConnectMs,
+    )
+
     private fun openSamsungHealthOrStore(): Boolean {
         return try {
             if (isSamsungHealthInstalled()) {
@@ -319,6 +413,8 @@ class SamsungHealthBridge(
     companion object {
         const val CHANNEL = "dev.prism.lumen/samsung_health_bridge"
         const val SAMSUNG_HEALTH_PACKAGE = "com.sec.android.app.shealth"
+        // Serviço de dados que vem junto em aparelhos Samsung; só diagnóstico.
+        const val SAMSUNG_HEALTH_PLATFORM_PACKAGE = "com.samsung.android.service.health"
         private const val TAG = "SamsungHealthBridge"
 
         const val STATUS_UNKNOWN = "unknown"

@@ -57,6 +57,21 @@ class SamsungHealthConnector implements HealthAppConnector {
   /// Por que a conexão falhou, para a tela explicar (ver [SamsungHealthBridge.status]).
   Future<String> status() => _bridge.status();
 
+  /// Dados técnicos da última tentativa (ver [SamsungHealthBridge.diagnostics]).
+  Future<Map<String, Object?>> diagnostics() => _bridge.diagnostics();
+
+  /// Uma tentativa de conexão com o tempo e o modo dados. [force] tenta o SDK
+  /// mesmo sem o pacote visível para o sistema.
+  Future<bool> connect({required Duration timeout, bool force = false}) async {
+    final linked = await _bridge.isSdkLinked();
+    if (!linked) {
+      _sdkReady = false;
+      return false;
+    }
+    _sdkReady = await _bridge.connect(timeout: timeout, force: force);
+    return _sdkReady;
+  }
+
   @override
   Future<void> initialize() async {
     final linked = await _bridge.isSdkLinked();

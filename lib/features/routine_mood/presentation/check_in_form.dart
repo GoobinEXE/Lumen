@@ -36,6 +36,7 @@ class CheckInDraft {
     this.emotionLabels = const {},
     this.note = '',
     this.markDoseLogId,
+    this.intakeTags = const {},
   });
 
   final int valence;
@@ -45,6 +46,9 @@ class CheckInDraft {
   final bool sensoryOverload;
   final Set<String> emotionLabels;
   final String note;
+
+  /// Cafeína e álcool marcados (J2).
+  final Set<IntakeTag> intakeTags;
 
   /// Dose de hoje que o Salvar marca como tomada (chip ligado, nenhuma dose
   /// tomada ainda). Não vai para o `MoodEntry`.
@@ -59,6 +63,7 @@ class CheckInDraft {
     Set<String>? emotionLabels,
     String? note,
     String? markDoseLogId,
+    Set<IntakeTag>? intakeTags,
   }) {
     return CheckInDraft(
       valence: valence ?? this.valence,
@@ -69,6 +74,7 @@ class CheckInDraft {
       emotionLabels: emotionLabels ?? this.emotionLabels,
       note: note ?? this.note,
       markDoseLogId: markDoseLogId ?? this.markDoseLogId,
+      intakeTags: intakeTags ?? this.intakeTags,
     );
   }
 
@@ -109,6 +115,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
   /// Até a pessoa tocar no chip, ele segue as doses de hoje.
   bool _medicationTouched = false;
   late bool _sensoryOverload;
+  late Set<IntakeTag> _intake;
   late final TextEditingController _noteController;
   final FocusNode _noteFocus = FocusNode();
   final GlobalKey<_EmotionLabelsSectionState> _emotionsKey =
@@ -124,6 +131,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
     _energy = initial.energy;
     _tookMedication = initial.tookMedication;
     _sensoryOverload = initial.sensoryOverload;
+    _intake = Set<IntakeTag>.from(initial.intakeTags);
     _initialEmotionLabels = Set<String>.from(initial.emotionLabels);
     _noteController = TextEditingController(text: initial.note);
     _noteFocus.addListener(() => _revealOnFocus(_noteFocus));
@@ -160,6 +168,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
       sensoryOverload: _sensoryOverload,
       emotionLabels: Set<String>.from(emotions),
       note: _noteController.text.trim(),
+      intakeTags: Set<IntakeTag>.from(_intake),
     );
   }
 
@@ -172,6 +181,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
       _tookMedication = initial.tookMedication;
       _medicationTouched = false;
       _sensoryOverload = initial.sensoryOverload;
+      _intake = Set<IntakeTag>.from(initial.intakeTags);
       _initialEmotionLabels = Set<String>.from(initial.emotionLabels);
       _noteController.text = initial.note;
     });
@@ -317,6 +327,26 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
               selected: _sensoryOverload,
               avatar: const Icon(Icons.volume_up_outlined, size: 16),
               onTap: () => setState(() => _sensoryOverload = !_sensoryOverload),
+            ),
+            GlassChip(
+              label: l10n.checkInCaffeineChip,
+              selected: _intake.contains(IntakeTag.caffeine),
+              avatar: const Icon(Icons.coffee_outlined, size: 16),
+              onTap: () => setState(() {
+                if (!_intake.remove(IntakeTag.caffeine)) {
+                  _intake.add(IntakeTag.caffeine);
+                }
+              }),
+            ),
+            GlassChip(
+              label: l10n.checkInAlcoholChip,
+              selected: _intake.contains(IntakeTag.alcohol),
+              avatar: const Icon(Icons.wine_bar_outlined, size: 16),
+              onTap: () => setState(() {
+                if (!_intake.remove(IntakeTag.alcohol)) {
+                  _intake.add(IntakeTag.alcohol);
+                }
+              }),
             ),
           ],
         ),

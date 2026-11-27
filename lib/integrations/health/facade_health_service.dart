@@ -10,6 +10,7 @@ import 'health_service.dart';
 import 'health_source_preference.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
+import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
 
@@ -177,6 +178,21 @@ class FacadeHealthService implements HealthService {
       return _fallback!.getSleepHistory(days: days);
     }
     return result;
+  }
+
+  @override
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    await _ensureResolved();
+    final primary =
+        await _primary?.getHeartRateSamples(start: start, end: end) ??
+        const <HeartRateSample>[];
+    if (primary.isNotEmpty || _fallback == null || _fallback == _primary) {
+      return primary;
+    }
+    return _fallback!.getHeartRateSamples(start: start, end: end);
   }
 
   @override

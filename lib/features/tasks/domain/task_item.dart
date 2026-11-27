@@ -18,6 +18,7 @@ class TaskItem {
     this.completedPeriodKey,
     this.snoozedUntil,
     this.active = true,
+    this.microSteps = const [],
   });
 
   final String id;
@@ -41,6 +42,11 @@ class TaskItem {
   /// Chave da janela em que foi concluída (ex. `2026-10-03`, `2026-W40`).
   final String? completedPeriodKey;
   final DateTime? snoozedUntil;
+
+  /// Até 3 micro-passos de 2 minutos (TSK05). Lista vazia = tarefa inteira.
+  final List<String> microSteps;
+
+  static const maxMicroSteps = 3;
   final bool active;
 
   bool get hasReminder =>
@@ -63,6 +69,7 @@ class TaskItem {
     DateTime? snoozedUntil,
     bool clearSnoozedUntil = false,
     bool? active,
+    List<String>? microSteps,
   }) {
     return TaskItem(
       id: id ?? this.id,
@@ -82,6 +89,7 @@ class TaskItem {
           ? null
           : (snoozedUntil ?? this.snoozedUntil),
       active: active ?? this.active,
+      microSteps: microSteps ?? this.microSteps,
     );
   }
 
@@ -98,6 +106,7 @@ class TaskItem {
     if (completedPeriodKey != null) 'completedPeriodKey': completedPeriodKey,
     if (snoozedUntil != null) 'snoozedUntil': snoozedUntil!.toIso8601String(),
     'active': active,
+    if (microSteps.isNotEmpty) 'microSteps': microSteps,
   };
 
   factory TaskItem.fromMap(Map<String, dynamic> map) {
@@ -121,8 +130,17 @@ class TaskItem {
       completedPeriodKey: map['completedPeriodKey'] as String?,
       snoozedUntil: snoozeRaw == null ? null : DateTime.tryParse(snoozeRaw),
       active: map['active'] as bool? ?? true,
+      microSteps: cleanMicroSteps(
+        (map['microSteps'] as List<dynamic>?)?.map((e) => '$e') ?? const [],
+      ),
     );
   }
+
+  /// Tira linhas vazias e corta em [maxMicroSteps].
+  static List<String> cleanMicroSteps(Iterable<String> steps) => [
+    for (final step in steps)
+      if (step.trim().isNotEmpty) step.trim(),
+  ].take(maxMicroSteps).toList();
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 

@@ -33,6 +33,7 @@ import '../service/therapist_pdf_share.dart';
 import '../service/whatsapp_text_formatter.dart';
 import 'care_contact_labels.dart';
 import 'care_contact_picker.dart';
+import 'atypical_days_section.dart';
 import 'care_contacts_section.dart';
 import 'therapist_report_screen.dart';
 import 'widgets/weekly_summary_card_preview.dart';
@@ -541,6 +542,8 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
                         },
                       ),
               ),
+              AtypicalDaysSection(periodDays: _periodDays),
+              const SizedBox(height: 32),
             ],
           ),
         ),

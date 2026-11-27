@@ -83,15 +83,25 @@ Série `0.7`, aberta pelo envio de `0.7.0 (15)`. PATCH atual: 0. A próxima vers
 | 0.7.6 | Foto do perfil: galeria ou câmera, remover, aviso antes da câmera e aviso de acesso negado | Função pequena | 2 |
 | próxima | Shell em `lib/app/` e roteamento dos avisos (remédio e tarefa) numa classe com teste próprio | Robustez | 2 |
 | próxima | Fonte de saúde no Android: Samsung Health escolhível em todo Android, tentativa forçada sem o pacote visível, até três tentativas com mais tempo, nova tentativa automática, Tentar de novo e detalhes técnicos | Ajuste de função existente | 3 |
+| próxima | Fase 1.5: compromissos do aparelho na linha do dia e na semana (CAL01–CAL03), dias fora da curva na Pasta (CAL04), gasto de hiperfoco (EXP01), curva de energia e foco (VIS01), checklist de saída (VIS02), bateria mental (VIS03), modo foco, micro-passos e gráfico da semana (TSK04–06), histórico do Des-Trava e aviso de inércia (U06), ciclo opt-in, cafeína e álcool, FC depois da dose (J1–J3) | Função nova | 10 |
 
-Acumulado: 17 pontos (faixa normal). Última versão: `0.7.6 (17)`. Os 5 pontos das linhas "próxima" ainda não viraram versão: sozinhos, andam 2 PATCH (`0.7.8`) e 1 ponto fica guardado.
+Acumulado: 32 pontos. Última versão: `0.7.6 (17)`. As linhas "próxima" incluem a abertura da Fase 1.5, que é marco de MINOR: o próximo build de loja sai `0.8.0`, a sobra se perde e a contagem volta a 0. `pubspec.yaml` e `AppVersion` sobem junto com esse build.
 
 ## Notas de versão
 
 Texto para a loja, sem pontos.
 
-### Próxima (rascunho)
+### Próxima (rascunho, 0.8.0)
 
+- Linha do dia: o Raio-X de cada dia mostra, por hora, quando você acordou, as doses, os check-ins, os compromissos do calendário do celular, o Des-Trava e os gastos.
+- Meus dias ganhou a visão de semana, com os compromissos de cada dia.
+- No Dia: "Cadê minhas coisas?" antes de sair e um bloco para anotar gasto de hiperfoco.
+- No Início: curva de energia e foco do dia e bateria mental (sono REM e HRV lado a lado).
+- Tarefas: até 3 micro-passos, modo "Uma coisa só" e as tarefas feitas na semana.
+- Check-in com cafeína e álcool; o Des-Trava mostra quantas vezes foi usado na semana e sugere uma volta curta em dia de poucos passos.
+- Perfil: acompanhamento do ciclo menstrual, opcional e só no celular.
+- Pasta clínica: dias fora da curva no período, com a linha de cada dia.
+- No resumo do dia, a frequência cardíaca nas horas depois de cada dose.
 - Android: dá para escolher o Samsung Health como fonte mesmo quando ele foi instalado por fora da loja. O Lumen insiste mais antes de ler pelo Health Connect e diz o que fazer quando o Samsung Health não responde.
 
 ### 0.7.6 (17), 2026-11-12

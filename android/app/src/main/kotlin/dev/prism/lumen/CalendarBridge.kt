@@ -1,6 +1,7 @@
 package dev.prism.lumen
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
@@ -23,6 +24,7 @@ class CalendarBridge(
             "hasAccess" -> result.success(hasAccess())
             "requestAccess" -> requestPermissions(result)
             "createEvent" -> result.success(createEvent(call))
+            "listEvents" -> result.success(listEvents(call))
             else -> result.notImplemented()
         }
     }
@@ -57,6 +59,51 @@ class CalendarBridge(
         }
         val uri = activity.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
         return uri?.lastPathSegment
+    }
+
+    /** Compromissos do aparelho no intervalo, só leitura. Sem acesso: lista vazia. */
+    private fun listEvents(call: MethodCall): List<Map<String, Any?>> {
+        if (!hasAccess()) return emptyList()
+        val startMs = call.argument<Number>("startMs")?.toLong() ?: return emptyList()
+        val endMs = call.argument<Number>("endMs")?.toLong() ?: return emptyList()
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, startMs)
+            ContentUris.appendId(it, endMs)
+        }.build()
+        val projection = arrayOf(
+            CalendarContract.Instances.EVENT_ID,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.CALENDAR_DISPLAY_NAME,
+        )
+        val rows = mutableListOf<Map<String, Any?>>()
+        try {
+            activity.contentResolver.query(
+                uri,
+                projection,
+                null,
+                null,
+                "${CalendarContract.Instances.BEGIN} ASC",
+            )?.use { cursor ->
+                while (cursor.moveToNext() && rows.size < 200) {
+                    rows.add(
+                        mapOf(
+                            "id" to cursor.getLong(0).toString(),
+                            "title" to (cursor.getString(1) ?: ""),
+                            "startMs" to cursor.getLong(2),
+                            "endMs" to cursor.getLong(3),
+                            "allDay" to (cursor.getInt(4) == 1),
+                            "calendar" to (cursor.getString(5) ?: ""),
+                        ),
+                    )
+                }
+            }
+        } catch (_: SecurityException) {
+            return emptyList()
+        }
+        return rows
     }
 
     private fun writableCalendarId(): Long? {

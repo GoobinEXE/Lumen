@@ -15,6 +15,7 @@ import '../data/user_profile_repository.dart';
 import '../domain/user_profile.dart';
 import 'profile_labels.dart';
 import 'profile_photo.dart';
+import '../../cycle/presentation/cycle_section.dart';
 import 'profile_sections.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/widgets/glass_app_bar.dart';
@@ -56,6 +57,8 @@ class ProfileScreen extends ConsumerWidget {
           ProfileCareSection(profile: profile),
           const SizedBox(height: AppSpacing.section),
           ProfileRhythmSection(profile: profile),
+          const SizedBox(height: AppSpacing.section),
+          const ProfileCycleSection(),
           // O menos relevante: discreto, no fim da tela.
           const SizedBox(height: AppSpacing.section * 1.5),
           const ProfileUsageLine(),

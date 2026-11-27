@@ -48,6 +48,9 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
   int _dayOfMonth = 1;
   DateTime? _onceDate;
   bool _saving = false;
+  final List<TextEditingController> _steps = [
+    for (var i = 0; i < TaskItem.maxMicroSteps; i++) TextEditingController(),
+  ];
 
   bool get _editing => widget.existing != null;
 
@@ -62,6 +65,9 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
     });
     final existing = widget.existing;
     _titleController = TextEditingController(text: existing?.title ?? '');
+    for (var i = 0; i < (existing?.microSteps.length ?? 0); i++) {
+      _steps[i].text = existing!.microSteps[i];
+    }
     if (existing != null) {
       _recurrence = existing.recurrence;
       _nagMinutes = existing.naggingIntervalMinutes;
@@ -82,6 +88,9 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
   void dispose() {
     _titleFocus.dispose();
     _titleController.dispose();
+    for (final c in _steps) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -132,6 +141,7 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
       completedPeriodKey: existing?.completedPeriodKey,
       snoozedUntil: existing?.snoozedUntil,
       active: existing?.active ?? true,
+      microSteps: TaskItem.cleanMicroSteps(_steps.map((c) => c.text)),
     );
     await ref.read(tasksListProvider.notifier).upsert(task);
     if (!mounted) return;
@@ -181,6 +191,34 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          Text(l10n.taskMicroStepsLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 2),
+          Text(l10n.taskMicroStepsHint, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          for (var i = 0; i < _steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: TextField(
+                controller: _steps[i],
+                scrollPadding: lumenSheetFieldScrollPadding,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixText: '${i + 1}. ',
+                  hintText: l10n.taskMicroStepPlaceholder(i + 1),
+                  filled: true,
+                  fillColor: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.black.withValues(alpha: 0.04),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.input),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           Text(l10n.taskTimeLabel, style: theme.textTheme.labelLarge),
           const SizedBox(height: 6),

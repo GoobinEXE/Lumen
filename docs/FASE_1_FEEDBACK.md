@@ -31,11 +31,11 @@ Estados: `não iniciado` → `em andamento` → `feito`.
 
 | Passo | O que é | Status | Atualizado |
 |-------|---------|--------|------------|
-| 1 | Rodar o roteiro V01 a V35 no iPhone 11 | em andamento | 2026-10-31 |
-| 2 | Triagem dos achados (tabela abaixo) | não iniciado | 2026-10-31 |
-| 3 | Correções na série 0.5.x e reteste do item | não iniciado | 2026-10-31 |
-| 4 | Build corrigido no TestFlight | não iniciado | 2026-10-31 |
-| 5 | Gate: decisão de ir à Fase 1.5 | não iniciado | 2026-10-31 |
+| 1 | Rodar o roteiro V01 a V35 no iPhone 11 | feito | 2026-11-27 |
+| 2 | Triagem dos achados (tabela abaixo) | feito | 2026-11-27 |
+| 3 | Correções na série 0.5.x e reteste do item | feito | 2026-11-27 |
+| 4 | Build corrigido no TestFlight | feito (0.7.6, build 17) | 2026-11-27 |
+| 5 | Gate: decisão de ir à Fase 1.5 | feito: a pessoa deu a subfase por realizada e abriu a Fase 1.5 | 2026-11-27 |
 
 ---
 
@@ -152,6 +152,7 @@ Os 35 itens marcados como ok, ou com a correção feita e o item testado de novo
 
 | Data | Nota |
 |------|------|
+| 2026-11-27 | Subfase fechada por decisão da pessoa; os passos 1 a 5 viram `feito` e a Fase 1.5 começa ([FASE_1_5.md](FASE_1_5.md)) |
 | 2026-10-31 | Build 0.5.0 (11) enviado ao TestFlight; o roteiro vale para o iPhone 11 e para quem instalar pelo TestFlight |
 | 2026-11-11 | Confirmação da dose (M10): Vou tomar, pergunta em 10, 20 e 30 minutos; itens A09 a A11 |
 | 2026-11-11 | Acabamento: auditoria no simulador, oito achados corrigidos; o perfil do onboarding continua obrigatório por decisão da pessoa; itens A01 a A08 |

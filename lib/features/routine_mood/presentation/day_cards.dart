@@ -31,6 +31,7 @@ Future<void> saveCheckIn(WidgetRef ref, CheckInDraft checkIn) async {
         sensoryOverload: checkIn.sensoryOverload,
         note: checkIn.note.isEmpty ? null : checkIn.note,
         emotionLabels: checkIn.emotionLabels,
+        intakeTags: checkIn.intakeTags,
         timestamp: savedAt,
       );
   // SoM do card usa o mesmo timestamp do MoodEntry → ledger evita espelho duplo.

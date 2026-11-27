@@ -13,6 +13,7 @@ import '../features/profile/presentation/profile_screen.dart';
 import '../features/routine_mood/presentation/daily_routine_screen.dart';
 import '../features/tasks/presentation/task_providers.dart';
 import '../features/tasks/service/task_notification_bus.dart';
+import '../features/tasks/presentation/task_focus_screen.dart';
 import '../features/tasks/presentation/tasks_hub_screen.dart';
 import '../features/therapist_export/presentation/clinical_folder_screen.dart';
 import 'package:noa/l10n/app_localizations.dart';
@@ -74,6 +75,14 @@ void openTasksHub(BuildContext context) {
     _LumenShellScope.of(context),
     _ShellTab.routine,
     (_) => const TasksHubScreen(),
+  );
+}
+
+/// Modo "Uma coisa só": navegador raiz, sem a barra de abas, para a tarefa
+/// ficar sozinha na tela.
+void openTaskFocus(BuildContext context, String taskId) {
+  Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(builder: (_) => TaskFocusScreen(taskId: taskId)),
   );
 }
 

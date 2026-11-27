@@ -7,15 +7,17 @@ import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/stored_json.dart';
 import '../../routine_mood/data/micro_habits_prefs.dart';
 import '../domain/task_item.dart';
+import 'task_completion_log.dart';
 import '../domain/task_period.dart';
 
 const tasksStorageKey = 'noa_tasks_v1';
 const tasksMigratedKey = 'noa_tasks_migrated_from_habits_v1';
 
 class TaskRepository {
-  TaskRepository(this._prefs);
+  TaskRepository(this._prefs) : _completions = TaskCompletionLog(_prefs);
 
   final SharedPreferences _prefs;
+  final TaskCompletionLog _completions;
   static const _uuid = Uuid();
 
   /// Blob inteiro ilegível: nunca gravar `[]` por cima.
@@ -112,6 +114,7 @@ class TaskRepository {
       );
       all[index] = updated;
       await _saveAll(all);
+      await _completions.record(task, now);
       return updated;
     });
   }
@@ -126,6 +129,7 @@ class TaskRepository {
       final updated = all[index].copyWith(clearCompletedPeriodKey: true);
       all[index] = updated;
       await _saveAll(all);
+      await _completions.undoToday(id, DateTime.now());
       return updated;
     });
   }

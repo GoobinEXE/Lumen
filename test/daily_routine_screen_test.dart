@@ -189,6 +189,39 @@ void main() {
     expect(cards.single.stateOfMind, isNull);
     expect(routineCards(cards), hasLength(1));
   });
+
+  testWidgets('checklist de saída marca no toque e volta ao reabrir', (
+    tester,
+  ) async {
+    final prefs = await pumpDay(tester);
+
+    await tapVisible(tester, find.bySemanticsLabel(l10n.exitItemKeys));
+    expect(find.text(l10n.exitChecklistCount(1, 6)), findsOneWidget);
+
+    await pumpDay(tester, reuse: prefs);
+    await tester.ensureVisible(find.text(l10n.exitChecklistCount(1, 6)));
+    expect(find.text(l10n.exitChecklistCount(1, 6)), findsOneWidget);
+    // Checklist de saída não é check-in.
+    expect(container(tester).read(moodEntriesProvider).value, isEmpty);
+  });
+
+  testWidgets('gasto de hiperfoco: vazio, salvar pela gaveta e total do mês', (
+    tester,
+  ) async {
+    await pumpDay(tester);
+    await tester.ensureVisible(find.text(l10n.expenseEmpty));
+    expect(find.text(l10n.expenseEmpty), findsOneWidget);
+
+    await tapVisible(tester, find.text(l10n.expenseAdd));
+    expect(find.byType(GlassSheet), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '49,90');
+    await settle(tester);
+    await tapSave(tester, find.text(l10n.expenseSave));
+
+    await tester.ensureVisible(find.textContaining('49,90').first);
+    expect(find.textContaining('49,90'), findsWidgets);
+    expect(find.text(l10n.expenseEmpty), findsNothing);
+  });
 }
 
 String _hm(DateTime at) =>

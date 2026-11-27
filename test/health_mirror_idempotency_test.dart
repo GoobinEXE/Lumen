@@ -10,6 +10,7 @@ import 'package:noa/integrations/health/health_service.dart';
 import 'package:noa/integrations/health/models/daily_environment_snapshot.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/health_demographics.dart';
+import 'package:noa/integrations/health/models/heart_rate_sample.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
 import 'package:noa/integrations/healthkit_bridge/healthkit_bridge.dart';
 import 'package:noa/l10n/app_localizations.dart';
@@ -306,6 +307,12 @@ class _RecordingHealth implements HealthService {
   @override
   Future<List<DailyRecoverySnapshot>> getRecoveryHistory({
     int days = 14,
+  }) async => const [];
+
+  @override
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
   }) async => const [];
 
   @override

@@ -5,7 +5,10 @@ import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/glass_surface.dart';
+import '../../../core/widgets/glass_chip.dart';
 import 'day_digest_providers.dart';
+import 'day_timeline_providers.dart';
 import 'day_digest_sheet.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
@@ -20,17 +23,42 @@ class RoutineCalendarScreen extends ConsumerStatefulWidget {
 
 class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
   late DateTime _month;
+  late DateTime _weekStart;
+  bool _weekView = false;
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
     _month = DateTime(now.year, now.month);
+    _weekStart = DateTime(now.year, now.month, now.day);
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Semana começa no dia que o idioma usa (domingo ou segunda).
+    final first = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    final today = DateTime.now();
+    final day = DateTime(today.year, today.month, today.day);
+    final back = (day.weekday % 7 - first + 7) % 7;
+    if (!_weekMoved) _weekStart = day.subtract(Duration(days: back));
+  }
+
+  bool _weekMoved = false;
 
   void _shiftMonth(int delta) {
     setState(() {
-      _month = DateTime(_month.year, _month.month + delta);
+      if (_weekView) {
+        _weekMoved = true;
+        _weekStart = DateTime(
+          _weekStart.year,
+          _weekStart.month,
+          _weekStart.day + 7 * delta,
+        );
+      } else {
+        _month = DateTime(_month.year, _month.month + delta);
+      }
     });
   }
 
@@ -43,7 +71,15 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
     final marked = ref.watch(markedHistoryDaysProvider).value ?? const {};
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final monthLabel = DateFormat.yMMMM(locale).format(_month);
+    final weekEnd = DateTime(
+      _weekStart.year,
+      _weekStart.month,
+      _weekStart.day + 6,
+    );
+    final monthLabel = _weekView
+        ? '${DateFormat.MMMd(locale).format(_weekStart)} – '
+              '${DateFormat.MMMd(locale).format(weekEnd)}'
+        : DateFormat.yMMMM(locale).format(_month);
     final title = monthLabel.isEmpty
         ? monthLabel
         : monthLabel[0].toUpperCase() + monthLabel.substring(1);
@@ -60,6 +96,22 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
             GlassNavBar.reservedBottom(context),
           ),
           children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                GlassChip(
+                  label: l10n.calendarMonthView,
+                  selected: !_weekView,
+                  onTap: () => setState(() => _weekView = false),
+                ),
+                GlassChip(
+                  label: l10n.calendarWeekView,
+                  selected: _weekView,
+                  onTap: () => setState(() => _weekView = true),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 IconButton(
@@ -82,13 +134,22 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            _MonthGrid(
-              month: _month,
-              marked: marked,
-              localeName: locale,
-              isDark: isDark,
-              onDay: _openDay,
-            ),
+            if (_weekView)
+              _WeekList(
+                start: _weekStart,
+                marked: marked,
+                localeName: locale,
+                isDark: isDark,
+                onDay: _openDay,
+              )
+            else
+              _MonthGrid(
+                month: _month,
+                marked: marked,
+                localeName: locale,
+                isDark: isDark,
+                onDay: _openDay,
+              ),
           ],
         ),
       ),
@@ -182,6 +243,123 @@ class _MonthGrid extends StatelessWidget {
             );
           },
         ),
+      ],
+    );
+  }
+}
+
+/// Semana (CAL02): um dia por linha, com o ponto de registro e os
+/// compromissos do aparelho daquele dia.
+class _WeekList extends ConsumerWidget {
+  const _WeekList({
+    required this.start,
+    required this.marked,
+    required this.localeName,
+    required this.isDark,
+    required this.onDay,
+  });
+
+  final DateTime start;
+  final Set<DateTime> marked;
+  final String localeName;
+  final bool isDark;
+  final ValueChanged<DateTime> onDay;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = ref.watch(appLocalizationsProvider);
+    final events =
+        ref.watch(deviceEventsProvider((start, 7))).valueOrNull ?? const [];
+    final muted = AppColors.mutedText(isDark);
+    final today = DateTime.now();
+    final todayDay = DateTime(today.year, today.month, today.day);
+    final hm = DateFormat.Hm(localeName);
+
+    return Column(
+      children: [
+        for (var i = 0; i < 7; i++)
+          Builder(
+            builder: (context) {
+              final day = DateTime(start.year, start.month, start.day + i);
+              final next = DateTime(day.year, day.month, day.day + 1);
+              final dayEvents = [
+                for (final e in events)
+                  if (e.start.isBefore(next) && e.end.isAfter(day)) e,
+              ];
+              final label = DateFormat.MMMEd(localeName).format(day);
+              final isToday = day == todayDay;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: GlassSurface(
+                  onTap: () => onDay(day),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label[0].toUpperCase() + label.substring(1),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: isToday ? AppColors.primary : null,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              marked.contains(day)
+                                  ? l10n.calendarWeekHasRecord
+                                  : l10n.calendarWeekNoRecord,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                              ),
+                            ),
+                            for (final e in dayEvents.take(3))
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  e.allDay
+                                      ? e.title
+                                      : '${hm.format(e.start)} ${e.title}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                            if (dayEvents.length > 3)
+                              Text(
+                                l10n.calendarWeekMoreEvents(
+                                  dayEvents.length - 3,
+                                ),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: muted,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (marked.contains(day))
+                        Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(top: 6, left: 8),
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
       ],
     );
   }

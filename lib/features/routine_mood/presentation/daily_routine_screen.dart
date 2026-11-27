@@ -15,6 +15,11 @@ import '../../../app/lumen_shell.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../exit_checklist/presentation/exit_checklist_card.dart';
+import '../../hyperfocus_expenses/presentation/expense_sheet.dart';
+import '../../unstuck_assistant/domain/inertia.dart';
+import '../../unstuck_assistant/domain/unstuck_session.dart';
+import '../../unstuck_assistant/presentation/unstuck_providers.dart';
 import '../../unstuck_assistant/presentation/unstuck_sheet.dart';
 import '../domain/routine_snapshot.dart';
 import 'check_in_sheet.dart';
@@ -59,6 +64,26 @@ class DailyRoutineScreen extends ConsumerWidget {
     final dayState = ref.watch(todayDayStateProvider);
     final tasksAsync = ref.watch(tasksListProvider);
     final muted = isDark ? AppColors.textMutedDark : AppColors.textMuted;
+    final now = DateTime.now();
+    int? todaySteps;
+    for (final snap
+        in ref.watch(recoveryHistoryProvider).valueOrNull ?? const []) {
+      if (snap.date.year == now.year &&
+          snap.date.month == now.month &&
+          snap.date.day == now.day) {
+        todaySteps = snap.steps;
+      }
+    }
+    final inertia = showInertiaNudge(steps: todaySteps, now: now);
+    final unstuckWeek = unstuckUsesThisWeek(
+      ref.watch(unstuckSessionsProvider),
+      now,
+    );
+    final unstuckHint = inertia
+        ? l10n.inertiaNudge(todaySteps ?? 0)
+        : unstuckWeek > 0
+        ? l10n.unstuckWeekCount(unstuckWeek)
+        : l10n.diaUnstuckPrompt;
     final todayFormatted = DateFormat(
       l10n.dateFormatFullPattern,
       l10n.localeName,
@@ -103,7 +128,7 @@ class DailyRoutineScreen extends ConsumerWidget {
               Semantics(
                 button: true,
                 label: l10n.diaUnstuckOpen,
-                hint: l10n.diaUnstuckPrompt,
+                hint: unstuckHint,
                 excludeSemantics: true,
                 child: GlassSurface(
                   padding: const EdgeInsets.symmetric(
@@ -142,9 +167,10 @@ class DailyRoutineScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              l10n.diaUnstuckPrompt,
+                              unstuckHint,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: muted,
+                                color: inertia ? AppColors.unstuck : muted,
+                                fontWeight: inertia ? FontWeight.w600 : null,
                                 fontSize: kMinBodySecondary,
                               ),
                             ),
@@ -215,6 +241,20 @@ class DailyRoutineScreen extends ConsumerWidget {
                         .mergeDayState(waterDelta: delta);
                   },
                 ),
+              ),
+              const SizedBox(height: AppSpacing.section),
+              _SectionCard(
+                icon: Icons.backpack_outlined,
+                title: l10n.exitChecklistTitle,
+                subtitle: l10n.exitChecklistSubtitle,
+                child: const ExitChecklistGrid(),
+              ),
+              const SizedBox(height: AppSpacing.section),
+              _SectionCard(
+                icon: Icons.shopping_bag_outlined,
+                title: l10n.expenseSectionTitle,
+                subtitle: l10n.expenseSectionSubtitle,
+                child: const ExpenseSummary(),
               ),
               const SizedBox(height: AppSpacing.section),
               _SectionCard(
@@ -504,6 +544,17 @@ class _TodayChecklist extends ConsumerWidget {
                           ],
                         ),
                 ),
+                if (focus.isNotEmpty)
+                  IconButton(
+                    tooltip: l10n.taskFocusOpen,
+                    constraints: const BoxConstraints(
+                      minWidth: kMinTapTarget,
+                      minHeight: kMinTapTarget,
+                    ),
+                    icon: Icon(AppIcons.focusTarget, size: 20, color: accent),
+                    onPressed: () =>
+                        openTaskFocus(context, todayTasks[anchorIndex].id),
+                  ),
               ],
             ),
           ),

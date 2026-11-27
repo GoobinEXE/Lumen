@@ -14,7 +14,9 @@ import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/presentation/routine_snapshot_card.dart';
 import '../../state_of_mind/domain/state_of_mind_associations.dart';
 import '../../state_of_mind/domain/state_of_mind_labels.dart';
+import '../../medications/presentation/providers/dose_heart_rate_provider.dart';
 import 'day_digest_providers.dart';
+import 'day_timeline_view.dart';
 
 Future<void> showDayDigestSheet(BuildContext context, DateTime day) {
   return showLumenSheet<void>(
@@ -70,6 +72,11 @@ class DayDigestSheet extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.section),
+                    _Section(
+                      title: l10n.timelineTitle,
+                      child: DayTimelineView(day: day),
+                    ),
+                    const SizedBox(height: AppSpacing.section),
                     digestAsync.when(
                       loading: () => const FormSkeleton(),
                       error: (err, _) => Text(l10n.errorWithDetails('$err')),
@@ -77,6 +84,9 @@ class DayDigestSheet extends ConsumerWidget {
                         if (digest.isEmpty) {
                           return Text(l10n.dayDigestEmpty);
                         }
+                        final heart =
+                            ref.watch(doseHeartRateProvider(day)).valueOrNull ??
+                            const <String, DoseHeartRate>{};
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -92,6 +102,16 @@ class DayDigestSheet extends ConsumerWidget {
                                             languageCode: lang,
                                             noteLabel: l10n.dayDigestNoteLabel,
                                             isDark: isDark,
+                                            intakeLabel: (tags) => [
+                                              if (tags.contains(
+                                                IntakeTag.caffeine,
+                                              ))
+                                                l10n.checkInCaffeineChip,
+                                              if (tags.contains(
+                                                IntakeTag.alcohol,
+                                              ))
+                                                l10n.checkInAlcoholChip,
+                                            ].join(' · '),
                                           ),
                                       ],
                                     ),
@@ -141,6 +161,7 @@ class DayDigestSheet extends ConsumerWidget {
                                             log: log,
                                             isDark: isDark,
                                             l10n: l10n,
+                                            heart: heart[log.id],
                                           ),
                                       ],
                                     ),
@@ -220,8 +241,10 @@ class _CheckInTile extends StatelessWidget {
     required this.languageCode,
     required this.noteLabel,
     required this.isDark,
+    required this.intakeLabel,
   });
 
+  final String Function(Set<IntakeTag> tags) intakeLabel;
   final MoodEntry entry;
   final String languageCode;
   final String Function(String note) noteLabel;
@@ -253,6 +276,13 @@ class _CheckInTile extends StatelessWidget {
                 if (labels.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(labels),
+                ],
+                if (entry.intakeTags.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    intakeLabel(entry.intakeTags),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
                 if (note != null && note.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -309,11 +339,17 @@ class _SomBlock extends StatelessWidget {
 }
 
 class _MedTile extends StatelessWidget {
-  const _MedTile({required this.log, required this.isDark, required this.l10n});
+  const _MedTile({
+    required this.log,
+    required this.isDark,
+    required this.l10n,
+    this.heart,
+  });
 
   final MedicationLog log;
   final bool isDark;
   final AppLocalizations l10n;
+  final DoseHeartRate? heart;
 
   @override
   Widget build(BuildContext context) {
@@ -321,7 +357,7 @@ class _MedTile extends StatelessWidget {
     final status = log.isTaken && log.takenAt != null
         ? DateFormat.Hm().format(log.takenAt!)
         : time;
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
@@ -348,6 +384,34 @@ class _MedTile extends StatelessWidget {
           Text(status, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
+    );
+    final hr = heart;
+    if (hr == null) return row;
+    final muted = isDark ? AppColors.textMutedDark : AppColors.textMuted;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsets.only(left: 28, bottom: 8),
+          child: Text(
+            hr.restingBpm == null
+                ? l10n.doseHeartRateNoRest(
+                    hr.summary.maxBpm.round(),
+                    hr.summary.averageBpm.round(),
+                  )
+                : l10n.doseHeartRate(
+                    hr.summary.maxBpm.round(),
+                    hr.summary.averageBpm.round(),
+                    hr.restingBpm!.round(),
+                  ),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: hr.isPeak ? AppColors.warning : muted,
+              fontWeight: hr.isPeak ? FontWeight.w600 : null,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

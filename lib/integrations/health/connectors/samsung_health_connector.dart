@@ -8,6 +8,7 @@ import '../health_app_source.dart';
 import '../health_capability.dart';
 import '../models/daily_environment_snapshot.dart';
 import '../models/daily_recovery_snapshot.dart';
+import '../models/heart_rate_sample.dart';
 import '../models/health_demographics.dart';
 import '../models/sleep_record.dart';
 
@@ -102,6 +103,13 @@ class SamsungHealthConnector implements HealthAppConnector {
     if (!_sdkReady) return const [];
     return _bridge.readSleep(days: days);
   }
+
+  /// O Data SDK não expõe a série de FC aqui; a fachada lê do Health Connect.
+  @override
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) async => const [];
 
   @override
   Future<List<DailyRecoverySnapshot>> getRecoveryHistory({

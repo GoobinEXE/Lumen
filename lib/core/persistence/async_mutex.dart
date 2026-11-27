@@ -27,6 +27,9 @@ class PersistenceLocks {
   static final AsyncMutex syncLedger = AsyncMutex();
   static final AsyncMutex careContacts = AsyncMutex();
 
+  /// Listas pequenas da prótese do dia (Des-Trava, gastos, saída, ciclo).
+  static final AsyncMutex dayTools = AsyncMutex();
+
   /// Ler o contador de copos já enviados ao app de saúde, escrever e gravar
   /// o novo total, sem dois toques escreverem o mesmo copo.
   static final AsyncMutex healthWater = AsyncMutex();
@@ -43,6 +46,7 @@ class PersistenceLocks {
       routine,
       syncLedger,
       careContacts,
+      dayTools,
       healthWater,
     ]) {
       lock._restart();

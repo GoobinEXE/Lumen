@@ -3,14 +3,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_toast.dart';
+import 'unstuck_providers.dart';
 
-class UnstuckSheet extends StatefulWidget {
+class UnstuckSheet extends ConsumerStatefulWidget {
   const UnstuckSheet({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -21,11 +23,13 @@ class UnstuckSheet extends StatefulWidget {
   }
 
   @override
-  State<UnstuckSheet> createState() => _UnstuckSheetState();
+  ConsumerState<UnstuckSheet> createState() => _UnstuckSheetState();
 }
 
-class _UnstuckSheetState extends State<UnstuckSheet>
+class _UnstuckSheetState extends ConsumerState<UnstuckSheet>
     with SingleTickerProviderStateMixin {
+  /// Abertura guardada para a linha do dia e a contagem da semana (F3).
+  Future<String?>? _sessionId;
   int _currentStep = 0;
   int _timerSeconds = 60;
   Timer? _timer;
@@ -39,6 +43,25 @@ class _UnstuckSheetState extends State<UnstuckSheet>
       vsync: this,
       duration: const Duration(milliseconds: 2500),
     );
+    // O container segue vivo depois que a gaveta fecha; o `ref` não.
+    _container = ProviderScope.containerOf(context, listen: false);
+    final repo = _container.read(unstuckRepositoryProvider);
+    _sessionId = repo
+        .start(DateTime.now())
+        .then<String?>((session) {
+          _container.invalidate(unstuckSessionsProvider);
+          return session.id;
+        })
+        .catchError((Object _) => null);
+  }
+
+  late final ProviderContainer _container;
+
+  Future<void> _markCompleted() async {
+    final id = await _sessionId;
+    if (id == null) return;
+    await _container.read(unstuckRepositoryProvider).markCompleted(id);
+    _container.invalidate(unstuckSessionsProvider);
   }
 
   @override
@@ -74,6 +97,7 @@ class _UnstuckSheetState extends State<UnstuckSheet>
     if (_currentStep < microSteps.length - 1) {
       setState(() => _currentStep++);
     } else {
+      unawaited(_markCompleted());
       Navigator.pop(context);
       showGlassToast(context, l10n.unstuckCongratsSnack);
     }

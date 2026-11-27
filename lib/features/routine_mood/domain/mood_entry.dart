@@ -6,6 +6,9 @@ enum FocusState { focused, hyperfocus, scattered, paralyzed }
 /// Nível de energia vital
 enum EnergyLevel { drained, low, balanced, energized, hyper }
 
+/// O que a pessoa consumiu perto do check-in (J2). Só marcação, sem dose.
+enum IntakeTag { caffeine, alcohol }
+
 /// Registro pontual (micro check-in de 3 segundos) do estado do usuário
 class MoodEntry {
   final String id;
@@ -23,6 +26,9 @@ class MoodEntry {
   /// Origem das palavras emocionais / check-in (Lumen ou Apple Health).
   final StateOfMindSource emotionSource;
 
+  /// Cafeína e álcool marcados no check-in. Vazio nos registros antigos.
+  final Set<IntakeTag> intakeTags;
+
   const MoodEntry({
     required this.id,
     required this.timestamp,
@@ -34,6 +40,7 @@ class MoodEntry {
     this.note,
     this.emotionLabels = const {},
     this.emotionSource = StateOfMindSource.lumen,
+    this.intakeTags = const {},
   });
 
   Map<String, dynamic> toMap() {
@@ -48,6 +55,8 @@ class MoodEntry {
       'note': note,
       'emotionLabels': emotionLabels.toList(),
       'emotionSource': emotionSource.name,
+      if (intakeTags.isNotEmpty)
+        'intakeTags': [for (final t in intakeTags) t.name],
     };
   }
 
@@ -76,6 +85,11 @@ class MoodEntry {
         (s) => s.name == map['emotionSource'],
         orElse: () => StateOfMindSource.lumen,
       ),
+      intakeTags: {
+        for (final raw in (map['intakeTags'] as List<dynamic>?) ?? const [])
+          for (final tag in IntakeTag.values)
+            if (tag.name == raw) tag,
+      },
     );
   }
 }

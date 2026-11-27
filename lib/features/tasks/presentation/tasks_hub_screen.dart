@@ -11,7 +11,9 @@ import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../domain/task_item.dart';
 import '../domain/task_period.dart';
+import '../../../app/lumen_shell.dart';
 import 'task_editor_sheet.dart';
+import 'task_week_chart.dart';
 import 'task_providers.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_icon_button.dart';
@@ -65,6 +67,8 @@ class TasksHubScreen extends ConsumerWidget {
               GlassNavBar.reservedBottom(context) + 72,
             ),
             children: [
+              const RepaintBoundary(child: TaskWeekChart()),
+              const SizedBox(height: AppSpacing.section),
               _Group(
                 title: l10n.tasksHubRecurringSection,
                 empty: l10n.tasksHubEmptyRecurring,
@@ -188,6 +192,19 @@ class _TaskRow extends ConsumerWidget {
                   },
                 ),
               ),
+            ),
+            IconButton(
+              tooltip: l10n.taskFocusOpen,
+              constraints: const BoxConstraints(
+                minWidth: kMinTapTarget,
+                minHeight: kMinTapTarget,
+              ),
+              icon: Icon(
+                AppIcons.focusTarget,
+                size: 20,
+                color: isDark ? AppColors.textMutedDark : AppColors.textMuted,
+              ),
+              onPressed: () => openTaskFocus(context, task.id),
             ),
             IconButton(
               tooltip: l10n.taskEditorTitleEdit,

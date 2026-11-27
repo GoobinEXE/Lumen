@@ -4,6 +4,7 @@ import '../healthkit_bridge/healthkit_bridge.dart';
 import 'health_app_source.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
+import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
 
@@ -63,6 +64,13 @@ abstract class HealthService {
   Future<SleepRecord?> getLastNightSleep();
 
   Future<List<SleepRecord>> syncFromHealth({int days = 14});
+
+  /// Amostras de FC no intervalo (J3, picos depois da dose). Sem permissão
+  /// ou sem leitura: lista vazia, nunca valor inventado.
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  });
 
   /// Histórico diário de HRV, FC em repouso, passos e exercício.
   Future<List<DailyRecoverySnapshot>> getRecoveryHistory({int days = 14});

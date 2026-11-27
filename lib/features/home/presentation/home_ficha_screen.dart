@@ -21,6 +21,8 @@ import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/day_state.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/presentation/daily_routine_screen.dart';
+import '../../energy_curve/presentation/energy_curve_card.dart';
+import '../../mental_battery/presentation/mental_battery_card.dart';
 import '../../sleep_analytics/presentation/recovery_dashboard_card.dart';
 import '../../sleep_analytics/presentation/sleep_dashboard_card.dart';
 import '../../tasks/domain/task_period.dart';
@@ -124,6 +126,10 @@ class HomeFichaScreen extends ConsumerWidget {
               const RepaintBoundary(child: SleepDashboardCard()),
               const SizedBox(height: 12),
               const RepaintBoundary(child: RecoveryDashboardCard()),
+              const SizedBox(height: 12),
+              const RepaintBoundary(child: MentalBatteryCard()),
+              const SizedBox(height: 12),
+              const RepaintBoundary(child: EnergyCurveCard()),
               RepaintBoundary(child: _InsightsCard(l10n: l10n)),
               const SizedBox(height: AppSpacing.section),
               Row(

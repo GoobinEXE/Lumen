@@ -2099,5 +2099,288 @@
   "profilePhotoDeniedBody": "O acesso está desligado. Para usar, libere nos ajustes do celular, na ficha do Lumen.",
   "profilePhotoOpenSettings": "Abrir ajustes",
   "profilePhotoNoCamera": "Este aparelho não tem câmera disponível. Escolha uma foto da galeria.",
-  "profilePhotoFailed": "Não deu para salvar a foto. Tente de novo."
+  "profilePhotoFailed": "Não deu para salvar a foto. Tente de novo.",
+  "checkInCaffeineChip": "Cafeína",
+  "checkInAlcoholChip": "Álcool",
+  "unstuckWeekCount": "{count, plural, =1{Usado 1 vez nesta semana} other{Usado {count} vezes nesta semana}}",
+  "@unstuckWeekCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inertiaNudge": "{steps} passos até agora. Uma volta de 5 minutos ajuda a destravar.",
+  "@inertiaNudge": {
+    "placeholders": {
+      "steps": {
+        "type": "int"
+      }
+    }
+  },
+  "exitChecklistTitle": "Cadê minhas coisas?",
+  "exitChecklistSubtitle": "Toque no que já está com você antes de sair. Zera amanhã.",
+  "exitItemKeys": "Chave",
+  "exitItemWallet": "Carteira",
+  "exitItemPhone": "Celular",
+  "exitItemHeadphones": "Fone",
+  "exitItemMedication": "Remédio",
+  "exitItemGlasses": "Óculos",
+  "exitChecklistCount": "{checked} de {total} com você",
+  "@exitChecklistCount": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exitChecklistAllSet": "Tudo com você. Pode ir.",
+  "exitChecklistClear": "Limpar",
+  "expenseSectionTitle": "Gasto de hiperfoco",
+  "expenseSectionSubtitle": "Anote o que comprou no embalo. Só fica neste celular.",
+  "expenseEmpty": "Nenhum gasto anotado.",
+  "expenseMonthTotal": "Este mês: {total}",
+  "@expenseMonthTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseUntitled": "Sem descrição",
+  "expenseDelete": "Apagar gasto",
+  "expenseAdd": "Anotar gasto",
+  "expenseSheetTitle": "Anotar gasto",
+  "expenseSheetSubtitle": "Só o valor já basta. O que foi é opcional.",
+  "expenseAmountLabel": "Valor",
+  "expenseTitleLabel": "O que foi (opcional)",
+  "expenseTitleHint": "Ex.: kit de aquarela",
+  "expensePrivacyNote": "Fica só no aparelho e não entra no resumo para o profissional.",
+  "expenseSave": "Salvar gasto",
+  "energyCurveTitle": "Energia e foco de hoje",
+  "energyCurveSubtitle": "Seus check-ins ao longo do dia, com a janela do remédio e o sono.",
+  "energyCurveEmpty": "Faça um check-in na aba Dia para a curva começar.",
+  "energyCurveSemantics": "{count, plural, =1{Curva com 1 check-in hoje} other{Curva com {count} check-ins hoje}}",
+  "@energyCurveSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "energyCurveLegendEnergy": "Energia",
+  "energyCurveLegendFocus": "Foco",
+  "energyCurveLegendMedication": "Janela do remédio",
+  "energyCurveLegendSleep": "Sono",
+  "batteryTitle": "Bateria mental",
+  "batterySubtitle": "Sono REM da última noite e HRV mais recente, cada um com o seu limite.",
+  "batteryEmpty": "Sem sono nem HRV do app de saúde ainda.",
+  "batteryRemLabel": "Sono REM",
+  "batteryHrvSdnnLabel": "HRV (SDNN)",
+  "batteryHrvRmssdLabel": "HRV (RMSSD)",
+  "batteryRemLow": "Abaixo de 75 min. Dia bom para tarefas curtas.",
+  "batteryRemOk": "Acima de 75 min.",
+  "batteryHrvLow": "Abaixo de 40 ms. Vale encaixar pausas.",
+  "batteryHrvOk": "Acima de 40 ms.",
+  "batteryMissing": "Sem leitura.",
+  "batteryNoScoreNote": "Os dois números ficam separados, sem nota única.",
+  "timelineTitle": "Linha do dia",
+  "timelineEmpty": "Nada com hora marcada nesse dia.",
+  "timelineWake": "Acordou",
+  "timelineDose": "Tomou {name}",
+  "@timelineDose": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineCalendarUntitled": "Compromisso sem título",
+  "timelineTaskDone": "Feito: {title}",
+  "@timelineTaskDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineCheckIn": "Check-in: {mood}",
+  "@timelineCheckIn": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineUnstuckOpened": "Abriu o Des-Trava",
+  "timelineUnstuckDone": "Des-Trava até o fim",
+  "timelineExpense": "Gasto de {amount}",
+  "@timelineExpense": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineExpenseNamed": "Gasto de {amount}: {title}",
+  "@timelineExpenseNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineUntil": "até {time}",
+  "@timelineUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineAllDay": "O dia todo: {title}",
+  "@timelineAllDay": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "doseHeartRate": "FC depois da dose: máx. {max} bpm, média {avg} (repouso {rest})",
+  "@doseHeartRate": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "doseHeartRateNoRest": "FC depois da dose: máx. {max} bpm, média {avg}",
+  "@doseHeartRateNoRest": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarMonthView": "Mês",
+  "calendarWeekView": "Semana",
+  "calendarWeekHasRecord": "Tem registro no Lumen",
+  "calendarWeekNoRecord": "Sem registro",
+  "calendarWeekMoreEvents": "{count, plural, =1{+1 compromisso} other{+{count} compromissos}}",
+  "@calendarWeekMoreEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskMicroStepsLabel": "Micro-passos (opcional)",
+  "taskMicroStepsHint": "Até 3 ações de uns 2 minutos cada.",
+  "taskMicroStepPlaceholder": "Passo {number}",
+  "@taskMicroStepPlaceholder": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "taskFocusOpen": "Uma coisa só",
+  "taskFocusTitle": "Uma coisa só",
+  "taskFocusMissing": "Essa tarefa não existe mais.",
+  "taskFocusNoSteps": "Só isso agora. O resto espera.",
+  "taskFocusStepsHint": "Um passo de cada vez. Marque quando fizer.",
+  "taskFocusComplete": "Concluir tarefa",
+  "taskFocusDone": "Feito.",
+  "taskFocusUnstuck": "Travou? Abrir Des-Trava",
+  "taskWeekTitle": "Feitas na semana",
+  "taskWeekEmpty": "Nenhuma tarefa marcada nos últimos 7 dias.",
+  "taskWeekTotal": "{count, plural, =1{1 tarefa feita nos últimos 7 dias} other{{count} tarefas feitas nos últimos 7 dias}}",
+  "@taskWeekTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "atypicalTitle": "Dias fora da curva",
+  "atypicalSubtitle": "Últimos {days} dias. Toque para ver como o dia foi.",
+  "@atypicalSubtitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "atypicalEmpty": "Nenhum dia fora da curva no período.",
+  "atypicalLowMood": "Humor baixo",
+  "atypicalParalyzed": "Travado",
+  "atypicalOverload": "Sobrecarga sensorial",
+  "atypicalUnstuck": "Des-Trava mais de uma vez",
+  "atypicalExpense": "Gasto de hiperfoco",
+  "cycleSectionTitle": "Ciclo menstrual",
+  "cycleToggle": "Acompanhar o ciclo",
+  "cycleToggleHelp": "Opcional. Você marca o início da menstruação e o Lumen cruza a fase com o foco.",
+  "cycleNoReading": "Marque o início da última menstruação para ver a fase.",
+  "cycleReading": "Dia {day} do ciclo · {phase} (estimativa, média de {length} dias)",
+  "@cycleReading": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "phase": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "cyclePhaseMenstrual": "menstruação",
+  "cyclePhaseFollicular": "fase folicular",
+  "cyclePhaseOvulatory": "perto da ovulação",
+  "cyclePhaseLuteal": "fase lútea",
+  "cyclePhaseLateLuteal": "fim da fase lútea",
+  "cycleFocusSplit": "Foco disperso ou travado: {lateLow} de {late} check-ins no fim da fase lútea, {otherLow} de {other} no resto do ciclo.",
+  "@cycleFocusSplit": {
+    "placeholders": {
+      "lateLow": {
+        "type": "int"
+      },
+      "late": {
+        "type": "int"
+      },
+      "otherLow": {
+        "type": "int"
+      },
+      "other": {
+        "type": "int"
+      }
+    }
+  },
+  "cycleStartOn": "Início em {date}",
+  "@cycleStartOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleRemoveStart": "Apagar esta data",
+  "cycleAddStart": "Marcar início da menstruação",
+  "cyclePrivacyNote": "Fica só neste celular. Não vai ao app de saúde nem ao resumo para o profissional."
 }

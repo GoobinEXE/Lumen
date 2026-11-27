@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
 import 'models/daily_recovery_snapshot.dart';
+import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_night.dart';
 import 'models/sleep_record.dart';
@@ -231,6 +232,33 @@ class PluginHealthStore {
     } catch (e) {
       debugPrint('[PluginHealthStore] Erro ao consultar sono: $e');
       return [];
+    }
+  }
+
+  /// Amostras de FC no intervalo (J3). Sem permissão ou fora do celular: vazio.
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    if (!isMobile || !end.isAfter(start)) return const [];
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.HEART_RATE],
+        startTime: start,
+        endTime: end,
+      );
+      return [
+        for (final point in points)
+          if (point.type == HealthDataType.HEART_RATE &&
+              point.value is NumericHealthValue)
+            HeartRateSample(
+              at: point.dateFrom,
+              bpm: (point.value as NumericHealthValue).numericValue.toDouble(),
+            ),
+      ];
+    } catch (e) {
+      debugPrint('[PluginHealthStore] Erro ao consultar FC: $e');
+      return const [];
     }
   }
 

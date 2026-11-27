@@ -196,6 +196,7 @@ class MoodEntriesNotifier extends StateNotifier<AsyncValue<List<MoodEntry>>> {
     required bool sensoryOverload,
     String? note,
     Set<String> emotionLabels = const {},
+    Set<IntakeTag> intakeTags = const {},
     DateTime? timestamp,
   }) async {
     final when = timestamp ?? DateTime.now();
@@ -209,6 +210,7 @@ class MoodEntriesNotifier extends StateNotifier<AsyncValue<List<MoodEntry>>> {
       sensoryOverload: sensoryOverload,
       note: note,
       emotionLabels: emotionLabels,
+      intakeTags: intakeTags,
     );
 
     await _repository.addEntry(newEntry);

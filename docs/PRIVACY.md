@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumen
 
-**Última atualização:** 2026-10-31  
+**Última atualização:** 2026-11-27  
 **App:** Lumen (`dev.prism.lumen`)  
 **URL pública:** https://goobinexe.github.io/lumen-privacy/  
 **Contato:** pelo app, em Configurações → Mandar feedback (e-mail de suporte dedicado entra nesta página quando existir)
@@ -13,9 +13,7 @@ Este texto descreve o que o Lumen faz com dados no aparelho. Vale para iOS e And
 
 O Lumen é **offline-first e privacy-first**.
 
-- Sem conta obrigatória.
-- Sem login.
-- Sem nuvem do Lumen.
+- O app funciona sem conta e sem login, e o Lumen não tem nuvem própria.
 - Nenhum dado pessoal, de saúde ou biométrico é enviado a servidores do Lumen.
 - Integrações (Health Connect / Apple Health, calendário do aparelho, compartilhar PDF/WhatsApp) acontecem **no aparelho** ou só quando **você** escolhe compartilhar.
 
@@ -38,7 +36,9 @@ Dependendo do que você usa:
 | Perfil local | Nome/apelido, nascimento, altura, peso, sexo biológico, tom de voz | Preferências locais do app |
 | Humor e rotina | Check-in (humor, foco, energia), Foco do dia, água, hábitos, reflexão, pauta | Preferências locais do app |
 | Medicação | Nome, posologia, horários, tomadas/puladas, estoque, vínculo com o remédio do app Saúde (iPhone) | Preferências locais do app |
-| Tarefas | Itens, períodos, lembretes, quiet hours | Preferências locais do app |
+| Tarefas | Itens, micro-passos, períodos, lembretes, quiet hours, histórico de tarefas feitas (120 dias) | Preferências locais do app |
+| Prótese do dia | Aberturas do Des-Trava, checklist de saída do dia, gastos de hiperfoco (valor e descrição opcional), cafeína e álcool marcados no check-in | Preferências locais do app |
+| Ciclo menstrual (opcional, desligado por padrão) | Datas de início da menstruação que você marca | Preferências locais do app; não vai ao app de saúde nem ao export |
 | Contatos de cuidado | Nome, papel, telefone e data da próxima consulta (você digita) | Preferências locais do app |
 | Preferências | Tema, idioma, sync de saúde/calendário | Preferências locais do app |
 | Export / backup | PDF, texto, JSON compartilhados por você | Só quando você exporta ou compartilha |
@@ -51,7 +51,7 @@ Chaves locais usam o prefixo `noa_*` (ex.: `noa_mood_entries_v2`). Uma atualiza�
 
 Com o seu consentimento no sistema:
 
-**Leitura (quando disponível e autorizada):** sono, frequência cardíaca, HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz do dia e exposição a som.
+**Leitura (quando disponível e autorizada):** sono, frequência cardíaca (também nas horas depois de cada dose tomada, para mostrar a FC máxima e a média no resumo do dia), HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz do dia e exposição a som.
 
 **Remédios do app Saúde (iPhone com iOS 26 ou mais novo):** o Lumen só lê os remédios que você escolhe na tela do app Saúde, quando toca em Liberar remédios ou em importar. Desses remédios, lê o nome, a forma, o código RxNorm e as doses marcadas como tomadas ou puladas, para mostrar a dose no card certo e contar a adesão no material clínico. A API da Apple não deixa apps gravarem doses no app Saúde; o que você marca no Lumen fica no Lumen.
 
@@ -65,7 +65,7 @@ HRV: SDNN no iOS e RMSSD no Android; unidades ficam no domínio, sem métrica mi
 
 ## Calendário, notificações e alarmes
 
-- **Calendário:** leitura/escrita do calendário do aparelho só com permissão, para enriquecer o Raio-X do dia. O evento espelhado inclui água, hábitos e medicação do dia — **não** inclui reflexão noturna nem pauta íntima (essas só saem no export clínico quando você libera o toggle).
+- **Calendário:** leitura/escrita do calendário do aparelho só com permissão, para enriquecer o Raio-X do dia. Os compromissos são lidos na hora de mostrar a linha do dia e a semana em Meus dias; o Lumen não os altera, não guarda cópia e não os coloca no export. O evento espelhado inclui água, hábitos e medicação do dia — **não** inclui reflexão noturna nem pauta íntima (essas só saem no export clínico quando você libera o toggle).
 - **Notificações locais:** lembretes de dose e de tarefas no próprio aparelho (canais locais). Não passam por servidor do Lumen.
 - **Alarmes exatos (Android):** usados para lembretes no horário certo; você pode gerenciar isso nos Ajustes do sistema.
 - **Alarme do iPhone (iOS 26 ou mais novo):** remédios e tarefas no nível Alarme usam o alarme do sistema (AlarmKit), com a sua permissão. O alarme guarda só o nome do remédio ou da tarefa e o horário, no próprio aparelho.
@@ -88,8 +88,7 @@ O Lumen **não vende** dados e **não envia** registros pessoais ou de saúde a 
 
 - O Lumen **não é um dispositivo médico** e **não diagnostica, trata, cura ou previne** nenhuma condição médica. É um companion de rotina e organização para o dia a dia (incluindo apoio a quem vive com TDAH). Para aconselhamento, diagnóstico ou tratamento, consulte um profissional de saúde.
 - Não exige conta nem rede social.
-- Não vende dados.
-- Não usa seus dados de saúde para anúncio.
+- Não vende dados e não usa seus dados de saúde para anúncio.
 - Não amostra microfone nem sensor de luz para imitar relógio; luz/áudio no Android, enquanto não houver permissão pedida, são registro local se existirem.
 
 ---

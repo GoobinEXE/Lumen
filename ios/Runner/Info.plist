@@ -43,9 +43,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Você escolhe uma foto para o seu perfil. O Lumen só recebe a foto escolhida, e ela fica guardada neste celular.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou.</string>
+	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou, e mostra os seus compromissos na linha do dia. Os compromissos só são lidos, não mudam e não saem do celular.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou.</string>
+	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou, e mostra os seus compromissos na linha do dia. Os compromissos só são lidos, não mudam e não saem do celular.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>O Lumen lê sono, batimentos, HRV, passos, exercício, estado emocional, luz do dia, exposição a som, remédios, altura, peso, sexo biológico e data de nascimento. Com isso, cruza recuperação com humor e preenche seu perfil.</string>
 	<key>NSHealthUpdateUsageDescription</key>

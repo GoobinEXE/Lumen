@@ -3,7 +3,13 @@ import '../../routine_mood/domain/mood_entry.dart';
 import '../../unstuck_assistant/domain/unstuck_session.dart';
 
 /// Sinal que faz um dia sair da curva (H4, anatomia do dia).
-enum AtypicalReason { lowMood, paralyzed, sensoryOverload, repeatedUnstuck, expense }
+enum AtypicalReason {
+  lowMood,
+  paralyzed,
+  sensoryOverload,
+  repeatedUnstuck,
+  expense,
+}
 
 class AtypicalDay {
   const AtypicalDay({required this.day, required this.reasons});

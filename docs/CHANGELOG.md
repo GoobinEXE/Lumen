@@ -85,13 +85,47 @@ Série `0.7`, aberta pelo envio de `0.7.0 (15)`. PATCH atual: 0. A próxima vers
 | próxima | Fonte de saúde no Android: Samsung Health escolhível em todo Android, tentativa forçada sem o pacote visível, até três tentativas com mais tempo, nova tentativa automática, Tentar de novo e detalhes técnicos | Ajuste de função existente | 3 |
 | próxima | Fase 1.5: compromissos do aparelho na linha do dia e na semana (CAL01–CAL03), dias fora da curva na Pasta (CAL04), gasto de hiperfoco (EXP01), curva de energia e foco (VIS01), checklist de saída (VIS02), bateria mental (VIS03), modo foco, micro-passos e gráfico da semana (TSK04–06), histórico do Des-Trava e aviso de inércia (U06), ciclo opt-in, cafeína e álcool, FC depois da dose (J1–J3) | Função nova | 10 |
 
-Acumulado: 32 pontos. Última versão: `0.7.6 (17)`. As linhas "próxima" incluem a abertura da Fase 1.5, que é marco de MINOR: o próximo build de loja sai `0.8.0`, a sobra se perde e a contagem volta a 0. `pubspec.yaml` e `AppVersion` sobem junto com esse build.
+| 1.0.0 | Catálogo de remédios com perfil de efeito e fonte (13 remédios), remédio livre com grupo, ajuste da duração, efeito contínuo com constância | Função nova | 10 |
+| 1.0.0 | Desfazer dose tomada ou pulada; escolher profissional pelos contatos do aparelho | absorvido pela função nova | 0 |
+| 1.0.0 | Efeito estimado e topo de Remédios redesenhados; aviso de estoque uma vez por remédio, no escuro e com texto grande | absorvido pela função nova | 0 |
+| 1.0.0 | Estoque atualiza na hora ao tomar; PDF sem sono repetido nem título vazio; manifesto de privacidade | absorvido pela função nova | 0 |
+
+Última versão: `1.0.0 (20)`, primeiro lançamento público (MAJOR pela regra de `1.0.0`; a `0.8.0` prevista não foi publicada). A contagem volta a 0 na série `1.0`.
+
+Série `1.0`:
+
+| Versão | Item | Tipo | Pontos |
+|--------|------|------|-------:|
+| 1.0.2 | Pergunta de neurodivergência (sim, ainda não sei, não, prefiro não dizer; lista em múltipla escolha) na ficha da primeira abertura e em Seu acompanhamento; tipo de TDAH só aparece com TDAH marcado; vai ao PDF e ao WhatsApp | Função pequena | 2 |
+| 1.0.2 | TDAH sai dos textos gerais do app (boas-vindas, Sobre, grupos de remédio, nome do PDF) e da política de privacidade; passo do perfil vira "Sua ficha" | Texto | 1 |
+| 1.0.2 | Aviso de versão nova no APK do site: lê o `latest.json` do site do Prism uma vez por dia, faixa no Início com Baixar e Agora não, interruptor e busca à mão em Ajustes; o AAB da Play e o iPhone ficam sem | Função pequena | 2 |
+
+Soma da `1.0.2`: 5 pontos, sem função nova. Pela regra do PATCH, 5 ÷ 2 = 2: sai `1.0.2 (21)`, com 1 ponto guardado. Primeira versão com APK no site do Prism.
 
 ## Notas de versão
 
 Texto para a loja, sem pontos.
 
-### Próxima (rascunho, 0.8.0)
+### 1.0.2 (21)
+
+Primeira versão para Android baixada pelo site do Prism.
+
+- Sua ficha: pergunta opcional sobre neurodivergência, com várias opções. Dá para mudar depois em Perfil › Seu acompanhamento.
+- No Android baixado pelo site, o Lumen avisa quando sai versão nova e abre a página de download. Dá para desligar em Ajustes.
+- Textos do app mais gerais, para qualquer rotina.
+
+### 1.0.0 (20)
+
+Primeira versão na App Store.
+
+- Remédios: catálogo com como cada remédio age (início, pico e duração quando a bula ou um estudo informa, com a fonte na tela) para Venvanse, Ritalina, Ritalina LA, Concerta, zolpidem, clonazepam, melatonina e antidepressivos comuns. Qualquer outro remédio entra como livre.
+- Remédios de uso contínuo mostram a constância da semana e o que a fonte diz sobre o tempo de resposta.
+- Tomou por engano? Agora dá para desfazer a dose.
+- Profissionais: escolha o contato direto da agenda do celular.
+- Efeito da dose mais simples de ler, e o topo de Remédios mostra o resumo do dia.
+
+Inclui tudo o que estava pronto para a 0.8.0:
+
 
 - Linha do dia: o Raio-X de cada dia mostra, por hora, quando você acordou, as doses, os check-ins, os compromissos do calendário do celular, o Des-Trava e os gastos.
 - Meus dias ganhou a visão de semana, com os compromissos de cada dia.

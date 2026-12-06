@@ -142,6 +142,68 @@ List<CareContact> refillRequestContacts(List<CareContact> contacts) {
   ];
 }
 
+/// Código de discagem do país do aparelho. País desconhecido cai no idioma
+/// (português sem país = Brasil); sem pista, `null`.
+String? callingCodeForRegion(String? countryCode, String? languageCode) {
+  const byCountry = {
+    'BR': '55',
+    'PT': '351',
+    'US': '1',
+    'CA': '1',
+    'ES': '34',
+    'MX': '52',
+    'AR': '54',
+    'CL': '56',
+    'CO': '57',
+    'JP': '81',
+    'GB': '44',
+  };
+  final country = countryCode?.toUpperCase();
+  if (country != null && byCountry.containsKey(country)) {
+    return byCountry[country];
+  }
+  if (country == null && languageCode == 'pt') return '55';
+  return null;
+}
+
+/// Número vindo da agenda do aparelho, no formato que o WhatsApp aceita.
+///
+/// A agenda guarda "(11) 99999-0000", "0 21 11 99999-0000" ou "+55 11 …".
+/// Com código do país ou "00" na frente, fica o número internacional. Sem
+/// código, [defaultCallingCode] (ex.: "55") entra na frente; no Brasil, o
+/// zero de discagem e o código da operadora saem antes. Sem código padrão,
+/// ficam só os dígitos.
+String normalizePickedPhone(String raw, {String? defaultCallingCode}) {
+  final trimmed = raw.trim();
+  final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.isEmpty) return '';
+  if (trimmed.startsWith('+')) return '+$digits';
+  if (digits.startsWith('00') && digits.length > 4) {
+    return '+${digits.substring(2)}';
+  }
+  final code = defaultCallingCode?.replaceAll(RegExp(r'[^0-9]'), '') ?? '';
+  if (code.isEmpty) return digits;
+  var national = digits;
+  if (code == '55') {
+    // 0 + operadora (2 dígitos) + DDD + número: "0 21 11 99999-0000".
+    // 0 + DDD + número: "0 11 99999-0000".
+    if (national.startsWith('0') &&
+        (national.length == 13 || national.length == 14)) {
+      national = national.substring(3);
+    } else if (national.startsWith('0') &&
+        (national.length == 11 || national.length == 12)) {
+      national = national.substring(1);
+    }
+    if (national.startsWith('55') &&
+        (national.length == 12 || national.length == 13)) {
+      return '+$national';
+    }
+  } else if (national.startsWith('0')) {
+    national = national.substring(1);
+  }
+  return '+$code$national';
+}
+
 /// Telefone para leitura. Número brasileiro salvo só em dígitos vira
 /// "+55 11 99999-0000"; o que a pessoa digitou com espaço, traço ou
 /// parêntese, e número de outro país, ficam como estão.

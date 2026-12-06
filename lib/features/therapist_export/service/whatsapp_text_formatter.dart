@@ -215,13 +215,15 @@ class WhatsappTextFormatter {
     }
 
     if (tasksHeading != null) {
+      // Título em negrito, como os outros blocos do texto.
+      buffer.writeln('*$tasksHeading*');
       for (final row in describeTaskExportLines(
         lines: taskLines,
         heading: tasksHeading,
         none: tasksNone ?? '',
         completedMarker: tasksCompletedMarker ?? '☑',
         openMarker: tasksOpenMarker ?? '☐',
-      )) {
+      ).skip(1)) {
         buffer.writeln(row);
       }
       buffer.writeln();

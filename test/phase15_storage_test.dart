@@ -11,20 +11,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(PersistenceLocks.restartForTest);
 
-  test('gasto grava, lê e apaga; texto ilegível não vira lista vazia', () async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final repo = ExpenseRepository(prefs);
-    final after = await repo.add(amount: 42.5, at: DateTime(2026, 11, 20));
-    expect(after.single.estimatedCost, 42.5);
-    await repo.remove(after.single.id);
-    expect(await repo.getAll(), isEmpty);
+  test(
+    'gasto grava, lê e apaga; texto ilegível não vira lista vazia',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = ExpenseRepository(prefs);
+      final after = await repo.add(amount: 42.5, at: DateTime(2026, 11, 20));
+      expect(after.single.estimatedCost, 42.5);
+      await repo.remove(after.single.id);
+      expect(await repo.getAll(), isEmpty);
 
-    SharedPreferences.setMockInitialValues({hyperfocusExpensesKey: '{quebrado'});
-    final broken = await SharedPreferences.getInstance();
-    await ExpenseRepository(broken).add(amount: 1, at: DateTime(2026, 11, 20));
-    expect(broken.getString(hyperfocusExpensesKey), '{quebrado');
-  });
+      SharedPreferences.setMockInitialValues({
+        hyperfocusExpensesKey: '{quebrado',
+      });
+      final broken = await SharedPreferences.getInstance();
+      await ExpenseRepository(
+        broken,
+      ).add(amount: 1, at: DateTime(2026, 11, 20));
+      expect(broken.getString(hyperfocusExpensesKey), '{quebrado');
+    },
+  );
 
   test('Des-Trava guarda a abertura e marca quando chega ao fim', () async {
     SharedPreferences.setMockInitialValues({});
@@ -48,15 +55,18 @@ void main() {
     expect(repo.readStarts(), [DateTime(2026, 10, 27)]);
   });
 
-  test('concluir tarefa entra no histórico e desmarcar no mesmo dia tira', () async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final repo = TaskRepository(prefs);
-    await repo.saveAll([const TaskItem(id: 't', title: 'Regar')]);
-    await repo.markComplete('t', DateTime.now());
-    final log = TaskCompletionLog(prefs);
-    expect(log.readSync().single.title, 'Regar');
-    await repo.markIncomplete('t');
-    expect(log.readSync(), isEmpty);
-  });
+  test(
+    'concluir tarefa entra no histórico e desmarcar no mesmo dia tira',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = TaskRepository(prefs);
+      await repo.saveAll([const TaskItem(id: 't', title: 'Regar')]);
+      await repo.markComplete('t', DateTime.now());
+      final log = TaskCompletionLog(prefs);
+      expect(log.readSync().single.title, 'Regar');
+      await repo.markIncomplete('t');
+      expect(log.readSync(), isEmpty);
+    },
+  );
 }

@@ -26,32 +26,34 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>FLTEnableImpeller</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>whatsapp</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Remédios e tarefas no nível Alarme tocam como despertador, em tela cheia e mesmo no silencioso, até você tocar em Tomar, Concluir ou Adiar.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_dartobservatory._tcp</string>
 	</array>
-	<key>NSAlarmKitUsageDescription</key>
-	<string>Remédios e tarefas no nível Alarme tocam como despertador, em tela cheia e mesmo no silencioso, até você tocar em Tomar, Concluir ou Adiar.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>A câmera só abre quando você escolhe tirar uma foto para o seu perfil. A foto fica guardada neste celular.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Você escolhe uma foto para o seu perfil. O Lumen só recebe a foto escolhida, e ela fica guardada neste celular.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou, e mostra os seus compromissos na linha do dia. Os compromissos só são lidos, não mudam e não saem do celular.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>O Lumen cria um evento no Calendário cada vez que você salva um check-in ou uma nota, com o Foco do dia e o que você marcou, e mostra os seus compromissos na linha do dia. Os compromissos só são lidos, não mudam e não saem do celular.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>A câmera só abre quando você escolhe tirar uma foto para o seu perfil. A foto fica guardada neste celular.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>O Lumen lê sono, batimentos, HRV, passos, exercício, estado emocional, luz do dia, exposição a som, remédios, altura, peso, sexo biológico e data de nascimento. Com isso, cruza recuperação com humor e preenche seu perfil.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>O Lumen grava no app Saúde a água, as sessões de atenção plena e o estado emocional que você registra no app.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Permitir conexão com o Flutter para testes locais.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Você escolhe uma foto para o seu perfil. O Lumen só recebe a foto escolhida, e ela fica guardada neste celular.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

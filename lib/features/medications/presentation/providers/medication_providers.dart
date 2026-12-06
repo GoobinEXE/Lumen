@@ -113,6 +113,8 @@ class TodayMedicationLogsNotifier
     await _repository.reload();
     await _repository.markAsTaken(logId, now);
     await _reminderService.cancelSnooze(logId);
+    // O estoque caiu 1: card, aviso de receita e Estoque leem a lista nova.
+    _ref.invalidate(medicationsListProvider);
     // Plano: doses no Health são read-only — não escrevemos de volta.
     await loadTodayLogs();
   }
@@ -145,6 +147,15 @@ class TodayMedicationLogsNotifier
       );
     }
     await loadTodayLogs();
+  }
+
+  /// Desfaz tomada ou pulo marcado por engano. Devolve `true` quando desfez.
+  Future<bool> undo(String logId) async {
+    await _repository.reload();
+    final undone = await _repository.undoDose(logId);
+    if (undone) _ref.invalidate(medicationsListProvider);
+    await loadTodayLogs();
+    return undone;
   }
 
   Future<void> skip(String logId, String reason) async {
@@ -227,7 +238,6 @@ class TodayMedicationLogsNotifier
           dosage: l10n.defaultDoseFallback,
           shapeIcon: shapeIconForHealthForm(info.form),
           scheduledTimes: const ['08:00'],
-          instructions: l10n.defaultMedInstructions,
           appleConceptId: info.appleConceptId,
           rxNormCode: info.rxNormCode,
           source: MedicationSource.appleHealth,

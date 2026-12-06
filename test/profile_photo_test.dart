@@ -79,9 +79,9 @@ void main() {
   group('ProfilePhotoService', () {
     test('salva a foto escolhida na pasta do app e acha de novo', () async {
       final picker = _FakePicker(await sourceImage('picked.jpg'));
-      final result = await service(picker).pickAndStore(
-        ProfilePhotoSource.gallery,
-      );
+      final result = await service(
+        picker,
+      ).pickAndStore(ProfilePhotoSource.gallery);
 
       expect(result.isSaved, isTrue);
       expect(result.fileName, startsWith('avatar_'));
@@ -109,9 +109,9 @@ void main() {
     });
 
     test('cancelar não grava nada', () async {
-      final result = await service(_FakePicker(null)).pickAndStore(
-        ProfilePhotoSource.gallery,
-      );
+      final result = await service(
+        _FakePicker(null),
+      ).pickAndStore(ProfilePhotoSource.gallery);
       expect(result.isCancelled, isTrue);
     });
 
@@ -133,8 +133,10 @@ void main() {
     });
 
     test('arquivo que sumiu resolve como sem foto', () async {
-      expect(await service(_FakePicker(null)).resolve('nao_existe.jpg'),
-          isNull);
+      expect(
+        await service(_FakePicker(null)).resolve('nao_existe.jpg'),
+        isNull,
+      );
       expect(await service(_FakePicker(null)).resolve(null), isNull);
     });
 
@@ -149,13 +151,15 @@ void main() {
   });
 
   group('recuperação no Android', () {
-    test('foto devolvida depois de o app fechar vira a foto do perfil',
-        () async {
-      final picker = _FakePicker(null)..lost = await sourceImage('lost.jpg');
-      final result = await service(picker).recoverLost();
-      expect(result?.isSaved, isTrue);
-      expect(await service(picker).resolve(result!.fileName), isNotNull);
-    });
+    test(
+      'foto devolvida depois de o app fechar vira a foto do perfil',
+      () async {
+        final picker = _FakePicker(null)..lost = await sourceImage('lost.jpg');
+        final result = await service(picker).recoverLost();
+        expect(result?.isSaved, isTrue);
+        expect(await service(picker).resolve(result!.fileName), isNotNull);
+      },
+    );
 
     test('sem nada pendente, não faz nada', () async {
       expect(await service(_FakePicker(null)).recoverLost(), isNull);

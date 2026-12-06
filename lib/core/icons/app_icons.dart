@@ -40,6 +40,8 @@ class AppIcons {
   static const IconData clinicFilled = Icons.monitor_heart_rounded;
   static const IconData person = Icons.person_outline_rounded;
   static const IconData personFilled = Icons.person_rounded;
+  static const IconData contacts = Icons.contacts_outlined;
+  static const IconData undo = Icons.undo_rounded;
   static const IconData add = Icons.add_rounded;
   static const IconData delete = Icons.delete_outline;
   static const IconData edit = Icons.edit_outlined;
@@ -52,6 +54,7 @@ class AppIcons {
   static const IconData height = Icons.straighten_rounded;
   static const IconData weight = Icons.monitor_weight_outlined;
   static const IconData download = Icons.download_rounded;
+  static const IconData refresh = Icons.refresh_rounded;
   static const IconData upload = Icons.upload_rounded;
   static const IconData settings = Icons.settings_outlined;
   static const IconData chat = Icons.chat_outlined;

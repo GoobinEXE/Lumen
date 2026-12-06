@@ -171,10 +171,7 @@ void main() {
           activeLocaleProvider.overrideWithValue(const Locale('pt', 'BR')),
           markedHistoryDaysProvider.overrideWith((ref) async => <DateTime>{}),
           profilePhotoServiceProvider.overrideWithValue(
-            ProfilePhotoService(
-              picker: slow,
-              documentsDir: () async => dir,
-            ),
+            ProfilePhotoService(picker: slow, documentsDir: () async => dir),
           ),
         ],
         child: MaterialApp(

@@ -17,18 +17,25 @@ import '../../../therapist_export/domain/care_contact.dart';
 import '../../../therapist_export/presentation/care_contact_picker.dart';
 import '../../../therapist_export/service/whatsapp_text_formatter.dart';
 import '../../domain/medication.dart';
+import '../../domain/medication_catalog.dart';
 import '../../domain/medication_log.dart';
 import '../providers/medication_providers.dart';
+import 'continuous_effect_row.dart';
 import 'efficacy_window_bar.dart';
 
 class MedicationCard extends ConsumerStatefulWidget {
   final Medication medication;
   final MedicationLog log;
 
+  /// Aviso de estoque com Pedir receita. A lista liga só no primeiro horário
+  /// de cada remédio, para o aviso não se repetir.
+  final bool showRefillWarning;
+
   const MedicationCard({
     super.key,
     required this.medication,
     required this.log,
+    this.showRefillWarning = true,
   });
 
   @override
@@ -58,6 +65,28 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
           medication.name,
           timeFormat.format(DateTime.now()),
         ),
+        duration: const Duration(seconds: 2),
+      );
+    } finally {
+      if (mounted) setState(() => _busyTaken = false);
+    }
+  }
+
+  /// Dose marcada por engano volta a pendente (e o estoque, se foi tomada).
+  Future<void> _undo() async {
+    if (_busyTaken || _busySnooze) return;
+    HapticFeedback.lightImpact();
+    setState(() => _busyTaken = true);
+    final l10n = ref.read(appLocalizationsProvider);
+    final wasTaken = log.isTaken;
+    try {
+      final undone = await ref
+          .read(todayMedicationLogsProvider.notifier)
+          .undo(log.id);
+      if (!mounted || !undone) return;
+      showGlassToast(
+        context,
+        wasTaken ? l10n.medUndoTakenSnack : l10n.medUndoSkippedSnack,
         duration: const Duration(seconds: 2),
       );
     } finally {
@@ -134,6 +163,9 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
     final isSnoozed = !isSkipped && log.isSnoozed;
     final fromHealth = log.source == MedicationLogSource.appleHealth;
     final actionsBusy = _busyTaken || _busySnooze;
+    final catalogEntry = medication.catalogEntry;
+    final doseProfile = catalogEntry?.doseProfile;
+    final continuousProfile = catalogEntry?.continuousProfile;
 
     final takeButton = Semantics(
       button: true,
@@ -250,9 +282,14 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                               medication.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              // Cor explícita: o texto herdado saía cinza e
+                              // parecia desativado, no claro e no escuro.
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
+                                color: isDark
+                                    ? AppColors.textLight
+                                    : AppColors.textDark,
                               ),
                             ),
                           ),
@@ -287,13 +324,15 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        medication.instructions,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: kMinBodySecondary,
+                      if (medication.instructions.trim().isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          medication.instructions,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: kMinBodySecondary,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -390,33 +429,44 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              child: medication.needsRefillWarning
+              child: widget.showRefillWarning && medication.needsRefillWarning
                   ? Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Container(
+                        width: double.infinity,
                         padding: const EdgeInsets.only(left: 10, right: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.unstuckSoft,
+                          color: isDark
+                              ? AppColors.unstuck.withValues(alpha: 0.16)
+                              : AppColors.unstuckSoft,
                           borderRadius: BorderRadius.circular(AppRadii.input),
                         ),
-                        child: Row(
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Icon(
-                              Icons.inventory_2_outlined,
-                              size: 14,
-                              color: AppColors.unstuck,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                l10n.controlledRxRemainingAlert(
-                                  medication.remainingStock,
-                                ),
-                                style: const TextStyle(
-                                  fontSize: kMinBodySecondary,
-                                  color: AppColors.unstuck,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.inventory_2_outlined,
+                                    size: 14,
+                                    color: AppColors.unstuck,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    medication.remainingStock <= 0
+                                        ? l10n.controlledRxRemainingAlert(0)
+                                        : l10n.medStockLowAlert,
+                                    style: const TextStyle(
+                                      fontSize: kMinBodySecondary,
+                                      color: AppColors.unstuck,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Semantics(
@@ -512,12 +562,21 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                   ? const SizedBox.shrink(key: ValueKey('skipped'))
                   : ConstrainedBox(
                       key: ValueKey(isTaken ? 'efficacy' : 'actions'),
-                      constraints: const BoxConstraints(minHeight: 56),
+                      constraints: BoxConstraints(
+                        minHeight: isTaken && doseProfile == null ? 0 : 56,
+                      ),
                       child: isTaken
-                          ? EfficacyWindowBar(
-                              log: log,
-                              durationHours: medication.durationHours,
-                            )
+                          ? (doseProfile == null
+                                ? const SizedBox.shrink()
+                                : EfficacyWindowBar(
+                                    log: log,
+                                    profile: doseProfile,
+                                    durationHours:
+                                        medication.effectDurationHours,
+                                    isStimulant:
+                                        medication.effectiveCategory ==
+                                        MedicationCategory.adhdStimulant,
+                                  ))
                           : (narrow
                                 ? Column(
                                     children: [
@@ -546,6 +605,36 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                                   )),
                     ),
             ),
+            // Contínuo: constância uma vez por remédio, no primeiro horário.
+            if (continuousProfile != null && widget.showRefillWarning)
+              ContinuousEffectRow(
+                medication: medication,
+                profile: continuousProfile,
+              ),
+            if (log.canUndo)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Semantics(
+                  button: true,
+                  label: isTaken
+                      ? l10n.medUndoTakenSemantics(medication.name)
+                      : l10n.medUndoSkippedSemantics(medication.name),
+                  excludeSemantics: true,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, kMinTapTarget),
+                      foregroundColor: isDark
+                          ? AppColors.textLight
+                          : AppColors.textDark,
+                    ),
+                    onPressed: actionsBusy ? null : _undo,
+                    icon: const Icon(AppIcons.undo, size: 16),
+                    label: Text(
+                      isTaken ? l10n.medUndoTaken : l10n.medUndoSkipped,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

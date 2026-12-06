@@ -17,7 +17,9 @@ import '../data/user_profile_repository.dart';
 import '../domain/care_context.dart';
 import '../domain/daily_rhythm.dart';
 import '../domain/lumen_usage.dart';
+import '../domain/neurodivergence.dart';
 import '../domain/user_profile.dart';
+import 'neurodivergence_picker.dart';
 import 'profile_labels.dart';
 
 /// Desde quando há registro e quantos dias têm algum (neutro, sem meta).
@@ -198,16 +200,29 @@ class ProfileCareSection extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
     final care = profile.careContext;
 
+    final answer = care.neurodivergenceAnswer;
+    final declared = care.declaredNeurodivergences;
+    final presentation = care.visiblePresentation;
     final pills = <Widget>[
+      if (answer != null && declared.isEmpty)
+        ProfileInfoPill(
+          icon: AppIcons.brain,
+          label: neurodivergenceAnswerLabel(l10n, answer),
+        ),
+      for (final value in declared)
+        ProfileInfoPill(
+          icon: AppIcons.brain,
+          label: neurodivergenceLabel(l10n, value),
+        ),
       if (care.status != null)
         ProfileInfoPill(
           icon: AppIcons.health,
           label: careStatusLabel(l10n, care.status!),
         ),
-      if (care.presentation != null)
+      if (presentation != null)
         ProfileInfoPill(
           icon: AppIcons.brain,
-          label: carePresentationLabel(l10n, care.presentation!),
+          label: carePresentationLabel(l10n, presentation),
         ),
       if (care.sinceYear != null)
         ProfileInfoPill(
@@ -266,6 +281,8 @@ class CareEditSheet extends ConsumerStatefulWidget {
 }
 
 class _CareEditSheetState extends ConsumerState<CareEditSheet> {
+  late NeurodivergenceAnswer? _answer;
+  late Set<Neurodivergence> _neurodivergences;
   late CareStatus? _status;
   late CarePresentation? _presentation;
   late final TextEditingController _year;
@@ -276,6 +293,8 @@ class _CareEditSheetState extends ConsumerState<CareEditSheet> {
   void initState() {
     super.initState();
     final care = widget.profile.careContext;
+    _answer = care.neurodivergenceAnswer;
+    _neurodivergences = care.neurodivergences;
     _status = care.status;
     _presentation = care.presentation;
     _year = TextEditingController(text: care.sinceYear?.toString() ?? '');
@@ -287,6 +306,18 @@ class _CareEditSheetState extends ConsumerState<CareEditSheet> {
     _year.dispose();
     _note.dispose();
     super.dispose();
+  }
+
+  /// Situação e ano valem para quem marcou alguma neurodivergência, ou para
+  /// o perfil salvo antes da pergunta existir.
+  bool get _showsDetails => _answer == null || _answer!.opensList;
+
+  /// O tipo é do TDAH: aparece com TDAH marcado, ou no perfil antigo que já
+  /// tinha um tipo salvo.
+  bool get _showsPresentation {
+    if (_answer == null) return _presentation != null;
+    return _answer!.opensList &&
+        _neurodivergences.contains(Neurodivergence.adhd);
   }
 
   /// Null = campo vazio; -1 = valor inválido.
@@ -304,10 +335,15 @@ class _CareEditSheetState extends ConsumerState<CareEditSheet> {
     setState(() => _saving = true);
     HapticFeedback.lightImpact();
     final note = _note.text.trim();
+    final details = _showsDetails;
     final care = CareContext(
-      status: _status,
-      presentation: _presentation,
-      sinceYear: year,
+      neurodivergenceAnswer: _answer,
+      neurodivergences: _answer?.opensList == true
+          ? _neurodivergences
+          : const {},
+      status: details ? _status : null,
+      presentation: _showsPresentation ? _presentation : null,
+      sinceYear: details ? year : null,
       note: note.isEmpty ? null : note,
     );
     try {
@@ -325,7 +361,7 @@ class _CareEditSheetState extends ConsumerState<CareEditSheet> {
     final l10n = ref.watch(appLocalizationsProvider);
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(theme.brightness == Brightness.dark);
-    final yearInvalid = _parsedYear == -1;
+    final yearInvalid = _showsDetails && _parsedYear == -1;
 
     return GlassSheet(
       footer: FilledButton(
@@ -351,68 +387,85 @@ class _CareEditSheetState extends ConsumerState<CareEditSheet> {
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),
           const SizedBox(height: AppSpacing.section),
-          Text(l10n.profileCareStatusLabel, style: theme.textTheme.labelLarge),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final status in CareStatus.values)
-                GlassChip(
-                  label: careStatusLabel(l10n, status),
-                  selected: _status == status,
-                  onTap: () => setState(() => _status = status),
-                ),
-              GlassChip(
-                label: l10n.careStatusNotInformed,
-                selected: _status == null,
-                onTap: () => setState(() => _status = null),
-              ),
-            ],
+          NeurodivergencePicker(
+            l10n: l10n,
+            answer: _answer,
+            selected: _neurodivergences,
+            showHint: false,
+            onAnswer: (value) => setState(() => _answer = value),
+            onSelected: (value) => setState(() => _neurodivergences = value),
           ),
-          const SizedBox(height: AppSpacing.section),
-          Text(
-            l10n.profileCarePresentationLabel,
-            style: theme.textTheme.labelLarge,
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final value in CarePresentation.values)
-                GlassChip(
-                  label: carePresentationLabel(l10n, value),
-                  selected: _presentation == value,
-                  onTap: () => setState(() => _presentation = value),
-                ),
-              GlassChip(
-                label: l10n.carePresentationNotInformed,
-                selected: _presentation == null,
-                onTap: () => setState(() => _presentation = null),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.section),
-          TextField(
-            controller: _year,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(4),
-            ],
-            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.profileCareSinceLabel,
-              errorText: yearInvalid
-                  ? l10n.profileCareSinceInvalid(
-                      CareContext.minYear,
-                      DateTime.now().year,
-                    )
-                  : null,
+          if (_showsDetails) ...[
+            const SizedBox(height: AppSpacing.section),
+            Text(
+              l10n.profileCareStatusLabel,
+              style: theme.textTheme.labelLarge,
             ),
-          ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final status in CareStatus.values)
+                  GlassChip(
+                    label: careStatusLabel(l10n, status),
+                    selected: _status == status,
+                    onTap: () => setState(() => _status = status),
+                  ),
+                GlassChip(
+                  label: l10n.careStatusNotInformed,
+                  selected: _status == null,
+                  onTap: () => setState(() => _status = null),
+                ),
+              ],
+            ),
+            if (_showsPresentation) ...[
+              const SizedBox(height: AppSpacing.section),
+              Text(
+                l10n.profileCarePresentationLabel,
+                style: theme.textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final value in CarePresentation.values)
+                    GlassChip(
+                      label: carePresentationLabel(l10n, value),
+                      selected: _presentation == value,
+                      onTap: () => setState(() => _presentation = value),
+                    ),
+                  GlassChip(
+                    label: l10n.carePresentationNotInformed,
+                    selected: _presentation == null,
+                    onTap: () => setState(() => _presentation = null),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: AppSpacing.section),
+            TextField(
+              controller: _year,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(4),
+              ],
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l10n.profileCareSinceLabel,
+                errorText: yearInvalid
+                    ? l10n.profileCareSinceInvalid(
+                        CareContext.minYear,
+                        DateTime.now().year,
+                      )
+                    : null,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           TextField(
             controller: _note,

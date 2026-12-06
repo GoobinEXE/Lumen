@@ -326,6 +326,34 @@ class MedicationRepository {
     });
   }
 
+  /// Volta a dose tomada ou pulada por engano para pendente. Dose tomada
+  /// devolve 1 ao estoque (até o total). Dose vinda do app Saúde fica como
+  /// está: o Lumen não apaga registro de lá. Devolve `true` quando desfez.
+  Future<bool> undoDose(String logId) {
+    return _synchronized(() async {
+      final allLogs = List<MedicationLog>.from(_readLogs());
+      final index = allLogs.indexWhere((l) => l.id == logId);
+      if (index < 0) return false;
+      final log = allLogs[index];
+      if (!log.canUndo) return false;
+      allLogs[index] = log.resetToPending();
+      await _saveLogs(allLogs);
+
+      if (!log.isTaken) return true;
+      final meds = List<Medication>.from(await _readMeds());
+      final medIndex = meds.indexWhere((m) => m.id == log.medicationId);
+      if (medIndex >= 0) {
+        final med = meds[medIndex];
+        final restored = med.remainingStock + 1;
+        if (med.totalStock <= 0 || restored <= med.totalStock) {
+          meds[medIndex] = med.copyWith(remainingStock: restored);
+          await _saveMedications(meds);
+        }
+      }
+      return true;
+    });
+  }
+
   /// "Vou tomar": guarda a hora do toque sem marcar a dose.
   Future<void> acknowledgeLog(String logId, DateTime at) {
     return _synchronized(() async {

@@ -160,7 +160,9 @@ class UserProfile {
   static String? _safeFileName(Object? value) {
     if (value is! String) return null;
     final name = value.trim();
-    if (name.isEmpty || name.contains('/') || name.contains('\\') ||
+    if (name.isEmpty ||
+        name.contains('/') ||
+        name.contains('\\') ||
         name.contains('..')) {
       return null;
     }

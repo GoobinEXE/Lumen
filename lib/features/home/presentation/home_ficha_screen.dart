@@ -27,6 +27,8 @@ import '../../sleep_analytics/presentation/recovery_dashboard_card.dart';
 import '../../sleep_analytics/presentation/sleep_dashboard_card.dart';
 import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../app_update/presentation/app_update_banner.dart';
+import '../../app_update/presentation/app_update_providers.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 
@@ -66,6 +68,7 @@ class HomeFichaScreen extends ConsumerWidget {
             ref.invalidate(recoveryHistoryProvider);
             ref.invalidate(todaySnapshotsProvider);
             ref.invalidate(todayDayStateProvider);
+            ref.invalidate(appUpdateOfferProvider);
             await ref.read(moodEntriesProvider.notifier).loadEntries();
           },
           child: ListView(
@@ -101,6 +104,7 @@ class HomeFichaScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.section),
+              const AppUpdateBanner(),
               _SectionTitle(text: l10n.homeTodayTitle),
               const SizedBox(height: 12),
               Semantics(

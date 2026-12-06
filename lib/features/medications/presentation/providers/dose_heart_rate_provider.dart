@@ -33,7 +33,7 @@ final doseHeartRateProvider =
       ];
       if (taken.isEmpty) return const {};
       final meds = await ref.watch(medicationsListProvider.future);
-      final hoursById = {for (final m in meds) m.id: m.durationHours};
+      final hoursById = {for (final m in meds) m.id: m.effectDurationHours};
       final recovery =
           ref.watch(recoveryHistoryProvider).valueOrNull ?? const [];
       double? resting;
@@ -48,7 +48,10 @@ final doseHeartRateProvider =
         var end = start.add(Duration(hours: hoursById[log.medicationId] ?? 4));
         if (end.isAfter(now)) end = now;
         if (!end.isAfter(start)) continue;
-        final samples = await health.getHeartRateSamples(start: start, end: end);
+        final samples = await health.getHeartRateSamples(
+          start: start,
+          end: end,
+        );
         final summary = HeartRateSummary.of(samples, start, end);
         if (summary == null) continue;
         result[log.id] = DoseHeartRate(summary: summary, restingBpm: resting);

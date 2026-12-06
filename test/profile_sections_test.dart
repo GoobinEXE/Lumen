@@ -10,6 +10,7 @@ import 'package:noa/core/providers.dart';
 import 'package:noa/features/calendar/presentation/day_digest_providers.dart';
 import 'package:noa/features/profile/data/user_profile_repository.dart';
 import 'package:noa/features/profile/domain/care_context.dart';
+import 'package:noa/features/profile/domain/neurodivergence.dart';
 import 'package:noa/features/profile/domain/daily_rhythm.dart';
 import 'package:noa/features/profile/domain/user_profile.dart';
 import 'package:noa/features/profile/presentation/profile_screen.dart';
@@ -90,9 +91,7 @@ void main() {
 
     final care = tester.getTopLeft(find.text(l10n.profileCareTitle)).dy;
     final rhythm = tester.getTopLeft(find.text(l10n.profileRhythmTitle)).dy;
-    final usage = tester
-        .getTopLeft(find.textContaining('Usando o Lumen'))
-        .dy;
+    final usage = tester.getTopLeft(find.textContaining('Usando o Lumen')).dy;
     expect(care, lessThan(rhythm));
     expect(rhythm, lessThan(usage));
     expect(find.textContaining('2 dias com registro'), findsOneWidget);
@@ -122,8 +121,10 @@ void main() {
     expect(find.text(l10n.carePresentationCombined), findsOneWidget);
     expect(find.text(l10n.profileCareSinceValue(2024)), findsOneWidget);
     expect(find.text('A tarde é o pior horário'), findsOneWidget);
-    expect(find.text(l10n.profileRhythmPlannedHoursMinutes(7, 30)),
-        findsOneWidget);
+    expect(
+      find.text(l10n.profileRhythmPlannedHoursMinutes(7, 30)),
+      findsOneWidget,
+    );
     expect(find.text('Seg, Ter, Qua, Qui, Sex'), findsOneWidget);
   });
 
@@ -135,7 +136,15 @@ void main() {
     await tester.tap(find.text(l10n.profileCareEmpty));
     await tester.pumpAndSettle();
     expect(find.byType(CareEditSheet), findsOneWidget);
+    // O tipo é do TDAH: só aparece com TDAH marcado.
+    expect(find.text(l10n.carePresentationInattentive), findsNothing);
 
+    await tester.tap(find.text(l10n.neurodivergenceAnswerYes));
+    await tester.pump();
+    await tester.tap(find.text(l10n.neurodivergenceAdhd));
+    await tester.pump();
+    await tester.tap(find.text(l10n.neurodivergenceDyslexia));
+    await tester.pump();
     await tester.tap(find.text(l10n.careStatusDiagnosed));
     await tester.tap(find.text(l10n.carePresentationInattentive));
     await tester.enterText(
@@ -162,6 +171,11 @@ void main() {
       jsonDecode(prefs.getString(UserProfileRepository.prefsKey)!)
           as Map<String, dynamic>,
     );
+    expect(saved.careContext.neurodivergenceAnswer, NeurodivergenceAnswer.yes);
+    expect(saved.careContext.declaredNeurodivergences, {
+      Neurodivergence.adhd,
+      Neurodivergence.dyslexia,
+    });
     expect(saved.careContext.status, CareStatus.diagnosed);
     expect(saved.careContext.presentation, CarePresentation.inattentive);
     expect(saved.careContext.sinceYear, 2021);
@@ -196,14 +210,21 @@ void main() {
 
     test('vazio não gera linha', () {
       expect(
-        careContextExportLines(CareContext.empty, l10n,
-            hideIntimateNotes: false),
+        careContextExportLines(
+          CareContext.empty,
+          l10n,
+          hideIntimateNotes: false,
+        ),
         isEmpty,
       );
     });
 
     test('marca como informado pela pessoa e junta os detalhes', () {
-      final lines = careContextExportLines(care, l10n, hideIntimateNotes: false);
+      final lines = careContextExportLines(
+        care,
+        l10n,
+        hideIntimateNotes: false,
+      );
       expect(lines.first, l10n.exportCareHeading);
       expect(lines[1], contains(l10n.careStatusInEvaluation));
       expect(lines[1], contains(l10n.carePresentationCombined));

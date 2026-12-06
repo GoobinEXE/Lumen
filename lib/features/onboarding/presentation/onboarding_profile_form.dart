@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../profile/domain/voice_tone_profile.dart';
+import '../../profile/presentation/neurodivergence_picker.dart';
 import '../../profile/presentation/profile_labels.dart';
 import '../domain/onboarding_profile_draft.dart';
 
@@ -20,8 +21,12 @@ class OnboardingProfileForm extends StatefulWidget {
     required this.draft,
     required this.onChanged,
     required this.l10n,
+    this.askNeurodivergence = false,
   });
 
+  /// Só a primeira abertura pergunta; no Perfil a resposta mora em
+  /// "Seu acompanhamento".
+  final bool askNeurodivergence;
   final OnboardingProfileDraft draft;
   final ValueChanged<OnboardingProfileDraft> onChanged;
   final AppLocalizations l10n;
@@ -284,6 +289,18 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
               ),
           ],
         ),
+        if (widget.askNeurodivergence) ...[
+          const SizedBox(height: AppSpacing.section),
+          NeurodivergencePicker(
+            l10n: l10n,
+            answer: _draft.neurodivergenceAnswer,
+            selected: _draft.neurodivergences,
+            onAnswer: (value) =>
+                _update(_draft.copyWith(neurodivergenceAnswer: value)),
+            onSelected: (value) =>
+                _update(_draft.copyWith(neurodivergences: value)),
+          ),
+        ],
         if (missing.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.section),
           Semantics(

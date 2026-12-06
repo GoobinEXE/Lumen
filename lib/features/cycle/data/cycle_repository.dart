@@ -60,10 +60,8 @@ class CycleRepository {
     return sorted;
   }
 
-  Future<List<DateTime>> addStart(DateTime day) =>
-      PersistenceLocks.dayTools.synchronized(
-        () => _write([...readStarts(), day]),
-      );
+  Future<List<DateTime>> addStart(DateTime day) => PersistenceLocks.dayTools
+      .synchronized(() => _write([...readStarts(), day]));
 
   Future<List<DateTime>> removeStart(DateTime day) =>
       PersistenceLocks.dayTools.synchronized(() {

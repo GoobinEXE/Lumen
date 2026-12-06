@@ -176,34 +176,51 @@ void main() {
       expect(state.checked, {ExitItem.wallet});
       final back = ExitChecklistState.fromMap(state.toMap())!;
       expect(back.checked, {ExitItem.wallet});
-      expect(back.forDay(DateTime(2026, 11, 20, 23)).checked, {ExitItem.wallet});
+      expect(back.forDay(DateTime(2026, 11, 20, 23)).checked, {
+        ExitItem.wallet,
+      });
       expect(back.forDay(DateTime(2026, 11, 21, 7)).checked, isEmpty);
     });
   });
 
   group('ciclo (J1)', () {
-    final starts = [DateTime(2026, 9, 1), DateTime(2026, 9, 29), DateTime(2026, 10, 27)];
+    final starts = [
+      DateTime(2026, 9, 1),
+      DateTime(2026, 9, 29),
+      DateTime(2026, 10, 27),
+    ];
 
     test('média dos ciclos completos e fase estimada', () {
       expect(averageCycleLength(starts), 28);
-      expect(cycleReadingOn(starts, DateTime(2026, 10, 29))!.phase,
-          CyclePhase.menstrual);
-      expect(cycleReadingOn(starts, DateTime(2026, 11, 3))!.phase,
-          CyclePhase.follicular);
-      expect(cycleReadingOn(starts, DateTime(2026, 11, 10))!.phase,
-          CyclePhase.ovulatory);
-      expect(cycleReadingOn(starts, DateTime(2026, 11, 15))!.phase,
-          CyclePhase.luteal);
+      expect(
+        cycleReadingOn(starts, DateTime(2026, 10, 29))!.phase,
+        CyclePhase.menstrual,
+      );
+      expect(
+        cycleReadingOn(starts, DateTime(2026, 11, 3))!.phase,
+        CyclePhase.follicular,
+      );
+      expect(
+        cycleReadingOn(starts, DateTime(2026, 11, 10))!.phase,
+        CyclePhase.ovulatory,
+      );
+      expect(
+        cycleReadingOn(starts, DateTime(2026, 11, 15))!.phase,
+        CyclePhase.luteal,
+      );
       final late = cycleReadingOn(starts, DateTime(2026, 11, 21))!;
       expect(late.phase, CyclePhase.lateLuteal);
       expect(late.cycleDay, 26);
     });
 
-    test('sem início antes do dia, ou com o último há mais de 60 dias, não lê', () {
-      expect(cycleReadingOn(starts, DateTime(2026, 8, 1)), isNull);
-      expect(cycleReadingOn(starts, DateTime(2027, 1, 30)), isNull);
-      expect(averageCycleLength([DateTime(2026, 1, 1)]), 28);
-    });
+    test(
+      'sem início antes do dia, ou com o último há mais de 60 dias, não lê',
+      () {
+        expect(cycleReadingOn(starts, DateTime(2026, 8, 1)), isNull);
+        expect(cycleReadingOn(starts, DateTime(2027, 1, 30)), isNull);
+        expect(averageCycleLength([DateTime(2026, 1, 1)]), 28);
+      },
+    );
 
     test('separa foco baixo da lútea tardia e do resto', () {
       final split = cycleFocusSplit(starts, [
@@ -225,8 +242,11 @@ void main() {
         day: day,
         checkIns: [
           mood(DateTime(2026, 11, 19, 22)),
-          mood(DateTime(2026, 11, 20, 15), energy: EnergyLevel.low,
-              focus: FocusState.paralyzed),
+          mood(
+            DateTime(2026, 11, 20, 15),
+            energy: EnergyLevel.low,
+            focus: FocusState.paralyzed,
+          ),
           mood(DateTime(2026, 11, 20, 9, 30), energy: EnergyLevel.energized),
         ],
         sleep: [(DateTime(2026, 11, 19, 23), DateTime(2026, 11, 20, 6, 30))],
@@ -265,7 +285,10 @@ void main() {
     test('resume só a janela e marca pico 40 bpm acima do repouso', () {
       final start = DateTime(2026, 11, 20, 8);
       final samples = [
-        HeartRateSample(at: start.subtract(const Duration(minutes: 5)), bpm: 140),
+        HeartRateSample(
+          at: start.subtract(const Duration(minutes: 5)),
+          bpm: 140,
+        ),
         HeartRateSample(at: start.add(const Duration(minutes: 30)), bpm: 80),
         HeartRateSample(at: start.add(const Duration(hours: 1)), bpm: 112),
       ];
@@ -284,37 +307,43 @@ void main() {
   });
 
   group('dias fora da curva (H4)', () {
-    test('junta humor baixo, travado, sobrecarga, Des-Trava repetido e gasto', () {
-      final days = findAtypicalDays(
-        start: DateTime(2026, 11, 14),
-        end: DateTime(2026, 11, 21),
-        checkIns: [
-          mood(DateTime(2026, 11, 15, 9), valence: 2),
-          mood(DateTime(2026, 11, 16, 9), focus: FocusState.paralyzed,
-              overload: true),
-          mood(DateTime(2026, 11, 17, 9), valence: 4),
-          mood(DateTime(2026, 11, 1, 9), valence: 1),
-        ],
-        unstuck: [
-          UnstuckSession(id: 'a', startedAt: DateTime(2026, 11, 18, 9)),
-          UnstuckSession(id: 'b', startedAt: DateTime(2026, 11, 18, 15)),
-          UnstuckSession(id: 'c', startedAt: DateTime(2026, 11, 19, 9)),
-        ],
-        expenses: [
-          HyperfocusExpense(
-            id: 'e',
-            createdAt: DateTime(2026, 11, 20, 22),
-            estimatedCost: 10,
-          ),
-        ],
-      );
-      expect(days.map((d) => d.day.day), [20, 18, 16, 15]);
-      expect(days[2].reasons, {
-        AtypicalReason.paralyzed,
-        AtypicalReason.sensoryOverload,
-      });
-      expect(days[1].reasons, {AtypicalReason.repeatedUnstuck});
-    });
+    test(
+      'junta humor baixo, travado, sobrecarga, Des-Trava repetido e gasto',
+      () {
+        final days = findAtypicalDays(
+          start: DateTime(2026, 11, 14),
+          end: DateTime(2026, 11, 21),
+          checkIns: [
+            mood(DateTime(2026, 11, 15, 9), valence: 2),
+            mood(
+              DateTime(2026, 11, 16, 9),
+              focus: FocusState.paralyzed,
+              overload: true,
+            ),
+            mood(DateTime(2026, 11, 17, 9), valence: 4),
+            mood(DateTime(2026, 11, 1, 9), valence: 1),
+          ],
+          unstuck: [
+            UnstuckSession(id: 'a', startedAt: DateTime(2026, 11, 18, 9)),
+            UnstuckSession(id: 'b', startedAt: DateTime(2026, 11, 18, 15)),
+            UnstuckSession(id: 'c', startedAt: DateTime(2026, 11, 19, 9)),
+          ],
+          expenses: [
+            HyperfocusExpense(
+              id: 'e',
+              createdAt: DateTime(2026, 11, 20, 22),
+              estimatedCost: 10,
+            ),
+          ],
+        );
+        expect(days.map((d) => d.day.day), [20, 18, 16, 15]);
+        expect(days[2].reasons, {
+          AtypicalReason.paralyzed,
+          AtypicalReason.sensoryOverload,
+        });
+        expect(days[1].reasons, {AtypicalReason.repeatedUnstuck});
+      },
+    );
   });
 
   group('Des-Trava e inércia (F3, I6)', () {
@@ -333,10 +362,22 @@ void main() {
     });
 
     test('aviso de inércia só depois das 14 h, abaixo de 2.000 passos', () {
-      expect(showInertiaNudge(steps: 900, now: DateTime(2026, 11, 20, 15)), isTrue);
-      expect(showInertiaNudge(steps: 900, now: DateTime(2026, 11, 20, 10)), isFalse);
-      expect(showInertiaNudge(steps: 2500, now: DateTime(2026, 11, 20, 15)), isFalse);
-      expect(showInertiaNudge(steps: null, now: DateTime(2026, 11, 20, 15)), isFalse);
+      expect(
+        showInertiaNudge(steps: 900, now: DateTime(2026, 11, 20, 15)),
+        isTrue,
+      );
+      expect(
+        showInertiaNudge(steps: 900, now: DateTime(2026, 11, 20, 10)),
+        isFalse,
+      );
+      expect(
+        showInertiaNudge(steps: 2500, now: DateTime(2026, 11, 20, 15)),
+        isFalse,
+      );
+      expect(
+        showInertiaNudge(steps: null, now: DateTime(2026, 11, 20, 15)),
+        isFalse,
+      );
     });
   });
 
@@ -345,7 +386,13 @@ void main() {
       final task = TaskItem(
         id: 't',
         title: 'Lavar louça',
-        microSteps: TaskItem.cleanMicroSteps(['Encher a pia', ' ', 'Pratos', 'Copos', 'Panelas']),
+        microSteps: TaskItem.cleanMicroSteps([
+          'Encher a pia',
+          ' ',
+          'Pratos',
+          'Copos',
+          'Panelas',
+        ]),
       );
       expect(task.microSteps, ['Encher a pia', 'Pratos', 'Copos']);
       expect(TaskItem.fromMap(task.toMap()).microSteps, task.microSteps);

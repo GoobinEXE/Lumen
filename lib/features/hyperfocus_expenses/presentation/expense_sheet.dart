@@ -105,10 +105,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         width: double.infinity,
         child: ElevatedButton(
           onPressed: _saving || _value == null ? null : _save,
-          child: BusyButtonChild(
-            busy: _saving,
-            label: Text(l10n.expenseSave),
-          ),
+          child: BusyButtonChild(busy: _saving, label: Text(l10n.expenseSave)),
         ),
       ),
       child: Column(
@@ -135,9 +132,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
             ],
             onChanged: (_) => setState(() {}),
-            decoration: _decoration('0,00', isDark).copyWith(
-              prefixText: '$symbol ',
-            ),
+            decoration: _decoration(
+              '0,00',
+              isDark,
+            ).copyWith(prefixText: '$symbol '),
           ),
           const SizedBox(height: 16),
           Text(l10n.expenseTitleLabel, style: theme.textTheme.labelLarge),

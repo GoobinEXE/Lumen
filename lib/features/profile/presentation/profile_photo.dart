@@ -134,7 +134,8 @@ class _PhotoSourceSheet extends ConsumerWidget {
                 _OptionTile(
                   icon: AppIcons.photoLibrary,
                   label: l10n.profilePhotoGallery,
-                  onTap: () => _choose(context, ref, ProfilePhotoSource.gallery),
+                  onTap: () =>
+                      _choose(context, ref, ProfilePhotoSource.gallery),
                 ),
                 Divider(height: 1, color: AppColors.glassBorder(isDark)),
                 _OptionTile(
@@ -244,9 +245,9 @@ Future<void> savePickedProfilePhoto(
   if (result.isSaved) {
     final notifier = container.read(userProfileProvider.notifier);
     await notifier.updateProfile(
-      container.read(userProfileProvider).copyWith(
-        photoFileName: result.fileName,
-      ),
+      container
+          .read(userProfileProvider)
+          .copyWith(photoFileName: result.fileName),
     );
     container.invalidate(profilePhotoFileProvider);
     HapticFeedback.lightImpact();
@@ -267,9 +268,9 @@ Future<void> recoverLostProfilePhoto(ProviderContainer container) async {
   await container
       .read(userProfileProvider.notifier)
       .updateProfile(
-        container.read(userProfileProvider).copyWith(
-          photoFileName: result.fileName,
-        ),
+        container
+            .read(userProfileProvider)
+            .copyWith(photoFileName: result.fileName),
       );
   container.invalidate(profilePhotoFileProvider);
 }
@@ -277,9 +278,9 @@ Future<void> recoverLostProfilePhoto(ProviderContainer container) async {
 /// Apaga a foto e tira do perfil.
 Future<void> removeProfilePhoto(ProviderContainer container) async {
   final profile = container.read(userProfileProvider);
-  await container.read(profilePhotoServiceProvider).remove(
-    profile.photoFileName,
-  );
+  await container
+      .read(profilePhotoServiceProvider)
+      .remove(profile.photoFileName);
   await container
       .read(userProfileProvider.notifier)
       .updateProfile(profile.copyWith(clearPhoto: true));

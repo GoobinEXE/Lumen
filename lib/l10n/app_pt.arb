@@ -371,7 +371,7 @@
   },
   "aboutVersionCopyHint": "Toque para copiar a versão",
   "aboutVersionCopied": "Versão copiada.",
-  "aboutTagline": "Apoio para o dia a dia com TDAH: humor, remédios, rotina e um resumo para levar à consulta.",
+  "aboutTagline": "Apoio para o dia a dia: humor, remédios, rotina e um resumo para levar à consulta.",
   "aboutWhatTitle": "O que é o Lumen",
   "aboutWhatBody": "O Lumen junta o check-in de humor, a agenda dos remédios, as tarefas do dia e o sono do app de saúde num lugar só. Assim você chega na consulta com o que aconteceu nas últimas semanas, e não só com o que lembra de ontem.",
   "aboutMedicalTitle": "Não é um dispositivo médico",
@@ -446,6 +446,26 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
+  "medsTodaySummary": "{total, plural, =1{{taken} de 1 tomada hoje} other{{taken} de {total} tomadas hoje}}",
+  "@medsTodaySummary": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "medsNextDoseAt": "próxima às {time}",
+  "@medsNextDoseAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medsNoDoseLeftToday": "nenhuma pendente",
   "homeTakenTodayCount": "{taken} de {total} tomados",
   "@homeTakenTodayCount": {
     "placeholders": {
@@ -574,12 +594,42 @@
       }
     }
   },
+  "medStockLowAlert": "Estoque acabando.",
+  "@medStockLowAlert": {
+    "description": "Aviso no card da dose quando o estoque chega no limite; a quantidade aparece ao lado, no card"
+  },
   "controlledRxRemainingAlert": "{count, plural, =0{Acabou o estoque.} =1{Resta 1 dose.} other{Restam {count} doses.}}",
   "@controlledRxRemainingAlert": {
     "description": "Per-medication controlled Rx low stock alert",
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "medUndoTaken": "Desfazer: não tomei",
+  "@medUndoTaken": {
+    "description": "Botão no card da dose tomada por engano; volta a dose para pendente"
+  },
+  "medUndoSkipped": "Desfazer pulo",
+  "@medUndoSkipped": {
+    "description": "Botão no card da dose pulada por engano; volta a dose para pendente"
+  },
+  "medUndoTakenSnack": "Desfeito. A dose voltou para pendente e o estoque foi devolvido.",
+  "medUndoSkippedSnack": "Desfeito. A dose voltou para pendente.",
+  "medUndoTakenSemantics": "Desfazer a dose de {name} marcada como tomada",
+  "@medUndoTakenSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medUndoSkippedSemantics": "Desfazer o pulo da dose de {name}",
+  "@medUndoSkippedSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -617,7 +667,6 @@
   },
   "skipDoseConfirmButton": "Pular essa",
   "skipReasonVoluntary": "Pulada por você",
-  "defaultMedInstructions": "Tomar com água após refeição.",
   "newMedicationSheetTitle": "Novo remédio",
   "frequentSuggestionsLabel": "Sugestões",
   "medNameLabel": "Nome",
@@ -691,7 +740,150 @@
       }
     }
   },
-  "defaultInstructionsMorning": "Tomar pela manhã após o café.",
+  "efficacyPhaseRising": "Começando a agir",
+  "efficacyPhasePeak": "No pico",
+  "efficacyPhaseWaning": "Efeito diminuindo",
+  "efficacyPeakFrom": "pico às {time}",
+  "@efficacyPeakFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "efficacyUntil": "até {time}",
+  "@efficacyUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "efficacyEndsAround": "termina por volta das {time}",
+  "@efficacyEndsAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "efficacyEndedAt": "às {time}",
+  "@efficacyEndedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "efficacySemantics": "Efeito estimado de {hours} horas. Pico das {start} às {end}, fim por volta das {end2}.",
+  "@efficacySemantics": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "end2": {
+        "type": "String"
+      }
+    }
+  },
+  "efficacyPhaseStarting": "Esperando o efeito",
+  "efficacyStartsAround": "começa por volta das {time}",
+  "@efficacyStartsAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "efficacyPhaseBetween": "Entre os dois picos",
+  "efficacyNextPeakAt": "segundo pico às {time}",
+  "@efficacyNextPeakAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "continuousTitle": "Efeito contínuo",
+  "continuousTakenDays": "{count, plural, =0{nenhum dos últimos 7 dias} =1{1 dos últimos 7 dias} other{{count} dos últimos 7 dias}}",
+  "@continuousTakenDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continuousSteadyNote": "Age pelo uso de todo dia, não pela hora da dose.",
+  "catalogSuggestionsLabel": "Do catálogo",
+  "catalogFoodNote": "Com comida, o pico pode vir ~{delay} mais tarde.",
+  "@catalogFoodNote": {
+    "placeholders": {
+      "delay": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogSource": "Fonte: {source}. Varia de pessoa para pessoa.",
+  "@catalogSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogUseFree": "Cadastrar como remédio livre",
+  "catalogUseCatalog": "Usar os dados de {name}",
+  "@catalogUseCatalog": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "freeMedicationNote": "Remédio livre: o Lumen lembra a hora e conta as doses, sem mostrar pico nem duração do efeito.",
+  "medCategoryLabel": "Para que você usa",
+  "medCategoryAdhdStimulant": "Estimulante",
+  "medCategoryAdhdNonStimulant": "Não estimulante",
+  "medCategoryAdhd": "Atenção e foco",
+  "medCategoryMood": "Humor e ansiedade",
+  "medCategorySleep": "Sono",
+  "medCategoryOther": "Outro",
+  "medDurationLabel": "Duração do efeito em você",
+  "medDurationFromLabel": "referência: {hours} h",
+  "@medDurationFromLabel": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "medDurationReset": "Voltar para a referência",
+  "effectMinutes": "{minutes} min",
+  "@effectMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "effectHours": "{hours} h",
+  "@effectHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogInstructionAfterFoodBeforeBed": "Tomar depois de comer, 1 a 2 h antes de dormir.",
+  "catalogInstructionRightBeforeBed": "Tomar logo antes de deitar, com 7 a 8 h para dormir.",
+  "efficacyPhaseAfterPeak": "Depois do pico",
+  "efficacyLongEffect": "a fonte não diz quando acaba",
   "efficacyWindowTitle": "Efeito estimado ({hours} h)",
   "@efficacyWindowTitle": {
     "placeholders": {
@@ -1073,7 +1265,7 @@
     "description": "On-device privacy assurance for clinical report"
   },
   "understoodButton": "Ok",
-  "pdfFileName": "Relatorio_Clinico_TDAH_Lumen.pdf",
+  "pdfFileName": "Relatorio_Clinico_Lumen.pdf",
   "compilingMetricsMessage": "Montando o relatório…",
   "shareCardSubject": "Resumo do Lumen",
   "weeklyCardHeader": "LUMEN · RESUMO",
@@ -1530,7 +1722,7 @@
   "weeklyCardMedToggle": "Remédio no check-in",
   "weeklyCardRecoveryHrv": "HRV médio",
   "onboardingWelcomeTitle": "Oi, esse é o Lumen",
-  "onboardingWelcomeBody": "Para quem tem TDAH: registre humor e foco, organize o dia, lembre do remédio e leve um resumo para a sessão.",
+  "onboardingWelcomeBody": "Registre humor e foco, organize o dia, lembre do remédio e leve um resumo para a sessão.",
   "onboardingPrivacyTitle": "Tudo fica no seu aparelho",
   "onboardingPrivacyBody": "Sem conta e sem nuvem. O que você registra fica só neste celular, e a conexão com o app de saúde também acontece aqui dentro. O Lumen não é um dispositivo médico e não faz diagnóstico nem tratamento.",
   "onboardingStepLabel": "Passo {current} de {total}",
@@ -1572,7 +1764,7 @@
   "onboardingStatusOff": "Desligado",
   "onboardingStatusSkipped": "Não pedido",
   "onboardingStatusRequested": "Pedido ao sistema",
-  "onboardingProfileTitle": "Agora, sobre você",
+  "onboardingProfileTitle": "Sua ficha",
   "onboardingProfileBody": "Só o básico pra personalizar o Lumen. Fica aqui no aparelho e você edita quando quiser.",
   "onboardingProfileBodyHealth": "Alguns campos já vieram do app de saúde. Confere se estão certos e completa o que faltou.",
   "onboardingBirthDateLabel": "Data de nascimento",
@@ -1816,6 +2008,14 @@
   "careContactWhatsAppTooltip": "Abrir no WhatsApp",
   "careContactEditTooltip": "Editar contato",
   "careContactLaunchFailed": "Não consegui abrir. Confere o número?",
+  "careContactPickFromContacts": "Escolher dos contatos",
+  "@careContactPickFromContacts": {
+    "description": "Botão no editor do profissional que abre o seletor de contatos do aparelho e preenche nome e telefone"
+  },
+  "careContactPickNoPhone": "Esse contato não tem telefone salvo.",
+  "@careContactPickNoPhone": {
+    "description": "Aviso quando o contato escolhido na agenda não tem número"
+  },
   "reminderLevelLabel": "Tipo de aviso",
   "reminderLevelNotification": "Notificação",
   "reminderLevelHighlighted": "Em destaque",
@@ -1974,12 +2174,27 @@
   "careStatusDiagnosed": "Com diagnóstico de um profissional",
   "careStatusInEvaluation": "Em avaliação",
   "careStatusNotInformed": "Prefiro não dizer",
-  "profileCarePresentationLabel": "Tipo informado pelo profissional",
+  "profileCarePresentationLabel": "Tipo de TDAH informado pelo profissional",
   "carePresentationInattentive": "Desatenção",
   "carePresentationHyperactive": "Hiperatividade e impulsividade",
   "carePresentationCombined": "Combinado",
   "carePresentationNotSure": "Não sei",
   "carePresentationNotInformed": "Não informar",
+  "profileNeurodivergenceLabel": "Você tem alguma neurodivergência?",
+  "profileNeurodivergenceHint": "Opcional. Ajuda o Lumen a ajustar sugestões e textos. Fica só neste aparelho.",
+  "profileNeurodivergenceListLabel": "Quais? Marque quantas quiser.",
+  "neurodivergenceAnswerYes": "Sim",
+  "neurodivergenceAnswerUnsure": "Ainda não sei",
+  "neurodivergenceAnswerNo": "Não",
+  "neurodivergenceAnswerPreferNot": "Prefiro não dizer",
+  "neurodivergenceAdhd": "TDAH",
+  "neurodivergenceAutism": "Autismo (TEA)",
+  "neurodivergenceDyslexia": "Dislexia",
+  "neurodivergenceDyscalculia": "Discalculia",
+  "neurodivergenceDyspraxia": "Dispraxia",
+  "neurodivergenceTourette": "Síndrome de Tourette",
+  "neurodivergenceGiftedness": "Altas habilidades",
+  "neurodivergenceOther": "Outra",
   "profileCareSinceLabel": "Desde (ano)",
   "profileCareSinceInvalid": "Use um ano entre {min} e {max}.",
   "@profileCareSinceInvalid": {
@@ -2062,6 +2277,14 @@
   "exportCareHeading": "Acompanhamento (informado pela pessoa)",
   "exportCareStatus": "Situação: {value}",
   "@exportCareStatus": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "exportNeurodivergences": "Neurodivergência: {value}",
+  "@exportNeurodivergences": {
     "placeholders": {
       "value": {
         "type": "String"
@@ -2382,5 +2605,95 @@
   },
   "cycleRemoveStart": "Apagar esta data",
   "cycleAddStart": "Marcar início da menstruação",
-  "cyclePrivacyNote": "Fica só neste celular. Não vai ao app de saúde nem ao resumo para o profissional."
+  "cyclePrivacyNote": "Fica só neste celular. Não vai ao app de saúde nem ao resumo para o profissional.",
+  "efficacyPhaseBeforePeak": "Antes do pico",
+  "catalogOnset": "Começa a agir em cerca de {time}.",
+  "@catalogOnset": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogPeakAt": "Pico por volta de {time} depois de tomar.",
+  "@catalogPeakAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogPeakBetween": "Pico entre {start} e {end} depois de tomar.",
+  "@catalogPeakBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogPeakTwo": "Dois picos, por volta de {first} e de {second} depois de tomar.",
+  "@catalogPeakTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogDuration": "Efeito por cerca de {time}.",
+  "@catalogDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogDurationUnknown": "A fonte não informa a hora em que o efeito acaba.",
+  "catalogContinuousIntro": "Age pelo uso de todo dia, sem pico por dose.",
+  "continuousWeekOfRecords": "Semana {week} de registro no Lumen.",
+  "@continuousWeekOfRecords": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "continuousNoteMaximal4to6": "A resposta máxima costuma vir em 4 a 6 semanas.",
+  "continuousNoteFull4OrMore": "O efeito completo pode levar 4 semanas ou mais.",
+  "continuousNoteGrowsTo24": "Pode começar a agir em 1 a 2 semanas, e a resposta pode crescer por 24 semanas ou mais.",
+  "continuousNoteSteady8Days": "O nível no sangue fica estável em até 8 dias de uso.",
+  "appUpdateSection": "Atualizações",
+  "appUpdateAvailableTitle": "Versão {version} disponível",
+  "@appUpdateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateAvailableBody": "Baixe e instale por cima, sem desinstalar. Seus dados continuam no celular.",
+  "appUpdateRequiredTitle": "Atualize para a versão {version}",
+  "@appUpdateRequiredTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequiredBody": "Esta versão ficou para trás. Baixe a nova e instale por cima, sem desinstalar.",
+  "appUpdateDownload": "Baixar",
+  "appUpdateLater": "Agora não",
+  "appUpdateOpenFailed": "Não consegui abrir o navegador.",
+  "appUpdateSettingTitle": "Avisar quando sair versão nova",
+  "appUpdateSettingSubtitle": "Uma vez por dia o Lumen confere o site do Prism. Nenhum dado seu sai do celular.",
+  "appUpdateCheckNow": "Procurar versão nova",
+  "appUpdateCheckNowSubtitle": "Se tiver uma, abre a página de download.",
+  "appUpdateChecking": "Procurando…",
+  "appUpdateUpToDate": "Você já está na versão mais nova.",
+  "appUpdateCheckFailed": "Sem conexão com o site agora. Tenta de novo depois."
 }

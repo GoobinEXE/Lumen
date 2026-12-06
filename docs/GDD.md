@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.24 · **Data:** 2026-11-27  
+> **Versão do doc:** 1.25 · **Data:** 2026-12-06  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -61,7 +61,7 @@ Dois pilares complementares no mesmo app:
 | | **Des-Trava Anti-Paralisia** | Assistente de 3 micro-passos + timer 60s com haptic |
 | **Acompanhamento Clínico** | **Check-in** | Humor + foco + energia (gaveta aberta pela linha de humor do Dia) |
 | | **Dia** | Linha de humor do Check-in, Foco do dia (tarefa fixada), água, fechamento e pauta; cada bloco grava sozinho |
-| | **Medicação & Janela** | Agenda, estoque, tomada/snooze/pular, curva de eficácia |
+| | **Medicação & Janela** | Agenda, estoque, tomada/snooze/pular/desfazer, janela de eficácia |
 | | **Sono & recuperação** | Histórico Apple Health + correlações acionáveis |
 | | **Hub clínico** | PDF, WhatsApp, card visual semanal e anatomia de dias atípicos |
 
@@ -81,12 +81,13 @@ Dois pilares complementares no mesmo app:
 | Nome de produto | **Lumen** |
 | Package / código | `noa` |
 | Tom de voz | 100% humanizado, empático, sem clichês de IA (perfis selecionáveis) |
+| TDAH na interface | Desde 2026-12-06 o texto geral do app não cita TDAH (boas-vindas, Sobre, grupos de remédio, nome do PDF, política de privacidade). A missão continua a mesma; a palavra aparece só onde a pessoa a escolhe: na lista de neurodivergências da ficha e no tipo de TDAH, mostrado só com TDAH marcado. O campo oculto de palavras-chave da loja pode manter o termo |
 | Metáfora visual | **iOS:** Apple Liquid Glass do sistema no chrome (`cupertino_native_better`, iOS 26+; níveis `clear`/`tinted`/`solid`), chrome opaco no iOS 17–25; conteúdo em superfícies sólidas (HIG). **Android:** Material 3 nativo (`MaterialApp`, `NavigationBar`, `Card`, `FilterChip`, `AppBar`, `FAB`, `SnackBar`) com tokens Lumen (teal `#1FAF8A`), sem vidro no chrome |
 | Cores-chave | Organic Biophilic: teal `#1FAF8A` (primária/CTA), sage/terra `#5F7A6C` (acento), coral `#FF8A5C` (Des-Trava); fundo sage-stone `#F2F5F3` / carvão `#141816` |
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `0.7.6 (17)`; a próxima é `0.8.0`, aberta pelo marco da Fase 1.5. `1.0.0` é o primeiro lançamento público |
+| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.0.2 (21)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -303,7 +304,7 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 | H11 | Insights “padrões do cérebro” | ✅ | no Início |
 | H12 | Lista entradas recentes (mood) | ✅ | seção Meus dias do Início, com Ver calendário; tap abre DayDigest; vazio tem o botão Fazer check-in |
 | H13 | Pull-to-refresh | ✅ | Início (sono / recuperação / mood) |
-| H14 | Perfil / nome dinâmico | ✅ | avatar no cabeçalho do Início → `ProfileScreen` (Perfil), por cima das abas e sem a barra de navegação. Ordem: cartão do perfil (toque edita), Seu acompanhamento (`CareContext`: situação, tipo informado pelo profissional, desde, anotação; texto diz que o Lumen não diagnostica), Seu ritmo (`DailyRhythm`: acorda, dorme, sono previsto, dias de trabalho ou estudo) e, por último e discreta, a linha de tempo com o Lumen (`LumenUsage`: desde quando e dias com registro, sem meta nem sequência). Cada card abre a própria gaveta (`profile_sections.dart`). Foto do perfil (`profile_photo.dart`, `ProfilePhotoService`, pacote `image_picker`): tocar no avatar abre a gaveta com galeria (seletor do sistema, sem permissão), câmera (aviso do app antes do pedido do sistema, só na primeira vez) e remover; acesso negado mostra aviso com Abrir ajustes. O arquivo fica em `Documents/profile_photo/` e o perfil guarda só o nome (`photoFileName`); no Android, foto tirada com o app fechado pelo sistema é recuperada na abertura. Aparece no Perfil e no avatar do Início; não vai para PDF nem WhatsApp. Nenhum app de saúde expõe foto de perfil |
+| H14 | Perfil / nome dinâmico | ✅ | avatar no cabeçalho do Início → `ProfileScreen` (Perfil), por cima das abas e sem a barra de navegação. Ordem: cartão do perfil (toque edita), Seu acompanhamento (`CareContext`: neurodivergências declaradas, situação, tipo de TDAH informado pelo profissional só com TDAH marcado, desde, anotação; texto diz que o Lumen não diagnostica), Seu ritmo (`DailyRhythm`: acorda, dorme, sono previsto, dias de trabalho ou estudo) e, por último e discreta, a linha de tempo com o Lumen (`LumenUsage`: desde quando e dias com registro, sem meta nem sequência). Cada card abre a própria gaveta (`profile_sections.dart`). Foto do perfil (`profile_photo.dart`, `ProfilePhotoService`, pacote `image_picker`): tocar no avatar abre a gaveta com galeria (seletor do sistema, sem permissão), câmera (aviso do app antes do pedido do sistema, só na primeira vez) e remover; acesso negado mostra aviso com Abrir ajustes. O arquivo fica em `Documents/profile_photo/` e o perfil guarda só o nome (`photoFileName`); no Android, foto tirada com o app fechado pelo sistema é recuperada na abertura. Aparece no Perfil e no avatar do Início; não vai para PDF nem WhatsApp. Nenhum app de saúde expõe foto de perfil |
 | H15 | Hub de configurações | ✅ | `SettingsScreen` (Ajustes), aberto pela engrenagem do Perfil, também sem a barra de navegação |
 | H16 | Contatos profissionais (múltiplos) | ✅ | `CareContact` / `noa_care_contacts_v1`; papéis terapeuta/psicólogo/psiquiatra/outro; moram na Pasta clínica (`CareContactsSection`) |
 
@@ -347,10 +348,10 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
-| M01 | CRUD medicamento | ✅ | editar na lista; vários horários; dias seguem a semana toda. O estoque fala em cápsulas, comprimidos ou doses conforme a forma (`medicationUnitsLabel`) |
+| M01 | CRUD medicamento | ✅ | qualquer remédio pode ser cadastrado. Catálogo (`medication_catalog.dart`): Venvanse, Ritalina, Ritalina LA, Concerta, Melatonina, Circadin, Zolpidem, Clonazepam, Escitalopram, Sertralina, Fluoxetina, Atentah e Bupropiona, cada número conferido na fonte citada (bula FDA/EMA, MHRA ou estudo publicado) e um tipo de efeito: por dose (um ou dois picos e, só quando a fonte informa, início, duração e atraso com comida) ou contínuo (o que a fonte diz sobre o tempo de resposta). Dado que a fonte não dá fica vazio e a tela diz isso. O app não sugere dose nem instrução própria; lembrete de remédio de dormir começa às 22:00. Outra liberação do mesmo princípio ("Stilnox CR") fica como remédio livre. Instrução de uso da bula quando existe (Circadin, zolpidem). Os atalhos do cadastro filtram pelo nome digitado. Nome digitado liga ao catálogo; "Cadastrar como remédio livre" desliga. Remédio livre não mostra efeito e tem grupo opcional (TDAH, humor e ansiedade, sono, outro). A duração da bula pode ser ajustada por pessoa e os picos escalam junto. Remédio salvo antes do campo liga pelo nome. Editar na lista; vários horários; dias seguem a semana toda. O estoque fala em cápsulas, comprimidos ou doses conforme a forma (`medicationUnitsLabel`) |
 | M02 | Logs do dia (gerar a partir da agenda) | ✅ | cria a dose que falta e tira o log do remédio apagado; tomada, pulada e adiada continuam após `_alignDayLogs` e resume. Fase 0.6 (multi-dose por slot): editor de `scheduledTimes` (adicionar/remover/editar com seletor do sistema, ordem cronológica, horário repetido recusado com aviso); um card e um log por ocorrência do dia; copy de pular cita o horário (“Pular a dose das {time}”) e diz que só aquela dose fica pulada; curva de eficácia por dose tomada; adesão por slot independente (tomar/pular/adiar não mexe nas outras doses do mesmo remédio), coberta por `test/medication_multi_dose_test.dart` e `test/next_dose_occurrence_test.dart` |
-| M03 | Marcar tomado / pular / snooze | ✅ | |
-| M04 | Janela de eficácia (pico / crash) | ✅ | pico fica dentro da janela, inclusive em 4 h. Na última hora da duração cadastrada, a barra diz o horário do fim e sugere lanche leve e água (`EfficacyWindow.isEnding`, sem notificação; Fase 1, etapa 1.8) |
+| M03 | Marcar tomado / pular / snooze | ✅ | dose tomada ou pulada por engano tem Desfazer no card: volta a pendente e devolve o estoque; dose vinda do app Saúde não |
+| M04 | Janela de eficácia (pico / crash) | ✅ | só para remédio do catálogo que age por dose (`EfficacyWindow.fromProfile`; Ritalina LA mostra os dois picos e o trecho entre eles). Remédio contínuo mostra a constância dos últimos 7 dias e a semana de uso (`continuousUseOf`); remédio livre não mostra efeito. No card da dose tomada: uma frase com a fase e a hora que importa (começando, no pico até, diminuindo, acabou) e uma linha fina com a faixa do pico e o ponto de agora (`EfficacyWindow.phaseAt`). O topo de Remédios mostra o resumo do dia (tomadas de quantas, próxima dose, um trecho por dose) no lugar da curva desenhada. Pico fica dentro da janela, inclusive em 4 h. Na última hora da duração cadastrada, a barra diz o horário do fim e sugere lanche leve e água (`EfficacyWindow.isEnding`, sem notificação; Fase 1, etapa 1.8) |
 | M05 | Alerta de refil | ✅ | threshold; o aviso tem o botão Pedir receita, que abre o WhatsApp do psiquiatra (ou o seletor de contatos, ou o compartilhar do sistema sem contato) com nome, dosagem e doses restantes (Fase 1, etapa 1.7) |
 | M06 | Importar meds do Apple Health | ✅ | bridge `readMedications` |
 | M07 | Doses do app Saúde → Lumen | ✅ | só leitura: a API de Medicamentos não aceita escrita de terceiros. `mergeHealthDoses` encaixa a dose no horário agendado do Saúde, não muda dose marcada no Lumen, atualiza dose pendente ou adiada e desconta estoque uma vez; card e DayDigest mostram a origem (Fase 1, etapa 1.3) |
@@ -403,7 +404,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | T01 | Hub com preview card semanal | ✅ | `ClinicalFolderScreen` |
-| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; migra `noa_therapist_phone_v1`; editáveis na Pasta clínica, ordenados pela próxima consulta. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6) |
+| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; Escolher dos contatos abre o seletor do sistema (sem permissão de agenda, pacote `flutter_native_contact_picker`) e salva o número com o código do país; migra `noa_therapist_phone_v1`; editáveis na Pasta clínica, ordenados pela próxima consulta. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6) |
 | T03 | Enviar resumo WhatsApp | ✅ | picker de contato + fallback clipboard |
 | T04 | Compartilhar card imagem | ✅ | `ShareCardExporter` |
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
@@ -441,6 +442,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | P10 | Hub de Configurações | ✅ | Ajustes (engrenagem do Perfil); `SystemSettings`; export `noa_*`; horário silencioso mora na Central de Tarefas; Sobre: “Sobre o Lumen” (`AboutScreen`) mostra versão e build (`AppVersion`, travado no `pubspec.yaml` por teste; toque copia), o que o app é, aviso de que não é dispositivo médico com CVV 188 e SAMU 192, dados e LGPD, Termos de uso (gaveta), Privacidade, Licenças de código aberto (`showLicensePage`, com a OFL da Noto Sans), marcas de terceiros e copyright Prism; “Mandar feedback” abre formulário externo (`FeedbackFormConfig`, só maintainers); sem analytics SDK |
 | P11 | Navegação: um papel por aba | ✅ | 4 abas (Início · Dia · Remédios · Pasta clínica). Início olha, Dia faz. Meus dias na pilha do Início; Central de Tarefas na pilha do Dia; Pasta clínica por `openClinicalFolderScreen`. Cada aba guarda a própria pilha na troca pela barra; atalho e notificação abrem o destino na raiz. Sem `go_router` (FUT-52). Regras no §10. Stitch em `Design/Stitch/new/` |
 | P12 | Assinatura “from Prism” | ✅ | `lib/core/widgets/prism_signature.dart`; regra de uso na §2. PNGs da abertura nativa gerados do mesmo vetor, claro e escuro |
+| P13 | APK no site do Prism + aviso de versão nova | ✅ | Android fora da Play: APK assinado com a chave de upload (`android/key.properties`), publicado nos Releases de `GoobinEXE/lumen-android` e baixado em `goobinexe.github.io/prism-site/lumen/android`. Só esse APK é gerado com `--dart-define=LUMEN_SIDELOAD=true` (`tool/release.sh`); o AAB da Play e o iPhone ficam sem. Com a flag, `AppUpdateRepository` (`lib/features/app_update/`) lê `…/prism-site/lumen/latest.json` (contrato `schema: 1`: version, build, minSupportedBuild, apkUrl, pageUrl, notas) no máximo uma vez por dia, sem enviar dado da pessoa, e guarda a resposta em `noa_app_update_latest_v1`. Versão nova vira a faixa `AppUpdateBanner` no topo do Início (Baixar abre a página no navegador; Agora não dispensa aquela versão). Abaixo de `minSupportedBuild` a faixa não tem Agora não. Ajustes › Atualizações: interruptor (`noa_app_update_enabled_v1`, ligado por padrão) e Procurar versão nova. Sem rede ou JSON inválido, nada aparece. A chave de assinatura não pode mudar: APK com outra chave não instala por cima |
 
 ### 6.11 Calendário & Raio-X do Dia (Timeline Diária)
 
@@ -537,6 +539,8 @@ Cada `RoutineSnapshot` é um card do dia (check-in ou nota salva). O registro do
 | source | local / appleHealth / linked | |
 | reminderLevel | ReminderLevel | `notification` / `alarm` (Em destaque) / `insistent` (Alarme); ausente no JSON antigo = Alarme |
 | confirmDose | bool? | pedir confirmação depois do aviso; ausente = segue o nível (ligado no Alarme) |
+| catalogId | String? | remédio do catálogo; ausente = liga pelo nome; vazio = remédio livre escolhido pela pessoa |
+| category | MedicationCategory? | grupo do remédio livre (`adhd`, `mood`, `sleep`, `other`); o do catálogo vem da entrada |
 
 ### MedicationLog
 
@@ -631,7 +635,7 @@ Mapeamento de contexto pessoal para calibragem do app e contexto da futura LLM. 
 | heightCm | double? | Altura em cm |
 | biologicalSex | String? | Sexo biológico (para correlações hormonais/fase lútea) |
 | voiceToneProfile | VoiceToneProfile | Perfil de tom de voz selecionado |
-| careContext | CareContext | Situação (com diagnóstico / em avaliação), tipo informado pelo profissional, ano de início e anotação; tudo opcional e declarado pela pessoa |
+| careContext | CareContext | Resposta à pergunta de neurodivergência (`NeurodivergenceAnswer`: sim, ainda não sei, não, prefiro não dizer) e lista marcada (`Neurodivergence`: TDAH, autismo, dislexia, discalculia, dispraxia, Tourette, altas habilidades, outra; vale só com sim ou ainda não sei), situação (com diagnóstico / em avaliação), tipo de TDAH informado pelo profissional, ano de início e anotação. Tudo opcional e declarado pela pessoa; JSON sem os campos novos lê sem resposta e mantém o tipo salvo |
 | rhythm | DailyRhythm | Horário habitual de acordar e de dormir (HH:mm) e dias de trabalho ou estudo (1–7) |
 | photoFileName | String? | Nome do arquivo da foto em `Documents/profile_photo/` (só o nome, porque a pasta muda entre atualizações no iOS) |
 | importedFromHealth | bool | Flag indicando se dados foram importados do Health |
@@ -706,7 +710,8 @@ Primeira abertura, sem dado local ainda → FirstLaunchOnboarding
   2. Saúde: HealthSyncConsentSheet → readDemographics() preenche nascimento/altura/
      peso/sexo biológico quando o SDK já tem o dado (iOS: os 4; Android: altura/peso)
   3. Acessos do sistema: notificações de dose + calendário do aparelho
-  4. Perfil: nome, data de nascimento, tom de voz + o que a Saúde não preencheu
+  4. Sua ficha: nome, data de nascimento, tom de voz + o que a Saúde não preencheu;
+     pergunta opcional de neurodivergência (múltipla escolha), que vai para CareContext
   → aplica o rascunho em UserProfile (importedFromHealth quando houve import)
   → grava noa_user_profile_v1 e marca noa_onboarding_done_v1
 ```

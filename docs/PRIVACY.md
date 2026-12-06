@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumen
 
-**Última atualização:** 2026-11-27  
+**Última atualização:** 2026-12-06  
 **App:** Lumen (`dev.prism.lumen`)  
 **URL pública:** https://goobinexe.github.io/lumen-privacy/  
 **Contato:** pelo app, em Configurações → Mandar feedback (e-mail de suporte dedicado entra nesta página quando existir)
@@ -33,13 +33,13 @@ Dependendo do que você usa:
 
 | Tipo | Exemplos | Onde fica |
 |------|----------|-----------|
-| Perfil local | Nome/apelido, nascimento, altura, peso, sexo biológico, tom de voz | Preferências locais do app |
+| Perfil local | Nome/apelido, nascimento, altura, peso, sexo biológico, tom de voz, foto (opcional), acompanhamento que você informa (neurodivergências que você marcar, situação, tipo, ano e anotação), horários de acordar e dormir e dias de trabalho ou estudo | Preferências locais do app; a foto, na pasta do app |
 | Humor e rotina | Check-in (humor, foco, energia), Foco do dia, água, hábitos, reflexão, pauta | Preferências locais do app |
 | Medicação | Nome, posologia, horários, tomadas/puladas, estoque, vínculo com o remédio do app Saúde (iPhone) | Preferências locais do app |
 | Tarefas | Itens, micro-passos, períodos, lembretes, quiet hours, histórico de tarefas feitas (120 dias) | Preferências locais do app |
 | Prótese do dia | Aberturas do Des-Trava, checklist de saída do dia, gastos de hiperfoco (valor e descrição opcional), cafeína e álcool marcados no check-in | Preferências locais do app |
 | Ciclo menstrual (opcional, desligado por padrão) | Datas de início da menstruação que você marca | Preferências locais do app; não vai ao app de saúde nem ao export |
-| Contatos de cuidado | Nome, papel, telefone e data da próxima consulta (você digita) | Preferências locais do app |
+| Contatos de cuidado | Nome, papel, telefone e data da próxima consulta (você digita ou escolhe um contato do aparelho) | Preferências locais do app |
 | Preferências | Tema, idioma, sync de saúde/calendário | Preferências locais do app |
 | Export / backup | PDF, texto, JSON compartilhados por você | Só quando você exporta ou compartilha |
 
@@ -73,6 +73,13 @@ HRV: SDNN no iOS e RMSSD no Android; unidades ficam no domínio, sem métrica mi
 
 ---
 
+## Foto, câmera e contatos
+
+- **Foto do perfil:** a galeria abre pelo seletor do sistema e o Lumen recebe só a foto escolhida. A câmera só abre se você pedir. A foto não entra no PDF nem no WhatsApp.
+- **Escolher dos contatos:** o seletor do sistema mostra a sua agenda, e o Lumen recebe só o nome e o telefone do contato que você tocar. O app não lê a agenda.
+
+---
+
 ## Compartilhamento e terceiros
 
 O Lumen **não vende** dados e **não envia** registros pessoais ou de saúde a servidores próprios.
@@ -80,13 +87,14 @@ O Lumen **não vende** dados e **não envia** registros pessoais ou de saúde a 
 - **Compartilhamento iniciado por você:** PDF clínico, texto para WhatsApp, card semanal e backup local usam a folha de compartilhar do sistema. O destino (terapeuta, WhatsApp, e-mail, arquivo) é **sua escolha**. Arquivos temporários usados só para abrir o share são apagados em seguida no aparelho.
 - **Health Connect / Apple Health e calendário:** ficam no aparelho / apps de saúde e agenda do sistema, com as permissões que você concedeu.
 - **Lojas de apps (Google Play / App Store):** processam instalação, atualização e, quando aplicável, dados de diagnóstico da própria loja. Isso **não** inclui o conteúdo clínico que você registra no Lumen.
+- **Aviso de versão nova (só no Android baixado pelo site do Prism):** uma vez por dia o app baixa um arquivo público com o número da versão mais recente (`goobinexe.github.io/prism-site/lumen/latest.json`, hospedado no GitHub Pages). O pedido não leva nenhum dado seu; como em qualquer acesso a um site, o servidor vê o endereço IP. Dá para desligar em Configurações › Atualizações. O Lumen da App Store e o da Google Play não fazem essa busca.
 - **Formulário de feedback:** se você abrir “Mandar feedback” nas Configurações, o que você digitar no formulário externo segue a política desse provedor — o Lumen não anexa automaticamente humor, sono, doses ou export clínico.
 
 ---
 
 ## O que o Lumen não faz
 
-- O Lumen **não é um dispositivo médico** e **não diagnostica, trata, cura ou previne** nenhuma condição médica. É um companion de rotina e organização para o dia a dia (incluindo apoio a quem vive com TDAH). Para aconselhamento, diagnóstico ou tratamento, consulte um profissional de saúde.
+- O Lumen **não é um dispositivo médico** e **não diagnostica, trata, cura ou previne** nenhuma condição médica. É um companion de rotina e organização para o dia a dia (incluindo apoio a pessoas neurodivergentes). Para aconselhamento, diagnóstico ou tratamento, consulte um profissional de saúde.
 - Não exige conta nem rede social.
 - Não vende dados e não usa seus dados de saúde para anúncio.
 - Não amostra microfone nem sensor de luz para imitar relógio; luz/áudio no Android, enquanto não houver permissão pedida, são registro local se existirem.
@@ -95,7 +103,7 @@ O Lumen **não vende** dados e **não envia** registros pessoais ou de saúde a 
 
 ## Crianças
 
-O Lumen não é dirigido a crianças menores de 13 anos. Há perfis de tom de voz (incluindo linguagem voltada a meninas/meninos) para quem já usa o app com acompanhamento; isso **não** muda a regra de privacidade local.
+O Lumen não é dirigido a crianças menores de 13 anos. 
 
 ---
 

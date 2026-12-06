@@ -12,13 +12,17 @@ List<String> careContextExportLines(
   AppLocalizations l10n, {
   required bool hideIntimateNotes,
 }) {
+  final declared = care.declaredNeurodivergences;
+  final presentation = care.visiblePresentation;
   final details = <String>[
+    if (declared.isNotEmpty)
+      l10n.exportNeurodivergences(
+        declared.map((n) => neurodivergenceLabel(l10n, n)).join(', '),
+      ),
     if (care.status != null)
       l10n.exportCareStatus(careStatusLabel(l10n, care.status!)),
-    if (care.presentation != null)
-      l10n.exportCarePresentation(
-        carePresentationLabel(l10n, care.presentation!),
-      ),
+    if (presentation != null)
+      l10n.exportCarePresentation(carePresentationLabel(l10n, presentation)),
     if (care.sinceYear != null) l10n.profileCareSinceValue(care.sinceYear!),
   ];
   final note = hideIntimateNotes ? null : care.trimmedNote;

@@ -15,6 +15,7 @@ import '../data/therapist_contact_repository.dart';
 import '../domain/care_contact.dart';
 import 'care_contact_labels.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../integrations/system/device_contact_picker.dart';
 
 /// Sheet para criar ou editar um contato da rede de apoio.
 class CareContactEditorSheet extends ConsumerStatefulWidget {
@@ -42,6 +43,9 @@ class _CareContactEditorSheetState
   final _phoneFocus = FocusNode();
   late CareContactRole _role;
   DateTime? _nextAppointment;
+
+  /// Seletor de contatos aberto: um segundo toque não abre outro.
+  bool _pickingContact = false;
   bool _saving = false;
 
   bool get _editing => widget.existing != null;
@@ -95,6 +99,35 @@ class _CareContactEditorSheetState
         time.hour,
         time.minute,
       );
+    });
+  }
+
+  /// Seletor de contatos do sistema: preenche nome (se vazio) e telefone.
+  Future<void> _pickFromContacts(AppLocalizations l10n) async {
+    if (_pickingContact) return;
+    FocusScope.of(context).unfocus();
+    _pickingContact = true;
+    final PickedContact? picked;
+    try {
+      picked = await ref.read(deviceContactPickerProvider).pickPhone();
+    } finally {
+      _pickingContact = false;
+    }
+    if (!mounted) return;
+    if (picked == null) return;
+    final name = picked.name;
+    final phone = normalizePickedPhone(
+      picked.phone,
+      defaultCallingCode: ref.read(deviceCallingCodeProvider),
+    );
+    if (phone.isEmpty) {
+      showGlassToast(context, l10n.careContactPickNoPhone);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (name.isNotEmpty) _nameController.text = name;
+      _phoneController.text = formatPhoneForDisplay(phone);
     });
   }
 
@@ -219,6 +252,28 @@ class _CareContactEditorSheetState
               if (value == null) return;
               setState(() => _role = value);
             },
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                minimumSize: const Size(0, kMinTapTarget),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.input),
+                ),
+              ),
+              onPressed: _saving ? null : () => _pickFromContacts(l10n),
+              icon: const Icon(AppIcons.contacts, size: 18),
+              label: Text(
+                l10n.careContactPickFromContacts,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           Text(l10n.careContactNameLabel, style: theme.textTheme.labelLarge),

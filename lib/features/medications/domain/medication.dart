@@ -1,4 +1,5 @@
 import '../../../core/notifications/reminder_level.dart';
+import 'medication_catalog.dart';
 
 /// Origem do cadastro do medicamento no Lumen.
 enum MedicationSource { local, appleHealth, linked }
@@ -34,6 +35,40 @@ class Medication {
   /// salvo antes do campo ou nunca alterado) segue o nível: ligado no Alarme.
   final bool? confirmDose;
 
+  /// Remédio do catálogo escolhido no cadastro. `null` (salvo antes do campo)
+  /// liga pelo nome; vazio é remédio livre escolhido pela pessoa.
+  final String? catalogId;
+
+  /// Grupo escolhido para remédio livre. Remédio do catálogo usa o dele.
+  final MedicationCategory? category;
+
+  /// Entrada do catálogo deste remédio, ou `null` para remédio livre.
+  CatalogMedication? get catalogEntry {
+    if (catalogId == null) return matchCatalogByName(name);
+    return catalogById(catalogId);
+  }
+
+  /// Grupo para mostrar: o do catálogo, o escolhido, ou outro.
+  MedicationCategory get effectiveCategory =>
+      catalogEntry?.category ?? category ?? MedicationCategory.other;
+
+  EffectModel get effectModel => catalogEntry?.effectModel ?? EffectModel.none;
+
+  /// Duração que vale para a janela. Remédio salvo antes do catálogo com a
+  /// duração que o app preenchia sozinho (10 ou 12 h) usa a da fonte: não foi
+  /// escolha da pessoa.
+  int get effectDurationHours {
+    final base = catalogEntry?.defaultDurationHours;
+    if (base == null || catalogId != null) return durationHours;
+    return durationHours == 10 || durationHours == 12 ? base : durationHours;
+  }
+
+  /// A pessoa mudou a duração da fonte.
+  bool get durationAdjusted {
+    final base = catalogEntry?.defaultDurationHours;
+    return base != null && base != effectDurationHours;
+  }
+
   /// O aviso oferece "Vou tomar" em vez de "Tomar" e, depois, pergunta se a
   /// dose foi tomada. A dose só conta como tomada na confirmação.
   bool get confirmsDose => confirmDose ?? reminderLevel == ReminderLevel.alarm;
@@ -56,6 +91,8 @@ class Medication {
     this.source = MedicationSource.local,
     this.reminderLevel = ReminderLevel.alarm,
     this.confirmDose,
+    this.catalogId,
+    this.category,
   });
 
   bool get needsRefillWarning => remainingStock <= refillWarningThreshold;
@@ -83,6 +120,9 @@ class Medication {
     MedicationSource? source,
     ReminderLevel? reminderLevel,
     bool? confirmDose,
+    String? catalogId,
+    MedicationCategory? category,
+    bool clearCategory = false,
     bool clearAppleLink = false,
   }) {
     return Medication(
@@ -106,6 +146,8 @@ class Medication {
       source: source ?? this.source,
       reminderLevel: reminderLevel ?? this.reminderLevel,
       confirmDose: confirmDose ?? this.confirmDose,
+      catalogId: catalogId ?? this.catalogId,
+      category: clearCategory ? null : category ?? this.category,
     );
   }
 
@@ -130,6 +172,8 @@ class Medication {
       'source': source.name,
       'reminderLevel': reminderLevel.storageKey,
       if (confirmDose != null) 'confirmDose': confirmDose,
+      if (catalogId != null) 'catalogId': catalogId,
+      if (category != null) 'category': category!.name,
     };
   }
 
@@ -184,6 +228,10 @@ class Medication {
         fallback: ReminderLevel.alarm,
       ),
       confirmDose: map['confirmDose'] as bool?,
+      catalogId: map['catalogId'] as String?,
+      category: MedicationCategory.values
+          .where((c) => c.name == map['category'])
+          .firstOrNull,
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:noa/features/onboarding/domain/onboarding_profile_draft.dart';
 import 'package:noa/features/onboarding/presentation/first_launch_onboarding.dart';
 import 'package:noa/features/onboarding/presentation/onboarding_profile_form.dart';
 import 'package:noa/features/profile/data/user_profile_repository.dart';
+import 'package:noa/features/profile/domain/neurodivergence.dart';
 import 'package:noa/features/profile/domain/profile_demographics.dart';
 import 'package:noa/features/profile/domain/user_profile.dart';
 import 'package:noa/features/profile/domain/voice_tone_profile.dart';
@@ -232,5 +233,80 @@ void main() {
     final repo = UserProfileRepository(prefs);
     await repo.save(profile);
     expect(repo.read().biologicalSex, 'female');
+  });
+
+  testWidgets('pergunta de neurodivergência é opcional e abre a lista', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final base = UserProfile(id: 'u1', updatedAt: DateTime(2026, 12, 6));
+    var draft = OnboardingProfileDraft.fromProfile(base);
+
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: OnboardingProfileForm(
+              draft: draft,
+              onChanged: (next) => draft = next,
+              l10n: l10n,
+              askNeurodivergence: true,
+            ),
+          ),
+        ),
+        prefs,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.profileNeurodivergenceLabel), findsOneWidget);
+    expect(find.text(l10n.neurodivergenceAutism), findsNothing);
+    // Sem resposta, nada falta por causa dela.
+    expect(
+      draft.missingFields.map((f) => f.name),
+      isNot(contains('neurodivergence')),
+    );
+
+    await tester.tap(find.text(l10n.neurodivergenceAnswerYes));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.neurodivergenceAutism));
+    await tester.pump();
+    await tester.tap(find.text(l10n.neurodivergenceAdhd));
+    await tester.pumpAndSettle();
+
+    expect(draft.neurodivergenceAnswer, NeurodivergenceAnswer.yes);
+    final care = draft.applyTo(base).careContext;
+    expect(care.declaredNeurodivergences.toList(), [
+      Neurodivergence.adhd,
+      Neurodivergence.autism,
+    ]);
+  });
+
+  testWidgets('o Perfil não repete a pergunta no formulário do cartão', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final base = UserProfile(id: 'u1', updatedAt: DateTime(2026, 12, 6));
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: OnboardingProfileForm(
+              draft: OnboardingProfileDraft.fromProfile(base),
+              onChanged: (_) {},
+              l10n: l10n,
+            ),
+          ),
+        ),
+        prefs,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.profileNeurodivergenceLabel), findsNothing);
   });
 }

@@ -246,6 +246,12 @@ class TherapistPdfGenerator {
         ),
     ];
 
+    // Seção de notas só aparece quando há nota; sem título vazio.
+    final notedEntries = moodEntries
+        .where((m) => m.note != null && m.note!.isNotEmpty)
+        .take(5)
+        .toList();
+
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -322,32 +328,11 @@ class TherapistPdfGenerator {
                       ),
               ],
             ),
-            pw.SizedBox(height: 18),
-            _sectionTitle(l10n.pdfSection1Sleep, palette),
-            pw.SizedBox(height: 8),
-            pw.Row(
-              children: [
-                _kpiTile(
-                  palette: palette,
-                  title: l10n.pdfAvgSleepTitle,
-                  value: sleepValue,
-                  subtitle: sleepSubtitle,
-                  fill: hasSleep && avgSleepHours < 6.5
-                      ? palette.dangerSoft
-                      : palette.accentSoft,
-                ),
-                pw.SizedBox(width: 8),
-                _kpiTile(
-                  palette: palette,
-                  title: l10n.pdfAvgRemTitle,
-                  value: remValue,
-                  subtitle: remSubtitle,
-                  fill: remDeficit ? palette.warningSoft : palette.accentSoft,
-                ),
-              ],
-            ),
+            // Média e REM já estão no Resumo; aqui só a tabela das noites.
             if (tableData.isNotEmpty) ...[
-              pw.SizedBox(height: 10),
+              pw.SizedBox(height: 18),
+              _sectionTitle(l10n.pdfSection1Sleep, palette),
+              pw.SizedBox(height: 8),
               pw.TableHelper.fromTextArray(
                 headers: [
                   l10n.pdfColDate,
@@ -563,58 +548,57 @@ class TherapistPdfGenerator {
                 );
               }),
             ],
-            pw.SizedBox(height: 14),
-            _sectionTitle(l10n.pdfSection4Triggers, palette),
-            pw.SizedBox(height: 6),
-            ...moodEntries
-                .where((m) => m.note != null && m.note!.isNotEmpty)
-                .take(5)
-                .map((entry) {
-                  final labels = entry.emotionLabels
-                      .map((id) => StateOfMindLabels.label(id, languageCode))
-                      .join(', ');
-                  final labelsSuffix = labels.isNotEmpty ? ' · $labels' : '';
-                  return pw.Container(
-                    margin: const pw.EdgeInsets.only(bottom: 6),
-                    padding: const pw.EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: pw.BoxDecoration(
-                      border: pw.Border(
-                        left: pw.BorderSide(color: palette.accent, width: 3),
+            if (notedEntries.isNotEmpty) ...[
+              pw.SizedBox(height: 14),
+              _sectionTitle(l10n.pdfSection4Triggers, palette),
+              pw.SizedBox(height: 6),
+            ],
+            ...notedEntries.map((entry) {
+              final labels = entry.emotionLabels
+                  .map((id) => StateOfMindLabels.label(id, languageCode))
+                  .join(', ');
+              final labelsSuffix = labels.isNotEmpty ? ' · $labels' : '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border(
+                    left: pw.BorderSide(color: palette.accent, width: 3),
+                  ),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      l10n.pdfEntryLine(
+                        dateFormat.format(entry.timestamp),
+                        timeFormat.format(entry.timestamp),
+                        entry.focus.label(l10n),
+                        entry.valenceLabel(l10n),
+                        labelsSuffix,
+                      ),
+                      style: pw.TextStyle(
+                        font: bold,
+                        fontSize: 8.5,
+                        color: palette.muted,
                       ),
                     ),
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text(
-                          l10n.pdfEntryLine(
-                            dateFormat.format(entry.timestamp),
-                            timeFormat.format(entry.timestamp),
-                            entry.focus.label(l10n),
-                            entry.valenceLabel(l10n),
-                            labelsSuffix,
-                          ),
-                          style: pw.TextStyle(
-                            font: bold,
-                            fontSize: 8.5,
-                            color: palette.muted,
-                          ),
-                        ),
-                        pw.SizedBox(height: 2),
-                        pw.Text(
-                          '"${entry.note}"',
-                          style: pw.TextStyle(
-                            font: base,
-                            fontSize: 9,
-                            color: palette.ink,
-                          ),
-                        ),
-                      ],
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      '"${entry.note}"',
+                      style: pw.TextStyle(
+                        font: base,
+                        fontSize: 9,
+                        color: palette.ink,
+                      ),
                     ),
-                  );
-                }),
+                  ],
+                ),
+              );
+            }),
             if (routineLines.isNotEmpty) ...[
               pw.SizedBox(height: 18),
               _sectionTitle(l10n.exportRoutineHeading, palette),
@@ -655,10 +639,7 @@ class TherapistPdfGenerator {
                 );
               }),
             ],
-            if (tasksHeading != null) ...[
-              pw.SizedBox(height: 18),
-              _sectionTitle(tasksHeading, palette),
-              pw.SizedBox(height: 6),
+            if (tasksHeading != null)
               ...() {
                 final rows = describeTaskExportLines(
                   lines: taskLines,
@@ -666,19 +647,27 @@ class TherapistPdfGenerator {
                   none: tasksNone ?? '',
                   completedMarker: tasksCompletedMarker ?? 'Feita:',
                   openMarker: tasksOpenMarker ?? 'Aberta:',
-                ).skip(1);
-                return rows.map(
-                  (row) => pw.Text(
-                    row,
-                    style: pw.TextStyle(
-                      font: base,
-                      fontSize: 9,
-                      color: palette.ink,
-                    ),
-                  ),
+                ).skip(1).toList();
+                final rowStyle = pw.TextStyle(
+                  font: base,
+                  fontSize: 9,
+                  color: palette.ink,
                 );
+                return <pw.Widget>[
+                  // Título e primeira linha juntos: o título não fica sozinho
+                  // no pé da página.
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.SizedBox(height: 18),
+                      _sectionTitle(tasksHeading, palette),
+                      pw.SizedBox(height: 6),
+                      if (rows.isNotEmpty) pw.Text(rows.first, style: rowStyle),
+                    ],
+                  ),
+                  for (final row in rows.skip(1)) pw.Text(row, style: rowStyle),
+                ];
               }(),
-            ],
             pw.SizedBox(height: 24),
             pw.Center(
               child: pw.Text(

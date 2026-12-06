@@ -95,13 +95,17 @@ void main() {
 
     test('sono planejado no mesmo dia e casos sem conta', () {
       expect(
-        const DailyRhythm(wakeTime: '14:00', sleepTime: '06:00')
-            .plannedSleepMinutes,
+        const DailyRhythm(
+          wakeTime: '14:00',
+          sleepTime: '06:00',
+        ).plannedSleepMinutes,
         480,
       );
       expect(
-        const DailyRhythm(wakeTime: '07:00', sleepTime: '07:00')
-            .plannedSleepMinutes,
+        const DailyRhythm(
+          wakeTime: '07:00',
+          sleepTime: '07:00',
+        ).plannedSleepMinutes,
         isNull,
       );
       expect(const DailyRhythm(wakeTime: '07:00').plannedSleepMinutes, isNull);

@@ -13,6 +13,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../integrations/system/system_settings.dart';
+import '../../app_update/presentation/app_update_banner.dart';
+import '../../app_update/presentation/app_update_providers.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/presentation/health_source_section.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
@@ -222,6 +224,27 @@ class SettingsSections extends ConsumerWidget {
         if (sourceStatus != null && sourceStatus.offersChoice) ...[
           const SizedBox(height: 12),
           HealthSourceSection(status: sourceStatus),
+        ],
+        if (ref.watch(appUpdateSupportedProvider)) ...[
+          const SizedBox(height: AppSpacing.section),
+          _SectionLabel(text: l10n.appUpdateSection),
+          AppUpdateSettingsSection(
+            dividerColor: AppColors.glassBorder(isDark),
+            tileBuilder:
+                ({
+                  required icon,
+                  required title,
+                  required subtitle,
+                  trailing,
+                  onTap,
+                }) => _SettingsTile(
+                  icon: icon,
+                  title: title,
+                  subtitle: subtitle,
+                  trailing: trailing,
+                  onTap: onTap,
+                ),
+          ),
         ],
         const SizedBox(height: AppSpacing.section),
         _SectionLabel(text: l10n.settingsDataSection),

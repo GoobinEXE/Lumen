@@ -78,8 +78,7 @@ class ExitChecklistGrid extends ConsumerWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth < 300 ? 2 : 3;
-            final width =
-                (constraints.maxWidth - 8 * (columns - 1)) / columns;
+            final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
             return Wrap(
               spacing: 8,
               runSpacing: 8,

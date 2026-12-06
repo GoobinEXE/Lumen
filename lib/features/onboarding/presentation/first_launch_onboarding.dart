@@ -784,7 +784,12 @@ class _ProfileStep extends StatelessWidget {
               : l10n.onboardingProfileBody,
         ),
         const SizedBox(height: AppSpacing.section + 8),
-        OnboardingProfileForm(draft: draft, onChanged: onChanged, l10n: l10n),
+        OnboardingProfileForm(
+          draft: draft,
+          onChanged: onChanged,
+          l10n: l10n,
+          askNeurodivergence: true,
+        ),
       ],
     );
   }

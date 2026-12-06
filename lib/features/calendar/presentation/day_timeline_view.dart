@@ -35,9 +35,10 @@ String timelineText(AppLocalizations l10n, DayTimelineEvent e) {
     ),
     TimelineEventType.unstuckTriggered =>
       e.value == 1 ? l10n.timelineUnstuckDone : l10n.timelineUnstuckOpened,
-    TimelineEventType.impulseExpense => e.title.isEmpty
-        ? l10n.timelineExpense(money.format(e.value ?? 0))
-        : l10n.timelineExpenseNamed(money.format(e.value ?? 0), e.title),
+    TimelineEventType.impulseExpense =>
+      e.title.isEmpty
+          ? l10n.timelineExpense(money.format(e.value ?? 0))
+          : l10n.timelineExpenseNamed(money.format(e.value ?? 0), e.title),
   };
 }
 
@@ -82,7 +83,9 @@ class DayTimelineView extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.timelineAllDay(
-                          e.title.isEmpty ? l10n.timelineCalendarUntitled : e.title,
+                          e.title.isEmpty
+                              ? l10n.timelineCalendarUntitled
+                              : e.title,
                         ),
                         style: theme.textTheme.bodySmall,
                       ),
@@ -109,7 +112,9 @@ class DayTimelineView extends ConsumerWidget {
                             hm.format(events[i].timestamp),
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: muted,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ),
@@ -119,7 +124,8 @@ class DayTimelineView extends ConsumerWidget {
                           Icon(
                             timelineIcon(events[i].eventType),
                             size: 18,
-                            color: events[i].eventType ==
+                            color:
+                                events[i].eventType ==
                                     TimelineEventType.unstuckTriggered
                                 ? AppColors.unstuck
                                 : accent,
@@ -144,9 +150,7 @@ class DayTimelineView extends ConsumerWidget {
                               Text(timelineText(l10n, events[i])),
                               if (events[i].end != null)
                                 Text(
-                                  l10n.timelineUntil(
-                                    hm.format(events[i].end!),
-                                  ),
+                                  l10n.timelineUntil(hm.format(events[i].end!)),
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: muted,
                                   ),

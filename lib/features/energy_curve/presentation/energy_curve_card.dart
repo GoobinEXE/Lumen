@@ -7,6 +7,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
+import '../../medications/domain/medication_catalog.dart';
 import '../../medications/presentation/providers/medication_providers.dart';
 import '../../sleep_analytics/presentation/sleep_dashboard_card.dart';
 import '../domain/energy_curve.dart';
@@ -18,7 +19,13 @@ final todayEnergyCurveProvider = Provider<DayEnergyCurve>((ref) {
   final sleep = ref.watch(sleepHistoryProvider).valueOrNull ?? const [];
   final logs = ref.watch(todayMedicationLogsProvider).valueOrNull ?? const [];
   final meds = ref.watch(medicationsListProvider).valueOrNull ?? const [];
-  final hoursById = {for (final m in meds) m.id: m.durationHours};
+  // Só remédio do catálogo que age por dose tem janela; livre e contínuo não.
+  final hoursById = {
+    for (final m in meds)
+      if (m.effectModel == EffectModel.doseWindow &&
+          m.catalogEntry?.doseProfile?.duration != null)
+        m.id: m.effectDurationHours,
+  };
   return buildDayEnergyCurve(
     day: now,
     checkIns: mood,
@@ -59,11 +66,8 @@ class EnergyCurveCard extends ConsumerWidget {
         dashArray: dashed ? const [6, 4] : null,
         dotData: FlDotData(
           show: true,
-          getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
-            radius: 3.5,
-            color: color,
-            strokeWidth: 0,
-          ),
+          getDotPainter: (spot, _, _, _) =>
+              FlDotCirclePainter(radius: 3.5, color: color, strokeWidth: 0),
         ),
       );
     }

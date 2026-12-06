@@ -14,8 +14,10 @@ import '../../../../core/theme/responsive.dart';
 import '../../../../core/widgets/async_placeholders.dart';
 import '../../../../core/providers.dart';
 import '../../domain/medication.dart';
+import '../../domain/medication_catalog.dart';
 import '../../domain/medication_link.dart';
 import '../providers/medication_providers.dart';
+import 'catalog_info_panel.dart';
 import 'health_medication_picker_sheet.dart';
 import 'system_time_picker.dart';
 import '../../../../core/widgets/glass_chip.dart';
@@ -52,6 +54,15 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
 
   List<TimeOfDay> _times = [const TimeOfDay(hour: 8, minute: 0)];
   int _durationHours = 12;
+
+  /// Remédio do catálogo que o nome indica (ou o que a pessoa tocou).
+  CatalogMedication? _catalog;
+
+  /// A pessoa escolheu cadastrar como livre mesmo com o nome no catálogo.
+  bool _forcedFree = false;
+
+  /// Grupo do remédio livre.
+  MedicationCategory? _category;
   int _keptTotalStock = 30;
   String _shapeIcon = 'capsule';
   ReminderLevel _reminderLevel = ReminderLevel.alarm;
@@ -66,45 +77,6 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
   String? _appleName;
 
   bool get _isEditing => widget.existing != null;
-
-  List<Map<String, dynamic>> _presetsFor(AppLocalizations l10n) => [
-    {
-      'name': l10n.presetVenvanse,
-      'dosage': '30mg',
-      'duration': 12,
-      'icon': 'capsule',
-    },
-    {
-      'name': l10n.presetRitalina,
-      'dosage': '10mg',
-      'duration': 4,
-      'icon': 'tablet',
-    },
-    {
-      'name': l10n.presetRitalinaLa,
-      'dosage': '20mg',
-      'duration': 8,
-      'icon': 'capsule',
-    },
-    {
-      'name': l10n.presetConcerta,
-      'dosage': '36mg',
-      'duration': 12,
-      'icon': 'capsule',
-    },
-    {
-      'name': l10n.presetAtentah,
-      'dosage': '40mg',
-      'duration': 24,
-      'icon': 'capsule',
-    },
-    {
-      'name': l10n.presetBupropiona,
-      'dosage': '150mg',
-      'duration': 12,
-      'icon': 'tablet',
-    },
-  ];
 
   void _onFieldFocus() {
     final focused = FocusManager.instance.primaryFocus?.context;
@@ -126,20 +98,21 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       });
     }
     final existing = widget.existing;
-    final l10n = ref.read(appLocalizationsProvider);
     if (existing == null) {
-      _dosageController.text = '30mg';
+      // Dose e instrução vêm da receita: o app não preenche nenhuma das duas.
       _stockController.text = '28';
-      _instructionsController = TextEditingController(
-        text: l10n.defaultInstructionsMorning,
-      );
+      _instructionsController = TextEditingController();
       return;
     }
 
     _nameController.text = existing.name;
     _dosageController.text = existing.dosage;
     _stockController.text = '${existing.remainingStock}';
-    _durationHours = existing.durationHours.clamp(1, 24);
+    _durationHours = existing.effectDurationHours.clamp(1, 24);
+    _catalog = existing.catalogEntry;
+    _forcedFree =
+        existing.catalogId == '' && matchCatalogByName(existing.name) != null;
+    _category = existing.category;
     _keptTotalStock = existing.totalStock;
     _shapeIcon = existing.shapeIcon;
     _reminderLevel = existing.reminderLevel;
@@ -263,12 +236,50 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     super.dispose();
   }
 
-  void _applyPreset(Map<String, dynamic> preset) {
+  void _applyCatalog(CatalogMedication entry) {
+    HapticFeedback.selectionClick();
     setState(() {
-      _nameController.text = preset['name'] as String;
-      _dosageController.text = preset['dosage'] as String;
-      _durationHours = preset['duration'] as int;
-      _shapeIcon = preset['icon'] as String;
+      _catalog = entry;
+      _forcedFree = false;
+      _nameController.text = entry.displayName;
+      _shapeIcon = entry.shapeIcon;
+      _durationHours = entry.defaultDurationHours ?? _durationHours;
+      final instruction = entry.instruction;
+      if (instruction != null) {
+        _instructionsController.text = catalogInstructionText(
+          ref.read(appLocalizationsProvider),
+          instruction,
+        );
+      }
+      _useNightTimeForSleep(entry);
+    });
+  }
+
+  /// Remédio de dormir não pode nascer com alarme de manhã: se a pessoa ainda
+  /// não mexeu no horário, o lembrete começa às 22:00.
+  void _useNightTimeForSleep(CatalogMedication? entry) {
+    if (_isEditing || entry?.category != MedicationCategory.sleep) return;
+    const morning = TimeOfDay(hour: 8, minute: 0);
+    if (_times.length == 1 && _times.single == morning) {
+      _times = [const TimeOfDay(hour: 22, minute: 0)];
+    }
+  }
+
+  /// O nome digitado decide se é do catálogo; a duração segue a bula até a
+  /// pessoa mexer.
+  void _onNameChanged(String value) {
+    if (_forcedFree) {
+      // Atualiza o filtro dos atalhos do catálogo.
+      setState(() {});
+      return;
+    }
+    final match = matchCatalogByName(value);
+    setState(() {
+      if (match?.id == _catalog?.id) return;
+      _catalog = match;
+      final hours = match?.defaultDurationHours;
+      if (hours != null) _durationHours = hours;
+      _useNightTimeForSleep(match);
     });
   }
 
@@ -320,9 +331,9 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       totalStock: totalStock,
       remainingStock: stock,
       durationHours: _durationHours.clamp(1, 24),
-      instructions: _instructionsController.text.trim().isEmpty
-          ? l10n.defaultMedInstructions
-          : _instructionsController.text.trim(),
+      catalogId: _catalog?.id ?? '',
+      category: _catalog == null ? _category : null,
+      instructions: _instructionsController.text.trim(),
       active: existing?.active ?? true,
       daysOfWeek: existing?.daysOfWeek ?? const [1, 2, 3, 4, 5, 6, 7],
       refillWarningThreshold: existing?.refillWarningThreshold ?? 5,
@@ -364,6 +375,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     final nameField = TextFormField(
       controller: _nameController,
       focusNode: _nameFocus,
+      onChanged: _onNameChanged,
       scrollPadding: lumenSheetFieldScrollPadding,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (value) {
@@ -464,34 +476,63 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
         ),
       ],
     );
-    final durationEditor = DecoratedBox(
-      decoration: BoxDecoration(
-        color: fieldFill,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: _durationHours <= 1
-                ? null
-                : () => setState(() => _durationHours--),
-            icon: const Icon(Icons.remove_rounded),
-          ),
-          Expanded(
-            child: Text(
-              l10n.medWindowHours(_durationHours),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall,
+    final baseHours = _catalog?.defaultDurationHours;
+    final catalogMatches = searchCatalog(_nameController.text);
+    final durationEditor = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                baseHours == null
+                    ? l10n.medDurationLabel
+                    : '${l10n.medDurationLabel} · ${l10n.medDurationFromLabel(baseHours)}',
+                style: TextStyle(
+                  fontSize: kMinBodySecondary,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.mutedText(isDark),
+                ),
+              ),
             ),
+            if (baseHours != null && baseHours != _durationHours)
+              TextButton(
+                onPressed: () => setState(() => _durationHours = baseHours),
+                child: Text(l10n.medDurationReset),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: fieldFill,
+            borderRadius: BorderRadius.circular(AppRadii.input),
           ),
-          IconButton(
-            onPressed: _durationHours >= 24
-                ? null
-                : () => setState(() => _durationHours++),
-            icon: const Icon(AppIcons.add),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: _durationHours <= 1
+                    ? null
+                    : () => setState(() => _durationHours--),
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  l10n.medWindowHours(_durationHours),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              IconButton(
+                onPressed: _durationHours >= 24
+                    ? null
+                    : () => setState(() => _durationHours++),
+                icon: const Icon(AppIcons.add),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
     final healthAvailable =
         ref.watch(appleHealthMedsAvailableProvider).valueOrNull ?? false;
@@ -621,25 +662,29 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
             ),
             const SizedBox(height: 12),
 
-            Text(
-              l10n.frequentSuggestionsLabel,
-              style: TextStyle(
-                fontSize: kMinBodySecondary,
-                color: AppColors.mutedText(isDark),
+            if (catalogMatches.isNotEmpty) ...[
+              Text(
+                l10n.catalogSuggestionsLabel,
+                style: TextStyle(
+                  fontSize: kMinBodySecondary,
+                  color: AppColors.mutedText(isDark),
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: _presetsFor(l10n).map((p) {
-                return GlassActionChip(
-                  icon: AppIcons.forMedicationShape(p['icon'] as String),
-                  label: p['name'] as String,
-                  onTap: () => _applyPreset(p),
-                );
-              }).toList(),
-            ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                // Filtra pelo que a pessoa digita; com o nome vazio, mostra todos.
+                children: [
+                  for (final entry in catalogMatches)
+                    GlassActionChip(
+                      icon: AppIcons.forMedicationShape(entry.shapeIcon),
+                      label: entry.displayName,
+                      onTap: () => _applyCatalog(entry),
+                    ),
+                ],
+              ),
+            ],
 
             const SizedBox(height: AppSpacing.section),
 
@@ -657,13 +702,33 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
                 ],
               ),
 
+            const SizedBox(height: 12),
+            CatalogInfoPanel(
+              entry: _forcedFree ? null : _catalog,
+              suggestion: _forcedFree
+                  ? matchCatalogByName(_nameController.text)
+                  : null,
+              category: _category,
+              onCategory: (value) => setState(() => _category = value),
+              onUseFree: () => setState(() {
+                _forcedFree = true;
+                _catalog = null;
+              }),
+              onUseCatalog: (entry) => setState(() {
+                _forcedFree = false;
+                _catalog = entry;
+                _durationHours = entry.defaultDurationHours ?? _durationHours;
+              }),
+            ),
             const SizedBox(height: AppSpacing.section),
 
             // Horários, janela e estoque um embaixo do outro: em duas
             // colunas os rótulos quebravam linha no iPhone.
             timesEditor,
-            const SizedBox(height: 8),
-            durationEditor,
+            if (_catalog?.defaultDurationHours != null) ...[
+              const SizedBox(height: 16),
+              durationEditor,
+            ],
             const SizedBox(height: 16),
             stockField,
 

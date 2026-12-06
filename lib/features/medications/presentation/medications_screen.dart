@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/l10n_labels.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
+import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../domain/medication.dart';
 import '../domain/medication_log.dart';
@@ -131,10 +133,7 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
                 ),
 
                 const SizedBox(height: AppSpacing.section),
-                _TodayCurve(
-                  logs: logsAsync.value ?? const [],
-                  meds: medsAsync.value ?? const [],
-                ),
+                _TodaySummary(logs: logsAsync.value ?? const []),
                 const SizedBox(height: AppSpacing.section),
 
                 Text(
@@ -228,10 +227,15 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
                       itemCount: doses.length,
                       itemBuilder: (_, index) {
                         final dose = doses[index];
+                        // Aviso de estoque só no primeiro horário do remédio.
+                        final firstOfMedication = doses
+                            .take(index)
+                            .every((other) => other.med.id != dose.med.id);
                         return MedicationCard(
                           key: ValueKey(dose.log.id),
                           medication: dose.med,
                           log: dose.log,
+                          showRefillWarning: firstOfMedication,
                         );
                       },
                     );
@@ -418,115 +422,100 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
   }
 }
 
-class _TodayCurve extends StatelessWidget {
-  const _TodayCurve({required this.logs, required this.meds});
+/// Resumo do dia no topo: quantas doses foram tomadas, a próxima e uma
+/// barra com um trecho por dose. Só dado real; o efeito de cada dose fica no
+/// próprio card.
+class _TodaySummary extends ConsumerWidget {
+  const _TodaySummary({required this.logs});
 
   final List<MedicationLog> logs;
-  final List<Medication> meds;
 
   @override
-  Widget build(BuildContext context) {
-    final taken = logs.where((l) => l.isTaken).toList()
-      ..sort((a, b) => a.takenAt!.compareTo(b.takenAt!));
-    if (taken.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        for (var i = 0; i < taken.length; i++) ...[
-          if (i > 0) const SizedBox(height: 12),
-          _DoseCurveCard(log: taken[i], meds: meds),
-        ],
-      ],
-    );
-  }
-}
-
-class _DoseCurveCard extends StatelessWidget {
-  const _DoseCurveCard({required this.log, required this.meds});
-
-  final MedicationLog log;
-  final List<Medication> meds;
-
-  @override
-  Widget build(BuildContext context) {
-    Medication? med;
-    for (final candidate in meds) {
-      if (candidate.id == log.medicationId) {
-        med = candidate;
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (logs.isEmpty) return const SizedBox.shrink();
+    final l10n = ref.watch(appLocalizationsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final timeFormat = DateFormat.Hm(l10n.localeName);
+    final sorted = [...logs]
+      ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
+    final taken = sorted.where((log) => log.isTaken).length;
+    MedicationLog? next;
+    for (final log in sorted) {
+      if (!log.isTaken && !log.skipped) {
+        next = log;
         break;
       }
     }
-    final hours = med?.durationHours ?? 10;
-    final start = log.takenAt!;
-    final end = start.add(Duration(hours: hours));
-    final now = DateTime.now();
-    final span = end.difference(start).inMinutes.clamp(1, 24 * 60);
-    final progress = now.difference(start).inMinutes / span;
+    final muted = AppColors.mutedText(isDark);
+    final rail = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : Colors.black.withValues(alpha: 0.07);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            log.medicationName,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 12),
-          RepaintBoundary(
-            child: SizedBox(
-              height: 46,
-              child: CustomPaint(
-                painter: _CurvePainter(progress.clamp(0, 1).toDouble()),
-                size: const Size(double.infinity, 46),
+    return Semantics(
+      container: true,
+      label: [
+        l10n.medsTodaySummary(taken, sorted.length),
+        if (next != null)
+          l10n.medsNextDoseAt(timeFormat.format(next.scheduledTime)),
+      ].join(', '),
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 8,
+                runSpacing: 2,
+                children: [
+                  Text(
+                    l10n.medsTodaySummary(taken, sorted.length),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    next == null
+                        ? l10n.medsNoDoseLeftToday
+                        : l10n.medsNextDoseAt(
+                            timeFormat.format(next.scheduledTime),
+                          ),
+                    style: TextStyle(
+                      fontSize: kMinBodySecondary,
+                      color: muted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var i = 0; i < sorted.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: sorted[i].isTaken
+                            ? AppColors.primary
+                            : sorted[i].skipped
+                            ? AppColors.unstuck.withValues(alpha: 0.45)
+                            : rail,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _CurvePainter extends CustomPainter {
-  _CurvePainter(this.progress);
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(0, size.height * 0.75)
-      ..quadraticBezierTo(
-        size.width * 0.35,
-        size.height * 0.05,
-        size.width * 0.62,
-        size.height * 0.2,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.85,
-        size.height * 0.35,
-        size.width,
-        size.height * 0.85,
-      );
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..shader = const LinearGradient(
-        colors: [AppColors.primary, AppColors.peak, AppColors.unstuck],
-      ).createShader(Offset.zero & size);
-    canvas.drawPath(path, paint);
-    final metric = path.computeMetrics().first;
-    final tangent = metric.getTangentForOffset(metric.length * progress);
-    if (tangent == null) return;
-    canvas.drawCircle(tangent.position, 6, Paint()..color = AppColors.primary);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CurvePainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }

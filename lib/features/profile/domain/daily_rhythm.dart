@@ -71,7 +71,9 @@ class DailyRhythm {
     if (raw is! Map) return empty;
     final map = Map<String, dynamic>.from(raw);
     String? time(Object? v) => v is String && isValidTime(v) ? v : null;
-    final days = (map['workDays'] as List?)?.whereType<num>().map((n) => n.toInt());
+    final days = (map['workDays'] as List?)?.whereType<num>().map(
+      (n) => n.toInt(),
+    );
     return DailyRhythm(
       wakeTime: time(map['wakeTime']),
       sleepTime: time(map['sleepTime']),

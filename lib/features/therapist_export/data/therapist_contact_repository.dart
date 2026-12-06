@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/providers.dart';
+import '../../../integrations/system/device_contact_picker.dart';
 import '../domain/care_contact.dart';
 
 /// Repositório de contatos clínicos para compartilhamento terapêutico.
@@ -160,6 +162,18 @@ final therapistContactRepositoryProvider = Provider<TherapistContactRepository>(
     return TherapistContactRepository(prefs);
   },
 );
+
+/// Seletor de contatos do aparelho, para preencher nome e telefone.
+final deviceContactPickerProvider = Provider<DeviceContactPicker>(
+  (ref) => DeviceContactPicker(),
+);
+
+/// Código de discagem do país do aparelho, para o número da agenda salvo
+/// sem "+55" virar um link de WhatsApp que abre.
+final deviceCallingCodeProvider = Provider<String?>((ref) {
+  final locale = PlatformDispatcher.instance.locale;
+  return callingCodeForRegion(locale.countryCode, locale.languageCode);
+});
 
 final careContactsProvider =
     StateNotifierProvider<CareContactsNotifier, AsyncValue<List<CareContact>>>((

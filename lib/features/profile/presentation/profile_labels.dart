@@ -1,6 +1,7 @@
 import 'package:noa/l10n/app_localizations.dart';
 
 import '../domain/care_context.dart';
+import '../domain/neurodivergence.dart';
 import '../domain/voice_tone_profile.dart';
 
 /// Rótulo humanizado de cada perfil de tom de voz.
@@ -59,5 +60,44 @@ String carePresentationLabel(AppLocalizations l10n, CarePresentation value) {
       return l10n.carePresentationCombined;
     case CarePresentation.notSure:
       return l10n.carePresentationNotSure;
+  }
+}
+
+/// Rótulo da resposta à pergunta de neurodivergência.
+String neurodivergenceAnswerLabel(
+  AppLocalizations l10n,
+  NeurodivergenceAnswer value,
+) {
+  switch (value) {
+    case NeurodivergenceAnswer.yes:
+      return l10n.neurodivergenceAnswerYes;
+    case NeurodivergenceAnswer.unsure:
+      return l10n.neurodivergenceAnswerUnsure;
+    case NeurodivergenceAnswer.no:
+      return l10n.neurodivergenceAnswerNo;
+    case NeurodivergenceAnswer.preferNotToSay:
+      return l10n.neurodivergenceAnswerPreferNot;
+  }
+}
+
+/// Nome de cada neurodivergência da lista.
+String neurodivergenceLabel(AppLocalizations l10n, Neurodivergence value) {
+  switch (value) {
+    case Neurodivergence.adhd:
+      return l10n.neurodivergenceAdhd;
+    case Neurodivergence.autism:
+      return l10n.neurodivergenceAutism;
+    case Neurodivergence.dyslexia:
+      return l10n.neurodivergenceDyslexia;
+    case Neurodivergence.dyscalculia:
+      return l10n.neurodivergenceDyscalculia;
+    case Neurodivergence.dyspraxia:
+      return l10n.neurodivergenceDyspraxia;
+    case Neurodivergence.tourette:
+      return l10n.neurodivergenceTourette;
+    case Neurodivergence.giftedness:
+      return l10n.neurodivergenceGiftedness;
+    case Neurodivergence.other:
+      return l10n.neurodivergenceOther;
   }
 }

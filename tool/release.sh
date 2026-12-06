@@ -22,7 +22,9 @@ flutter analyze
 flutter test
 
 flutter build appbundle --release
-flutter build apk --release
+# O APK é o do site do Prism: com a flag, ele procura versão nova
+# (lib/features/app_update). O AAB da Play fica sem ela.
+flutter build apk --release --dart-define=LUMEN_SIDELOAD=true
 flutter build ipa --release
 
 mkdir -p release

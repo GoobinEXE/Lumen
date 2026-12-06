@@ -37,6 +37,20 @@ class MedicationLog {
   /// Aviso visto com "Vou tomar" e dose ainda não confirmada.
   bool get awaitsConfirmation => acknowledgedAt != null && !isTaken && !skipped;
 
+  /// Tomada ou pulada no Lumen pode voltar a pendente; a do app Saúde não.
+  bool get canUndo =>
+      source == MedicationLogSource.lumen && (isTaken || skipped);
+
+  /// A mesma dose, no mesmo horário, sem tomada, pulo, adiamento nem
+  /// "Vou tomar".
+  MedicationLog resetToPending() => MedicationLog(
+    id: id,
+    medicationId: medicationId,
+    medicationName: medicationName,
+    scheduledTime: scheduledTime,
+    source: source,
+  );
+
   MedicationLog copyWith({
     String? id,
     String? medicationId,

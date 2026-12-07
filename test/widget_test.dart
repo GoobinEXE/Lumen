@@ -69,7 +69,7 @@ void main() {
       );
 
       expect(insights, isNotEmpty);
-      expect(insights.first.title, contains('Sono REM & Paralisia'));
+      expect(insights.first.title, contains('Sono REM e paralisia'));
     });
 
     test('CorrelationEngine links low HRV with overwhelmed labels', () {
@@ -420,7 +420,7 @@ void main() {
         periodDays: 7,
       );
 
-      expect(message, contains('*RESUMO CLINICO SEMANAL - Marcelo P.*'));
+      expect(message, contains('*RESUMO CLÍNICO SEMANAL - Marcelo P.*'));
       expect(message, contains('*BIOMETRIA DE SONO (Apple Health):*'));
       expect(message, contains('Paralisia/Travado:'));
       expect(message, contains('Dificuldade de transição'));

@@ -89,17 +89,19 @@ Dois pilares complementares no mesmo app:
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
-O Lumen elimina qualquer tom robótico, jargões terapêuticos engessados ou positividade tóxica. O app disponibiliza perfis de linguagem selecionáveis, todos com comunicação autêntica e humana:
+A linguagem padrão do Lumen adota um registro **casual-institucional formalizado** nas telas de uso diário (próximo, claro e livre de culpa, porém em português padrão, sem gírias ou contrações orais) e um registro **estritamente institucional, direto e sem ambiguidade** nas áreas de informação crítica (notificações, onboarding e tutoriais, consentimento de saúde, configurações e permissões do sistema).
 
-1. **Despojado:** Super informal, leve, gírias naturais sem forçar (*"E aí, conseguiu ver isso ou tá na correria?", "Tranquilo, fica pra depois"*).
-2. **Casual (Padrão):** Amigável, próximo, natural como conversa real de WhatsApp (*"Bora pro que dá hoje", "Sem estresse, fica pra próxima"*).
-3. **Não-formal / Neutro:** Direto ao ponto, acolhedor sem intimidade forçada, sem floreios (*"Registro salvo. Siga quando puder"*).
-4. **Mais formal:** Sóbrio, respeitoso, claro e sem gírias, mas sem frieza mecânica (*"Atividade remarcada. Avisaremos no próximo ciclo"*).
+O app também prevê perfis de tom de voz selecionáveis no perfil do usuário, todos livres de traços de escrita gerada por IA (`humanizer-pt-br` / `anti-chatbotese`), jargões terapêuticos engessados ou positividade artificial:
+
+1. **Despojado:** Informal e leve, sem exageros.
+2. **Casual (Padrão):** Casual-institucional formalizado: claro, conversacional e sem gírias no dia a dia; institucional e preciso em avisos, tutoriais e notificações.
+3. **Não-formal / Neutro:** Direto ao ponto, objetivo e sem floreios (*"Registro salvo. Siga quando puder."*).
+4. **Mais formal:** Sóbrio, respeitoso, claro e direto, sem frieza mecânica (*"Atividade remarcada. O próximo aviso ocorrerá no ciclo configurado."*).
 5. **Voltado para mulheres:** Empático, acolhedor, conectado à vivência e sobrecarga da mulher adulta com TDAH.
 6. **Voltado para meninas:** Jovem feminino, leve, dinâmico e acolhedor.
 7. **Voltado para meninos:** Jovem masculino, direto, prático e motivador.
 
-> **Regra de Ouro:** Nenhuma frase do app deve parecer gerada por IA ("Seu ritmo é seguro e acolhedor") ou professoral. Comunicação humana de par.
+> **Regra de Ouro:** Nenhuma frase do app deve parecer gerada por IA ("Seu ritmo é seguro e acolhedor") ou conter ambiguidade em textos informativos e notificações. Comunicação humana, clara e livre de travessões estilísticos, aspas curvas ou emojis decorativos.
 
 ### Nome no código vs. produto
 

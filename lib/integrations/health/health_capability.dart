@@ -1,4 +1,4 @@
-/// Capacidades que um [HealthAppConnector] pode expor (paridade GDD §9).
+/// Capacidades que um [HealthAppConnector] pode expor (paridade DD §9).
 enum HealthCapability {
   sleep,
   heartRate,

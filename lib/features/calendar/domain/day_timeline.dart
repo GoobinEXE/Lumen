@@ -3,7 +3,7 @@ import '../../unstuck_assistant/domain/unstuck_session.dart';
 import 'day_digest.dart';
 import 'device_calendar_event.dart';
 
-/// Tipos de evento do Raio-X do dia (GDD §7, DayTimelineEvent).
+/// Tipos de evento do Raio-X do dia (DD §7, DayTimelineEvent).
 enum TimelineEventType {
   sleepWake,
   medicationDose,

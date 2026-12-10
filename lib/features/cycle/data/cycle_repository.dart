@@ -8,6 +8,9 @@ import '../domain/cycle.dart';
 const cycleEnabledKey = 'noa_cycle_enabled_v1';
 const cycleStartsKey = 'noa_cycle_starts_v1';
 
+/// A pessoa já respondeu se quer acompanhar o ciclo (sim ou agora não).
+const cyclePromptAnsweredKey = 'noa_cycle_prompt_answered_v1';
+
 /// Ciclo opt-in, só no aparelho. Nada vai ao app de saúde nem ao export
 /// sem a pessoa ligar.
 class CycleRepository {
@@ -17,7 +20,15 @@ class CycleRepository {
 
   bool get enabled => _prefs.getBool(cycleEnabledKey) ?? false;
 
-  Future<void> setEnabled(bool value) => _prefs.setBool(cycleEnabledKey, value);
+  Future<void> setEnabled(bool value) async {
+    await _prefs.setBool(cycleEnabledKey, value);
+    await _prefs.setBool(cyclePromptAnsweredKey, true);
+  }
+
+  bool get promptAnswered => _prefs.getBool(cyclePromptAnsweredKey) ?? false;
+
+  /// "Agora não": a pergunta do Dia não volta; o Perfil continua oferecendo.
+  Future<void> dismissPrompt() => _prefs.setBool(cyclePromptAnsweredKey, true);
 
   List<DateTime> readStarts() {
     final raw = _prefs.getString(cycleStartsKey);

@@ -1,3 +1,5 @@
+import 'appointment_schedule.dart';
+
 enum CareContactRole { therapist, psychologist, psychiatrist, other }
 
 extension CareContactRoleCodec on CareContactRole {
@@ -36,6 +38,8 @@ class CareContact {
     required this.updatedAt,
     this.displayName,
     this.nextAppointment,
+    this.appointmentRepeat = AppointmentRepeat.none,
+    this.appointmentReminder,
   });
 
   final String id;
@@ -44,11 +48,35 @@ class CareContact {
   final String phone;
   final DateTime updatedAt;
 
-  /// Data e hora da próxima consulta, se a pessoa marcou.
+  /// Data e hora da consulta marcada. Com [appointmentRepeat], é a primeira
+  /// da série e a próxima sai de [upcomingAppointment].
   final DateTime? nextAppointment;
 
-  bool hasUpcomingAppointment(DateTime now) =>
-      nextAppointment != null && nextAppointment!.isAfter(now);
+  /// Repetição da consulta; JSON antigo lê avulsa.
+  final AppointmentRepeat appointmentRepeat;
+
+  /// Avisos da consulta; `null` segue o padrão da repetição.
+  final AppointmentReminder? appointmentReminder;
+
+  AppointmentReminder get reminder =>
+      appointmentReminder ?? AppointmentReminder.defaultsFor(appointmentRepeat);
+
+  /// Próxima consulta depois de [now], já seguindo a repetição.
+  DateTime? upcomingAppointment(DateTime now) {
+    final anchor = nextAppointment;
+    if (anchor == null) return null;
+    for (final at in appointmentOccurrences(
+      anchor: anchor,
+      repeat: appointmentRepeat,
+      now: now,
+      count: 2,
+    )) {
+      if (at.isAfter(now)) return at;
+    }
+    return null;
+  }
+
+  bool hasUpcomingAppointment(DateTime now) => upcomingAppointment(now) != null;
 
   CareContact copyWith({
     String? id,
@@ -59,6 +87,8 @@ class CareContact {
     DateTime? updatedAt,
     DateTime? nextAppointment,
     bool clearNextAppointment = false,
+    AppointmentRepeat? appointmentRepeat,
+    AppointmentReminder? appointmentReminder,
   }) {
     return CareContact(
       id: id ?? this.id,
@@ -69,6 +99,8 @@ class CareContact {
       nextAppointment: clearNextAppointment
           ? null
           : nextAppointment ?? this.nextAppointment,
+      appointmentRepeat: appointmentRepeat ?? this.appointmentRepeat,
+      appointmentReminder: appointmentReminder ?? this.appointmentReminder,
     );
   }
 
@@ -80,10 +112,18 @@ class CareContact {
     'updatedAt': updatedAt.toIso8601String(),
     if (nextAppointment != null)
       'nextAppointment': nextAppointment!.toIso8601String(),
+    if (appointmentRepeat.recurring)
+      'appointmentRepeat': appointmentRepeat.code,
+    if (appointmentReminder != null)
+      'appointmentReminder': appointmentReminder!.toMap(),
   };
 
   factory CareContact.fromMap(Map<String, dynamic> map) {
     final updatedAtRaw = map['updatedAt'];
+    final repeat = AppointmentRepeat.fromCode(
+      map['appointmentRepeat'] as String?,
+    );
+    final reminderRaw = map['appointmentReminder'];
     return CareContact(
       id: map['id'] as String? ?? '',
       role: CareContactRoleCodec.fromCode(map['role'] as String?),
@@ -95,6 +135,10 @@ class CareContact {
       nextAppointment: DateTime.tryParse(
         map['nextAppointment'] as String? ?? '',
       ),
+      appointmentRepeat: repeat,
+      appointmentReminder: reminderRaw is Map
+          ? AppointmentReminder.fromMap(reminderRaw, repeat: repeat)
+          : null,
     );
   }
 }
@@ -108,7 +152,9 @@ CareContact? nearestUpcomingAppointment(
   for (final contact in contacts) {
     if (!contact.hasUpcomingAppointment(now)) continue;
     if (nearest == null ||
-        contact.nextAppointment!.isBefore(nearest.nextAppointment!)) {
+        contact
+            .upcomingAppointment(now)!
+            .isBefore(nearest.upcomingAppointment(now)!)) {
       nearest = contact;
     }
   }
@@ -121,10 +167,14 @@ List<CareContact> contactsByNextAppointment(
   List<CareContact> contacts,
   DateTime now,
 ) {
-  final upcoming = [
-    for (final contact in contacts)
-      if (contact.hasUpcomingAppointment(now)) contact,
-  ]..sort((a, b) => a.nextAppointment!.compareTo(b.nextAppointment!));
+  final upcoming =
+      [
+        for (final contact in contacts)
+          if (contact.hasUpcomingAppointment(now)) contact,
+      ]..sort(
+        (a, b) =>
+            a.upcomingAppointment(now)!.compareTo(b.upcomingAppointment(now)!),
+      );
   return [
     ...upcoming,
     for (final contact in contacts)

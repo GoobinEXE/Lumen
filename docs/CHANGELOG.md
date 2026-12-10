@@ -14,13 +14,13 @@ Os pontos são a base; a versão só traduz a soma. Cada item de uma versão val
 
 | Item | Pontos | Como conferir |
 |------|-------:|---------------|
-| Correção de bug | 1 | Algo marcado ✅ no GDD volta a funcionar como descrito |
+| Correção de bug | 1 | Algo marcado ✅ no DD volta a funcionar como descrito |
 | Texto, tradução ou acessibilidade | 1 | Muda só ARB, `Semantics` ou copy |
 | Ajuste visual numa tela | 2 | Muda layout, cor ou componente de tela existente, sem dado novo |
 | Robustez ou desempenho | 2 | Muda timeout, fallback, cache ou tratamento de erro, com teste novo |
 | Ajuste de uma função existente | 3 | Muda o comportamento de uma linha ✅ da §6, sem ID novo |
 | Função pequena | 2 | Capacidade nova que cabe numa tela que já existe e completa uma linha da §6 sem criar outra: não abre tela nem rota, não integra SDK de saúde e não lê nem grava dado de saúde novo. Usar o seletor do sistema (galeria, câmera, data) ou guardar um campo novo no perfil não a torna grande. Ex.: foto de perfil |
-| Função nova | 10 | Cria linha na §6 do GDD, leva uma de 🟡/❌ a ✅, integra SDK de saúde, lê ou grava dado de saúde novo, ou cria tela ou rota nova |
+| Função nova | 10 | Cria linha na §6 do DD, leva uma de 🟡/❌ a ✅, integra SDK de saúde, lê ou grava dado de saúde novo, ou cria tela ou rota nova |
 
 Regras de soma:
 
@@ -44,8 +44,8 @@ A MINOR marca uma mudança drástica que ainda não é MAJOR. Ela sai por um de 
 
 | Marco | Como conferir |
 |-------|---------------|
-| Avanço de fase do roadmap | Fase nova aberta na §12 do GDD |
-| Área nova do app | Seção nova na §6 do GDD (prefixo novo, como CAL ou EXP) ou aba nova no `LumenShell` |
+| Avanço de fase do roadmap | Fase nova aberta na §12 do DD |
+| Área nova do app | Seção nova na §6 do DD (prefixo novo, como CAL ou EXP) ou aba nova no `LumenShell` |
 | Fluxo principal novo | Muda como se faz check-in, se toma remédio ou se registra o dia, ou muda a navegação entre abas |
 | Dado salvo migrado | Formato novo de dado já gravado, com migração; se não migrar, é MAJOR |
 
@@ -100,11 +100,37 @@ Série `1.0`:
 | 1.0.2 | TDAH sai dos textos gerais do app (boas-vindas, Sobre, grupos de remédio, nome do PDF) e da política de privacidade; passo do perfil vira "Sua ficha" | Texto | 1 |
 | 1.0.2 | Aviso de versão nova no APK do site: lê o `latest.json` do site do Prism uma vez por dia, faixa no Início com Baixar e Agora não, interruptor e busca à mão em Ajustes; o AAB da Play e o iPhone ficam sem | Função pequena | 2 |
 
+| 1.1.0 | Profissionais: o seletor de contatos do iPhone volta a devolver o número tocado (ponte própria no Runner; o pacote abria a ficha e não respondia ao toque) | Correção | 1 |
+| 1.1.0 | Avisos de consulta (T10): consulta fixa (todo dia, toda semana, a cada 2 semanas, todo mês) ou avulsa, aviso na véspera e antecedência no dia (15 min a 2 h), nível Notificação, Em destaque ou Alarme; o toque abre a Pasta clínica | Função nova | 10 |
+| 1.1.0 | Tom do app: casual, sério e informativo. 45 textos revistos (avisos, notificações, erros, boas-vindas, pedido de receita) sem gíria e em frase completa; regra registrada no DD §2 e no AGENTS.md | absorvido pela função nova | 0 |
+| 1.1.0 | Fase 2 aberta: volta da ponte de água e atenção plena, com a linha "Outros apps hoje" no Dia (lê dado de saúde novo, sem permissão nova; o que o Lumen gravou não conta duas vezes) | Função nova (marco: fase nova abre MINOR) | 10 |
+| 1.1.0 | Testes do resumo do período (médias de sono, foco, emoções, recuperação sem leitura) e dos planejadores de aviso de consulta e de check-in | absorvido pela função nova | 0 |
+| 1.1.0 | Ciclo no Dia: pergunta única para perfil feminino, dia e fase de hoje com Começou hoje, Desfazer e Outro dia; o Perfil esconde a seção para perfil masculino; leitura do ciclo em formato estável para o futuro assistente | absorvido pela função nova | 0 |
+| 1.1.0 | Lembretes de check-in (C11): horários fixos (12:30 e 19:30 de padrão) e até 3 sorteados por dia dentro do ritmo do Perfil, em Ajustes › Lembretes; o toque abre o Dia | absorvido pela função nova | 0 |
+
 Soma da `1.0.2`: 5 pontos, sem função nova. Pela regra do PATCH, 5 ÷ 2 = 2: sai `1.0.2 (21)`, com 1 ponto guardado. Primeira versão com APK no site do Prism.
+
+A `1.1.0` soma funções novas (avisos de consulta, lembretes de check-in, volta da ponte de saúde) e abre a Fase 2. Fase nova é marco de MINOR: sai `1.1.0 (22)`, a sobra se perde e a contagem volta a 0.
+
+Última versão: `1.1.0 (22)`, 2026-12-07.
+
+Série `1.1`:
+
+| Versão | Item | Tipo | Pontos |
+|--------|------|------|-------:|
 
 ## Notas de versão
 
 Texto para a loja, sem pontos.
+
+### 1.1.0 (22)
+
+- Consultas: escolha se a consulta repete (todo dia, toda semana, a cada 2 semanas ou todo mês) e receba aviso na véspera e antes do horário.
+- Lembretes de check-in em Ajustes › Lembretes, em horários fixos ou sorteados dentro do seu dia. O toque abre o Dia.
+- No Dia, a água e a atenção plena que outros apps gravaram hoje aparecem abaixo do contador.
+- Ciclo no Dia: dia e fase de hoje, com Começou hoje.
+- No iPhone, escolher um profissional pelos contatos volta a trazer o número tocado.
+- Textos de avisos e notificações revistos para ficarem mais claros.
 
 ### 1.0.2 (21)
 

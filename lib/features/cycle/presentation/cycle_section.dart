@@ -15,31 +15,57 @@ import '../data/cycle_repository.dart';
 import '../domain/cycle.dart';
 
 class CycleState {
-  const CycleState({required this.enabled, required this.starts});
+  const CycleState({
+    required this.enabled,
+    required this.starts,
+    this.promptAnswered = false,
+  });
 
   final bool enabled;
   final List<DateTime> starts;
+  final bool promptAnswered;
+
+  CycleState copyWith({
+    bool? enabled,
+    List<DateTime>? starts,
+    bool? promptAnswered,
+  }) => CycleState(
+    enabled: enabled ?? this.enabled,
+    starts: starts ?? this.starts,
+    promptAnswered: promptAnswered ?? this.promptAnswered,
+  );
 }
 
 class CycleNotifier extends StateNotifier<CycleState> {
   CycleNotifier(this._repo)
-    : super(CycleState(enabled: _repo.enabled, starts: _repo.readStarts()));
+    : super(
+        CycleState(
+          enabled: _repo.enabled,
+          starts: _repo.readStarts(),
+          promptAnswered: _repo.promptAnswered,
+        ),
+      );
 
   final CycleRepository _repo;
 
   Future<void> setEnabled(bool value) async {
     await _repo.setEnabled(value);
-    state = CycleState(enabled: value, starts: state.starts);
+    state = state.copyWith(enabled: value, promptAnswered: true);
+  }
+
+  Future<void> dismissPrompt() async {
+    await _repo.dismissPrompt();
+    state = state.copyWith(promptAnswered: true);
   }
 
   Future<void> addStart(DateTime day) async {
     final starts = await _repo.addStart(day);
-    state = CycleState(enabled: state.enabled, starts: starts);
+    state = state.copyWith(starts: starts);
   }
 
   Future<void> removeStart(DateTime day) async {
     final starts = await _repo.removeStart(day);
-    state = CycleState(enabled: state.enabled, starts: starts);
+    state = state.copyWith(starts: starts);
   }
 }
 

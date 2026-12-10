@@ -7,6 +7,7 @@ import 'package:noa/l10n/app_localizations.dart';
 import '../../features/medications/service/reminder_schedule.dart';
 import '../../features/tasks/domain/task_reminder_schedule.dart';
 import '../../integrations/system/system_alarm.dart';
+import 'reminder_notification_bus.dart';
 
 typedef LocalNotificationHandler =
     Future<void> Function(
@@ -107,6 +108,18 @@ class LocalNotificationsHost {
     required bool notifyUi,
   }) async {
     final kind = kindFromPayload(response.payload);
+    if (kind == appointmentReminderKind || kind == checkInReminderKind) {
+      // Aviso sem botão: o toque só abre a aba.
+      if (response.notificationResponseType ==
+          NotificationResponseType.selectedNotification) {
+        if (kind == appointmentReminderKind) {
+          ReminderNotificationBus.requestOpenClinicalFolder();
+        } else {
+          ReminderNotificationBus.requestOpenCheckIn();
+        }
+      }
+      return;
+    }
     if (kind == taskReminderKind || kind == taskSnoozeKind) {
       final handler = taskHandler;
       if (handler != null) await handler(response, notifyUi: notifyUi);

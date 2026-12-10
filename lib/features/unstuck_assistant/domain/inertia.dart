@@ -1,4 +1,4 @@
-/// Limiar de inércia motora (GDD §9.4): menos de 2.000 passos.
+/// Limiar de inércia motora (DD §9.4): menos de 2.000 passos.
 const inertiaStepsThreshold = 2000;
 
 /// Aviso de inércia (I6): passos lidos do app de saúde abaixo do limiar

@@ -15,6 +15,7 @@ import '../data/user_profile_repository.dart';
 import '../domain/user_profile.dart';
 import 'profile_labels.dart';
 import 'profile_photo.dart';
+import '../../cycle/domain/cycle.dart';
 import '../../cycle/presentation/cycle_section.dart';
 import 'profile_sections.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -57,8 +58,14 @@ class ProfileScreen extends ConsumerWidget {
           ProfileCareSection(profile: profile),
           const SizedBox(height: AppSpacing.section),
           ProfileRhythmSection(profile: profile),
-          const SizedBox(height: AppSpacing.section),
-          const ProfileCycleSection(),
+          // Ciclo: oferecido a quem não marcou sexo masculino, ou já ligado.
+          if (cycleSectionOffered(
+            biologicalSex: profile.biologicalSex,
+            enabled: ref.watch(cycleProvider).enabled,
+          )) ...[
+            const SizedBox(height: AppSpacing.section),
+            const ProfileCycleSection(),
+          ],
           // O menos relevante: discreto, no fim da tela.
           const SizedBox(height: AppSpacing.section * 1.5),
           const ProfileUsageLine(),

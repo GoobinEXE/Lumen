@@ -1,6 +1,6 @@
-/// Perfis de tom de voz humanizado (GDD §7).
+/// Perfis de tom de voz humanizado (DD §7).
 ///
-/// As chaves de serialização são estáveis e seguem o GDD, para que o valor
+/// As chaves de serialização são estáveis e seguem o DD, para que o valor
 /// persistido em `noa_user_profile_v1` continue legível entre atualizações.
 enum VoiceToneProfile {
   relaxed,

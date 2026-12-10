@@ -1,6 +1,6 @@
 # Fase 0 Feedback — plano de implementação
 
-Documento à parte do [GDD.md](GDD.md). Detalha a **subfase Feedback da Fase 0**: correções e melhorias vindas da análise de uso real (07/10/2026). Não substitui o roadmap §12; completa o que entra antes (e em paralelo controlado) do TestFlight.
+Documento à parte do [DD.md](DD.md). Detalha a **subfase Feedback da Fase 0**: correções e melhorias vindas da análise de uso real (07/10/2026). Não substitui o roadmap §12; completa o que entra antes (e em paralelo controlado) do TestFlight.
 
 **Fonte da lista:** nota “Minha análise.” — 14 tópicos sem ordem de prioridade.  
 **Ordem abaixo:** valor para o projeto e confiança no uso diário, não a ordem da nota.
@@ -55,7 +55,7 @@ flowchart TD
 |------|---------------------|
 | **0.1** Canal de feedback | Canal para o ciclo de uso real enquanto o resto avança |
 | **0.2** Dia confiável | Água e dose “somem” no meio do dia — quebra confiança |
-| **0.3** Export clínico útil | Já é P0 no GDD (E6); material da sessão incompleto |
+| **0.3** Export clínico útil | Já é P0 no DD (E6); material da sessão incompleto |
 | **0.4** Check-in unificado | Ferramenta central; naming + persistência SoM |
 | **0.5** Âncora clara | Copy depois que o Dia está estável |
 | **0.6** Multi-dose | Modelo já tem `scheduledTimes`; polir UX de slots |
@@ -92,7 +92,7 @@ A partir da **0.7**, etapas de **Docs** (status MD e docs gate) usam **Cursor Mo
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Tile Sobre + Share / mailto | Flutter UI | Sonnet 5 Thinking High | feita |
 | Unit composer + smoke Settings | Testes | Sonnet 5 Thinking High | feita |
-| GDD P10 + analyze/test + fechar MD | Docs | Sonnet 5.5 High | feita |
+| DD P10 + analyze/test + fechar MD | Docs | Sonnet 5.5 High | feita |
 
 ### Etapas — Fase 0.2
 
@@ -104,7 +104,7 @@ A partir da **0.7**, etapas de **Docs** (status MD e docs gate) usam **Cursor Mo
 | Fix Flutter água (reidratar + preservar) | Flutter | Sonnet 5 Thinking High | feita |
 | Fix domínio remédio (preservar status) | Domínio | Opus 4.8 Thinking High | feita |
 | Testes água + realign + mirror | Testes | Sonnet 5 Thinking High | feita |
-| GDD R04/M02 + analyze/test + fechar MD | Docs | Sonnet 5.5 High | feita |
+| DD R04/M02 + analyze/test + fechar MD | Docs | Sonnet 5.5 High | feita |
 
 Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_2_dia_confiavel.plan.md`.
 
@@ -118,7 +118,7 @@ Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_2_dia_confiavel.plan.
 | Copy de notas íntimas / tarefas, se precisar | Copy | Opus 5.5 Medium | feita |
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Testes de export, tarefas e toggle | Testes | Sonnet 5 Thinking High | feita |
-| GDD E6/E8 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
+| DD E6/E8 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
 
 Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_3_export_clinico.plan.md`.
 
@@ -132,7 +132,7 @@ Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_3_export_clinico.plan
 | Copy rename Check-in | Copy | Opus 5.5 Medium | feita |
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Testes de merge, digest e quick check-in | Testes | Sonnet 5 Thinking High | feita |
-| GDD §6.2 / B7 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
+| DD §6.2 / B7 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
 
 Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_4_checkin_unificado.plan.md`.
 
@@ -145,7 +145,7 @@ Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_4_checkin_unificado.p
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Labels / subtítulo Flutter, se precisar | Flutter | Sonnet 5 Thinking High | feita |
 | Testes / smoke de copy | Testes | Sonnet 5 Thinking High | feita |
-| GDD R01 + glossário §15 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
+| DD R01 + glossário §15 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
 
 Rename só de UI: o campo de domínio `mainFocusAnchor` (JSON/snapshot) permanece. Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_5_foco_do_dia.plan.md`.
 
@@ -160,7 +160,7 @@ Rename só de UI: o campo de domínio `mainFocusAnchor` (JSON/snapshot) permanec
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Flutter editor de horários + UI do dia por slot | Flutter | Sonnet 5 Thinking High | feita |
 | Testes schedule + repositório (2+ doses/dia) | Testes | Sonnet 5 Thinking High | feita |
-| GDD M02 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
+| DD M02 + analyze/test + fechar MD | Docs gate | Sonnet 5.5 High | feita |
 
 Princípio: `Medication.scheduledTimes` já existe; a fase é UX de slots, não modelo novo. Depende da 0.2 (`_alignDayLogs` sem resetar status). Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_6_multi_dose.plan.md`.
 
@@ -175,7 +175,7 @@ Princípio: `Medication.scheduledTimes` já existe; a fase é UX de slots, não 
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Flutter (ajuda no editor/Config + CTA para ajustes do sistema) | Flutter | Sonnet 5 Thinking High | feita |
 | Testes (quiet hours / schedule / ajuda no editor) | Testes | Sonnet 5 Thinking High | feita (smoke do editor; schedule/quiet hours sem mudança de domínio) |
-| GDD (TSK + notificações) + analyze/test + fechar MD | Docs gate | Grok 4.6 High (Cursor Models) | feita |
+| DD (TSK + notificações) + analyze/test + fechar MD | Docs gate | Grok 4.6 High (Cursor Models) | feita |
 
 Princípio: `TaskReminderService`, canais `task_reminders` / `task_reminders_alarm` e quiet hours já existem; a fase é clareza e confiabilidade local, sem app Lembretes nativo (`EKReminder` fora). **Docs** desta fase e das seguintes usam **Cursor Models** (Grok / Composer), não Sonnet. Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_7_alarmes_tarefas.plan.md`.
 
@@ -189,7 +189,7 @@ Princípio: `TaskReminderService`, canais `task_reminders` / `task_reminders_ala
 | Chaves arb + doloc + gen-l10n | i18n | GPT-5.6 Sol | feita |
 | Flutter (shell, destinos canônicos, atalhos duplicados) | Flutter | Sonnet 5 Thinking High | feita |
 | Testes de shell / destino canônico | Testes | Sonnet 5 Thinking High | feita |
-| GDD P11 + analyze/test + fechar MD | Docs gate | Grok 4.6 High (Cursor Models) | feita |
+| DD P11 + analyze/test + fechar MD | Docs gate | Grok 4.6 High (Cursor Models) | feita |
 
 Princípio: clareza de navegação depois que as ferramentas (Dia, export, check-in, remédios, alarmes) já estão estáveis. Sem `go_router` até FUT-52. **Docs** usam **Cursor Models** (Grok / Composer). Plano detalhado (etapas × modelos): `.cursor/plans/fase_0_8_navegacao.plan.md`.
 
@@ -235,7 +235,7 @@ URL do formulário: **não** vai em `app_*.arb` nem na UI. Só em [`lib/features
 - [x] Tile na seção Sobre; `HapticFeedback` no toque.
 - [x] Preferir `Share.share`; fallback `mailto:` via `url_launcher` + `canLaunchUrl`.
 - [x] Strings só em `app_pt.arb` → `dart run tool/doloc.dart && flutter gen-l10n` (ou `flutter gen-l10n` se só PT).
-- [x] Atualizar GDD (épico Configurações / Sobre) no mesmo commit da feature.
+- [x] Atualizar DD (épico Configurações / Sobre) no mesmo commit da feature.
 
 ### Testes
 
@@ -368,7 +368,7 @@ Provavelmente nenhuma chave nova (bugfix). Só se houver copy explicando “cont
 ### Fora de escopo
 
 - Meta diária de água em ml (Stitch) — continua em copos (`R04`)
-- Sync de dose Apple como requisito desta fase (C7/C8 seguem no GDD TestFlight)
+- Sync de dose Apple como requisito desta fase (C7/C8 seguem no DD TestFlight)
 
 ### Risco / cuidado
 
@@ -405,7 +405,7 @@ PDF, WhatsApp e card levarem pauta, fechamento do dia, estado emocional e tarefa
 - Estado emocional: SoM na linha de rotina é só labels; check-ins (`MoodEntry`) vão em stream separado — percepção de “não exporta” quando o SoM só existe no quick check-in sem snapshot.
 - Tarefas do hub **não** entram no export (só hábitos concluídos no instante do save + âncora).
 
-Alinha a E6/E8 do GDD e aos itens 8–11 da nota.
+Alinha a E6/E8 do DD e aos itens 8–11 da nota.
 
 ### Critério de pronto
 
@@ -433,7 +433,7 @@ Alinha a E6/E8 do GDD e aos itens 8–11 da nota.
 - [x] Estender pipeline de export com bloco de tarefas do período.
 - [x] Garantir seção de humor/SoM legível quando houver só MoodEntry ou só snapshot SoM.
 - [x] Preview na pasta: mostrar pauta/fechamento quando íntimas não ocultas (hoje preview rico está no hub órfão).
-- [x] Atualizar GDD E6 checklist no commit.
+- [x] Atualizar DD E6 checklist no commit.
 
 ### Testes
 
@@ -491,7 +491,7 @@ Um só conceito na UI (“Check-in”, com subtítulo humano se precisar de “r
 
 ### Critério de pronto
 
-- Nome de produto único na UI: **Check-in** (GDD §6.2). “Micro check-in” só em copy interna/insight se fizer sentido, não como segundo produto.
+- Nome de produto único na UI: **Check-in** (DD §6.2). “Micro check-in” só em copy interna/insight se fizer sentido, não como segundo produto.
 - Quick check-in atualiza SoM do dia (snapshot do dia ou merge equivalente) além do `MoodEntry`.
 - Digest / export / feed tratam o check-in rápido como a mesma fonte emocional da rotina.
 - Sem segundo formulário paralelo.
@@ -513,7 +513,7 @@ Um só conceito na UI (“Check-in”, com subtítulo humano se precisar de “r
 - [x] No save do quick path: além de `MoodEntriesNotifier.addEntry`, atualizar SoM do dia (append/merge snapshot ou API dedicada no repositório de rotina — sem segundo store).
 - [x] Ajustar `DayDigest` / feed para não depender só do save completo da rotina.
 - [x] Semantics e acessibilidade mantidos.
-- [x] Atualizar GDD §6.2 / B7 se o comportamento mudar.
+- [x] Atualizar DD §6.2 / B7 se o comportamento mudar.
 
 ### Testes
 
@@ -580,7 +580,7 @@ Deixar óbvio o que a “âncora” faz; renomear na UI se o termo continuar opa
 
 ### Problema observado
 
-Âncora = título da tarefa pinada na aba Dia → `mainFocusAnchor` no snapshot. Aparece na Ficha, Home legado, export e evento de calendário. O nome “âncora” não explica sozinho para quem não leu o GDD.
+Âncora = título da tarefa pinada na aba Dia → `mainFocusAnchor` no snapshot. Aparece na Ficha, Home legado, export e evento de calendário. O nome “âncora” não explica sozinho para quem não leu o DD.
 
 ### Critério de pronto
 
@@ -591,7 +591,7 @@ Deixar óbvio o que a “âncora” faz; renomear na UI se o termo continuar opa
 ### Decisão de produto (registrada)
 
 Nome de UI preferido nesta fase: **“Foco do dia”** (humano, direto).  
-“Âncora” pode ficar no glossário GDD §15 como sinônimo técnico. Confirmar no PR da feature se o tom do perfil ativo pedir outra palavra.
+“Âncora” pode ficar no glossário DD §15 como sinônimo técnico. Confirmar no PR da feature se o tom do perfil ativo pedir outra palavra.
 
 ### Arquivos / pontos de toque
 
@@ -600,7 +600,7 @@ Nome de UI preferido nesta fase: **“Foco do dia”** (humano, direto).
 - `lib/features/home/presentation/home_screen.dart`
 - `lib/features/routine_mood/presentation/routine_snapshot_card.dart`
 - `lib/l10n/app_pt.arb` — `exportRoutineAnchorEmpty`, cards da ficha, etc.
-- `docs/GDD.md` — R01 + glossário
+- `docs/DD.md` — R01 + glossário
 
 ### Passos de implementação
 
@@ -672,7 +672,7 @@ Remédios com vários horários no dia aparecem e se comportam como **slots inde
 - Cadastro: adicionar/remover/editar horários com `showTimePicker` (API do sistema).
 - Lista do dia: um card (ou linha) por ocorrência, status independente.
 - Notificações: um aviso por horário ativo (já previsto em `medication_reminder_service`); regressão coberta.
-- Toggle “med tomada” da rotina/check-in não substitui adesão real por slot (ligar a B5 do GDD se tocar no mesmo código).
+- Toggle “med tomada” da rotina/check-in não substitui adesão real por slot (ligar a B5 do DD se tocar no mesmo código).
 
 ### Arquivos / pontos de toque
 
@@ -706,7 +706,7 @@ Remédios com vários horários no dia aparecem e se comportam como **slots inde
 3. `medications_screen.dart:354-368` (`_TodayCurve`) — só desenha a curva de eficácia do **primeiro** log tomado do dia (`taken.first`), então com 2+ doses tomadas (mesmo remédio ou remédios diferentes) a segunda dose não aparece em nenhuma curva, mesmo com `EfficacyWindowBar` já funcionando por card (`:376-383` do `medication_card.dart`). **UX, sem gap de domínio.**
 4. `skipDoseTooltip` / `skipDoseDialogTitle` (`app_pt.arb:451-453`) dizem “dose hoje” / “Pular dose hoje?”, sem citar o horário da ocorrência. Com 1 horário por dia isso nunca confundiu; com 2+ horários, a pessoa pode ler o diálogo e não saber se está pulando a dose das 8h ou das 14h (a ação já é só daquele `log.id` — `medication_card.dart:150-166,420-444` — o problema é só a cópia não dizer qual). **Copy only.**
 5. Nenhum teste cobre **um** remédio com 2+ `scheduledTimes` ganhando status distintos (ex.: 08:00 tomado, 14:00 pulado) nem `doseNotificationId` gerando ids diferentes para dois horários do mesmo `medicationId`. `test/phase0_daily_use_test.dart` e `test/next_dose_occurrence_test.dart` só cobrem 1 horário por remédio (ou remédios diferentes). **Teste only — não é bug, é cobertura faltando** sobre um caminho que a leitura de código indica já funcionar.
-6. **Toggle “med tomada” do check-in não é, e não deveria tentar ser, adesão por slot.** `MoodEntry.tookMedication` / `CheckInDraft.tookMedication` (`mood_entry.dart:16`, `check_in_form.dart:21-30,87,101,120,133,378-380`) é um booleano solto no check-in, sem referência a `medicationId`/`logId`. Isso é o conflito já registrado como GDD B5 (“Unificar flag ‘med tomada’”, hoje `pendente`) — a 0.6 não precisa (e não deve) resolver a B5 para fechar a modularidade multi-dose; só fica registrado que o toggle do check-in continua sendo um resumo subjetivo paralelo aos `MedicationLog` reais, e multi-horário não piora nem resolve esse conflito.
+6. **Toggle “med tomada” do check-in não é, e não deveria tentar ser, adesão por slot.** `MoodEntry.tookMedication` / `CheckInDraft.tookMedication` (`mood_entry.dart:16`, `check_in_form.dart:21-30,87,101,120,133,378-380`) é um booleano solto no check-in, sem referência a `medicationId`/`logId`. Isso é o conflito já registrado como DD B5 (“Unificar flag ‘med tomada’”, hoje `pendente`) — a 0.6 não precisa (e não deve) resolver a B5 para fechar a modularidade multi-dose; só fica registrado que o toggle do check-in continua sendo um resumo subjetivo paralelo aos `MedicationLog` reais, e multi-horário não piora nem resolve esse conflito.
 
 **Trabalho recomendado por frente**
 
@@ -737,7 +737,7 @@ Valores PT para `lib/l10n/app_pt.arb` (próxima etapa: chaves + doloc + gen-l10n
 | `medTimesSectionLabel` (**nova**, opcional) | — | Horários |
 | `medReminderLabel` | Lembrete: {time} | manter |
 | `pendingScheduled` | Previsto para {time} | manter |
-| `tookMedicationChip` | Tomei medicação | manter (resumo do Check-in, B5 do GDD, fora da 0.6) |
+| `tookMedicationChip` | Tomei medicação | manter (resumo do Check-in, B5 do DD, fora da 0.6) |
 
 Notas:
 
@@ -960,7 +960,7 @@ Shell 4 abas: Início (ficha), Dia, Remédios, Pasta clínica. Pontos de atrito:
 - `lib/features/therapist_export/presentation/clinical_folder_screen.dart`
 - `lib/features/therapist_export/presentation/therapist_export_hub_screen.dart`
 - `lib/features/tasks/presentation/tasks_hub_screen.dart`
-- `docs/GDD.md` — § navegação / P11
+- `docs/DD.md` — § navegação / P11
 - `Design/Stitch/new/` — referência visual, não ditadura de IA copy
 
 ### Passos de implementação
@@ -969,7 +969,7 @@ Shell 4 abas: Início (ficha), Dia, Remédios, Pasta clínica. Pontos de atrito:
 - [x] Decidir destino canônico de Tarefas e Pasta (pós 0.3).
 - [x] Remover ou redirecionar `HomeScreen` / hub órfão.
 - [x] Ajustar labels das abas se ainda gerarem dúvida.
-- [x] Atualizar testes de navegação + GDD P11.
+- [x] Atualizar testes de navegação + DD P11.
 
 ### Diagnóstico navegação (etapa 2)
 
@@ -1003,7 +1003,7 @@ Leitura de código, sem alterar Dart. Shell real: `lib/core/widgets/lumen_shell.
 - `PatientChartScreen` (`lib/features/therapist_export/presentation/therapist_export_hub_screen.dart`, 741 linhas, comentário de cabeçalho "Aba Ficha: prontuário local + área clínica") **não é instanciado em nenhum lugar** — mesma checagem, zero ocorrências de `PatientChartScreen(` fora da própria classe, em `lib/`, `test/` e `main.dart`. O shell usa `ClinicalFolderScreen` (`clinical_folder_screen.dart`) como raiz da aba Pasta clínica.
 - `PatientChartScreen` é superset de `ClinicalFolderScreen`: tem tudo que a Pasta tem (WhatsApp, card visual, PDF, toggle de notas íntimas, seletor de período) **mais** `ProfileSheetCard` embutido, `RoutineMonthCalendar` embutido, campo de telefone do terapeuta com `TherapistContactRepository` (persistência própria, diferente do `CareContactRepository` usado pela Home/Pasta atuais) e botão "Ver todas as tarefas" próprio.
 - O campo de telefone do terapeuta (`_phoneController` + `therapistContactRepositoryProvider`) é a única peça de dado exclusiva do hub órfão sem equivalente claro hoje: `ClinicalFolderScreen` e `HomeFichaScreen` usam `careContactsProvider`/`CareContact` (lista de contatos de apoio com papel), não um campo único "telefone do terapeuta". Pode ser um dado morto (chave de prefs ainda gravável, mas sem UI viva lendo) — vale confirmar com o `TherapistContactRepository` antes de apagar o arquivo, para não perder um dado que a pessoa já salvou.
-- **Recomendação: remover `therapist_export_hub_screen.dart` (`PatientChartScreen`) da narrativa de produto.** Não há rota, teste ou botão vivo apontando para ele; manter 741 linhas de UI inacessível é dívida pura. Antes de apagar o arquivo: (a) confirmar se `TherapistContactRepository`/chave de prefs do telefone do terapeuta precisa de rota de saída (ex.: migrar para `CareContact` com papel "terapeuta" se já não existir) e (b) copiar para o GDD/Design o que esse hub tinha de visão de produto (calendário + perfil + pasta juntos numa aba só), caso a intenção volte como decisão de produto explícita mais pra frente.
+- **Recomendação: remover `therapist_export_hub_screen.dart` (`PatientChartScreen`) da narrativa de produto.** Não há rota, teste ou botão vivo apontando para ele; manter 741 linhas de UI inacessível é dívida pura. Antes de apagar o arquivo: (a) confirmar se `TherapistContactRepository`/chave de prefs do telefone do terapeuta precisa de rota de saída (ex.: migrar para `CareContact` com papel "terapeuta" se já não existir) e (b) copiar para o DD/Design o que esse hub tinha de visão de produto (calendário + perfil + pasta juntos numa aba só), caso a intenção volte como decisão de produto explícita mais pra frente.
 
 **4. Atalhos duplicados que empilham pilhas diferentes**
 
@@ -1080,7 +1080,7 @@ Notas:
 - **Meus dias:** porta e destino passam a ter o mesmo nome. O tooltip do ícone de calendário no Dia já usa `homeMyDaysTitle`, então fica coerente sem chave nova.
 - **Tarefas:** o subtítulo diz o que tem lá dentro (as seções “Para hoje” e “Recorrentes” do hub), sem “Lembretes”. Destino canônico e pilha única são da etapa Flutter. A copy é a mesma venha a pessoa da Início ou do Dia.
 - **Pasta clínica a partir de Configurações:** o subtítulo avisa que o toque troca de aba. Assim a mudança de aba não pega ninguém de surpresa. Continua valendo o fix de pilha da etapa Flutter.
-- **Des-Trava:** a sheet passa a se chamar Des-Trava, igual ao botão que abre. O GDD já diz que “Sessão Descongelar” do Stitch não substitui o nome de produto. Decisão desta etapa: **uma porta só, no Dia** (`diaUnstuckPrompt` + `diaUnstuckOpen`). Sem atalho na Início nesta fase. Se voltar, é decisão de produto à parte.
+- **Des-Trava:** a sheet passa a se chamar Des-Trava, igual ao botão que abre. O DD já diz que “Sessão Descongelar” do Stitch não substitui o nome de produto. Decisão desta etapa: **uma porta só, no Dia** (`diaUnstuckPrompt` + `diaUnstuckOpen`). Sem atalho na Início nesta fase. Se voltar, é decisão de produto à parte.
 - **`navOpensTabHint`** é o hint de `Semantics` (não é texto visível) dos atalhos que trocam de aba em vez de empilhar tela: card de remédios e card do Foco do dia na Início, e tile Pasta clínica em Configurações. `{tab}` é `String` e recebe o próprio label da aba (`navMeds`, `navRoutine`, `navClinicalFolder`), então o leitor de tela diz, por exemplo, “Remédios de hoje, botão, abre a aba Remédios”. Os cards que empilham tela (Meus dias, Tarefas) não precisam de hint: o título já é o destino.
 - Chaves marcadas **remover** saem de PT/EN/ES/JA na etapa i18n, como foi com `routineEmotionalStateTitle` na 0.4. As de `home_screen.dart` e `therapist_export_hub_screen.dart` saem quando a etapa Flutter apagar os arquivos. Antes disso, conferir de novo que não sobrou chamador.
 - Comentário “Aba Ficha” em `therapist_export_hub_screen.dart` não é copy de UI; some com o arquivo.
@@ -1121,9 +1121,9 @@ Cada fase fecha com `flutter analyze` limpo e `flutter test` passando (AGENTS.md
 
 ---
 
-## Relação com o GDD / TestFlight
+## Relação com o DD / TestFlight
 
-| Fase Feedback | Epic / item GDD |
+| Fase Feedback | Epic / item DD |
 |---------------|-----------------|
 | 0.1 | Configurações / Sobre (P10) |
 | 0.2 | R04, M02 / logs do dia |
@@ -1134,13 +1134,13 @@ Cada fase fecha com `flutter analyze` limpo e `flutter test` passando (AGENTS.md
 | 0.7 | TSK + notificações § sistema |
 | 0.8 | P11, shell |
 
-A Fase Feedback **não** substitui a tabela “Primeiro teste — TestFlight” do GDD; alimenta sobretudo E6 e a confiabilidade do uso diário que o critério de saída da Fase 0 pede (≥1 semana sem crash bloqueante).
+A Fase Feedback **não** substitui a tabela “Primeiro teste — TestFlight” do DD; alimenta sobretudo E6 e a confiabilidade do uso diário que o critério de saída da Fase 0 pede (≥1 semana sem crash bloqueante).
 
 ---
 
 ## Fora da Fase Feedback (lembrança)
 
-A subfase Feedback **0.1–0.8 está encerrada**. O que segue não é outra etapa desta lista: itens restantes do GDD (TestFlight, C7/C8, privacidade, etc.) ou trabalho fora da Feedback.
+A subfase Feedback **0.1–0.8 está encerrada**. O que segue não é outra etapa desta lista: itens restantes do DD (TestFlight, C7/C8, privacidade, etc.) ou trabalho fora da Feedback.
 
 - Ponte mútua ampla / Fase 2 SDK
 - App Lembretes nativo
@@ -1157,8 +1157,8 @@ Objetivo: acumular feedback no canal já existente (Sobre → Mandar feedback) e
 
 **Ao fim da semana — decisão (não automática):**
 
-1. **Feedback 2** — se surgir um pacote claro de correções/ajustes (como a 0.1–0.8), abrir um novo MD de subfase (ex.: `FASE_0_FEEDBACK_2.md`) com escopo fechado, **antes** da Fase 1 do GDD.
-2. **Ir à Fase 1** — se o uso estiver estável o bastante e o que sobrar for polish clínico / meds / TestFlight já previstos no GDD §12.
+1. **Feedback 2** — se surgir um pacote claro de correções/ajustes (como a 0.1–0.8), abrir um novo MD de subfase (ex.: `FASE_0_FEEDBACK_2.md`) com escopo fechado, **antes** da Fase 1 do DD.
+2. **Ir à Fase 1** — se o uso estiver estável o bastante e o que sobrar for polish clínico / meds / TestFlight já previstos no DD §12.
 3. **Híbrido** — 1–3 hotfixes pontuais sem virar “fase”, e o resto entra no plano da Fase 1 ou fica anotado.
 
 Até essa decisão: sem `FUT-*`, sem `go_router`, sem puxar SDK novo. Design visual completo (cards sólidos + glass só no chrome) continua candidato a item de Feedback 2 ou polish, conforme o que a semana mostrar.
@@ -1183,7 +1183,7 @@ Até essa decisão: sem `FUT-*`, sem `go_router`, sem puxar SDK novo. Design vis
 | 2026-10-07 | Fase 0.1: chaves de feedback localizadas; doloc sem `API_TOKEN`; gen-l10n gerado com placeholders literais e etapa i18n → `feita` |
 | 2026-10-07 | Fase 0.1: tile de feedback na seção Sobre (`settings_screen.dart`), share do sistema com fallback `mailto:` via `url_launcher`; etapa Flutter UI → `feita` |
 | 2026-10-07 | Fase 0.1: `test/feedback_composer_test.dart` (versão/plataforma/locale preenchidos, placeholders removidos, assunto do template, `freeText` vazio sem `\n{3,}`) e `test/settings_feedback_tile_test.dart` (smoke do tile na seção Sobre); `flutter analyze` e `flutter test` (118/118) verdes; etapa Testes → `feita` |
-| 2026-10-07 | Fase 0.1 fechada: GDD P10 e F7b atualizados (feedback em Sobre via share/mailto, sem analytics SDK); gate `flutter analyze` sem issues e `flutter test` 118/118; fase 0.1 → `feita` |
+| 2026-10-07 | Fase 0.1 fechada: DD P10 e F7b atualizados (feedback em Sobre via share/mailto, sem analytics SDK); gate `flutter analyze` sem issues e `flutter test` 118/118; fase 0.1 → `feita` |
 | 2026-10-07 | Fase 0.2 → `em planejamento`; subtabela de etapas × modelos; plano detalhado em `fase_0_2_dia_confiavel.plan.md` |
 | 2026-10-07 | Feedback 0.1: tile passa a abrir Google Forms; URL só em `FeedbackFormConfig` (+ dart-define); composer/share/mailto removidos |
 | 2026-10-07 | Fase 0.2 → `em implementação`; etapa Status MD → `feita` |
@@ -1192,48 +1192,48 @@ Até essa decisão: sem `FUT-*`, sem `go_router`, sem puxar SDK novo. Design vis
 | 2026-10-07 | Fase 0.2: fix de água aplicado — `todayRoutineDraftProvider` reidrata `waterGlasses` com o máximo dos snapshots do dia civil (`routine_providers.dart`); `_saveRoutine` preserva `waterGlasses` do draft ao limpar o estado pós-save (`daily_routine_screen.dart`); `_mirrorWater` passa a escrever só o delta `max(0, waterGlasses - alreadySynced)` e retorna sem gravar quando o delta é zero (`routine_health_mirror.dart`); sem chave de prefs nova; `flutter analyze` limpo nos 3 arquivos; etapa Fix Flutter água → `feita` |
 | 2026-10-07 | Fase 0.2: fix de domínio remédio aplicado — `_alignDayLogs` passa a reter toda ocorrência local com status (taken/skipped/**snoozed**) nos excedentes e no fallback via `_hasStatus`, sem descartar `snoozedUntil` ao reconciliar; realocação de slot continua movendo o mesmo `id` com `takenAt`/`skipped`/`skipReason`/`snoozedUntil`/`source` intactos; `MedicationRepository` serializa `getLogsForDate`/realign, `ensureDoseLog`, taken, skip, snooze, addExternal e save/delete numa fila (`_synchronized`) para leitura stale não sobrescrever transição concorrente; `ensureDoseLog` resolve ocorrência do mesmo medicamento no dia civil quando inequívoca antes de criar pendente duplicada (payload de horário antigo); regressão `test/phase0_daily_use_test.dart` (dose adiada sobrevive à mudança de horário do slot); sem chave de prefs nova; `flutter analyze` limpo e testes de med verdes; etapa Fix domínio remédio → `feita` |
 | 2026-10-07 | Fase 0.2: testes de água, remédio e mirror — `test/water_day_persistence_test.dart` (novo: reidratação pelo máximo dos snapshots do dia sobrevive a save/reload, segundo snapshot do dia vence na reidratação, cleared state pós-save preserva `waterGlasses`, dia sem snapshot começa em zero); `test/phase0_daily_use_test.dart` ganhou "dose tomada sobrevive à mudança de horário do slot" (taken → `_alignDayLogs` → continua taken com mesmo `id`/`takenAt`), complementando o caso de dose adiada já existente; `test/health_mirror_idempotency_test.dart` ganhou regressão de dois snapshots do mesmo dia (água 2 depois 3) espelhando só o delta (1 copo), sem somar 2+3, mantendo a cobertura do mesmo `snapshotId` repetido; nenhum código de produção mudou (fixes já aplicados na etapa anterior); `flutter analyze` sem issues e `flutter test` 121/121 (22 arquivos, roda completa com `-j 1`); etapa Testes água + realign + mirror → `feita` |
-| 2026-10-07 | Fase 0.2 fechada: GDD R04 e M02 atualizados (água reidrata do máximo dos snapshots do dia civil e sobrevive ao salvar; logs taken/skipped/snoozed preservados após `_alignDayLogs`/resume); gate `flutter analyze` sem issues e `flutter test -j 1` 120/120; fase 0.2 → `feita`; fase 0.3 → `em planejamento` com tabela de etapas |
+| 2026-10-07 | Fase 0.2 fechada: DD R04 e M02 atualizados (água reidrata do máximo dos snapshots do dia civil e sobrevive ao salvar; logs taken/skipped/snoozed preservados após `_alignDayLogs`/resume); gate `flutter analyze` sem issues e `flutter test -j 1` 120/120; fase 0.2 → `feita`; fase 0.3 → `em planejamento` com tabela de etapas |
 | 2026-10-07 | Fase 0.3 → `em implementação`; etapa Status MD → `feita` |
 | 2026-10-07 | Fase 0.3: pipeline de export montado — novo domínio puro `lib/features/therapist_export/domain/export_tasks.dart` (`TaskExportLine`, `taskExportLines` separando concluídas do período das abertas com janela vigente via `TaskPeriod`, e `describeTaskExportLines` com cabeçalho/none/marcadores por parâmetro, sem Flutter/l10n); `WhatsappTextFormatter.formatSummary` e `TherapistPdfGenerator.generateReport` ganharam `taskLines`/`tasksHeading`/`tasksNone` (bloco de tarefas renderiza só quando o cabeçalho é passado — i18n/arb na próxima etapa) e passaram a somar as labels de SoM dos snapshots de rotina ao contador emocional, para o estado emocional do período não ficar vazio quando só existe uma fonte (MoodEntry **ou** snapshot SoM); `ClinicalFolderScreen` deixou de forçar `hideIntimateNotes: true` (campo de estado + `SwitchListTile` reusando a chave existente `hideIntimateNotes`), repassa o controle ao WhatsApp/PDF e ao `TherapistReportScreen`, e o card visual recebe uma lista separada sempre com `hideIntimateNotes: true` (pauta/fechamento nunca vazam no card mesmo com notas íntimas liberadas); sem chave de prefs nova, sem dependência nova, sem copy PT nova no arb; teste de domínio `test/export_tasks_test.dart` (separação concluída/aberta, pontual dentro/fora do intervalo, formatação do bloco); `flutter analyze` sem issues e testes de export verdes; etapa Pipeline de export → `feita` |
 | 2026-10-07 | Fase 0.3: copy aprovada — `hideIntimateNotesHelp`, `exportTasksHeading` (“Lista de tarefas”), `exportTasksNone` e marcadores em texto `exportTasksCompletedMarker` / `exportTasksOpenMarker` (“Feita:” / “Aberta:”, porque a fonte padrão do PDF não tem `☑`/`☐`); título `hideIntimateNotes` mantido; etapa Copy → `feita` |
 | 2026-10-07 | Fase 0.3: toggle + preview da `ClinicalFolderScreen` fechados — tarefas do período agora entram no WhatsApp e no PDF (`ClinicalFolderScreen` e `TherapistReportScreen` passam a ler `tasksListProvider`, chamar `taskExportLines` e repassar `taskLines`/`tasksHeading`/`tasksNone` a `WhatsappTextFormatter.formatSummary` e `TherapistPdfGenerator.generateReport`); `SwitchListTile` de notas íntimas ganhou `Semantics(toggled: …)` com label refletindo ativado/desativado e subtítulo de ajuda; nova seção “Para a terapia” na pasta mostra pauta/fechamento do período (reusa `therapyNotesSectionTitle/Subtitle` e `therapyNotesReflectionSnippet/PautaSnippet` do hub) só quando o toggle libera as notas íntimas, enquanto o card visual continua sem pauta/fechamento; cabeçalho/vazio de tarefas usam a copy já aprovada (“Lista de tarefas” / “Nenhuma tarefa nesses dias”) como literal PT com `TODO(i18n)` para troca por `l10n.exportTasksHeading`/`exportTasksNone`/`hideIntimateNotesHelp` quando o arb ganhar as chaves; sem chave de prefs nova, sem dependência nova, `app_pt.arb` intocado; `flutter analyze` sem issues e `flutter test -j 1` 125/125; etapa Toggle de pasta + preview → `feita` |
 | 2026-10-07 | Fase 0.3: i18n concluído — cinco chaves adicionadas ao `app_pt.arb` e sincronizadas manualmente em EN/ES/JA porque `API_TOKEN` não estava disponível; `flutter gen-l10n` executado; literais temporários e `TODO(i18n)` removidos das telas; cabeçalho, vazio e marcadores localizados agora chegam ao WhatsApp e PDF via `describeTaskExportLines`; etapa i18n → `feita` |
 | 2026-10-07 | Fase 0.3: testes de export, tarefas e toggle — `test/routine_export_som_test.dart` ganhou os grupos "routineExportLines oculta/revela notas íntimas" (`hideIntimateNotes` true zera `eveningReflection`/`therapistNotes`; false mantém os valores do snapshot; snapshot sem notas continua `null` mesmo com o toggle liberado) e "estado emocional do período fica legível com uma fonte só" (só `MoodEntry` e só SoM de `RoutineSnapshot`, cada um aparecendo em `waTopWordsHeader` via `WhatsappTextFormatter.formatSummary`); `test/export_tasks_test.dart` ganhou tarefa mensal fora/dentro do dia do mês (exclusão e inclusão por `TaskPeriod.appliesOn` monthly) e tarefa pontual concluída entrando como `completed`; novo `test/clinical_folder_screen_test.dart` (smoke/widget, sem share real) prova que o `SwitchListTile` de "Ocultar notas íntimas" existe, começa ligado (padrão seguro), e alternar o toggle revela/esconde a seção "Para a terapia" com a pauta e o fechamento do snapshot do dia; nenhum código de produção mudou (só o lint `no_leading_underscores_for_local_identifiers` do próprio teste); `flutter analyze` sem issues e `flutter test -j 1` 136/136; etapa Testes de export, tarefas e toggle → `feita` |
-| 2026-10-07 | Fase 0.3 fechada: GDD E6 (tabela com pauta/fechamento, tarefas do período, humor/SoM de `MoodEntry` e/ou snapshot, card sem íntimas; adesão real de dose e sono do período seguem abertos) e E8 (`ClinicalFolderScreen` com `hideIntimateNotes` padrão ligado, WhatsApp/PDF levam pauta e fechamento quando desligado) atualizados; gate `flutter analyze` sem issues e `flutter test -j 1` 136/136; fase 0.3 → `feita`; fase 0.4 → `em planejamento` com tabela de etapas e plano `fase_0_4_checkin_unificado.plan.md` |
+| 2026-10-07 | Fase 0.3 fechada: DD E6 (tabela com pauta/fechamento, tarefas do período, humor/SoM de `MoodEntry` e/ou snapshot, card sem íntimas; adesão real de dose e sono do período seguem abertos) e E8 (`ClinicalFolderScreen` com `hideIntimateNotes` padrão ligado, WhatsApp/PDF levam pauta e fechamento quando desligado) atualizados; gate `flutter analyze` sem issues e `flutter test -j 1` 136/136; fase 0.3 → `feita`; fase 0.4 → `em planejamento` com tabela de etapas e plano `fase_0_4_checkin_unificado.plan.md` |
 | 2026-10-07 | Fase 0.4 → `em implementação`; etapa Status MD → `feita` |
 | 2026-10-07 | Fase 0.4: merge de SoM canônico no domínio — novo `RoutineRepository.mergeTodayStateOfMind(StateOfMindEntry)` que funde o Estado Emocional do dia civil no **mesmo** snapshot de rotina em vez de empilhar um por chamada: dia com snapshots atualiza o `stateOfMind` do último snapshot in-place (mesmo `id`), dia sem snapshot cria **um** snapshot mínimo (SoM + defaults honestos: âncora/hábitos vazios, água 0, sem dado de saúde inventado); `RoutineSnapshot.copyWith` ganhou `stateOfMind` (+ `clearStateOfMind`) porque antes só copiava `calendarEventId` e travava o update in-place; `RoutineHealthMirrorNotifier.mergeTodayStateOfMind` expõe a API via Riverpod (invalida `todaySnapshots`/`recentRoutineSnapshots`/`markedRoutineDays`/`appleHealthStateOfMindCount`) para o quick check-in fundir o SoM sem abrir o SharedPreferences — a wiring do `quick_checkin_modal` fica para o agente Flutter; `DayDigest.latestStateOfMind` segue snapshot-only (não deriva SoM de `MoodEntry`) e o feed do perfil continua lendo o SoM do snapshot, sem caminho duplo `MoodEntry→SoM`; sem chave de prefs nova, sem rename de schema JSON; novo `test/routine_merge_state_of_mind_test.dart` (0 snapshots → 1; 2ª chamada no mesmo dia atualiza o mesmo `id`; N chamadas não multiplicam; dia com snapshot funde SoM preservando o resto); `flutter analyze` sem issues nos arquivos tocados; etapa Merge SoM canônico → `feita` |
 | 2026-10-07 | Fase 0.4: copy aprovada — nome de produto único **Check-in**; `insightCollectingAdvice` e `onboardingWelcomeBody` perdem “micro-check-in” / “check-in rápido”; `routineEmotionalStateTitle` (sem uso no Dart) marcado para remoção; `checkinSectionSubtitle`, `diaCheckinQuickTitle`, `checkinModalSubtitle`, `saveCheckinButton`, `checkinSavedSuccess` e `homeNoEntriesYet` reescritos sem fala de dev nem clichê; `exportRoutineSom` passa a “Estado emocional”; Estado Emocional mantido só nos rótulos de Apple Health e export clínico; etapa Copy rename Check-in → `feita` |
 | 2026-10-07 | Fase 0.4: wiring do Flutter quick check-in save; `quick_checkin_modal.dart` fixa um único `savedAt = DateTime.now()` por save, repassa esse timestamp ao `moodEntriesProvider.notifier.addEntry(..., timestamp: savedAt)` e, na sequência, funde o mesmo Check-in no snapshot canônico da rotina via `ref.read(routineHealthMirrorProvider.notifier).mergeTodayStateOfMind(draft.toStateOfMind(timestamp: savedAt))`; mesmo timestamp nos dois caminhos (MoodEntry local e SoM do snapshot), sem segundo formulário nem segundo store (`CheckInForm`/`CheckInDraft` continuam únicos); como `mergeTodayStateOfMind` já invalida `todaySnapshots`/`recentRoutineSnapshots`/`markedRoutineDays`/`appleHealthStateOfMindCount`, a sheet soma só o que faltava; `ref.invalidate(dayDigestProvider(DayDigest.civilDay(savedAt)))`; para o Raio-X do dia (calendário) não ficar com cache do dia stale depois do check-in rápido; recusa de Health não bloqueia o save local porque o merge no snapshot é só `SharedPreferences` (a escrita em HealthKit já é melhor-esforço dentro de `addEntry`, inalterada); `flutter gen-l10n` executado só para sincronizar `app_localizations*.dart` (gerado, fora do git) com chaves já aprovadas no `app_pt.arb`; nenhum arb/copy editado por este agente; `flutter analyze` sem issues e `flutter test -j 1` 140/140; etapa Flutter quick check-in save → `feita` |
 | 2026-10-07 | Fase 0.4: i18n do Check-in concluído — copy aprovada aplicada no `app_pt.arb`; `routineEmotionalStateTitle`, sem referência no Dart, removida de PT/EN/ES/JA; EN/ES/JA sincronizados manualmente porque `API_TOKEN` não estava disponível; `flutter gen-l10n` e `flutter analyze` executados; etapa i18n → `feita` |
 | 2026-10-07 | Fase 0.4: testes de merge e digest; `test/day_digest_test.dart` ganhou os grupos "DayDigest após RoutineRepository.mergeTodayStateOfMind" (merge isolado reflete em `latestStateOfMind` sem passar por `MoodEntry`; segundo merge no mesmo dia atualiza o mesmo snapshot, sem multiplicar) e "Caminho rápido: addEntry (MoodEntry) + mergeTodayStateOfMind" (mesmo contrato do `quick_checkin_modal`: um timestamp alimenta `MoodRepository.addEntry` e `RoutineRepository.mergeTodayStateOfMind`; o check-in aparece em `checkIns` e o SoM do digest continua vindo do snapshot, confirmando que `DayDigest` não depende do save completo da rotina); nível de domínio/repositório, sem widget pesado, porque o merge já é testado como integração real entre `MoodRepository`/`RoutineRepository`/`DayDigest`; regressão de `test/routine_export_som_test.dart` corrigida (asserção presa em "Estado mental", desatualizada desde a troca de copy para "Estado emocional" na própria etapa de Copy da 0.4; só o teste mudou, produção já estava correta); `test/check_in_draft_test.dart` e `test/profile_feed_test.dart` continuam verdes sem alteração; nenhum código de produção mudou; `flutter analyze` sem issues e `flutter test -j 1` 143/143 (25 arquivos); etapa Testes de merge, digest e quick check-in → `feita` |
-| 2026-10-07 | Fase 0.4 fechada: GDD §6.2 / B7 / R02 / C09 atualizados (nome único Check-in, sem “micro check-in” como produto; caminho rápido grava `MoodEntry` + `mergeTodayStateOfMind` no snapshot do dia, SoM canônico no snapshot; `DayDigest` e feed leem SoM só dos snapshots); gate `flutter analyze` sem issues e `flutter test -j 1` 143/143; fase 0.4 → `feita`; fase 0.5 → `em planejamento` com tabela de etapas e plano `fase_0_5_foco_do_dia.plan.md` |
+| 2026-10-07 | Fase 0.4 fechada: DD §6.2 / B7 / R02 / C09 atualizados (nome único Check-in, sem “micro check-in” como produto; caminho rápido grava `MoodEntry` + `mergeTodayStateOfMind` no snapshot do dia, SoM canônico no snapshot; `DayDigest` e feed leem SoM só dos snapshots); gate `flutter analyze` sem issues e `flutter test -j 1` 143/143; fase 0.4 → `feita`; fase 0.5 → `em planejamento` com tabela de etapas e plano `fase_0_5_foco_do_dia.plan.md` |
 | 2026-10-07 | Fase 0.5 → `em implementação`; etapa Status MD → `feita` |
-| 2026-10-07 | Polish Dia pós-0.4: removido o tile “Fazer check-in” que abria `QuickCheckinModal` com o mesmo `CheckInForm` já embutido; na Dia fica só a seção Check-in; modal permanece fora da Dia; GDD H04/§6.2 atualizados |
+| 2026-10-07 | Polish Dia pós-0.4: removido o tile “Fazer check-in” que abria `QuickCheckinModal` com o mesmo `CheckInForm` já embutido; na Dia fica só a seção Check-in; modal permanece fora da Dia; DD H04/§6.2 atualizados |
 | 2026-10-07 | Fase 0.5: copy aprovada — nome de UI **Foco do dia** (F maiúsculo, distinto do foco do Check-in); `taskDayAnchorTooltip`, `taskDayAnchorBadge`, `homeDayAnchorTitle`, `homeDayAnchorEmpty` e `exportRoutineAnchorEmpty` reescritos; nova chave `dayFocusSubtitle` (“Fixe uma tarefa e ela vira o Foco do dia, na Ficha e no calendário.”); `routineSubtitle`, `routineAnchorLabel`, `routineAnchorHint` e `routineAnchorSubtitle` (sem uso no Dart) marcados para remoção; `taskDayFocusUnpinTooltip` sugerida como opcional; nomes de chave *Anchor* e campo `mainFocusAnchor` mantidos; etapa Copy → `feita` |
 | 2026-10-07 | Fase 0.5: i18n concluído — copy “Foco do dia” aplicada em PT e sincronizada manualmente em EN/ES/JA; `dayFocusSubtitle` adicionada; `routineSubtitle`, `routineAnchorLabel`, `routineAnchorHint` e `routineAnchorSubtitle` removidas dos quatro ARBs; `flutter gen-l10n` executado; etapa i18n → `feita` |
 | 2026-10-07 | Fase 0.5: labels Flutter wired — varredura em `lib/` não achou “âncora”/“Âncora” hardcoded em string de UI (só comentários de código em `task_period.dart` e `routine_repository.dart`, fora de escopo) nem uso residual de `routineSubtitle`/`routineAnchor*`; `l10n.dayFocusSubtitle` plugado em `daily_routine_screen.dart` como legenda (11px, cor muted) acima da `ListView` de tarefas do dia, visível só quando há tarefas pra fixar (mesmo bloco do `dayChecklistSubtitle`, sem TextField novo, sem tocar `mainFocusAnchor`); `taskDayFocusUnpinTooltip` deixada de fora por não ser trivial (exigiria chave em 4 ARBs + gen-l10n só para distinguir tooltip fixar/soltar, que a copy já marcou como opcional); `flutter analyze` sem issues; etapa Labels / subtítulo Flutter → `feita` |
 | 2026-10-07 | Fase 0.5: smoke de copy do export — confirmado que `exportRoutineAnchorEmpty` já estava correto no `app_pt.arb` (“Sem Foco do dia”), mas nenhum teste cobria a copy vazia do Foco do dia no export; `test/routine_export_som_test.dart` ganhou "export com Foco do dia vazio usa a copy 'Sem Foco do dia' (não 'Sem âncora')" — unit de domínio chamando `describeRoutineExportLine` direto com `RoutineExportLine(anchor: '')`, sem widget pesado; `mainFocusAnchor` não foi renomeado; `flutter analyze` sem issues e `flutter test -j 1` 144/144 (27 arquivos); etapa Testes / smoke de copy → `feita` |
-| 2026-10-07 | Fase 0.5 fechada: GDD R01 (nome de UI **Foco do dia**, `mainFocusAnchor` mantido), glossário §15 (entradas Foco do dia e Âncora como sinônimo técnico, sem confundir com `HKAnchoredObjectQuery`), shell/H06/modelo/fluxo/E6 com “Foco do dia”; fase 0.5 → `feita`; gate `flutter analyze` sem issues; `flutter test -j 1` 143/144 — a falha é `test/lumen_shell_navigation_test.dart` ("atalho da home troca para a aba Dia"), com `lib/core/widgets/lumen_shell.dart` em reescrita paralela fora desta fase; a revalidar quando essa mudança assentar |
+| 2026-10-07 | Fase 0.5 fechada: DD R01 (nome de UI **Foco do dia**, `mainFocusAnchor` mantido), glossário §15 (entradas Foco do dia e Âncora como sinônimo técnico, sem confundir com `HKAnchoredObjectQuery`), shell/H06/modelo/fluxo/E6 com “Foco do dia”; fase 0.5 → `feita`; gate `flutter analyze` sem issues; `flutter test -j 1` 143/144 — a falha é `test/lumen_shell_navigation_test.dart` ("atalho da home troca para a aba Dia"), com `lib/core/widgets/lumen_shell.dart` em reescrita paralela fora desta fase; a revalidar quando essa mudança assentar |
 | 2026-10-07 | Fase 0.6 → `em planejamento`; subtabela de etapas × modelos (multi-dose) e plano `fase_0_6_multi_dose.plan.md` |
 | 2026-10-07 | Fase 0.5 revalidada: `lumen_shell_navigation_test` rola até o card “Foco do dia” (`scrollUntilVisible`); `flutter analyze` sem issues; `flutter test -j 1` **144/144** |
 | 2026-10-07 | Fase 0.6 → `em implementação`; etapa Status MD → `feita` |
-| 2026-10-07 | Fase 0.6: audit multi-dose concluído (só leitura de código, sem alterar Dart); editor (`add_medication_sheet.dart` + `system_time_picker.dart`), lista do dia (`medications_screen.dart` + `medication_card.dart`), notificações (`medication_reminder_service.dart` + `reminder_schedule.dart`) e repositório (`medication_repository.dart`) já tratam cada horário como slot/log/notificação independente; sem gap de domínio; gaps achados são só UX (de-dup silenciosa de horário repetido, ordenação do editor, `_TodayCurve` só do primeiro log tomado), copy (`skipDoseTooltip`/`skipDoseDialogTitle` não citam o horário da ocorrência) e teste (nenhum caso cobre 1 remédio com 2+ `scheduledTimes` em status distintos); toggle `tookMedication` do check-in confirmado como conflito já rastreado na B5 do GDD, fora do escopo da 0.6; etapa Audit UX/domain → `feita`; etapa Domínio multi-dose → `feita` (skip, sem trabalho; ver "Diagnóstico multi-dose (etapa 2)") |
+| 2026-10-07 | Fase 0.6: audit multi-dose concluído (só leitura de código, sem alterar Dart); editor (`add_medication_sheet.dart` + `system_time_picker.dart`), lista do dia (`medications_screen.dart` + `medication_card.dart`), notificações (`medication_reminder_service.dart` + `reminder_schedule.dart`) e repositório (`medication_repository.dart`) já tratam cada horário como slot/log/notificação independente; sem gap de domínio; gaps achados são só UX (de-dup silenciosa de horário repetido, ordenação do editor, `_TodayCurve` só do primeiro log tomado), copy (`skipDoseTooltip`/`skipDoseDialogTitle` não citam o horário da ocorrência) e teste (nenhum caso cobre 1 remédio com 2+ `scheduledTimes` em status distintos); toggle `tookMedication` do check-in confirmado como conflito já rastreado na B5 do DD, fora do escopo da 0.6; etapa Audit UX/domain → `feita`; etapa Domínio multi-dose → `feita` (skip, sem trabalho; ver "Diagnóstico multi-dose (etapa 2)") |
 | 2026-10-07 | Fase 0.6: copy aprovada — `skipDoseTooltip`/`skipDoseDialogTitle` citam o horário (“Pular a dose das {time}”), `skipDoseDialogBody` diz que só essa dose fica pulada (sai “Sem culpa” e “sua terapeuta”); novas `skipDoseConfirmButton` (“Pular essa”), `medEditTimeTooltip`, `medDuplicateTimeWarning` e `medTimesSectionLabel` (opcional); `medAddTimeButton` → “Adicionar horário”, `medRemoveTimeTooltip` com `{time}`; sem chave de “não tomei hoje” (não existe ação de pular o dia); etapa Copy → `feita` |
 | 2026-10-07 | Fase 0.6: i18n concluído — copy multi-dose aplicada no `app_pt.arb`; placeholders `{time}` e metadados adicionados a `skipDoseTooltip`, `skipDoseDialogTitle`, `medRemoveTimeTooltip`, `medEditTimeTooltip` e `medDuplicateTimeWarning`; novas `skipDoseConfirmButton` e `medTimesSectionLabel`; EN/ES/JA sincronizados manualmente; `flutter gen-l10n` executado; etapa i18n → `feita` |
 | 2026-10-07 | Fase 0.6: wiring do Flutter; `medication_card.dart` passa a formatar o horário da ocorrência (`timeFormat.format(log.scheduledTime)`) e repassá-lo a `skipDoseTooltip(time)`/`skipDoseDialogTitle(time)` (tooltip, `Semantics` e título do diálogo agora dizem qual dose); o diálogo de pular troca o `confirmButton` genérico por `skipDoseConfirmButton`; `add_medication_sheet.dart` ganhou `medTimesSectionLabel` como rótulo da lista de horários, `Semantics`+`medEditTimeTooltip(time)` no botão de cada horário, `medRemoveTimeTooltip(time)` corrigido de getter para método, e `medAddTimeButton`/`medDuplicateTimeWarning` já usados; horário duplicado não entra mais em silêncio; o picker (`_editTime`) recusa o valor e mostra `medDuplicateTimeWarning(time)` em `SnackBar`, com a mesma checagem como rede de segurança em `_save` antes de persistir; `_times` passa a ordenar cronologicamente (`_sortTimes`) ao carregar remédio existente, ao adicionar e ao editar um horário, então editor e lista do dia mostram a mesma ordem; `_TodayCurve` (`medications_screen.dart`) deixou de considerar só `taken.first`; agora itera todas as doses tomadas do dia (ordenadas por `takenAt`) e desenha uma `_DoseCurveCard` por ocorrência, sem redesenho do componente de curva; `MoodEntry.tookMedication` (B5) não foi tocado; nenhum `Timer` novo; `flutter analyze` sem issues e `flutter test -j 1` 144/144; etapa Flutter editor de horários + UI do dia por slot → `feita` |
 | 2026-10-07 | Fase 0.6: testes de multi-dose — novo `test/medication_multi_dose_test.dart` (remédio com `scheduledTimes: ['08:00', '14:00']` gera dois `MedicationLog` com o mesmo `medicationId` e `scheduledTime` distinto e `id` distinto; tomar a dose das 8h e pular a das 14h não clobbera o status uma da outra; os dois status sobrevivem a um novo `getLogsForDate` simulando resume do app, sem o realinhamento trocar de lugar); `test/next_dose_occurrence_test.dart` ganhou os grupos `upcomingDoseOccurrences` com 2 e 3 horários no mesmo dia (2 horários → 2 ocorrências na mesma semana, na ordem de `scheduledTimes`; 3 horários × 2 dias da semana → 6 ocorrências sem repetir `DateTime`) e `doseNotificationId` (estável para a mesma chave medicamento/horário/dia; distinto entre horários diferentes do mesmo remédio, entre dias da semana diferentes, entre medicamentos diferentes, e 6 ids distintos para 3 horários × 2 dias); regressão de `_alignDayLogs`/realign da 0.2 (`test/phase0_daily_use_test.dart` — dose adiada e dose tomada sobrevivem à mudança de horário do slot) continua verde, sem alteração; nenhum código de produção mudou (gap de domínio já fechado no audit da 0.6); `flutter analyze` sem issues e `flutter test -j 1` **154/154** (10 testes novos: 3 de repositório + 7 de `reminder_schedule`); etapa Testes schedule + repositório (2+ doses/dia) → `feita` |
-| 2026-10-07 | Fase 0.6 fechada: GDD M02 atualizado (multi-dose por slot: editor de `scheduledTimes`, um card/log por ocorrência, copy de pular com o horário, adesão por slot independente) e B5 anotada como **ainda aberta** (toggle “Tomei medicação” do check-in segue resumo subjetivo, sem vínculo com `MedicationLog`); gate `flutter analyze` sem issues e `flutter test -j 1` **154/154**; fase 0.6 → `feita`; fase 0.7 → `em planejamento` com tabela de etapas e plano `fase_0_7_alarmes_tarefas.plan.md` |
+| 2026-10-07 | Fase 0.6 fechada: DD M02 atualizado (multi-dose por slot: editor de `scheduledTimes`, um card/log por ocorrência, copy de pular com o horário, adesão por slot independente) e B5 anotada como **ainda aberta** (toggle “Tomei medicação” do check-in segue resumo subjetivo, sem vínculo com `MedicationLog`); gate `flutter analyze` sem issues e `flutter test -j 1` **154/154**; fase 0.6 → `feita`; fase 0.7 → `em planejamento` com tabela de etapas e plano `fase_0_7_alarmes_tarefas.plan.md` |
 | 2026-10-08 | Docs da 0.7+ passam a **Cursor Models** (Grok 4.6 High / `cursor-grok-4.6-high`; Composer 2.5 como alternativa no pool), no lugar de Sonnet 5.5 High; plano `fase_0_7_alarmes_tarefas.plan.md` e subtabela 0.7 atualizados |
 | 2026-10-08 | Fase 0.7 → `em implementação`; etapa Status MD → `feita` |
 | 2026-10-08 | Fase 0.7: audit de alarmes de tarefa concluído (só leitura de código, sem alterar Dart); `task_editor_sheet.dart`, `task_reminder_service.dart`, `task_item.dart`, `task_quiet_hours.dart`/prefs, `task_period.dart`, `settings_screen.dart`, `system_settings.dart`/`SystemSettingsBridge.kt` e `local_notifications_host.dart`; achado principal: no iOS os estilos Notificação e Alarme são funcionalmente idênticos (`interruptionLevel: .active` nos dois, mesmo som padrão, mesma categoria; só o Insistente usa `.timeSensitive`) e nenhum estilo toca som de alarme próprio em nenhuma plataforma, contradizendo a copy atual (`taskAlertStyleAlarmHint`); quiet hours de tarefa confirmado como não aplicado a remédios (por design, sem gap de domínio), mas a copy nunca afirma isso explicitamente; permissão de notificação/exact alarm negada fica silenciosa para sempre após a 1ª tentativa (`_exactPromptedKey`), sem CTA condicional em nenhuma tela de tarefas, e `SystemSettingsTarget` não tem destino para a tela "Alarmes e lembretes" do Android; `flutter_local_notifications` garante toque com app fechado (SO-nativo, boot receiver já registrado no manifest), mas não garante horário exato sem a permissão nem furar Foco/DND fora do Insistente; nenhum ponto exige mudar `TaskItem`, `TaskQuietHours` ou `TaskPeriod`; etapa Audit → `feita`; etapa Domínio → `feita` (skip, sem trabalho; ver "Diagnóstico alarmes de tarefas (etapa 2)") |
 | 2026-10-08 | Fase 0.7: copy aprovada — `taskAlertStyleAlarm` vira “Em destaque” (sem som próprio, no iPhone igual à notificação); hints dos três estilos reescritos conforme o código (`.active` × `.timeSensitive`, volume de alarme e tela cheia só no Android); `settingsQuietHoursSubtitle`/`taskQuietHoursSubtitle` dizem que remédio continua tocando e que o aviso de tarefa espera o silêncio acabar; `taskManageQuietHours` → “Horário silencioso”; novas `taskQuietHoursEditorNote`/`Link`, `taskReminderClosedAppNote`, `taskNotificationsDenied*`, `taskExactAlarmMissing*` e `taskReminderHelpTitle`/`Body` (opcionais); nota: sem entitlement Time Sensitive no `ios/`, o Bem chamativo não promete furar o Foco; etapa Copy → `feita` |
 | 2026-10-08 | Fase 0.7: i18n concluído — copy aprovada de estilos de alerta, horário silencioso, app fechado e permissões aplicada no `app_pt.arb`; 11 chaves novas adicionadas e chaves existentes atualizadas; EN/ES/JA sincronizados manualmente porque `API_TOKEN` não estava disponível; `flutter gen-l10n` executado; zero `TODO(i18n)` em `lib/`; etapa i18n → `feita` |
 | 2026-10-08 | Fase 0.7: Flutter wiring; `task_editor_sheet.dart` ganhou, quando a tarefa tem horário, a nota + link `taskQuietHoursEditorNote`/`taskQuietHoursEditorLink` (abre `TaskQuietHoursSheet.show`) e a nota curta `taskReminderClosedAppNote` (surface única escolhida; `taskReminderHelpTitle`/`Body` ficou de fora para não duplicar a mesma ideia na sheet); `_ReminderPermissionBanners` novo consulta o estado real do aparelho; `TaskReminderService.notificationsEnabled()` (`areNotificationsEnabled` no Android, `checkPermissions().isEnabled` no iOS/macOS) e `.exactAlarmsAllowed()` (`canScheduleExactNotifications`, sempre `true` fora do Android); e só renderiza o card de `taskNotificationsDenied*`/`taskExactAlarmMissing*` quando o estado real pede atenção, com `try/catch` devolvendo `true` (sem banner) se a plataforma não resolver; `settings_screen.dart` já usava `settingsQuietHoursSubtitle` atualizado, sem mudança; CTA de notificação abre `SystemSettingsTarget.notifications`, CTA de alarme exato abre `SystemSettingsTarget.app` (sem destino dedicado pra tela "Alarmes e lembretes", conforme o audit da etapa 2; nenhum `MethodChannel`/target novo, nenhuma permissão nova no manifest/Info.plist); `taskSystemSettingsProvider`/`taskNotificationsEnabledProvider`/`taskExactAlarmsAllowedProvider` novos em `task_providers.dart`, sem store paralelo; `test/task_editor_reminder_hints_test.dart` novo (nota/link aparecem só com horário; some sem horário; link abre o `TaskQuietHoursSheet`); `flutter analyze` sem issues nos arquivos tocados (o único warning do `flutter analyze` geral é `unused_import` em `lib/core/theme/glass_surface.dart`, arquivo fora de escopo desta fase, em edição paralela) e `flutter test -j 1` **156/156**; etapa Flutter → `feita`; etapa Testes → `feita` |
-| 2026-10-08 | Fase 0.7 fechada: GDD TSK01/TSK02, I4, P10, `TaskItem.alertStyle`, F7b e §9.6 atualizados (rótulo de UI “Em destaque” para `alarm`; insistente vs notificação; horário silencioso só de tarefas; CTA `SystemSettings` se a permissão faltar; app fechado = entrega agendada no SO, sem prometer Foco/DND); gate `flutter analyze` sem issues e `flutter test -j 1` **156/156**; fase 0.7 → `feita`; fase 0.8 → `em planejamento` com tabela de etapas e plano `fase_0_8_navegacao.plan.md` |
+| 2026-10-08 | Fase 0.7 fechada: DD TSK01/TSK02, I4, P10, `TaskItem.alertStyle`, F7b e §9.6 atualizados (rótulo de UI “Em destaque” para `alarm`; insistente vs notificação; horário silencioso só de tarefas; CTA `SystemSettings` se a permissão faltar; app fechado = entrega agendada no SO, sem prometer Foco/DND); gate `flutter analyze` sem issues e `flutter test -j 1` **156/156**; fase 0.7 → `feita`; fase 0.8 → `em planejamento` com tabela de etapas e plano `fase_0_8_navegacao.plan.md` |
 | 2026-10-08 | Fase 0.8 → `em implementação`; etapa Status MD → `feita` |
 | 2026-10-08 | Fase 0.8: audit de navegação concluído (só leitura de código, sem alterar Dart); `lumen_shell.dart`, `home_ficha_screen.dart` × `home_screen.dart`, `clinical_folder_screen.dart` × `therapist_export_hub_screen.dart` (`PatientChartScreen`), `tasks_hub_screen.dart` e `app_pt.arb`; mapa job→porta principal→atalhos secundários documentado; confirmado por busca que `HomeScreen` (`home_screen.dart`, com `QuickCheckinModal` como único chamador) e `PatientChartScreen` (`therapist_export_hub_screen.dart`, 741 linhas) não têm nenhuma referência viva fora dos próprios arquivos; recomendação: remover os dois, preservando o dado de telefone do terapeuta (`TherapistContactRepository`) antes; achado novo: `openTherapistHub`/`openChartScreen` (`lumen_shell.dart:36-42`) trocam de aba sem despachar a pilha de origem, então abrir "Pasta clínica" a partir de Configurações deixa Configurações empilhada e escondida na aba de origem; `TasksHubScreen` e `RoutineCalendarScreen` confirmados com 2 portas vivas empilhando em `Navigator`s diferentes (Home × Dia); Des-Trava hoje só tem 1 porta viva (Dia); gaps listados por frente (Copy/Flutter/Testes, sem etapa de Domínio; navegação não tem regra de negócio pra revisar); etapa Audit → `feita`; ver "Diagnóstico navegação (etapa 2)" |
 | 2026-10-08 | Fase 0.8: copy aprovada — quatro labels da tab bar mantidas; regra “nome da porta = nome do destino”: `medicationsCardTitle` → “Remédios de hoje” e `medicationsAppBarTitle` → “Remédios” (sai “Lembretes”, que disputava com Tarefas), `routineCalendarTitle` → “Meus dias”, `unstuckSheetTitle` → “Des-Trava” (sai “Sessão Descongelar”); subtítulos de `homeMyDaysSubtitle`, `homeTasksSubtitle` e `settingsClinicalExportSubtitle` reescritos (o último avisa que troca de aba); nova `navOpensTabHint` (“Abre a aba {tab}”) para `Semantics` dos atalhos que trocam de aba; remoção marcada de `navClinic`/`navChart` (“Ficha”), `therapistHub*`, `homeTherapistBlurb` e `unstuckButton*`; decisão: Des-Trava com porta única no Dia; etapa Copy → `feita` |
 | 2026-10-08 | Fase 0.8: i18n concluído — copy aprovada aplicada em PT e sincronizada em EN/ES/JA; `navOpensTabHint(tab)` adicionada com placeholder `String`; `navClinic`, `navChart`, `therapistHubSubtitle` e `homeTherapistBlurb` removidas após busca sem chamadores Dart; `unstuckButton`/`unstuckButtonSub` mantidas porque `home_screen.dart` legado ainda as referencia; `therapistHubTitle` mantida porque `test/widget_test.dart` ainda exige a chave e sua remoção quebraria a compilação — todas devem sair com os arquivos/testes legados na etapa Flutter/Testes; `flutter gen-l10n` executado; etapa i18n → `feita` |
 | 2026-10-08 | Fase 0.8: Flutter concluído; `lumen_shell.dart`: `_showTab` agora popa a pilha da aba de **origem** até a raiz antes de trocar (Configurações não fica mais empilhada e escondida atrás da aba anterior) e popa a aba de **destino** até a raiz antes de exibi-la (nova função `_popToRoot`, reusada pelos atalhos de alarme); `openChartScreen`/`openTherapistHub` saem, substituídas por uma única `openClinicalFolderScreen`; novas `openTasksHub`/`openRoutineCalendarScreen` ficam com a mesma política de pilha (aba **Início** → pop-to-root → `Navigator.push`), e passam a ser a porta única de Tarefas e Meus dias reusada por `home_ficha_screen.dart` e `daily_routine_screen.dart` (o botão "Ver todas as tarefas" e o ícone de calendário da Dia deixaram de empilhar na própria pilha da Dia); `navOpensTabHint(tab)` plugado via `Semantics(hint: ...)` nos dois cards que trocam de aba na Início (Remédios de hoje → `navMeds`; Foco do dia → `navRoutine`) e no tile "Pasta clínica" de Configurações (→ `navClinicalFolder`); cards que empilham tela (Meus dias, Tarefas) continuam sem hint, como a Copy decidiu; código morto removido; `home_screen.dart` (`HomeScreen`), `quick_checkin_modal.dart` (`QuickCheckinModal`, único chamador era o `HomeScreen`) e `therapist_export_hub_screen.dart` (`PatientChartScreen`) apagados sem substituto, confirmado por busca que nenhum resta sem chamador vivo; telefone do terapeuta não precisou de migração; `TherapistContactRepository` já backeava `CareContact(role: therapist)` consumido por `careContactsProvider`/`_CareContactsSection` na Início e pela Pasta clínica, então apagar o hub órfão não perde dado; chaves `unstuckButton`, `unstuckButtonSub` e `therapistHubTitle` removidas dos 4 arbs (únicos chamadores eram os arquivos apagados e duas asserções em `test/widget_test.dart`, ajustadas); comentário desatualizado "Aba Ficha" (que chamava o hub órfão de Ficha, nome hoje usado para a aba Início) saiu junto com o arquivo; `flutter gen-l10n` executado; `flutter analyze` sem issues e `flutter test -j 1` **156/156** (inclui `lumen_shell_navigation_test.dart`, sem alteração de asserção); etapa Flutter → `feita` |
 | 2026-10-08 | Fase 0.8: testes de navegação — `test/lumen_shell_navigation_test.dart` ganhou 4 casos: 1) botão "Ver todas as tarefas" na Dia empilha `TasksHubScreen` na aba **Início** (não na Dia), com `canPop` true no `Navigator` daquela aba, confirmando que a Dia saiu de cena e que o pop volta pra `HomeFichaScreen`; 2) o mesmo destino a partir do card "Tarefas" da Início; 3) o card "Meus dias" da Início empilha `RoutineCalendarScreen` na mesma aba, com `canPop` true (cobre `openTasksHub`/`openRoutineCalendarScreen` canônicos); 4) Perfil → Configurações → tile "Pasta clínica" chega na aba Pasta clínica sem deixar `SettingsScreen`/`ProfileScreen` vivas em lugar nenhum (`findsNothing`), e voltar pra aba Início mostra a raiz (`canPop` false), provando que o pop-to-root da aba de origem funcionou de fato, não só que ficou fora da tela; testes antigos (toque duplo, troca de aba, atalho da home, Pasta clínica, Perfil, Configurações) mantidos intactos com os finders de `GlassAppBar`; `flutter analyze` sem issues e `flutter test -j 1` **160/160**; etapa Testes → `feita` |
-| 2026-10-08 | Fase 0.8 fechada: GDD P11 e §10 navegação atualizados (4 abas inalteradas; Início = `HomeFichaScreen`; Tarefas/Meus dias canônicos na pilha da Início; Pasta clínica via `openClinicalFolderScreen`; pop-to-root na troca de aba; `HomeScreen`/`PatientChartScreen` fora da narrativa; sem `go_router`/FUT-52); gate `flutter analyze` sem issues e `flutter test -j 1` **160/160**; fase 0.8 → `feita`. Subfase Feedback **0.1–0.8 encerrada**. Próximo trabalho fica fora desta lista (itens restantes do GDD / TestFlight). |
+| 2026-10-08 | Fase 0.8 fechada: DD P11 e §10 navegação atualizados (4 abas inalteradas; Início = `HomeFichaScreen`; Tarefas/Meus dias canônicos na pilha da Início; Pasta clínica via `openClinicalFolderScreen`; pop-to-root na troca de aba; `HomeScreen`/`PatientChartScreen` fora da narrativa; sem `go_router`/FUT-52); gate `flutter analyze` sem issues e `flutter test -j 1` **160/160**; fase 0.8 → `feita`. Subfase Feedback **0.1–0.8 encerrada**. Próximo trabalho fica fora desta lista (itens restantes do DD / TestFlight). |

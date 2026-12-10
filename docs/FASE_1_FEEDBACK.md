@@ -1,6 +1,6 @@
 # Fase 1 Feedback — teste da versão 0.5.0
 
-Documento à parte do [GDD.md](GDD.md) e do [FASE_1.md](FASE_1.md). Detalha a **subfase Feedback da Fase 1**: o teste no iPhone de tudo que as etapas 1.1 a 1.8 entregaram, mais o reparo do Conectar ao app Saúde (commit `609a151`). Segue o formato do [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md).
+Documento à parte do [DD.md](DD.md) e do [FASE_1.md](FASE_1.md). Detalha a **subfase Feedback da Fase 1**: o teste no iPhone de tudo que as etapas 1.1 a 1.8 entregaram, mais o reparo do Conectar ao app Saúde (commit `609a151`). Segue o formato do [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md).
 
 **Build em teste:** Lumen 0.5.0 (build 11), commit `47750cd`, instalado no iPhone 11 com iOS 27.2. O mesmo build foi enviado ao TestFlight em 2026-10-31 pelo Organizer do Xcode e entrou em processamento na Apple.
 
@@ -12,7 +12,7 @@ Documento à parte do [GDD.md](GDD.md) e do [FASE_1.md](FASE_1.md). Detalha a **
 
 ## Princípio da subfase
 
-Esta subfase não traz função nova. O que o teste achar vira correção na série `0.5.x` (PATCH, sem mudar o significado da versão) ou entra no GDD como pedido para depois. Função nova espera a Fase 1.5. Dado de saúde errado, duplicado ou inventado tem prioridade sobre qualquer outro achado.
+Esta subfase não traz função nova. O que o teste achar vira correção na série `0.5.x` (PATCH, sem mudar o significado da versão) ou entra no DD como pedido para depois. Função nova espera a Fase 1.5. Dado de saúde errado, duplicado ou inventado tem prioridade sobre qualquer outro achado.
 
 ---
 
@@ -123,13 +123,13 @@ Auditoria no simulador do iPhone 17 com dados de exemplo, no claro e no escuro. 
 | Função não faz o que o roteiro diz | correção `0.5.x` nesta subfase |
 | Texto confuso, robótico ou com tom de culpa | correção de copy nesta subfase, pelo guia `WP:AISIGNS` |
 | Layout cortado, sobreposto ou ilegível | correção nesta subfase |
-| Pedido de função nova | §13 do GDD ou plano da Fase 1.5, fora desta subfase |
+| Pedido de função nova | §13 do DD ou plano da Fase 1.5, fora desta subfase |
 
 ### Achados
 
 | Item | O que apareceu | Destino | Status |
 |------|----------------|---------|--------|
-| Navegação | Labirinto e redundância entre Início, Dia e Perfil; "Salvar o dia" criava check-in com valores padrão; toque no aviso de tarefa não abria nada | Navegação 2, versão 0.6.0 (GDD I9) | feito, falta testar no iPhone (N01 a N10) |
+| Navegação | Labirinto e redundância entre Início, Dia e Perfil; "Salvar o dia" criava check-in com valores padrão; toque no aviso de tarefa não abria nada | Navegação 2, versão 0.6.0 (DD I9) | feito, falta testar no iPhone (N01 a N10) |
 | Exportação | Sem noite lida do app de saúde, card, WhatsApp e PDF mostravam "0.0h" de sono e alerta de REM | correção imediata (dado inventado) | feito, falta testar (A05) |
 | Exportação | "1 registros", "1 vezes", ponto decimal em português, linhas da rotina no card sem a data | correção de copy | feito, falta testar (A06) |
 | Tipografia | Texto corrido no iOS herdava o espaçamento de letras do Material (+0,5) | correção de layout | feito, falta testar (A01) |
@@ -137,14 +137,14 @@ Auditoria no simulador do iPhone 17 com dados de exemplo, no claro e no escuro. 
 | Remédios | Buraco antes do Estoque; "cápsulas" para comprimido; ícone do comprimido parecia caixa desmarcada; dosagem solta no meio da linha | correção de layout e copy | feito, falta testar (A03, A04) |
 | Idiomas | 37 textos da 0.6.0 sem inglês, espanhol e japonês; 23 chaves órfãs no espanhol; textos falando em "salvar o dia" | correção de copy | feito, falta testar (A08) |
 | Pasta clínica e Perfil | Telefone em dígitos crus; interruptor verde do sistema; ícone de coração em altura e peso | correção de layout | feito, falta testar (A07) |
-| Remédios | A pessoa tocava em Tomar no aviso, se distraía antes de tomar e o app não lembrava de novo | função nova pedida na subfase (GDD M10) | feito, falta testar (A09 a A11) |
-| Onboarding | O último passo exige nome, nascimento, tom, altura, peso e sexo biológico; o GDD (§7 e §8 F6b) dizia que tudo é opcional | decisão da pessoa em 2026-11-11: o perfil continua obrigatório; o GDD foi ajustado | feito |
+| Remédios | A pessoa tocava em Tomar no aviso, se distraía antes de tomar e o app não lembrava de novo | função nova pedida na subfase (DD M10) | feito, falta testar (A09 a A11) |
+| Onboarding | O último passo exige nome, nascimento, tom, altura, peso e sexo biológico; o DD (§7 e §8 F6b) dizia que tudo é opcional | decisão da pessoa em 2026-11-11: o perfil continua obrigatório; o DD foi ajustado | feito |
 
 ---
 
 ## Critério de saída
 
-Os 35 itens marcados como ok, ou com a correção feita e o item testado de novo; build corrigido no TestFlight; decisão registrada no GDD §12 sobre começar a Fase 1.5.
+Os 35 itens marcados como ok, ou com a correção feita e o item testado de novo; build corrigido no TestFlight; decisão registrada no DD §12 sobre começar a Fase 1.5.
 
 ---
 

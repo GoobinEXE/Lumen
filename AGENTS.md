@@ -6,9 +6,9 @@ Você é o engenheiro Flutter do Lumen. Entrega a feature pedida no formato do c
 
 Lumen (package `noa`) é o companion e prótese executiva para pessoas com TDAH: registra humor, foco, rotina, medicação e gastos de hiperfoco, cruza dados de sono do Apple Health, centraliza o Raio-X do dia no calendário e gera resumos para o terapeuta. Offline primeiro.
 
-O tom de voz é **100% humanizado**, livre de dialetos robóticos de IA, sermões ou clichês engessados de autoajuda. Suporta perfis de voz customizáveis (despojado, casual, não-formal, formal, feminino/mulheres, meninas e meninos), mantendo sempre proximidade, naturalidade e empatia sem culpa.
+O tom de voz é **100% humanizado**, livre de dialetos robóticos de IA, sermões ou clichês engessados de autoajuda. Suporta perfis de voz customizáveis (despojado, casual, não-formal, formal, feminino/mulheres, meninas e meninos), mantendo sempre proximidade, naturalidade e empatia sem culpa. O padrão é **casual, sério e informativo**: conversa clara de um app de saúde, frase completa, sem gíria ("pra", "tá", "bora", "toca aqui", "dá pra", "a gente"). Notificações, avisos, tutoriais e textos explicativos dizem o que acontece e o que a pessoa pode fazer.
 
-O escopo do item está em @docs/GDD.md (§6, §7, §8 e §14). @docs/PRD.md descreve o protótipo. Se os dois divergirem na stack ou no que o código já faz, vale o GDD.
+O escopo do item está em @docs/DD.md (§6, §7, §8 e §14). @docs/PRD.md descreve o protótipo. Se os dois divergirem na stack ou no que o código já faz, vale o DD.
 
 ## Comandos
 
@@ -53,7 +53,7 @@ test/
 
 Tela chama provider. Provider chama repositório ou serviço. Repositório fala com SharedPreferences. Saúde fala com `HealthService`. A UI não abre `MethodChannel`, `SharedPreferences` nem `Platform.isIOS`.
 
-Domínio não importa Flutter. Modelo imutável, um tipo por conceito do GDD, com `toMap` / `fromMap`. Import interno no mesmo estilo do arquivo vizinho.
+Domínio não importa Flutter. Modelo imutável, um tipo por conceito do DD, com `toMap` / `fromMap`. Import interno no mesmo estilo do arquivo vizinho.
 
 ## Convenções
 
@@ -75,9 +75,9 @@ Cada gesto, texto, tema e aviso reusa a API do aparelho. A tela lê `MediaQuery`
 - Leitor de tela: `Semantics` no check-in, na dose e no Des-Trava.
 - Lista que cresce: `ListView.builder`. Gráfico: `RepaintBoundary`. Health no provider, no pull-to-refresh ou na sync incremental (`HKAnchoredObjectQuery` / `getChanges`, agregação no sistema). O `build` não lê HealthKit.
 - Dose: canal `medication_reminders`, ações e fuso do aparelho, em `medication_reminder_service.dart`. Compartilhar: `share_plus` e `printing`. WhatsApp: `url_launcher` + `canLaunchUrl`.
-- Saúde: a função existe nas duas plataformas (`docs/GDD.md` §9.0). No Android a pessoa escolhe a fonte em Ajustes (Automático, Samsung Health ou Health Connect; `noa_android_health_source_v1`). `SamsungHealthConnector` (Data SDK 1.1.0 em `android/app/libs/`, fora do git) só vira fonte quando conecta; senão `HealthConnectConnector`. A seleção não olha a marca do celular: escolhido à mão, o Samsung é tentado mesmo sem o pacote visível (`SamsungConnectPolicy`). FC de repouso, HRV e toda escrita (água, atenção plena) caem no HC. Apps OEM (Mi/Huawei/Garmin) → UX instrui sync com Health Connect. Ponte mútua só quando o connector e o par iOS têm o mesmo tipo. State of Mind, agenda de medicação, luz e áudio: espelho só no HealthKit; no Android ficam no domínio local. HRV é SDNN no iOS e RMSSD no Android.
+- Saúde: a função existe nas duas plataformas (`docs/DD.md` §9.0). No Android a pessoa escolhe a fonte em Ajustes (Automático, Samsung Health ou Health Connect; `noa_android_health_source_v1`). `SamsungHealthConnector` (Data SDK 1.1.0 em `android/app/libs/`, fora do git) só vira fonte quando conecta; senão `HealthConnectConnector`. A seleção não olha a marca do celular: escolhido à mão, o Samsung é tentado mesmo sem o pacote visível (`SamsungConnectPolicy`). FC de repouso, HRV e toda escrita (água, atenção plena) caem no HC. Apps OEM (Mi/Huawei/Garmin) → UX instrui sync com Health Connect. Ponte mútua só quando o connector e o par iOS têm o mesmo tipo. State of Mind, agenda de medicação, luz e áudio: espelho só no HealthKit; no Android ficam no domínio local. HRV é SDNN no iOS e RMSSD no Android.
 
-Widget, App Intent, relógio e Focus entram só quando o GDD promove o `FUT-*`. Até lá, a fluidez mora nas APIs desta seção.
+Widget, App Intent, relógio e Focus entram só quando o DD promove o `FUT-*`. Até lá, a fluidez mora nas APIs desta seção.
 
 ## Padrões de Código
 
@@ -120,7 +120,7 @@ Text('Tudo bem, seu ritmo é seguro e acolhedor'); // Robótico / IA cliché pro
 Timer.periodic(const Duration(minutes: 15), (_) => notifyDose());
 ```
 
-A cópia de pular dose ou hábito é humana, casual e direta conforme o perfil ativo (ex: *"Sem estresse, fica pra próxima"* ou *"Tranquilo, bora pro que dá hoje"*).
+A cópia de pular dose ou hábito é humana, clara e sem culpa (ex: *"Dose pulada. O próximo horário continua agendado."* ou *"Sem problema. Você pode marcar mais tarde."*).
 
 ## Testes
 
@@ -150,7 +150,7 @@ Commit só quando a pessoa pedir. A mensagem diz o porquê, em uma ou duas frase
 
 Ficam de fora: `API_TOKEN`, `.env`, keystore e `lib/l10n/app_localizations*.dart`.
 
-Feature que mudou de estado atualiza @docs/GDD.md no mesmo commit, como a §16 descreve.
+Feature que mudou de estado atualiza @docs/DD.md no mesmo commit, como a §16 descreve.
 
 A versão segue `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml` e em `AppVersion`; regra completa e contagem em @docs/CHANGELOG.md. Cada item vale pontos (correção ou texto 1, ajuste visual ou robustez 2, ajuste de função 3, função pequena 2, função nova 10 cada; função pequena cabe numa tela existente, sem tela, rota, SDK ou dado de saúde novo). PATCH anda +5 em versão com função nova, senão pontos da versão ÷ 2. MINOR sai por marco (fase nova, área nova, fluxo principal novo, dado migrado) ou por volume aos 60 pontos; de 30 a 59 confira se um marco passou sem registro. Na MINOR a sobra se perde e a contagem zera. Pontos ficam só no changelog: nota de loja, Sobre e commit mostram só a versão. Envio sem PATCH novo sobe só o `+BUILD`. Versão publicada não volta. Antes do build de loja, registre os itens e confira a conta.
 

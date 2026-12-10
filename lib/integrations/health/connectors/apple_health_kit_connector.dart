@@ -10,6 +10,7 @@ import '../health_app_source.dart';
 import '../health_capability.dart';
 import '../models/daily_environment_snapshot.dart';
 import '../models/daily_recovery_snapshot.dart';
+import '../models/external_day_intake.dart';
 import '../models/heart_rate_sample.dart';
 import '../models/health_demographics.dart';
 import '../models/sleep_record.dart';
@@ -134,6 +135,10 @@ class AppleHealthKitConnector implements HealthAppConnector {
   @override
   Future<HealthDemographics> readDemographics() =>
       _store.readDemographics(ios: true);
+
+  @override
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day) =>
+      _store.getExternalDayIntake(day, ios: true);
 
   @override
   Future<bool> writeWaterIntake({

@@ -1,10 +1,10 @@
 # Fase 1 — plano de implementação
 
-Documento à parte do [GDD.md](GDD.md). Detalha a **Fase 1 (Polish clínico & meds)** do roadmap §12 e os itens do **Primeiro teste — TestFlight** que ainda estavam abertos quando a Fase 0 fechou (2026-10-31). Segue o formato do [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md): status por fase, etapas, critério de pronto e changelog.
+Documento à parte do [DD.md](DD.md). Detalha a **Fase 1 (Polish clínico & meds)** do roadmap §12 e os itens do **Primeiro teste — TestFlight** que ainda estavam abertos quando a Fase 0 fechou (2026-10-31). Segue o formato do [FASE_0_FEEDBACK.md](FASE_0_FEEDBACK.md): status por fase, etapas, critério de pronto e changelog.
 
 **Objetivo da fase:** a pessoa chega na consulta com um PDF ou uma mensagem de WhatsApp que mostra a adesão real às doses e o sono do período escolhido, e o build de teste roda no TestFlight.
 
-**Critério de saída:** build no TestFlight instalado no iPhone do usuário-alvo e usado por uma semana; Pasta clínica com adesão por remédio e sono do período inteiro; itens B5, E9 e C11 entregues; C10 entregue ou devolvido a [Pesquisar mais](GDD.md#pesquisar-mais) por decisão registrada.
+**Critério de saída:** build no TestFlight instalado no iPhone do usuário-alvo e usado por uma semana; Pasta clínica com adesão por remédio e sono do período inteiro; itens B5, E9 e C11 entregues; C10 entregue ou devolvido a [Pesquisar mais](DD.md#pesquisar-mais) por decisão registrada.
 
 ---
 
@@ -12,15 +12,15 @@ Documento à parte do [GDD.md](GDD.md). Detalha a **Fase 1 (Polish clínico & me
 
 A Fase 0 provou o uso diário. A Fase 1 fecha o que a sessão clínica precisa e o que o primeiro teste externo expõe. Vale o mesmo recorte da Feedback: ferramentas locais primeiro, espelho de saúde só onde o SDK já tem o tipo, sem `FUT-*`, sem `go_router` e sem dependência nova.
 
-Cada etapa fecha com `flutter analyze` sem issues, `flutter test` passando e o GDD atualizado no mesmo commit (AGENTS.md, GDD §16).
+Cada etapa fecha com `flutter analyze` sem issues, `flutter test` passando e o DD atualizado no mesmo commit (AGENTS.md, DD §16).
 
 ---
 
 ## Auditoria de partida (2026-10-31)
 
-A tabela da Fase 1 no GDD listava seis itens. A leitura do código mostrou que três já estavam entregues e que o C7 depende de uma API que a Apple não abre para escrita.
+A tabela da Fase 1 no DD listava seis itens. A leitura do código mostrou que três já estavam entregues e que o C7 depende de uma API que a Apple não abre para escrita.
 
-| Item | Epic | GDD antes | Código em 2026-10-31 | Destino |
+| Item | Epic | DD antes | Código em 2026-10-31 | Destino |
 |------|------|-----------|----------------------|---------|
 | Nome dinâmico do paciente | B6, E4 | B6 aberto | `UserProfile.name` via `profileDisplayName`; nenhum nome fixo em `lib/` | marcar feito |
 | Período 7/14/30 no export | E5 | aberto | chips `GlassChip` na `ClinicalFolderScreen` (`_periodDays`), T08 ✅ | marcar feito |
@@ -101,7 +101,7 @@ Em 2026-10-31 a pessoa pediu as etapas 1.2 a 1.8 de uma vez. As três recomenda�
 | ID | Pergunta | Decisão | Por quê |
 |----|----------|--------------|---------|
 | **D1** | Como o toggle "Tomei medicação" do Check-in conversa com a dose real (B5)? | O toggle passa a refletir as doses de hoje: vem marcado quando alguma dose do dia já foi tomada, e ligá-lo com uma dose vencida pendente marca essa dose como tomada no `MedicationLog`. Sem remédio cadastrado, continua como hoje | Uma fonte só para a adesão; `MoodEntry.tookMedication` fica como cópia do valor no momento do Check-in, sem migrar campo salvo |
-| **D2** | O aviso de fim da janela (C10) vira notificação ou fica dentro do app? | Só dentro do app: uma linha na barra de eficácia na última hora da duração cadastrada, com lanche leve e água. Notificação espera o estudo do FUT-21 | A duração é a que a pessoa cadastrou; notificar a partir dela soa como previsão farmacológica, que o GDD manda não inventar |
+| **D2** | O aviso de fim da janela (C10) vira notificação ou fica dentro do app? | Só dentro do app: uma linha na barra de eficácia na última hora da duração cadastrada, com lanche leve e água. Notificação espera o estudo do FUT-21 | A duração é a que a pessoa cadastrou; notificar a partir dela soa como previsão farmacológica, que o DD manda não inventar |
 | **D3** | A próxima consulta (E9) gera lembrete? | Não nesta fase. A data aparece na Pasta clínica e no contato | Lembrete de consulta é calendário do aparelho (Fase 1.5, H2) |
 
 ---
@@ -287,7 +287,7 @@ Dose marcada no app Saúde entra no Lumen uma vez, no horário certo do remédio
 
 1. Atualizar `PRIVACY.md` e `site/index.html` com data nova e as três adições.
 2. Conferir as strings de uso do `Info.plist` contra o texto.
-3. Subir a versão para `0.5.0+11` em `pubspec.yaml` e no GDD §2.
+3. Subir a versão para `0.5.0+11` em `pubspec.yaml` e no DD §2.
 4. Gerar o arquivo com `flutter build ipa`. Se a assinatura de distribuição faltar, registrar o erro e deixar o passo com a pessoa.
 5. Deixar para a pessoa: Nutrition Label no App Store Connect, envio pelo Transporter ou pelo Xcode e informações de teste do TestFlight.
 
@@ -297,7 +297,7 @@ Política com data nova e sem termo antigo, versão 0.5.0 e build gerado ou erro
 
 ### Entrega (2026-10-31)
 
-Política em `docs/PRIVACY.md` e `site/index.html` com data de 2026-10-31: "Foco do dia" no lugar de "âncora", leitura de remédios e doses do app Saúde com a escolha por objeto e a ausência de escrita, alarme do iPhone (AlarmKit), data da próxima consulta e o pedido de receita. As strings do `Info.plist` já batiam. Versão `0.5.0+11` no `pubspec.yaml` e no GDD §2. O `flutter build ipa` gerou `build/ios/ipa/Lumen.ipa` (28,6 MB). O envio pela linha de comando (`xcodebuild -exportArchive` com destino upload) falhou duas vezes com `Actor/relationships/providerId` nulo, mesmo depois de a pessoa aceitar os termos e criar o app no App Store Connect. Pelo Organizer do Xcode o envio passou: "UPLOAD SUCCEEDED with no errors" e build em processamento. O Organizer avisou que o archive não traz dSYM do `objective_c.framework` (framework de native assets do Flutter); o aviso não bloqueia o envio, e falhas dentro desse framework ficam sem símbolo nos relatórios. Ficam com a pessoa a Nutrition Label, a resposta de criptografia (só a do sistema) e as informações de teste do TestFlight.
+Política em `docs/PRIVACY.md` e `site/index.html` com data de 2026-10-31: "Foco do dia" no lugar de "âncora", leitura de remédios e doses do app Saúde com a escolha por objeto e a ausência de escrita, alarme do iPhone (AlarmKit), data da próxima consulta e o pedido de receita. As strings do `Info.plist` já batiam. Versão `0.5.0+11` no `pubspec.yaml` e no DD §2. O `flutter build ipa` gerou `build/ios/ipa/Lumen.ipa` (28,6 MB). O envio pela linha de comando (`xcodebuild -exportArchive` com destino upload) falhou duas vezes com `Actor/relationships/providerId` nulo, mesmo depois de a pessoa aceitar os termos e criar o app no App Store Connect. Pelo Organizer do Xcode o envio passou: "UPLOAD SUCCEEDED with no errors" e build em processamento. O Organizer avisou que o archive não traz dSYM do `objective_c.framework` (framework de native assets do Flutter); o aviso não bloqueia o envio, e falhas dentro desse framework ficam sem símbolo nos relatórios. Ficam com a pessoa a Nutrition Label, a resposta de criptografia (só a do sistema) e as informações de teste do TestFlight.
 
 ---
 

@@ -13,6 +13,7 @@ import '../integrations/health/health_service.dart';
 import '../integrations/health/health_source_preference.dart';
 import '../integrations/health/models/daily_environment_snapshot.dart';
 import '../integrations/health/models/daily_recovery_snapshot.dart';
+import '../integrations/health/models/external_day_intake.dart';
 import '../integrations/health/models/sleep_record.dart';
 import '../integrations/system/system_alarm.dart';
 import '../features/state_of_mind/domain/state_of_mind_entry.dart';
@@ -135,6 +136,17 @@ final appleStateOfMindHistoryProvider = FutureProvider<List<StateOfMindEntry>>((
   final healthService = ref.watch(healthServiceProvider);
   await healthService.initialize();
   return healthService.getStateOfMindHistory(days: 14);
+});
+
+/// Água e atenção plena de outros apps hoje (volta da ponte, DD §9.0).
+/// Sem sincronização ligada, não lê nada.
+final externalDayIntakeProvider = FutureProvider<ExternalDayIntake>((
+  ref,
+) async {
+  if (!ref.watch(healthSyncEnabledProvider)) return ExternalDayIntake.empty;
+  final healthService = ref.watch(healthServiceProvider);
+  await healthService.initialize();
+  return healthService.getExternalDayIntake(DateTime.now());
 });
 
 /// Snapshot de recuperação mais recente

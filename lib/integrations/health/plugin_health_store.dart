@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
 import 'models/daily_recovery_snapshot.dart';
+import 'models/external_day_intake.dart';
 import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_night.dart';
@@ -166,7 +167,7 @@ class PluginHealthStore {
   }
 
   /// Health Connect não tem MindfulnessRecord — grava sessão de exercício
-  /// (yoga / atenção plena) conforme alternativa da matriz GDD §9.2.
+  /// (yoga / atenção plena) conforme alternativa da matriz DD §9.2.
   Future<bool> writeMindfulnessWorkout({
     required DateTime start,
     required DateTime end,
@@ -185,6 +186,63 @@ class PluginHealthStore {
         '[PluginHealthStore] Erro ao escrever mindfulness (workout): $e',
       );
       return false;
+    }
+  }
+
+  /// Água e atenção plena de outros apps no dia de [day] (volta da ponte).
+  /// iPhone: amostras de água e sessões de atenção plena. Android: água e
+  /// exercício de respiração guiada no Health Connect; ioga fica de fora,
+  /// porque lá é atividade física. Erro de leitura volta vazio.
+  Future<ExternalDayIntake> getExternalDayIntake(
+    DateTime day, {
+    required bool ios,
+  }) async {
+    if (!isMobile) return ExternalDayIntake.empty;
+    final start = DateTime(day.year, day.month, day.day);
+    final now = DateTime.now();
+    final dayEnd = start.add(const Duration(days: 1));
+    final end = dayEnd.isAfter(now) ? now : dayEnd;
+    if (!end.isAfter(start)) return ExternalDayIntake.empty;
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: [
+          HealthDataType.WATER,
+          ios ? HealthDataType.MINDFULNESS : HealthDataType.WORKOUT,
+        ],
+        startTime: start,
+        endTime: end,
+      );
+      final samples = <IntakeSample>[];
+      for (final point in points) {
+        final value = point.value;
+        if (point.type == HealthDataType.WATER && value is NumericHealthValue) {
+          samples.add(
+            IntakeSample(
+              kind: IntakeSampleKind.water,
+              sourceId: point.sourceId,
+              liters: value.numericValue.toDouble(),
+            ),
+          );
+          continue;
+        }
+        final mindful =
+            point.type == HealthDataType.MINDFULNESS ||
+            (value is WorkoutHealthValue &&
+                value.workoutActivityType ==
+                    HealthWorkoutActivityType.GUIDED_BREATHING);
+        if (!mindful) continue;
+        samples.add(
+          IntakeSample(
+            kind: IntakeSampleKind.mindfulness,
+            sourceId: point.sourceId,
+            minutes: point.dateTo.difference(point.dateFrom).inSeconds / 60,
+          ),
+        );
+      }
+      return ExternalDayIntake.fromSamples(samples);
+    } catch (e) {
+      debugPrint('[PluginHealthStore] Erro ao ler água e atenção plena: $e');
+      return ExternalDayIntake.empty;
     }
   }
 

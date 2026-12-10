@@ -1,4 +1,4 @@
-/// Leitura de cada sinal da bateria mental (J4) contra o limiar do GDD §7.
+/// Leitura de cada sinal da bateria mental (J4) contra o limiar do DD §7.
 enum BatterySignal { missing, low, ok }
 
 /// Bateria mental sem nota única: REM da última noite e HRV mais recente,

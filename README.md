@@ -4,7 +4,7 @@ App Flutter para acompanhamento de TDAH, sono, rotina e compartilhamento clínic
 
 ## Documentação
 
-- **[GDD completo](docs/GDD.md)** — visão, features atuais, tasks, roadmap e backlog futuro
+- **[DD completo](docs/DD.md)** — visão, features atuais, tasks, roadmap e backlog futuro
 
 ## Internacionalização
 

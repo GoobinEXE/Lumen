@@ -1,8 +1,8 @@
-# Lumen — Game Design Document (GDD)
+# Lumen — Design Document (DD)
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.25 · **Data:** 2026-12-06  
+> **Versão do doc:** 1.26 · **Data:** 2026-12-06  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -28,7 +28,7 @@
 13. [Backlog / features futuras](#13-backlog--features-futuras)
 14. [Critérios de aceite e qualidade](#14-critérios-de-aceite-e-qualidade)
 15. [Glossário](#15-glossário)
-16. [Como atualizar este GDD](#16-como-atualizar-este-gdd)
+16. [Como atualizar este DD](#16-como-atualizar-este-dd)
 
 ---
 
@@ -87,14 +87,14 @@ Dois pilares complementares no mesmo app:
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.0.2 (21)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
+| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.1.0 (22)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
 O Lumen elimina qualquer tom robótico, jargões terapêuticos engessados ou positividade tóxica. O app disponibiliza perfis de linguagem selecionáveis, todos com comunicação autêntica e humana:
 
 1. **Despojado:** Super informal, leve, gírias naturais sem forçar (*"E aí, conseguiu ver isso ou tá na correria?", "Tranquilo, fica pra depois"*).
-2. **Casual (Padrão):** Amigável, próximo, natural como conversa real de WhatsApp (*"Bora pro que dá hoje", "Sem estresse, fica pra próxima"*).
+2. **Casual (Padrão):** Conversa próxima e clara, com a seriedade de um app de saúde. Frase completa, vocabulário de uso profissional, sem gíria (*"Dose pulada. O próximo horário continua agendado."*, *"Você pode marcar mais tarde."*).
 3. **Não-formal / Neutro:** Direto ao ponto, acolhedor sem intimidade forçada, sem floreios (*"Registro salvo. Siga quando puder"*).
 4. **Mais formal:** Sóbrio, respeitoso, claro e sem gírias, mas sem frieza mecânica (*"Atividade remarcada. Avisaremos no próximo ciclo"*).
 5. **Voltado para mulheres:** Empático, acolhedor, conectado à vivência e sobrecarga da mulher adulta com TDAH.
@@ -102,6 +102,8 @@ O Lumen elimina qualquer tom robótico, jargões terapêuticos engessados ou pos
 7. **Voltado para meninos:** Jovem masculino, direto, prático e motivador.
 
 > **Regra de Ouro:** Nenhuma frase do app deve parecer gerada por IA ("Seu ritmo é seguro e acolhedor") ou professoral. Comunicação humana de par.
+
+> **Casual, sério e informativo (2026-12-07):** o padrão do app é casual de conversa, sem cair no informal. Notificações, avisos na tela, tutoriais e textos que explicam uma função dizem o que acontece e o que a pessoa pode fazer, em frase completa. Fora do app: "pra", "tá", "bora", "E aí", "toca aqui", "dá pra", "a gente", "rolar". No lugar: "para", "está", "toque", "você pode". Continua sem culpa, sem jargão clínico e sem frase de IA.
 
 > **Fase 0.2 (copy):** a referência é o guia `WP:AISIGNS` da Wikipédia. Aviso de ação (dose, tarefa, permissão) diz o que fazer, sem "respire fundo" nem "quando puder" (ex.: *"Tome agora."*, *"Faça agora ou adie."*). A copy não explica diferença entre plataformas nem detalhe de sistema: cada aparelho vê só o seu caso, e o seletor de nível de aviso mostra só os nomes (Notificação, Em destaque, Alarme), com texto extra apenas quando a permissão falta. Insight descreve o padrão encontrado e uma ação concreta, sem afirmação sobre dopamina ou receptor. Texto em pt-BR usa caixa de frase, não Title Case.
 
@@ -254,12 +256,12 @@ Cada task da §11 costuma apontar para uma feature da §6 (ex.: task `H3` → fe
 | 🔮 | Futuro (ver §13) |
 | 🔎 | Pesquisar mais (método / limiar ainda em aberto) |
 
-#### Outras siglas que aparecem no GDD
+#### Outras siglas que aparecem no DD
 
 | Sigla | Significado |
 |-------|-------------|
 | **PRD** | Product Requirements Document — recorte do protótipo em `docs/PRD.md` |
-| **GDD** | Este documento (produto + implementação) |
+| **DD** | Design Document, este documento (produto + implementação). Até 2026-12-06 se chamava GDD; commits e planos antigos usam o nome velho |
 | **CTA** | Call to action — botão / atalho principal na tela |
 | **CRUD** | Create, Read, Update, Delete — cadastro completo |
 | **SoM** | State of Mind — modelo emocional estilo Apple Health |
@@ -328,6 +330,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | C08 | Persistência local | ✅ | `MoodRepository` |
 | C09 | Espelho automático no Apple SoM | ✅ | check-in e rotina espelham via `RoutineHealthMirror` (iOS 18+; Android só local); SoM canônico do dia = snapshot (ver nota acima) |
 | C10 | Cafeína e álcool | ✅ | chips no Check-in, gravados em `MoodEntry.intakeTags` e mostrados no DayDigest (J2). Sem dose nem quantidade |
+| C11 | Lembretes de check-in | ✅ | Ajustes › Lembretes (`CheckInRemindersSection`, `noa_checkin_reminders_v1`, desligado por padrão): horários fixos (padrão 12:30 e 19:30, até 6) e 0 a 3 sorteados por dia entre 30 min depois de acordar e 1 h antes de dormir, pelo ritmo do Perfil (sem ritmo, 09:00–21:00), com 1 h ou mais entre um e outro; o sorteio usa a data como semente. Nível Notificação ou Em destaque. Planeja 3 dias e replaneja na abertura e na volta ao app. O toque abre o Dia, na linha de humor |
 ### 6.3 Rotina do dia
 
 | ID | Feature | Status | Notas |
@@ -340,7 +343,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | R06 | Notas para o terapeuta | ✅ | gaveta `RoutineNotesSheet`, com Salvar nota próprio |
 | R07 | Reflexão noturna | ✅ | gaveta `RoutineNotesSheet`, junto com a pauta |
 | R08 | Cards do dia + toast | ✅ | Salvar check-in e Salvar nota gravam um card com hora cada; água, tarefa e Foco gravam no toque, sem card |
-| R09 | Mirror Health (água, mindfulness, SoM) | ✅ | se sync habilitado; a água vai ao app de saúde pelo contador do dia, cerca de 3 s depois do último toque, sem repetir copo. A API só escreve: um − não apaga copo já enviado |
+| R09 | Mirror Health (água, mindfulness, SoM) | ✅ | se sync habilitado; a água vai ao app de saúde pelo contador do dia, cerca de 3 s depois do último toque, sem repetir copo. A API só escreve: um − não apaga copo já enviado. Volta (Fase 2): abaixo do contador, a linha "Outros apps hoje" mostra litros de água e minutos de atenção plena gravados por outros apps; recarrega na volta ao app |
 | R10 | Preferências de micro-hábitos default | ✅ | `micro_habits_prefs.dart` |
 | R11 | Linha do tempo do dia | ✅ | cards por hora no Dia e no DayDigest |
 
@@ -404,13 +407,14 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
 | T01 | Hub com preview card semanal | ✅ | `ClinicalFolderScreen` |
-| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; Escolher dos contatos abre o seletor do sistema (sem permissão de agenda, pacote `flutter_native_contact_picker`) e salva o número com o código do país; migra `noa_therapist_phone_v1`; editáveis na Pasta clínica, ordenados pela próxima consulta. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6) |
+| T02 | Contatos profissionais (prefs) | ✅ | `CareContact` multi; Escolher dos contatos abre o seletor do sistema (sem permissão de agenda; no iPhone pela ponte `ContactPickerBridge.swift`, canal `dev.prism.lumen/contact_picker`, onde contato com um número volta no primeiro toque e com vários abre a ficha para tocar no número; no Android pelo pacote `flutter_native_contact_picker`) e salva o número com o código do país; migra `noa_therapist_phone_v1`; editáveis na Pasta clínica, ordenados pela próxima consulta. Data da próxima consulta opcional (`nextAppointment`), escolhida com os seletores do sistema; aparece no contato e, a mais próxima, no topo da Pasta clínica (Fase 1, etapa 1.6). Com repetição (T10), a data guardada é a primeira da série e a tela mostra a próxima |
 | T03 | Enviar resumo WhatsApp | ✅ | picker de contato + fallback clipboard |
 | T04 | Compartilhar card imagem | ✅ | `ShareCardExporter` |
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
 | T06 | Incluir sono, mood, recovery, insights | ✅ | PDF, WhatsApp e card. Sem noite lida do app de saúde, os três dizem "Sem dados de sono", sem média zero nem alerta de REM; horas usam o separador decimal do idioma |
 | T07 | Nome do paciente configurável | ✅ | `UserProfile.name` |
 | T08 | Período custom (7/14/30) | ✅ | chips na Pasta clínica; sono e recuperação leem o período inteiro (30 dias pede de novo ao app de saúde) |
+| T10 | Avisos de consulta | ✅ | no editor do profissional, abaixo da data: Repete (não repete, todo dia, toda semana, a cada 2 semanas, todo mês; `CareContact.appointmentRepeat`) e Avisos (`appointmentReminder`: na véspera, no mesmo horário; no dia 15 min, 30 min, 1 h ou 2 h antes, ou sem aviso; nível do `ReminderLevelPicker`). Padrão da avulsa: véspera e 30 min; da fixa: só 15 min. Mensal no dia 31 cai no último dia do mês curto. `AppointmentReminderService` agenda as duas próximas ocorrências de cada contato e replaneja ao salvar, na abertura e na volta ao app; Alarme no iOS 26+ usa o AlarmKit (grupo `appointment`). O toque abre a Pasta clínica. Uma consulta por profissional: exame avulso entra como contato Outro |
 | T09 | Adesão real de dose no export | ✅ | `doseAdherenceForPeriod` conta tomadas, puladas e sem registro por remédio a partir de `MedicationLog`; dose futura e dia sem log não entram. WhatsApp e PDF ganham a seção Doses, o card mostra o total; com dose registrada, a contagem do Check-in sai do export (Fase 1, etapa 1.1) |
 
 ### 6.9 Des-Trava (Unstuck)
@@ -614,7 +618,7 @@ Montado na hora por `buildDayTimeline` (`lib/features/calendar/domain/day_timeli
 | `HyperfocusExpense` | `noa_hyperfocus_expenses_v1` | a tabela acima; nesta fase só `purchased` |
 | `UnstuckSession` | `noa_unstuck_sessions_v1` | id, startedAt, completed (os 60 s chegaram a zero); até 400 |
 | `ExitChecklistState` | `noa_exit_checklist_v1` | day, checked (`ExitItem`: keys, wallet, phone, headphones, medication, glasses); outro dia lê vazio |
-| Ciclo | `noa_cycle_enabled_v1`, `noa_cycle_starts_v1` | opt-in desligado por padrão; lista de datas de início. Fase estimada por `cycleReadingOn` (média dos ciclos de 15 a 60 dias, padrão 28; menstruação 1–5, folicular, perto da ovulação em média − 14 ± 1, lútea, fim da lútea nos 5 últimos dias) |
+| Ciclo | `noa_cycle_enabled_v1`, `noa_cycle_starts_v1`, `noa_cycle_prompt_answered_v1` | opt-in desligado por padrão; lista de datas de início; resposta à pergunta do Dia (sim ou agora não). `CycleReading.toMap` dá dia, média, fase e a origem `lumen_calendar_estimate`, para export e para o contexto de um assistente no futuro. Fase estimada por `cycleReadingOn` (média dos ciclos de 15 a 60 dias, padrão 28; menstruação 1–5, folicular, perto da ovulação em média − 14 ± 1, lútea, fim da lútea nos 5 últimos dias) |
 | `DeviceCalendarEvent` | nenhuma | id, title, start, end, allDay, calendarName; lido do aparelho a cada tela, sem cópia |
 | `HeartRateSample` / `HeartRateSummary` | nenhuma | lido do app de saúde (`HealthService.getHeartRateSamples`); pico = máxima 40 bpm ou mais acima da FC de repouso do dia |
 
@@ -755,7 +759,7 @@ Início (Meus dias → Ver calendário) → openRoutineCalendarScreen (pilha do 
 
 O Lumen é o meio-termo entre Apple HealthKit e Android Health Connect. A função existe no app nas duas plataformas. A sincronia com o app de saúde do aparelho é o extra, não a condição da função.
 
-- **Os dois SDKs têm o tipo.** Ponte mútua: o app lê o que o SDK gravou e grava de volta o que a pessoa registrou no Lumen, com o consentimento que já existe. Sono, recuperação, água e mindfulness ainda estão de mão única; a regra pede os dois sentidos.
+- **Os dois SDKs têm o tipo.** Ponte mútua: o app lê o que o SDK gravou e grava de volta o que a pessoa registrou no Lumen, com o consentimento que já existe. Água e mindfulness ganharam a volta em 2026-12-07 (Fase 2): o Dia mostra o que outros apps gravaram hoje, sem somar o que veio do Lumen. Sono e recuperação seguem de mão única, porque o Lumen não produz esses dados.
 - **Só um SDK tem o tipo.** A função continua no outro aparelho. A única diferença é a ausência de espelho no app de saúde. Hoje isso vale para State of Mind, agenda e eventos de dose, luz do dia, áudio ambiental e áudio de fones (só no HealthKit). Se um tipo existir só no Health Connect, a mesma regra vale para o iPhone.
 - **Nenhum SDK tem o tipo.** A função é só do Lumen (rotina, Des-Trava, gasto simples, calendário do produto). Fora desta regra.
 
@@ -775,7 +779,7 @@ Android: a pessoa escolhe em Ajustes entre **Samsung Health** (Data SDK 1.1.0; l
 | Time in daylight, áudio | ← | `HealthKitBridge` |
 | State of Mind | ↔ | bridge |
 | Medicamentos / dose events | ← | bridge (iOS 26+; a API não aceita escrita de terceiros) |
-| Água / mindfulness | → | plugin (HC no Android; mindfulness = workout meditação). Escrita no Samsung Health espera a parceria |
+| Água / mindfulness | ↔ | plugin (HC no Android; mindfulness = workout meditação). Escrita no Samsung Health espera a parceria. Volta (`HealthService.getExternalDayIntake`, `ExternalDayIntake`): soma o dia de outros apps e pula a fonte `dev.prism.lumen`; no Android conta água e exercício de respiração guiada, ioga fica de fora. Lê na hora, sem cópia local e fora do export. As permissões já eram pedidas (leitura e escrita no iOS; `READ_HYDRATION` e `READ_EXERCISE` no Android) |
 
 ### 9.2 Matriz completa de paridade: Apple HealthKit ↔ Android Health Connect
 
@@ -910,7 +914,7 @@ Abaixo, os dados biométricos e contextuais são classificados por nível de imp
 | 🥈 **P1** | **Medicação & Janela de Eficácia (Crash)** | Estimulantes têm janela terapêutica estreita. O término da ação gera um "crash dopaminérgico" transitório com disforia e irritabilidade. | ✅ Barra / 🔎 aviso (`M04` ✅, `FUT-21`) | A barra existe. O aviso ~1h antes fica em Pesquisar mais. |
 | 🥈 **P1** | **Exposição Sonora (dB Ambiental & Fones)** | Hipersensibilidade a processamento sensorial em TEA/TDAH. Estímulos sonoros acumulados (>70 dB) drenam energia executiva sem percepção consciente. | ✅ Card / 🔮 alerta (`S05` ✅, `FUT-37`) | O card existe. O alerta proativo fica para depois e não é prioridade. |
 | 🥈 **P1** | **Tempo em Luz Natural (Daylight)** | Luz solar matinal ativa o núcleo supraquiasmático, disparando dopamina e sincronizando o ritmo circadiano. Pessoas com TDAH em hiperfoco tendem ao isolamento escuro. | ✅ Implementado (`S05`, `S07`) | Insight: correlaciona pouca luz solar com humor deprimido e insônia à noite. |
-| 🥈 **P1** | **Ciclo Menstrual & Modulação Hormonal** | O estrogênio potencializa a dopamina; na fase lútea tardia (queda de estrogênio), estimulantes perdem eficácia e sintomas de TDAH/TDPM disparam. | ✅ local (`J1`) | Opt-in no Perfil: a pessoa marca o início da menstruação, o Lumen estima a fase pela média e compara o foco disperso/travado da lútea tardia com o resto do ciclo. Sem leitura do app de saúde nesta fase (decisão de 2026-11-27). |
+| 🥈 **P1** | **Ciclo Menstrual & Modulação Hormonal** | O estrogênio potencializa a dopamina; na fase lútea tardia (queda de estrogênio), estimulantes perdem eficácia e sintomas de TDAH/TDPM disparam. | ✅ local (`J1`) | Opt-in no Perfil: a pessoa marca o início da menstruação, o Lumen estima a fase pela média e compara o foco disperso/travado da lútea tardia com o resto do ciclo. Sem leitura do app de saúde nesta fase (decisão de 2026-11-27; a leitura e o uso como contexto da LLM estão no FUT-38). No Dia, perfil feminino recebe a pergunta uma vez e, com o ciclo ligado, vê o dia e a fase com o atalho Começou hoje. |
 | 🥉 **P2** | **Frequência Cardíaca de Repouso (RHR)** | Monitoramento de efeitos colaterais de psicoestimulantes e somatização de ansiedade (distinguir procrastinação por falta de dopamina vs. paralisia por ansiedade). | ✅ (`S04`, `J3`) | RHR diário nos cards; no DayDigest, cada dose tomada mostra a FC máxima e a média até o fim da duração cadastrada, em destaque quando a máxima passa 40 bpm acima do repouso. |
 | 🥉 **P2** | **Passos & Inércia Motora** | O movimento aeróbico estimula a liberação de dopamina e BDNF, atuando como "resgate" da inércia. Dias com <2.000 passos coincidem com paralisia executiva. | ✅ (`S04`, `I6`) | Passos diários nos cards; abaixo de 2.000 depois das 14 h, a linha do Des-Trava no Dia sugere uma volta curta. |
 | 🥉 **P2** | **Hidratação & Cafeína** | Estimulantes inibem a sede e aumentam diurese. Cafeína excessiva combinada a estimulantes dispara taquicardia e ataques de pânico. | ✅ (`R04`, `J2`) | Água na rotina; chips de cafeína e álcool no Check-in (`MoodEntry.intakeTags`), mostrados no DayDigest. |
@@ -934,6 +938,8 @@ Alarme do sistema no iPhone: remédio vira um alarme semanal por horário (`week
 **Remédios** — canal por nível (`medication_reminders` = Alarme, `medication_reminders_highlight`, `medication_reminders_quiet`): cada horário ativo vira um aviso semanal no fuso do aparelho; Tomar grava a dose, Adiar empurra 15 minutos, toque no corpo abre Remédios. Fora do horário silencioso de tarefas.
 
 **Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar; o toque no corpo abre a aba Dia na raiz, onde a tarefa está no checklist.
+
+**Consultas** — canais `appointment_reminders` / `appointment_reminders_alarm` (T10): aviso sem botão na véspera e antes da consulta; o toque abre a Pasta clínica. **Check-in** — canais `checkin_reminders` / `checkin_reminders_alert` (C11): o toque abre o Dia. Os dois usam `PassiveReminderScheduler` (`lib/core/notifications/`), que troca o grupo inteiro e só reagenda quando a lista muda; o toque passa por `ReminderNotificationBus` até o `ShellNotificationRouter`. Nenhum dos dois entra no horário silencioso de tarefas.
 
 Horário silencioso (`noa_task_quiet_hours_v1`, padrão 22:00–07:00) empurra só o aviso de **tarefa** para depois da janela. Remédio continua no horário.
 
@@ -1117,7 +1123,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 
 ### Epic G — Qualidade & release
 
-- [ ] G1 Cobertura de testes unitários (domínio + engine)
+- [ ] G1 Cobertura de testes unitários (domínio + engine). Em 2026-12-07 todo arquivo de `domain/` e `data/` das features tem teste, exceto prefs de poucas linhas; entraram `period_export_stats_test`, `passive_reminder_plans_test` (avisos de consulta e de check-in) e `cycle_day_tool_test`. Faltam os serviços de lembrete de remédio e de tarefa, que dependem do plugin de notificação
 - [ ] G2 Testes de widget por feature crítica
 - [ ] G3 CI (analyze + test + gen-l10n check)
 - [x] G4 Política de privacidade revisada em 2026-10-31 (alarme do iPhone, remédios e doses do app Saúde, próxima consulta, pedido de receita). A Nutrition Label no App Store Connect é passo da pessoa
@@ -1145,7 +1151,7 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 
 ### Epic J — Saúde que saiu do futuro (Fase 1.5)
 
-- [x] J1 Ciclo menstrual, opt-in
+- [x] J1 Ciclo menstrual, opt-in. Desde 2026-12-07 o Dia tem o bloco do ciclo (`CycleDayTool`): perfil feminino sem resposta vê uma pergunta de uma vez só (Acompanhar / Agora não); com o ciclo ligado, o bloco mostra o dia e a fase estimada, com Começou hoje, Desfazer o de hoje e Outro dia. O Perfil esconde a seção para quem marcou sexo masculino, salvo se já estiver ligada
 - [x] J2 Cafeína e álcool no check-in
 - [x] J3 Picos de FC depois da dose
 - [x] J4 Medidor de bateria mental na tela; o cálculo espera a seção Pesquisar mais
@@ -1244,16 +1250,16 @@ O cálculo da bateria mental e o aviso de crash não entram nesta tabela. Estão
 
 **Meta:** companion diário com calendário, timeline e tarefas.
 
-### Fase 2 — Ponte de saúde e resiliência
+### Fase 2 — Ponte de saúde e resiliência (aberta em 2026-12-07)
 
 A função já existe nas duas plataformas (§9.0). Esta fase é a sincronia onde os dois SDKs têm o tipo, mais cache e notificações no Android. Não é “a tela espera o SDK”.
 
-| Item | Prioridade |
-|------|------------|
-| Ponte mútua onde os dois SDKs têm o tipo (sono, recuperação, água, mindfulness) | P0 |
-| Cache Health offline | P1 |
-| Notificações Android estáveis | P0 |
-| Testes engine + repos | P1 |
+| Item | Prioridade | Estado |
+|------|------------|--------|
+| Ponte mútua onde os dois SDKs têm o tipo (sono, recuperação, água, mindfulness) | P0 | 🟡 água e mindfulness ✅ (2026-12-07); sono e recuperação não têm dado do Lumen para gravar |
+| Cache Health offline | P1 | 🔎 o plugin devolve lista vazia no erro, então o cache não separa falha de permissão retirada; espera decisão |
+| Notificações Android estáveis | P0 | pendente de teste em aparelho |
+| Testes engine + repos | P1 | 🟡 domínio e repositórios cobertos; faltam os serviços de lembrete |
 
 **Meta:** v1.2 dual-platform.
 
@@ -1336,6 +1342,7 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 | FUT-34 | Export GDPR / exclusão total com 1 toque | |
 | FUT-35 | Watch complication / app watchOS | Ações rápidas de check-in / tomar dose |
 | FUT-37 | Alerta proativo de sobrecarga sensorial acústica | Adiado, sem prioridade. O card de ambiente continua |
+| FUT-38 | Ciclo pelo app de saúde e como contexto da LLM | Ler os inícios de `HKCategoryTypeIdentifierMenstrualFlow` (iOS) e `MenstruationPeriodRecord` / `MenstruationFlowRecord` (Health Connect), paridade Total na §9.2, como segunda fonte ao lado da marcação manual, sem duplicar o mesmo dia. Pede permissão nova de leitura nos dois sistemas, então só entra com decisão da pessoa. A leitura do ciclo (`CycleReading.toMap`) já sai em formato estável para virar contexto de um assistente, marcada como estimativa de calendário, nunca como diagnóstico |
 
 ### 13.4 Clínico / B2B
 
@@ -1402,7 +1409,7 @@ _Use esta lista em brainstorms. Não priorizar aqui._
 - [ ] `flutter analyze` limpo
 - [ ] Testes críticos passando
 - [ ] Privacy copy alinhada ao que o app realmente lê/escreve
-- [ ] README + este GDD atualizados se mudou escopo
+- [ ] README + este DD atualizados se mudou escopo
 
 ### Métricas de produto (sugeridas — ainda não instrumentadas)
 
@@ -1441,13 +1448,13 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 
 ---
 
-## 16. Como atualizar este GDD
+## 16. Como atualizar este DD
 
 1. **Nova feature shipped** → marque ✅ na §6 e `[x]` na §11; se era FUT-*, remova do §13.
 2. **Mudança de escopo** → atualize §1 e §12; bump versão do doc no topo.
 3. **Nova ideia** → só §13 (caixa livre ou tabela); não misture com “atual”. Dúvida de método vai para [Pesquisar mais](#pesquisar-mais), não para a fase.
 4. **Task em andamento** → pode linkar issue/PR ao lado do ID (`C5`).
-5. Mantenha este arquivo como **fonte de verdade de produto e de implementação**; o [PRD](PRD.md) guarda o recorte do protótipo. Se os dois divergirem na stack ou no que já existe no código, vale este GDD.
+5. Mantenha este arquivo como **fonte de verdade de produto e de implementação**; o [PRD](PRD.md) guarda o recorte do protótipo. Se os dois divergirem na stack ou no que já existe no código, vale este DD.
 
 ---
 
@@ -1509,4 +1516,4 @@ flutter analyze
 
 ---
 
-*Fim do GDD v1.21 — Lumen*
+*Fim do DD v1.26 — Lumen*

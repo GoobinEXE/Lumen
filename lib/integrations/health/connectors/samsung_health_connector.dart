@@ -8,13 +8,14 @@ import '../health_app_source.dart';
 import '../health_capability.dart';
 import '../models/daily_environment_snapshot.dart';
 import '../models/daily_recovery_snapshot.dart';
+import '../models/external_day_intake.dart';
 import '../models/heart_rate_sample.dart';
 import '../models/health_demographics.dart';
 import '../models/sleep_record.dart';
 
 /// Connector Samsung Health Data SDK.
 ///
-/// Declara as capabilities do GDD cobertas pelo Data SDK. HRV e outros gaps
+/// Declara as capabilities do DD cobertas pelo Data SDK. HRV e outros gaps
 /// ficam de fora de [supportedCapabilities] para o facade cair no Health Connect.
 class SamsungHealthConnector implements HealthAppConnector {
   SamsungHealthConnector({SamsungHealthBridge? bridge})
@@ -129,6 +130,12 @@ class SamsungHealthConnector implements HealthAppConnector {
     if (!_sdkReady) return HealthDemographics.empty;
     return _bridge.readDemographics();
   }
+
+  /// O Data SDK não lê água de outros apps aqui; a fachada lê do Health
+  /// Connect.
+  @override
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day) async =>
+      ExternalDayIntake.empty;
 
   @override
   Future<bool> writeWaterIntake({

@@ -20,9 +20,12 @@ import 'package:noa/l10n/app_localizations.dart';
 
 import '../core/icons/app_icons.dart';
 import '../core/notifications/local_notifications_host.dart';
+import '../core/notifications/reminder_notification_bus.dart';
+import '../core/providers.dart';
 import '../core/localization/locale_provider.dart';
 import '../core/theme/lumen_glass_style.dart';
 import '../core/widgets/glass_nav_bar.dart';
+import 'passive_reminders.dart';
 import 'shell_notification_router.dart';
 
 const _homeRoute = '/';
@@ -155,6 +158,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
   /// caminho não viram aba ativa.
   int? _animatingTo;
   late final ShellNotificationRouter _notificationRouter;
+  late final _MergedCounter _routineRequests;
 
   @override
   void initState() {
@@ -166,21 +170,32 @@ class _LumenShellState extends ConsumerState<LumenShell>
       (_) => _StackObserver(_onStackChanged),
     );
     WidgetsBinding.instance.addObserver(this);
+    // Tarefa e lembrete de check-in abrem o Dia; consulta, a Pasta clínica.
+    _routineRequests = _MergedCounter([
+      TaskNotificationBus.openRoutine,
+      ReminderNotificationBus.openCheckIn,
+    ]);
     _notificationRouter = ShellNotificationRouter(
       medications: MedicationNotificationBus.openMedications,
-      routine: TaskNotificationBus.openRoutine,
+      routine: _routineRequests,
+      clinical: ReminderNotificationBus.openClinicalFolder,
       onOpenMedications: () => _openTab(_ShellTab.meds),
       onOpenRoutine: () => _openTab(_ShellTab.routine),
+      onOpenClinical: () => _openTab(_ShellTab.clinicFolder),
     );
     final pending = _notificationRouter.start();
-    if (pending.medications || pending.routine) {
+    if (pending.medications || pending.routine || pending.clinical) {
       // App aberto pelo toque na notificação: a aba abre depois do 1º frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (pending.medications) _notificationRouter.openMedications();
         if (pending.routine) _notificationRouter.openRoutine();
+        if (pending.clinical) _notificationRouter.openClinical();
       });
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) syncPassiveReminders(ref);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       FirstLaunchOnboarding.maybeShow(context, ref);
@@ -192,6 +207,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
     GlassNavBar.nativeExtent.removeListener(_onNativeBarMeasured);
     WidgetsBinding.instance.removeObserver(this);
     _notificationRouter.dispose();
+    _routineRequests.dispose();
     _pageController.dispose();
     _activeCanPopNotifier.dispose();
     super.dispose();
@@ -207,7 +223,11 @@ class _LumenShellState extends ConsumerState<LumenShell>
     // Na virada do dia, água, Foco e cards de hoje passam a ser os do novo dia.
     ref.invalidate(todayDayStateProvider);
     ref.invalidate(todaySnapshotsProvider);
+    // Água e atenção plena que outros apps gravaram enquanto o Lumen dormia.
+    ref.invalidate(externalDayIntakeProvider);
     ref.read(tasksListProvider.notifier).load();
+    // Consulta fixa e check-in aleatório planejam os próximos dias.
+    syncPassiveReminders(ref);
   }
 
   void _onStackChanged() {
@@ -619,5 +639,27 @@ class _StackObserver extends NavigatorObserver {
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     onChanged();
+  }
+}
+
+/// Soma de contadores: um toque em qualquer bus vira um valor novo.
+class _MergedCounter extends ChangeNotifier implements ValueListenable<int> {
+  _MergedCounter(this._sources) {
+    for (final source in _sources) {
+      source.addListener(notifyListeners);
+    }
+  }
+
+  final List<ValueListenable<int>> _sources;
+
+  @override
+  int get value => _sources.fold(0, (sum, source) => sum + source.value);
+
+  @override
+  void dispose() {
+    for (final source in _sources) {
+      source.removeListener(notifyListeners);
+    }
+    super.dispose();
   }
 }

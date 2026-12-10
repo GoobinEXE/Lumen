@@ -10,6 +10,7 @@ import 'health_service.dart';
 import 'health_source_preference.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
+import 'models/external_day_intake.dart';
 import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
@@ -255,6 +256,19 @@ class FacadeHealthService implements HealthService {
       result = await _fallback!.readDemographics();
     }
     return result;
+  }
+
+  @override
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day) async {
+    await _ensureResolved();
+    // Lê de onde a água é gravada; o Samsung cai no Health Connect.
+    final connector = _forCapability(HealthCapability.waterWrite);
+    final primary =
+        await connector?.getExternalDayIntake(day) ?? ExternalDayIntake.empty;
+    if (!primary.isEmpty || _fallback == null || _fallback == connector) {
+      return primary;
+    }
+    return _fallback!.getExternalDayIntake(day);
   }
 
   @override

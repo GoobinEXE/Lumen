@@ -102,4 +102,29 @@ void main() {
     expect(medsOpens, 0);
     expect(routineOpens, 0);
   });
+
+  test('aviso de consulta abre a Pasta clínica, também no app fechado', () {
+    final clinical = ValueNotifier<int>(1);
+    var clinicalOpens = 0;
+    final withClinical = ShellNotificationRouter(
+      medications: meds,
+      routine: routine,
+      clinical: clinical,
+      onOpenMedications: () => medsOpens++,
+      onOpenRoutine: () => routineOpens++,
+      onOpenClinical: () => clinicalOpens++,
+      clock: () => now,
+    );
+    final pending = withClinical.start();
+    expect(pending.clinical, isTrue);
+    withClinical.openClinical();
+    expect(clinicalOpens, 1);
+
+    now = now.add(const Duration(seconds: 5));
+    clinical.value++;
+    expect(clinicalOpens, 2);
+    expect(routineOpens, 0);
+    withClinical.dispose();
+    clinical.dispose();
+  });
 }

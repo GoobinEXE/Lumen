@@ -15,6 +15,8 @@ import '../../../app/lumen_shell.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../cycle/domain/cycle.dart';
+import '../../cycle/presentation/cycle_day_tool.dart';
 import '../../exit_checklist/presentation/exit_checklist_card.dart';
 import '../../hyperfocus_expenses/presentation/expense_sheet.dart';
 import '../../unstuck_assistant/domain/inertia.dart';
@@ -231,15 +233,21 @@ class DailyRoutineScreen extends ConsumerWidget {
                 icon: AppIcons.water,
                 title: l10n.waterTitle,
                 subtitle: l10n.waterSubtitle,
-                child: _WaterCounter(
-                  l10n: l10n,
-                  glasses: dayState.waterGlasses,
-                  onChange: (delta) {
-                    HapticFeedback.selectionClick();
-                    ref
-                        .read(routineHealthMirrorProvider.notifier)
-                        .mergeDayState(waterDelta: delta);
-                  },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _WaterCounter(
+                      l10n: l10n,
+                      glasses: dayState.waterGlasses,
+                      onChange: (delta) {
+                        HapticFeedback.selectionClick();
+                        ref
+                            .read(routineHealthMirrorProvider.notifier)
+                            .mergeDayState(waterDelta: delta);
+                      },
+                    ),
+                    _ExternalIntakeLine(l10n: l10n),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.section),
@@ -249,6 +257,15 @@ class DailyRoutineScreen extends ConsumerWidget {
                 subtitle: l10n.exitChecklistSubtitle,
                 child: const ExitChecklistGrid(),
               ),
+              if (ref.watch(cycleDayModeProvider) != CycleDayMode.hidden) ...[
+                const SizedBox(height: AppSpacing.section),
+                _SectionCard(
+                  icon: Icons.water_drop_outlined,
+                  title: l10n.cycleSectionTitle,
+                  subtitle: l10n.cycleDaySubtitle,
+                  child: const CycleDayTool(),
+                ),
+              ],
               const SizedBox(height: AppSpacing.section),
               _SectionCard(
                 icon: Icons.shopping_bag_outlined,
@@ -668,6 +685,40 @@ class _TodayChecklist extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// O que outros apps gravaram hoje no app de saúde (água e atenção plena).
+/// Fica separado do contador: o copo do Lumen não é somado duas vezes.
+class _ExternalIntakeLine extends ConsumerWidget {
+  const _ExternalIntakeLine({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final intake = ref.watch(externalDayIntakeProvider).valueOrNull;
+    if (intake == null || intake.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final muted = AppColors.mutedText(theme.brightness == Brightness.dark);
+    final parts = <String>[
+      if (intake.waterLiters > 0)
+        l10n.externalWaterLiters(
+          NumberFormat.decimalPatternDigits(
+            locale: l10n.localeName,
+            decimalDigits: 1,
+          ).format(intake.waterLiters),
+        ),
+      if (intake.mindfulMinutes > 0)
+        l10n.externalMindfulMinutes(intake.mindfulMinutes),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text(
+        l10n.externalIntakeToday(parts.join(' · ')),
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+      ),
     );
   }
 }

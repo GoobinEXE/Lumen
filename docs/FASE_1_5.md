@@ -1,10 +1,10 @@
 # Fase 1.5 — Prótese executiva
 
-Documento à parte do [GDD.md](GDD.md). Detalha a **Fase 1.5** do roadmap §12, aberta em 2026-11-27, quando a pessoa deu a [Fase 1 Feedback](FASE_1_FEEDBACK.md) por realizada. Segue o formato do [FASE_1.md](FASE_1.md): princípio, decisões, etapas, status e changelog.
+Documento à parte do [DD.md](DD.md). Detalha a **Fase 1.5** do roadmap §12, aberta em 2026-11-27, quando a pessoa deu a [Fase 1 Feedback](FASE_1_FEEDBACK.md) por realizada. Segue o formato do [FASE_1.md](FASE_1.md): princípio, decisões, etapas, status e changelog.
 
 **Objetivo da fase:** o dia cabe numa linha só. A pessoa vê os compromissos do celular junto com doses, check-ins e Des-Trava, tem ferramentas de 1 toque para sair de casa e anotar gasto de impulso, e as tarefas podem ser fatiadas e feitas uma de cada vez.
 
-**Critério de saída:** os 15 itens da tabela da Fase 1.5 no GDD entregues no código, `flutter analyze` sem issues e `flutter test` passando; depois, uma subfase Feedback no aparelho, com roteiro próprio, antes da Fase 2.
+**Critério de saída:** os 15 itens da tabela da Fase 1.5 no DD entregues no código, `flutter analyze` sem issues e `flutter test` passando; depois, uma subfase Feedback no aparelho, com roteiro próprio, antes da Fase 2.
 
 ---
 

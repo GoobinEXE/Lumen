@@ -6,12 +6,16 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/notifications/reminder_level.dart';
+import '../../../core/widgets/glass_chip.dart';
+import '../../../core/widgets/reminder_level_picker.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../medications/presentation/widgets/system_time_picker.dart';
 import '../data/therapist_contact_repository.dart';
+import '../domain/appointment_schedule.dart';
 import '../domain/care_contact.dart';
 import 'care_contact_labels.dart';
 import '../../../core/widgets/glass_toast.dart';
@@ -43,6 +47,11 @@ class _CareContactEditorSheetState
   final _phoneFocus = FocusNode();
   late CareContactRole _role;
   DateTime? _nextAppointment;
+  AppointmentRepeat _repeat = AppointmentRepeat.none;
+  late AppointmentReminder _reminder;
+
+  /// A pessoa mexeu nos avisos: trocar a repetição não volta ao padrão.
+  bool _reminderTouched = false;
 
   /// Seletor de contatos aberto: um segundo toque não abre outro.
   bool _pickingContact = false;
@@ -65,6 +74,43 @@ class _CareContactEditorSheetState
     _phoneController = TextEditingController(text: existing?.phone ?? '');
     _role = existing?.role ?? CareContactRole.therapist;
     _nextAppointment = existing?.nextAppointment;
+    _repeat = existing?.appointmentRepeat ?? AppointmentRepeat.none;
+    _reminder =
+        existing?.appointmentReminder ??
+        AppointmentReminder.defaultsFor(_repeat);
+    _reminderTouched = existing?.appointmentReminder != null;
+  }
+
+  /// Data mostrada no botão: na consulta fixa, a próxima da série.
+  DateTime? get _shownAppointment {
+    final anchor = _nextAppointment;
+    if (anchor == null || !_repeat.recurring) return anchor;
+    return nextAppointmentOccurrence(
+          anchor: anchor,
+          repeat: _repeat,
+          now: DateTime.now(),
+        ) ??
+        anchor;
+  }
+
+  void _setRepeat(AppointmentRepeat repeat) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      // Sair da série guarda a próxima consulta dela como a avulsa.
+      if (!repeat.recurring) _nextAppointment = _shownAppointment;
+      _repeat = repeat;
+      if (!_reminderTouched) {
+        _reminder = AppointmentReminder.defaultsFor(repeat);
+      }
+    });
+  }
+
+  void _setReminder(AppointmentReminder reminder) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _reminder = reminder;
+      _reminderTouched = true;
+    });
   }
 
   /// Data no seletor do sistema e depois a hora; cancelar qualquer um mantém
@@ -73,7 +119,7 @@ class _CareContactEditorSheetState
     FocusScope.of(context).unfocus();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final current = _nextAppointment;
+    final current = _shownAppointment;
     final date = await showDatePicker(
       context: context,
       initialDate: current != null && !current.isBefore(today)
@@ -158,6 +204,12 @@ class _CareContactEditorSheetState
       phone: phone,
       updatedAt: DateTime.now(),
       nextAppointment: _nextAppointment,
+      appointmentRepeat: _nextAppointment == null
+          ? AppointmentRepeat.none
+          : _repeat,
+      appointmentReminder: _nextAppointment == null || !_reminderTouched
+          ? null
+          : _reminder,
     );
     await ref.read(careContactsProvider.notifier).upsert(contact);
     if (!mounted) return;
@@ -326,7 +378,7 @@ class _CareContactEditorSheetState
                   label: Text(
                     _nextAppointment == null
                         ? l10n.careContactAppointmentPick
-                        : careContactAppointmentText(l10n, _nextAppointment!),
+                        : careContactAppointmentText(l10n, _shownAppointment!),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -348,6 +400,15 @@ class _CareContactEditorSheetState
                 ),
             ],
           ),
+          if (_nextAppointment != null)
+            _AppointmentReminderFields(
+              l10n: l10n,
+              repeat: _repeat,
+              reminder: _reminder,
+              enabled: !_saving,
+              onRepeat: _setRepeat,
+              onReminder: _setReminder,
+            ),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -369,6 +430,102 @@ class _CareContactEditorSheetState
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Repetição e avisos da consulta, abaixo da data.
+class _AppointmentReminderFields extends StatelessWidget {
+  const _AppointmentReminderFields({
+    required this.l10n,
+    required this.repeat,
+    required this.reminder,
+    required this.enabled,
+    required this.onRepeat,
+    required this.onReminder,
+  });
+
+  final AppLocalizations l10n;
+  final AppointmentRepeat repeat;
+  final AppointmentReminder reminder;
+  final bool enabled;
+  final ValueChanged<AppointmentRepeat> onRepeat;
+  final ValueChanged<AppointmentReminder> onReminder;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = AppColors.mutedText(theme.brightness == Brightness.dark);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        Text(l10n.appointmentRepeatLabel, style: theme.textTheme.labelLarge),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final value in AppointmentRepeat.values)
+              GlassChip(
+                label: appointmentRepeatLabel(l10n, value),
+                selected: repeat == value,
+                onTap: enabled ? () => onRepeat(value) : null,
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.appointmentRemindersLabel, style: theme.textTheme.labelLarge),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.appointmentReminderDayBefore),
+          subtitle: Text(
+            l10n.appointmentReminderDayBeforeHint,
+            style: TextStyle(color: muted),
+          ),
+          value: reminder.dayBefore,
+          onChanged: enabled
+              ? (value) => onReminder(reminder.copyWith(dayBefore: value))
+              : null,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.appointmentReminderSameDayLabel,
+          style: theme.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            GlassChip(
+              label: l10n.appointmentReminderSameDayOff,
+              selected: reminder.minutesBefore == 0,
+              onTap: enabled
+                  ? () => onReminder(reminder.copyWith(minutesBefore: 0))
+                  : null,
+            ),
+            for (final minutes in appointmentLeadOptions)
+              GlassChip(
+                label: appointmentLeadLabel(l10n, minutes),
+                selected: reminder.minutesBefore == minutes,
+                onTap: enabled
+                    ? () =>
+                          onReminder(reminder.copyWith(minutesBefore: minutes))
+                    : null,
+              ),
+          ],
+        ),
+        if (reminder.hasAnyAlert) ...[
+          const SizedBox(height: 16),
+          ReminderLevelPicker(
+            l10n: l10n,
+            value: reminder.level,
+            onChanged: (ReminderLevel level) =>
+                onReminder(reminder.copyWith(level: level)),
+          ),
+        ],
+      ],
     );
   }
 }

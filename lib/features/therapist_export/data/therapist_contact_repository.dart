@@ -4,10 +4,12 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/localization/locale_provider.dart';
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/providers.dart';
 import '../../../integrations/system/device_contact_picker.dart';
 import '../domain/care_contact.dart';
+import '../service/appointment_reminder_service.dart';
 
 /// Repositório de contatos clínicos para compartilhamento terapêutico.
 class TherapistContactRepository {
@@ -175,6 +177,11 @@ final deviceCallingCodeProvider = Provider<String?>((ref) {
   return callingCodeForRegion(locale.countryCode, locale.languageCode);
 });
 
+/// Avisos de consulta (véspera e antecedência), replanejados a cada mudança.
+final appointmentReminderServiceProvider = Provider<AppointmentReminderService>(
+  (ref) => AppointmentReminderService(ref.watch(sharedPreferencesProvider)),
+);
+
 final careContactsProvider =
     StateNotifierProvider<CareContactsNotifier, AsyncValue<List<CareContact>>>((
       ref,
@@ -212,10 +219,22 @@ class CareContactsNotifier
   Future<void> upsert(CareContact contact) async {
     await _ref.read(therapistContactRepositoryProvider).upsert(contact);
     await load();
+    await syncReminders();
   }
 
   Future<void> delete(String id) async {
     await _ref.read(therapistContactRepositoryProvider).delete(id);
     await load();
+    await syncReminders();
+  }
+
+  /// Replaneja os avisos de consulta a partir do que está salvo.
+  Future<void> syncReminders() {
+    final contacts = _ref
+        .read(therapistContactRepositoryProvider)
+        .listContacts();
+    return _ref
+        .read(appointmentReminderServiceProvider)
+        .sync(contacts, _ref.read(appLocalizationsProvider));
   }
 }

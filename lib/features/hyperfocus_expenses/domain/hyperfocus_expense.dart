@@ -2,7 +2,7 @@
 /// registro simples); cooldown e descarte ficam para o FUT-72.
 enum ExpenseStatus { cooldown, purchased, dismissedSaved }
 
-/// Gasto de hiperfoco (GDD §7). EXP01: o que foi comprado e quanto custou.
+/// Gasto de hiperfoco (DD §7). EXP01: o que foi comprado e quanto custou.
 class HyperfocusExpense {
   const HyperfocusExpense({
     required this.id,

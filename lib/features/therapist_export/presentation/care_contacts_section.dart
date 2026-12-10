@@ -176,9 +176,10 @@ class _ContactRow extends StatelessWidget {
     final name = careContactDisplayName(l10n, contact);
     final role = careContactRoleLabel(l10n, contact.role);
     final hasName = (contact.displayName?.trim() ?? '').isNotEmpty;
-    final appointment = contact.hasUpcomingAppointment(DateTime.now())
+    final upcoming = contact.upcomingAppointment(DateTime.now());
+    final appointment = upcoming != null
         ? l10n.careContactAppointmentShort(
-            careContactAppointmentText(l10n, contact.nextAppointment!),
+            careContactAppointmentText(l10n, upcoming),
           )
         : null;
 

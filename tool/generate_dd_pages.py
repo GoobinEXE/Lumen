@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convert docs/GDD.md into a native Apple Pages document (docs/Lumen_GDD.pages and docs/GDD.pages)
+Convert docs/DD.md into a native Apple Pages document (docs/Lumen_DD.pages and docs/DD.pages)
 using python-docx for structured document compilation and AppleScript/Pages for native packaging.
 """
 
@@ -129,7 +129,7 @@ def build_docx(md_path, docx_path):
         header = section.header
         hp = header.paragraphs[0]
         hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        hrun = hp.add_run("Lumen — Game Design Document (GDD v1.0)")
+        hrun = hp.add_run("Lumen — Design Document (DD v1.0)")
         hrun.font.name = 'Helvetica Neue'
         hrun.font.size = Pt(8)
         hrun.font.color.rgb = COLOR_MUTED
@@ -155,7 +155,7 @@ def build_docx(md_path, docx_path):
     sub_p = doc.add_paragraph()
     sub_p.paragraph_format.space_before = Pt(0)
     sub_p.paragraph_format.space_after = Pt(14)
-    s_run = sub_p.add_run("Game Design Document (GDD) & Especificação de Produto")
+    s_run = sub_p.add_run("Design Document (DD) & Especificação de Produto")
     s_run.font.name = 'Helvetica Neue'
     s_run.font.size = Pt(14)
     s_run.font.bold = True
@@ -204,7 +204,7 @@ def build_docx(md_path, docx_path):
             continue
 
         # Skip main title from md since we added title card
-        if line.startswith('# Lumen — Game Design Document'):
+        if line.startswith('# Lumen — Design Document'):
             i += 1
             continue
 
@@ -393,15 +393,15 @@ def convert_docx_to_pages(docx_path, pages_path):
 
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    md_file = os.path.join(root, "docs", "GDD.md")
-    tmp_docx = "/tmp/Lumen_GDD_temp.docx"
-    output_pages = os.path.join(root, "docs", "Lumen_GDD.pages")
-    copy_pages = os.path.join(root, "docs", "GDD.pages")
+    md_file = os.path.join(root, "docs", "DD.md")
+    tmp_docx = "/tmp/Lumen_DD_temp.docx"
+    output_pages = os.path.join(root, "docs", "Lumen_DD.pages")
+    copy_pages = os.path.join(root, "docs", "DD.pages")
 
     build_docx(md_file, tmp_docx)
     convert_docx_to_pages(tmp_docx, output_pages)
     
-    # Also create copy as GDD.pages
+    # Also create copy as DD.pages
     subprocess.run(['cp', '-R', output_pages, copy_pages])
     print(f"Mirror copied to {copy_pages}")
 

@@ -152,11 +152,11 @@
   "tasksHubTitle": "Tarefas",
   "tasksHubRecurringSection": "Recorrentes",
   "tasksHubOnceSection": "Pontuais",
-  "tasksHubEmptyToday": "Nada pra hoje. Tranquilo.",
+  "tasksHubEmptyToday": "Nenhuma tarefa para hoje.",
   "tasksHubEmptyRecurring": "Nenhuma tarefa que se repete.",
   "tasksHubEmptyOnce": "Nenhuma tarefa pontual.",
   "tasksHubOpenFromDay": "Ver todas as tarefas",
-  "dayChecklistSubtitle": "Só o que vale pra hoje",
+  "dayChecklistSubtitle": "Só as tarefas que valem para hoje",
   "homeMyDaysTitle": "Meus dias",
   "checkinSectionTitle": "Check-in",
   "taskDayAnchorTooltip": "Fixar como Foco do dia",
@@ -247,10 +247,10 @@
   "healthSyncOemGuideBody": "Mi Fitness, Huawei Saúde, Garmin e parecidos não falam direto com o Lumen. No app da marca, ligue a sincronização com o Health Connect. Depois volte aqui e toque em Conectar.",
   "healthSyncOpenHealthConnectButton": "Abrir Health Connect",
   "healthSyncSuccessMessageAndroid": "Conectado. Os dados liberados já entram no Lumen.",
-  "healthSyncDeniedMessageAndroid": "Sem permissão. Libere no Health Connect quando quiser.",
+  "healthSyncDeniedMessageAndroid": "Sem permissão. Você pode liberar no Health Connect quando quiser.",
   "sleepNoDataHintAndroid": "Toque em Sincronizar para ler o sono do Health Connect ou do Samsung Health.",
   "sleepNoDataSyncedHint": "O sono aparece aqui depois de uma noite registrada pelo relógio ou pelo iPhone.",
-  "sleepReadError": "Não deu para ler o sono.",
+  "sleepReadError": "Não foi possível ler o sono.",
   "medicationsCardTitle": "Remédios de hoje",
   "dosesTodayTitle": "Doses de hoje",
   "takenTodayAt": "Tomada às {time}",
@@ -290,7 +290,7 @@
   "sharePdfButton": "Compartilhar PDF",
   "viewPdfButton": "Ver PDF",
   "sharePdfSubject": "Resumo clínico Lumen",
-  "sharePdfFailed": "Não deu pra compartilhar o PDF agora.",
+  "sharePdfFailed": "Não foi possível compartilhar o PDF. Tente novamente.",
   "clinicalPeriodLabel": "Período",
   "clinicalPeriodDays": "{days} dias",
   "@clinicalPeriodDays": {
@@ -320,7 +320,7 @@
   "settingsThemeSubtitle": "Claro, escuro ou o mesmo do aparelho",
   "settingsLanguageSection": "Idioma",
   "settingsLanguageTitle": "Idioma do app",
-  "settingsLanguageSubtitle": "{current}. Muda nos Ajustes do celular",
+  "settingsLanguageSubtitle": "{current}. Para alterar, use os Ajustes do celular",
   "@settingsLanguageSubtitle": {
     "placeholders": {
       "current": {
@@ -345,14 +345,14 @@
   "settingsExportLocalSubtitle": "Salva uma cópia dos seus dados num arquivo",
   "settingsExportLocalShareSubject": "Backup local do Lumen",
   "settingsExportLocalDone": "Escolha onde salvar o arquivo.",
-  "settingsExportLocalFailed": "Não deu para exportar. Tente de novo.",
+  "settingsExportLocalFailed": "Não foi possível exportar. Tente novamente.",
   "settingsAboutSection": "Sobre",
   "settingsPrivacyTitle": "Privacidade",
   "settingsPrivacySubtitle": "Seus dados ficam só neste celular. Sem conta e sem nuvem.",
-  "settingsPrivacyOpenFailed": "Não deu para abrir a política. Tente de novo.",
+  "settingsPrivacyOpenFailed": "Não foi possível abrir a política. Tente novamente.",
   "settingsFeedbackTile": "Mandar feedback",
   "settingsFeedbackSubtitle": "Conte um problema ou uma ideia",
-  "settingsFeedbackOpenFailed": "Não deu para abrir o formulário. Tente de novo.",
+  "settingsFeedbackOpenFailed": "Não foi possível abrir o formulário. Tente novamente.",
   "settingsAboutTile": "Sobre o Lumen",
   "aboutScreenTitle": "Sobre",
   "aboutVersion": "Versão {version} ({build})",
@@ -423,7 +423,7 @@
     "description": "Nome da marca-mãe. Não traduzir."
   },
   "brandSignatureSemantics": "Lumen, um app da Prism",
-  "settingsOpenSystemFailed": "Não deu para abrir os Ajustes. Abra direto no celular.",
+  "settingsOpenSystemFailed": "Não foi possível abrir os Ajustes. Abra diretamente no celular.",
   "cancelButton": "Cancelar",
   "saveButton": "Salvar",
   "errorWithDetails": "Erro: {error}",
@@ -501,7 +501,7 @@
   "energyLow": "Baixa",
   "energyLowDesc": "Cansado",
   "energyBalanced": "Equilibrada",
-  "energyBalancedDesc": "Dá para o dia",
+  "energyBalancedDesc": "Suficiente para o dia",
   "energyEnergized": "Alta",
   "energyEnergizedDesc": "Com disposição",
   "energyHyper": "Hiperativo",
@@ -644,7 +644,7 @@
       }
     }
   },
-  "snooze15mSnack": "Aviso de novo em 15 minutos.",
+  "snooze15mSnack": "Novo aviso em 15 minutos.",
   "skipDoseTooltip": "Pular a dose das {time}",
   "@skipDoseTooltip": {
     "placeholders": {
@@ -661,7 +661,7 @@
       }
     }
   },
-  "skipDoseDialogBody": "Só essa fica como pulada. Os outros horários de hoje seguem normais.",
+  "skipDoseDialogBody": "Só esta dose fica como pulada. Os outros horários de hoje continuam como estão.",
   "@skipDoseDialogBody": {
     "description": "Skip dose confirmation dialog body"
   },
@@ -929,7 +929,7 @@
   "medReminderChannelDesc": "Aviso na hora de cada dose",
   "taskReminderChannelName": "Lembretes de tarefa",
   "taskReminderChannelDesc": "Aviso no horário de cada tarefa",
-  "taskReminderTitle": "Tá na hora: {title}",
+  "taskReminderTitle": "Hora da tarefa: {title}",
   "@taskReminderTitle": {
     "placeholders": {
       "title": {
@@ -968,11 +968,11 @@
   "taskSaveButton": "Salvar tarefa",
   "taskDeleteButton": "Apagar",
   "taskQuietHoursTitle": "Horário silencioso",
-  "taskQuietHoursSubtitle": "Aviso de tarefa que cair aqui espera o silêncio acabar. Lembrete de remédio toca normal.",
+  "taskQuietHoursSubtitle": "Nesse intervalo, o aviso de tarefa espera o fim do horário silencioso. O lembrete de remédio toca no horário normal.",
   "taskQuietHoursStart": "Começa",
   "taskQuietHoursEnd": "Termina",
   "taskQuietHoursSave": "Salvar",
-  "taskEmptyTitleError": "Escreve um nome pra tarefa",
+  "taskEmptyTitleError": "Informe um nome para a tarefa.",
   "taskReminderChip": "Aviso {time}",
   "@taskReminderChip": {
     "placeholders": {
@@ -1047,7 +1047,7 @@
   },
   "medConfirmDoseTitle": "Confirmar a dose",
   "medConfirmDoseSubtitle": "O aviso mostra Vou tomar. Depois o Lumen pergunta se você tomou, e a dose só conta quando você confirma.",
-  "doseSkippedStatus": "Fica pra próxima.",
+  "doseSkippedStatus": "Dose pulada. Os próximos horários continuam agendados.",
   "medSnoozeNotificationBody": "Passaram {minutes} minutos. Tome agora.",
   "@medSnoozeNotificationBody": {
     "placeholders": {
@@ -1066,10 +1066,10 @@
   "unstuckStep3Instruction": "Ligue o timer e trabalhe nisso por 60 segundos. Depois, decida se continua.",
   "unstuckStep3Action": "Ligar o timer",
   "unstuckTimerHint": "Só esse minuto.",
-  "unstuckCongratsSnack": "Um minuto feito. Se der, continue.",
+  "unstuckCongratsSnack": "Um minuto concluído. Se for possível, continue.",
   "recoveryCardTitle": "Recuperação",
   "recoveryCardSubtitle": "HRV, passos, luz do dia e ruído",
-  "recoveryReadError": "Não deu para ler os dados de recuperação.",
+  "recoveryReadError": "Não foi possível ler os dados de recuperação.",
   "recoveryNoDataTitle": "Sem dados de recuperação.",
   "recoveryNoDataHint": "HRV e batimentos chegam do relógio pelo app de saúde, depois de alguns dias de uso.",
   "labelDaylight": "Luz do dia",
@@ -1140,7 +1140,7 @@
   "healthSourceSamsungNotInitialized": "Abra o Samsung Health e termine a configuração inicial.",
   "healthSourceSamsungDisabled": "O Samsung Health está desativado neste celular. Ative nos ajustes do sistema.",
   "healthSourceSamsungUnsupported": "A leitura pelo Samsung Health pede Android 10 ou mais novo. Os dados vêm do Health Connect.",
-  "healthSourceSamsungFailed": "Não deu para conectar ao Samsung Health. Os dados vêm do Health Connect.",
+  "healthSourceSamsungFailed": "Não foi possível conectar ao Samsung Health. Os dados vêm do Health Connect.",
   "healthSourceSwitching": "Trocando a fonte…",
   "healthSourceOpenSamsung": "Abrir Samsung Health",
   "healthSourceSamsungTimeout": "O Samsung Health não respondeu a tempo. Abra ele, espere carregar e volte: o Lumen tenta de novo. Se repetir, libere a inicialização automática do Samsung Health nos ajustes do celular. Enquanto isso, os dados vêm do Health Connect.",
@@ -1253,7 +1253,7 @@
       }
     }
   },
-  "shareCardImageFailed": "Não deu para gerar a imagem. Tente de novo.",
+  "shareCardImageFailed": "Não foi possível gerar a imagem. Tente novamente.",
   "pdfReportTitle": "Relatório em PDF",
   "pdfReportSubtitle": "Para compartilhar, imprimir ou guardar.",
   "cardPreviewTitle": "Prévia do card",
@@ -1662,7 +1662,7 @@
   "showFewerLabels": "Ver menos",
   "medNameRequiredError": "Informe o nome do remédio",
   "deleteMedConfirmTitle": "Remover remédio?",
-  "deleteMedConfirmBody": "{name} sai da sua lista. Não dá para desfazer.",
+  "deleteMedConfirmBody": "{name} será removido da sua lista. Esta ação não pode ser desfeita.",
   "@deleteMedConfirmBody": {
     "placeholders": {
       "name": {
@@ -1721,7 +1721,7 @@
   "weeklyCardSensory": "Sobrecarga sensorial",
   "weeklyCardMedToggle": "Remédio no check-in",
   "weeklyCardRecoveryHrv": "HRV médio",
-  "onboardingWelcomeTitle": "Oi, esse é o Lumen",
+  "onboardingWelcomeTitle": "Boas-vindas ao Lumen",
   "onboardingWelcomeBody": "Registre humor e foco, organize o dia, lembre do remédio e leve um resumo para a sessão.",
   "onboardingPrivacyTitle": "Tudo fica no seu aparelho",
   "onboardingPrivacyBody": "Sem conta e sem nuvem. O que você registra fica só neste celular, e a conexão com o app de saúde também acontece aqui dentro. O Lumen não é um dispositivo médico e não faz diagnóstico nem tratamento.",
@@ -1748,9 +1748,9 @@
       }
     }
   },
-  "onboardingHealthDenied": "Sem acesso ao app de saúde por enquanto. Dá pra ligar depois no card de sono.",
+  "onboardingHealthDenied": "Sem acesso ao app de saúde por enquanto. Você pode conectar depois no card de sono.",
   "onboardingPermissionsTitle": "Avisos e calendário",
-  "onboardingPermissionsBody": "Notificações para os avisos de remédio e tarefa. Calendário para guardar um evento a cada check-in ou nota salva. Dá para mudar nos Ajustes depois.",
+  "onboardingPermissionsBody": "Notificações para os avisos de remédio e de tarefa. Calendário para guardar um evento a cada check-in ou nota salva. Você pode alterar isso depois nos Ajustes.",
   "onboardingPermissionsNote": "Sem esses acessos o app funciona, só sem os avisos e o calendário.",
   "onboardingContinue": "Liberar acessos",
   "onboardingNext": "Continuar",
@@ -1765,12 +1765,12 @@
   "onboardingStatusSkipped": "Não pedido",
   "onboardingStatusRequested": "Pedido ao sistema",
   "onboardingProfileTitle": "Sua ficha",
-  "onboardingProfileBody": "Só o básico pra personalizar o Lumen. Fica aqui no aparelho e você edita quando quiser.",
-  "onboardingProfileBodyHealth": "Alguns campos já vieram do app de saúde. Confere se estão certos e completa o que faltou.",
+  "onboardingProfileBody": "Só o básico para personalizar o Lumen. Os dados ficam neste aparelho e você pode editar quando quiser.",
+  "onboardingProfileBodyHealth": "Alguns campos já vieram do app de saúde. Confira se estão corretos e complete o que faltar.",
   "onboardingBirthDateLabel": "Data de nascimento",
   "onboardingBirthDatePick": "Escolher data",
   "onboardingVoiceToneLabel": "Jeito de falar com você",
-  "onboardingVoiceToneHint": "Como o Lumen escreve para você. Dá para trocar depois.",
+  "onboardingVoiceToneHint": "Como o Lumen escreve para você. Você pode trocar depois.",
   "voiceToneRelaxed": "Despojado",
   "voiceToneCasual": "Casual",
   "voiceToneNeutral": "Direto ao ponto",
@@ -1793,9 +1793,9 @@
       }
     }
   },
-  "onboardingInvalidNumber": "Confere esse número",
+  "onboardingInvalidNumber": "Confira este número.",
   "onboardingFinish": "Começar a usar",
-  "onboardingDoneSnack": "Tudo certo, {name}. Se algo faltar, dá pra ligar depois nos cards.",
+  "onboardingDoneSnack": "Tudo pronto, {name}. O que ficou de fora pode ser ligado depois nos cards.",
   "@onboardingDoneSnack": {
     "placeholders": {
       "name": {
@@ -1993,7 +1993,7 @@
   "careContactPhoneLabel": "Telefone ou WhatsApp",
   "careContactPhoneHint": "+55 11 99999-9999",
   "careContactPhoneEmpty": "Sem telefone salvo",
-  "careContactEmptyError": "Põe pelo menos um nome ou um telefone.",
+  "careContactEmptyError": "Informe pelo menos um nome ou um telefone.",
   "careContactDeleteButton": "Remover",
   "careContactDeleteConfirmTitle": "Remover {name}?",
   "@careContactDeleteConfirmTitle": {
@@ -2003,11 +2003,11 @@
       }
     }
   },
-  "careContactDeleteConfirmBody": "Some da sua lista. Dá pra adicionar de novo quando quiser.",
+  "careContactDeleteConfirmBody": "O contato será removido da sua lista. Você pode adicioná-lo de novo quando quiser.",
   "careContactCallTooltip": "Ligar",
   "careContactWhatsAppTooltip": "Abrir no WhatsApp",
   "careContactEditTooltip": "Editar contato",
-  "careContactLaunchFailed": "Não consegui abrir. Confere o número?",
+  "careContactLaunchFailed": "Não foi possível abrir. Confira o número.",
   "careContactPickFromContacts": "Escolher dos contatos",
   "@careContactPickFromContacts": {
     "description": "Botão no editor do profissional que abre o seletor de contatos do aparelho e preenche nome e telefone"
@@ -2142,7 +2142,7 @@
   "@refillRequestButton": {
     "description": "Medication card: ask the prescriber for a new prescription"
   },
-  "refillRequestMessage": "{count, plural, =0{Oi! Estou sem {name}. Consegue me mandar uma receita nova?} =1{Oi! Estou ficando sem {name}: resta 1 dose. Consegue me mandar uma receita nova?} other{Oi! Estou ficando sem {name}: restam {count} doses. Consegue me mandar uma receita nova?}}",
+  "refillRequestMessage": "{count, plural, =0{Olá. Estou sem {name}. Você pode me enviar uma nova receita?} =1{Olá. Estou ficando sem {name}: resta 1 dose. Você pode me enviar uma nova receita?} other{Olá. Estou ficando sem {name}: restam {count} doses. Você pode me enviar uma nova receita?}}",
   "@refillRequestMessage": {
     "description": "WhatsApp text asking for a new prescription",
     "placeholders": {
@@ -2322,7 +2322,7 @@
   "profilePhotoDeniedBody": "O acesso está desligado. Para usar, libere nos ajustes do celular, na ficha do Lumen.",
   "profilePhotoOpenSettings": "Abrir ajustes",
   "profilePhotoNoCamera": "Este aparelho não tem câmera disponível. Escolha uma foto da galeria.",
-  "profilePhotoFailed": "Não deu para salvar a foto. Tente de novo.",
+  "profilePhotoFailed": "Não foi possível salvar a foto. Tente novamente.",
   "checkInCaffeineChip": "Cafeína",
   "checkInAlcoholChip": "Álcool",
   "unstuckWeekCount": "{count, plural, =1{Usado 1 vez nesta semana} other{Usado {count} vezes nesta semana}}",
@@ -2688,12 +2688,277 @@
   "appUpdateRequiredBody": "Esta versão ficou para trás. Baixe a nova e instale por cima, sem desinstalar.",
   "appUpdateDownload": "Baixar",
   "appUpdateLater": "Agora não",
-  "appUpdateOpenFailed": "Não consegui abrir o navegador.",
+  "appUpdateOpenFailed": "Não foi possível abrir o navegador.",
   "appUpdateSettingTitle": "Avisar quando sair versão nova",
   "appUpdateSettingSubtitle": "Uma vez por dia o Lumen confere o site do Prism. Nenhum dado seu sai do celular.",
   "appUpdateCheckNow": "Procurar versão nova",
   "appUpdateCheckNowSubtitle": "Se tiver uma, abre a página de download.",
   "appUpdateChecking": "Procurando…",
   "appUpdateUpToDate": "Você já está na versão mais nova.",
-  "appUpdateCheckFailed": "Sem conexão com o site agora. Tenta de novo depois."
+  "appUpdateCheckFailed": "Não foi possível consultar o site agora. Tente novamente mais tarde.",
+  "appointmentRepeatLabel": "Repete",
+  "@appointmentRepeatLabel": {
+    "description": "Care contact editor: appointment repetition label"
+  },
+  "appointmentRepeatNone": "Não repete",
+  "@appointmentRepeatNone": {
+    "description": "Appointment repetition: one-off"
+  },
+  "appointmentRepeatDaily": "Todo dia",
+  "@appointmentRepeatDaily": {
+    "description": "Appointment repetition: daily"
+  },
+  "appointmentRepeatWeekly": "Toda semana",
+  "@appointmentRepeatWeekly": {
+    "description": "Appointment repetition: weekly"
+  },
+  "appointmentRepeatBiweekly": "A cada 2 semanas",
+  "@appointmentRepeatBiweekly": {
+    "description": "Appointment repetition: every two weeks"
+  },
+  "appointmentRepeatMonthly": "Todo mês",
+  "@appointmentRepeatMonthly": {
+    "description": "Appointment repetition: monthly"
+  },
+  "appointmentRemindersLabel": "Avisos",
+  "@appointmentRemindersLabel": {
+    "description": "Care contact editor: appointment reminders label"
+  },
+  "appointmentReminderDayBefore": "Na véspera",
+  "@appointmentReminderDayBefore": {
+    "description": "Toggle: reminder one day before the appointment"
+  },
+  "appointmentReminderDayBeforeHint": "Um dia antes, no mesmo horário.",
+  "@appointmentReminderDayBeforeHint": {
+    "description": "Hint under the day-before toggle"
+  },
+  "appointmentReminderSameDayLabel": "No dia, antes da consulta",
+  "@appointmentReminderSameDayLabel": {
+    "description": "Label of the same-day lead time chips"
+  },
+  "appointmentReminderSameDayOff": "Sem aviso",
+  "@appointmentReminderSameDayOff": {
+    "description": "Chip: no same-day reminder"
+  },
+  "appointmentLeadMinutes": "{minutes} min",
+  "@appointmentLeadMinutes": {
+    "description": "Lead time in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentLeadHours": "{hours} h",
+  "@appointmentLeadHours": {
+    "description": "Lead time in hours",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentReminderTomorrowTitle": "Consulta amanhã com {name}",
+  "@appointmentReminderTomorrowTitle": {
+    "description": "Notification title, day before the appointment",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentReminderTomorrowBody": "Às {time}.",
+  "@appointmentReminderTomorrowBody": {
+    "description": "Notification body, day before the appointment",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentReminderSoonTitle": "Consulta com {name} às {time}",
+  "@appointmentReminderSoonTitle": {
+    "description": "Notification title, same day before the appointment",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentReminderSoonBody": "Começa em {lead}.",
+  "@appointmentReminderSoonBody": {
+    "description": "Notification body, same day before the appointment",
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentReminderStop": "Entendi",
+  "@appointmentReminderStop": {
+    "description": "Button that stops the appointment system alarm"
+  },
+  "appointmentReminderChannelName": "Consultas",
+  "@appointmentReminderChannelName": {
+    "description": "Android notification channel name for appointments"
+  },
+  "appointmentReminderChannelDesc": "Avisos antes das consultas marcadas na Pasta clínica.",
+  "@appointmentReminderChannelDesc": {
+    "description": "Android notification channel description for appointments"
+  },
+  "settingsRemindersSection": "Lembretes",
+  "@settingsRemindersSection": {
+    "description": "Settings section title for reminders"
+  },
+  "checkInRemindersTitle": "Lembretes de check-in",
+  "@checkInRemindersTitle": {
+    "description": "Settings: check-in reminders toggle title"
+  },
+  "checkInRemindersSubtitle": "Avisos ao longo do dia para registrar como você está.",
+  "@checkInRemindersSubtitle": {
+    "description": "Settings: check-in reminders toggle subtitle"
+  },
+  "checkInRemindersFixedLabel": "Horários fixos",
+  "@checkInRemindersFixedLabel": {
+    "description": "Settings: fixed check-in reminder times"
+  },
+  "checkInRemindersAddTime": "Horário",
+  "@checkInRemindersAddTime": {
+    "description": "Chip that adds a fixed check-in reminder time"
+  },
+  "checkInRemindersRemoveTime": "Tirar o lembrete das {time}",
+  "@checkInRemindersRemoveTime": {
+    "description": "Accessibility label to remove a fixed time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInRemindersRandomLabel": "Em horários variados",
+  "@checkInRemindersRandomLabel": {
+    "description": "Settings: how many random reminders per day"
+  },
+  "checkInRemindersRandomHint": "Por dia, entre a hora em que você acorda e a que dorme, como está no Perfil.",
+  "@checkInRemindersRandomHint": {
+    "description": "Settings: hint for random reminders"
+  },
+  "checkInRemindersRandomNone": "Nenhum",
+  "@checkInRemindersRandomNone": {
+    "description": "Chip: no random reminders"
+  },
+  "checkInReminderTitle1": "Como você está agora?",
+  "@checkInReminderTitle1": {
+    "description": "Check-in reminder notification title, variant 1"
+  },
+  "checkInReminderBody1": "Toque para fazer o check-in.",
+  "@checkInReminderBody1": {
+    "description": "Check-in reminder notification body, variant 1"
+  },
+  "checkInReminderTitle2": "Hora do check-in",
+  "@checkInReminderTitle2": {
+    "description": "Check-in reminder notification title, variant 2"
+  },
+  "checkInReminderBody2": "Humor, foco e energia. Leva poucos segundos.",
+  "@checkInReminderBody2": {
+    "description": "Check-in reminder notification body, variant 2"
+  },
+  "checkInReminderTitle3": "Como está o seu dia?",
+  "@checkInReminderTitle3": {
+    "description": "Check-in reminder notification title, variant 3"
+  },
+  "checkInReminderBody3": "Registre agora para ter o dado na próxima consulta.",
+  "@checkInReminderBody3": {
+    "description": "Check-in reminder notification body, variant 3"
+  },
+  "checkInReminderChannelName": "Check-in",
+  "@checkInReminderChannelName": {
+    "description": "Android notification channel name for check-in reminders"
+  },
+  "checkInReminderChannelDesc": "Lembretes ao longo do dia para fazer o check-in.",
+  "@checkInReminderChannelDesc": {
+    "description": "Android notification channel description for check-in reminders"
+  },
+  "cycleDaySubtitle": "Dia e fase de hoje, pela média dos seus ciclos.",
+  "@cycleDaySubtitle": {
+    "description": "Day tab: cycle block subtitle"
+  },
+  "cyclePromptBody": "Quer acompanhar o ciclo menstrual? Assim você vê como foco e energia mudam ao longo do mês.",
+  "@cyclePromptBody": {
+    "description": "Day tab: one-time question for female profiles"
+  },
+  "cyclePromptYes": "Acompanhar",
+  "@cyclePromptYes": {
+    "description": "Button: start tracking the cycle"
+  },
+  "cyclePromptLater": "Agora não",
+  "@cyclePromptLater": {
+    "description": "Button: dismiss the cycle question (still available in Profile)"
+  },
+  "cycleDayShort": "Dia {day} do ciclo · {phase}",
+  "@cycleDayShort": {
+    "description": "Day tab: current cycle day and phase",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleDayHint": "Último início em {date}. Estimativa pela média de {length} dias.",
+  "@cycleDayHint": {
+    "description": "Day tab: last start and average used",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "cycleStartedToday": "Começou hoje",
+  "@cycleStartedToday": {
+    "description": "Button: mark today as menstruation start"
+  },
+  "cycleUndoToday": "Desfazer o de hoje",
+  "@cycleUndoToday": {
+    "description": "Button: remove today's menstruation start"
+  },
+  "cycleStartedOtherDay": "Outro dia",
+  "@cycleStartedOtherDay": {
+    "description": "Button: pick another start date"
+  },
+  "externalIntakeToday": "Outros apps hoje: {items}.",
+  "@externalIntakeToday": {
+    "description": "Day tab: water and mindfulness logged by other apps today",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "externalWaterLiters": "{liters} L de água",
+  "@externalWaterLiters": {
+    "description": "Water liters from other apps",
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "externalMindfulMinutes": "{minutes} min de atenção plena",
+  "@externalMindfulMinutes": {
+    "description": "Mindfulness minutes from other apps",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

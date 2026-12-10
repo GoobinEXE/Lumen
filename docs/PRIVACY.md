@@ -51,7 +51,7 @@ Chaves locais usam o prefixo `noa_*` (ex.: `noa_mood_entries_v2`). Uma atualiza�
 
 Com o seu consentimento no sistema:
 
-**Leitura (quando disponível e autorizada):** sono, frequência cardíaca (também nas horas depois de cada dose tomada, para mostrar a FC máxima e a média no resumo do dia), HRV, FC em repouso, passos, exercício, altura, peso, hidratação; no iOS também estado emocional, luz do dia e exposição a som.
+**Leitura (quando disponível e autorizada):** sono, frequência cardíaca (também nas horas depois de cada dose tomada, para mostrar a FC máxima e a média no resumo do dia), HRV, FC em repouso, passos, exercício, altura, peso, hidratação e sessões de atenção plena (no Android, exercícios de respiração guiada); no iOS também estado emocional, luz do dia e exposição a som. A água e a atenção plena de hoje gravadas por **outros apps** aparecem no Dia, separadas do seu contador, e o que o próprio Lumen gravou não é contado duas vezes. Esses valores são lidos na hora, não ficam salvos no Lumen e não vão ao export.
 
 **Remédios do app Saúde (iPhone com iOS 26 ou mais novo):** o Lumen só lê os remédios que você escolhe na tela do app Saúde, quando toca em Liberar remédios ou em importar. Desses remédios, lê o nome, a forma, o código RxNorm e as doses marcadas como tomadas ou puladas, para mostrar a dose no card certo e contar a adesão no material clínico. A API da Apple não deixa apps gravarem doses no app Saúde; o que você marca no Lumen fica no Lumen.
 

@@ -9,18 +9,23 @@ import '../providers.dart';
 import '../theme/app_colors.dart';
 import 'glass_chip.dart';
 
-/// Seletor do nível do aviso, o mesmo para remédio e tarefa.
+/// Seletor do nível do aviso, o mesmo para remédio, tarefa, consulta e
+/// check-in.
 class ReminderLevelPicker extends ConsumerWidget {
   const ReminderLevelPicker({
     super.key,
     required this.l10n,
     required this.value,
     required this.onChanged,
+    this.levels = ReminderLevel.values,
   });
 
   final AppLocalizations l10n;
   final ReminderLevel value;
   final ValueChanged<ReminderLevel> onChanged;
+
+  /// Níveis oferecidos; o lembrete de check-in não oferece Alarme.
+  final List<ReminderLevel> levels;
 
   static String label(AppLocalizations l10n, ReminderLevel level) {
     switch (level) {
@@ -50,7 +55,7 @@ class ReminderLevelPicker extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final level in ReminderLevel.values)
+            for (final level in levels)
               GlassChip(
                 label: label(l10n, level),
                 selected: value == level,

@@ -1,5 +1,5 @@
 /**
- * Lumen GDD to Executive PDF Generator
+ * Lumen DD to Executive PDF Generator
  * Uses Marked for Markdown parsing, custom DOM/HTML post-processing for
  * executive Soft Liquid Glass styling, and Headless Chrome via CDP for
  * pixel-perfect PDF rendering with page numbers and running headers.
@@ -10,31 +10,31 @@ const path = require('path');
 const { spawn, execSync } = require('child_process');
 
 async function main() {
-  console.log('🚀 Starting Lumen GDD PDF Generation...');
+  console.log('🚀 Starting Lumen DD PDF Generation...');
 
   const rootDir = path.resolve(__dirname, '..');
-  const gddMdPath = path.join(rootDir, 'docs', 'GDD.md');
-  const outputHtmlPath = path.join(rootDir, 'docs', 'GDD.html');
-  const outputPdfPath = path.join(rootDir, 'docs', 'Lumen_GDD.pdf');
-  const copyPdfPath = path.join(rootDir, 'docs', 'GDD.pdf');
+  const ddMdPath = path.join(rootDir, 'docs', 'DD.md');
+  const outputHtmlPath = path.join(rootDir, 'docs', 'DD.html');
+  const outputPdfPath = path.join(rootDir, 'docs', 'Lumen_DD.pdf');
+  const copyPdfPath = path.join(rootDir, 'docs', 'DD.pdf');
 
-  if (!fs.existsSync(gddMdPath)) {
-    console.error(`Error: File ${gddMdPath} not found.`);
+  if (!fs.existsSync(ddMdPath)) {
+    console.error(`Error: File ${ddMdPath} not found.`);
     process.exit(1);
   }
 
   // 1. Convert Markdown to HTML using npx marked
   console.log('📄 Converting Markdown to HTML via marked...');
-  const rawHtmlPath = '/tmp/gdd_raw_content.html';
-  execSync(`npx --yes marked "${gddMdPath}" -o "${rawHtmlPath}"`);
+  const rawHtmlPath = '/tmp/dd_raw_content.html';
+  execSync(`npx --yes marked "${ddMdPath}" -o "${rawHtmlPath}"`);
   let contentHtml = fs.readFileSync(rawHtmlPath, 'utf8');
 
   // 2. Post-process HTML
   console.log('✨ Enhancing HTML structure, typography and badges...');
 
-  // Remove the initial # Lumen — Game Design Document (GDD) and metadata blockquote from the content body
+  // Remove the initial # Lumen — Design Document (DD) and metadata blockquote from the content body
   // because we render a dedicated, beautiful executive cover page and TOC.
-  contentHtml = contentHtml.replace(/<h1>Lumen\s*—\s*Game Design Document \(GDD\)<\/h1>[\s\S]*?<\/blockquote>[\s\S]*?<hr>/i, '');
+  contentHtml = contentHtml.replace(/<h1>Lumen\s*—\s*Design Document \(DD\)<\/h1>[\s\S]*?<\/blockquote>[\s\S]*?<hr>/i, '');
 
   // Replace status emojis in tables with rich badge spans
   contentHtml = contentHtml.replace(/<td>\s*✅\s*<\/td>/g, '<td><span class="badge badge-done"><span class="badge-icon">✓</span> Feito</span></td>');
@@ -97,7 +97,7 @@ async function main() {
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Lumen — Game Design Document (GDD)</title>
+<title>Lumen — Design Document (DD)</title>
 <style>
 /* ==========================================================================
    PAGE SETUP & GEOMETRY
@@ -759,7 +759,7 @@ li {
   <div class="cover-top">
     <div class="brand-badge-row">
       <div class="brand-pill">
-        <span class="brand-dot"></span> Game Design Document (GDD)
+        <span class="brand-dot"></span> Design Document (DD)
       </div>
       <div class="brand-version-pill">
         Documento de Produto & Engenharia · v1.0
@@ -968,7 +968,7 @@ ${contentHtml}
   console.log('📑 Rendering print layout and PDF...');
   const headerTemplate = `
     <div style="font-size: 7.5pt; width: 100%; margin: 0 16mm; display: flex; justify-content: space-between; align-items: center; color: #94A3B8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px;">
-      <span style="font-weight: 700; color: #1FAF8A; letter-spacing: 0.3px;">Lumen — Game Design Document (GDD)</span>
+      <span style="font-weight: 700; color: #1FAF8A; letter-spacing: 0.3px;">Lumen — Design Document (DD)</span>
       <span>v1.0 · Setembro 2026</span>
     </div>
   `;

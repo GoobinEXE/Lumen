@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
+import '../domain/appointment_schedule.dart';
 import '../domain/care_contact.dart';
 
 /// Rótulo humanizado da função de cada profissional da rede de apoio.
@@ -27,4 +28,32 @@ String careContactDisplayName(AppLocalizations l10n, CareContact contact) {
 /// Data e hora da consulta no formato do idioma ativo ("qui., 6 de nov. 14:00").
 String careContactAppointmentText(AppLocalizations l10n, DateTime when) {
   return DateFormat.MMMEd(l10n.localeName).add_Hm().format(when);
+}
+
+/// Só a hora da consulta ("14:00"), no formato do idioma ativo.
+String careContactAppointmentTime(AppLocalizations l10n, DateTime when) {
+  return DateFormat.Hm(l10n.localeName).format(when);
+}
+
+/// Antecedência do aviso: "15 min", "1 h".
+String appointmentLeadLabel(AppLocalizations l10n, int minutes) {
+  if (minutes >= 60 && minutes % 60 == 0) {
+    return l10n.appointmentLeadHours(minutes ~/ 60);
+  }
+  return l10n.appointmentLeadMinutes(minutes);
+}
+
+String appointmentRepeatLabel(AppLocalizations l10n, AppointmentRepeat repeat) {
+  switch (repeat) {
+    case AppointmentRepeat.none:
+      return l10n.appointmentRepeatNone;
+    case AppointmentRepeat.daily:
+      return l10n.appointmentRepeatDaily;
+    case AppointmentRepeat.weekly:
+      return l10n.appointmentRepeatWeekly;
+    case AppointmentRepeat.biweekly:
+      return l10n.appointmentRepeatBiweekly;
+    case AppointmentRepeat.monthly:
+      return l10n.appointmentRepeatMonthly;
+  }
 }

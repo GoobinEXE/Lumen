@@ -18,6 +18,7 @@
 		A1B2C3D4E5F60718293A0002 /* HealthKitBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A0001 /* HealthKitBridge.swift */; };
 		BA3B8D71967A11148E60BFBB /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9E97E020758BFCEC2C3CCE2D /* Pods_Runner.framework */; };
 		C4A100000000000000000002 /* CalendarBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000001 /* CalendarBridge.swift */; };
+		C4A1000000000000000000F2 /* ContactPickerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A1000000000000000000F1 /* ContactPickerBridge.swift */; };
 		C4A100000000000000000012 /* SystemSettingsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000011 /* SystemSettingsBridge.swift */; };
 		C4A100000000000000000016 /* SystemAlarmBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A100000000000000000015 /* SystemAlarmBridge.swift */; };
 		C4E8A1B92F6D4E10A7B3C002 /* Lumen.icon in Resources */ = {isa = PBXBuildFile; fileRef = C4E8A1B92F6D4E10A7B3C001 /* Lumen.icon */; };
@@ -75,6 +76,7 @@
 		A72D03872E083E5E073CF975 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		B5E6CE8464269323EE6CF36F /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		C4A100000000000000000001 /* CalendarBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalendarBridge.swift; sourceTree = "<group>"; };
+		C4A1000000000000000000F1 /* ContactPickerBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContactPickerBridge.swift; sourceTree = "<group>"; };
 		C4A100000000000000000011 /* SystemSettingsBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemSettingsBridge.swift; sourceTree = "<group>"; };
 		C4A100000000000000000015 /* SystemAlarmBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemAlarmBridge.swift; sourceTree = "<group>"; };
 		C4E8A1B92F6D4E10A7B3C001 /* Lumen.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Lumen.icon; sourceTree = "<group>"; };
@@ -177,6 +179,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				A1B2C3D4E5F60718293A0001 /* HealthKitBridge.swift */,
 				C4A100000000000000000001 /* CalendarBridge.swift */,
+				C4A1000000000000000000F1 /* ContactPickerBridge.swift */,
 				C4A100000000000000000011 /* SystemSettingsBridge.swift */,
 				C4A100000000000000000015 /* SystemAlarmBridge.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
@@ -402,6 +405,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				A1B2C3D4E5F60718293A0002 /* HealthKitBridge.swift in Sources */,
 				C4A100000000000000000002 /* CalendarBridge.swift in Sources */,
+				C4A1000000000000000000F2 /* ContactPickerBridge.swift in Sources */,
 				C4A100000000000000000012 /* SystemSettingsBridge.swift in Sources */,
 				C4A100000000000000000016 /* SystemAlarmBridge.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

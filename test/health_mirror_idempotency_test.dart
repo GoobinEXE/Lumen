@@ -8,6 +8,7 @@ import 'package:noa/features/state_of_mind/domain/state_of_mind_entry.dart';
 import 'package:noa/integrations/health/health_app_source.dart';
 import 'package:noa/integrations/health/health_service.dart';
 import 'package:noa/integrations/health/models/daily_environment_snapshot.dart';
+import 'package:noa/integrations/health/models/external_day_intake.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/health_demographics.dart';
 import 'package:noa/integrations/health/models/heart_rate_sample.dart';
@@ -314,6 +315,10 @@ class _RecordingHealth implements HealthService {
     required DateTime start,
     required DateTime end,
   }) async => const [];
+
+  @override
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day) async =>
+      ExternalDayIntake.empty;
 
   @override
   Future<List<SleepRecord>> getSleepHistory({int days = 7}) async => const [];

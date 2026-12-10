@@ -4,6 +4,7 @@ import '../healthkit_bridge/healthkit_bridge.dart';
 import 'health_app_source.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
+import 'models/external_day_intake.dart';
 import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
@@ -87,6 +88,10 @@ abstract class HealthService {
 
   /// Lê amostras de State of Mind do Apple Health (iOS 18+).
   Future<List<StateOfMindEntry>> getStateOfMindHistory({int days = 14});
+
+  /// Água e atenção plena que outros apps gravaram no app de saúde no dia
+  /// de [day]. O que o Lumen gravou fica de fora. Sem permissão: vazio.
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day);
 
   Future<bool> writeWaterIntake({
     required DateTime when,

@@ -3,7 +3,7 @@ import 'daily_rhythm.dart';
 import 'profile_demographics.dart';
 import 'voice_tone_profile.dart';
 
-/// Perfil local e opcional da pessoa (GDD §6/§7). Tudo fica no aparelho.
+/// Perfil local e opcional da pessoa (DD §6/§7). Tudo fica no aparelho.
 class UserProfile {
   const UserProfile({
     required this.id,

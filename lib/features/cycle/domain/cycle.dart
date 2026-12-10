@@ -16,7 +16,49 @@ class CycleReading {
   final int cycleDay;
   final int averageLength;
   final CyclePhase phase;
+
+  /// Leitura em formato estável, para export e para o contexto de um
+  /// assistente no futuro. Continua sendo estimativa de calendário.
+  Map<String, dynamic> toMap() => {
+    'cycleDay': cycleDay,
+    'averageLength': averageLength,
+    'phase': phase.name,
+    'source': 'lumen_calendar_estimate',
+  };
 }
+
+/// O que o bloco do ciclo mostra no Dia.
+enum CycleDayMode {
+  /// Nada: ciclo desligado e sem pergunta pendente.
+  hidden,
+
+  /// Pergunta uma vez se a pessoa quer acompanhar (perfil feminino).
+  prompt,
+
+  /// Dia e fase do ciclo, com o atalho de marcar o início.
+  tracking,
+}
+
+/// Perfil feminino sem resposta vê a pergunta uma vez; quem ligou vê o
+/// acompanhamento, qualquer que seja o sexo informado.
+CycleDayMode cycleDayMode({
+  required String? biologicalSex,
+  required bool enabled,
+  required bool promptAnswered,
+}) {
+  if (enabled) return CycleDayMode.tracking;
+  if (biologicalSex == 'female' && !promptAnswered) {
+    return CycleDayMode.prompt;
+  }
+  return CycleDayMode.hidden;
+}
+
+/// O Perfil oferece o ciclo a quem não marcou sexo masculino, e a quem já
+/// liga o acompanhamento.
+bool cycleSectionOffered({
+  required String? biologicalSex,
+  required bool enabled,
+}) => enabled || biologicalSex != 'male';
 
 /// Inícios marcados, ordenados e sem repetir o mesmo dia.
 List<DateTime> normalizeCycleStarts(Iterable<DateTime> starts) {

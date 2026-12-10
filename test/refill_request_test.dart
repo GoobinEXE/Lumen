@@ -43,8 +43,8 @@ void main() {
     test('diz quantas doses restam', () {
       expect(
         l10n.refillRequestMessage('Venvanse 30 mg', 3),
-        'Oi! Estou ficando sem Venvanse 30 mg: restam 3 doses. '
-        'Consegue me mandar uma receita nova?',
+        'Olá. Estou ficando sem Venvanse 30 mg: restam 3 doses. '
+        'Você pode me enviar uma nova receita?',
       );
       expect(
         l10n.refillRequestMessage('Venvanse 30 mg', 1),
@@ -55,7 +55,7 @@ void main() {
     test('estoque zerado vira pedido direto', () {
       expect(
         l10n.refillRequestMessage('Venvanse 30 mg', 0),
-        'Oi! Estou sem Venvanse 30 mg. Consegue me mandar uma receita nova?',
+        'Olá. Estou sem Venvanse 30 mg. Você pode me enviar uma nova receita?',
       );
       expect(l10n.controlledRxRemainingAlert(0), 'Acabou o estoque.');
     });

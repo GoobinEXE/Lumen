@@ -758,7 +758,11 @@ class _NextAppointmentLine extends StatelessWidget {
         Expanded(
           child: Text(
             l10n.clinicalFolderNextAppointment(
-              careContactAppointmentText(l10n, contact.nextAppointment!),
+              careContactAppointmentText(
+                l10n,
+                contact.upcomingAppointment(DateTime.now()) ??
+                    contact.nextAppointment!,
+              ),
               careContactDisplayName(l10n, contact),
             ),
             style: theme.textTheme.titleSmall?.copyWith(

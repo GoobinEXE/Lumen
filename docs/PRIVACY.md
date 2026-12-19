@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumen
 
-**Última atualização:** 2026-12-06  
+**Última atualização:** 2026-12-11  
 **App:** Lumen (`dev.prism.lumen`)  
 **URL pública:** https://goobinexe.github.io/lumen-privacy/  
 **Contato:** pelo app, em Configurações → Mandar feedback (e-mail de suporte dedicado entra nesta página quando existir)
@@ -63,6 +63,20 @@ HRV: SDNN no iOS e RMSSD no Android; unidades ficam no domínio, sem métrica mi
 
 ---
 
+## Sono e fim do dia
+
+O Lumen considera que o seu dia termina quando você dorme. Para saber a que horas isso aconteceu, ele usa o sono lido do app de saúde e, quando você liga, sinais do próprio aparelho:
+
+- **Tempo "Na cama" (iPhone):** com a permissão de sono que você já deu ao app Saúde, o Lumen lê o tempo na cama que o iPhone registra quando o horário de sono está ligado.
+- **Foco Sono (iPhone):** se você adicionar o filtro do Lumen ao Foco Sono, o sistema avisa o Lumen quando o Foco liga e desliga. O Lumen anota só esses dois horários.
+- **Atalhos (iPhone):** "Fui dormir" anota a hora; "Preparar para dormir" e "Fechar o dia" só abrem o app.
+- **Detecção de sono (Android):** com a permissão Atividade física, o Google Play Services entrega ao Lumen o início e o fim de cada trecho de sono que ele detectou no aparelho. O Lumen não recebe outro dado de movimento.
+- **Modo Hora de dormir (Android 15 ou mais novo):** com o acesso Não perturbe, o Lumen cria um modo que liga o Não perturbe, os tons de cinza e o tema escuro na hora de dormir do seu Perfil e desliga na hora de acordar. Você pode apagar o modo nos Ajustes do sistema ou desligar no Lumen.
+
+Esses horários ficam só no aparelho por até 14 dias, servem para decidir a que dia cada registro pertence e não vão ao export.
+
+---
+
 ## Calendário, notificações e alarmes
 
 - **Calendário:** leitura/escrita do calendário do aparelho só com permissão, para enriquecer o Raio-X do dia. Os compromissos são lidos na hora de mostrar a linha do dia e a semana em Meus dias; o Lumen não os altera, não guarda cópia e não os coloca no export. O evento espelhado inclui água, hábitos e medicação do dia — **não** inclui reflexão noturna nem pauta íntima (essas só saem no export clínico quando você libera o toggle).
@@ -110,6 +124,7 @@ O Lumen não é dirigido a crianças menores de 13 anos.
 ## Seus controles
 
 - Revogar Health Connect / Apple Health e calendário nos Ajustes do sistema.
+- Tirar o filtro do Lumen do Foco Sono, revogar a permissão Atividade física ou o acesso Não perturbe nos Ajustes do sistema.
 - Apagar dados do app (limpar armazenamento / desinstalar).
 - Exportar backup local quando quiser levar os dados consigo.
 - Escolher o que entra no material clínico (ex.: ocultar notas íntimas).

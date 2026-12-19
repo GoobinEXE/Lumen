@@ -1,3 +1,4 @@
+import 'package:noa/core/time/civil_day.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 
 /// Ponto da curva: hora do dia (0–24, fracionada) e nível de 1 a 5.
@@ -35,11 +36,17 @@ class DayEnergyCurve {
   bool get hasCheckIns => energy.isNotEmpty;
 }
 
-/// Hora fracionada de [at] dentro de [day] (antes do dia = 0, depois = 24).
+/// O dia da pessoa pode passar da meia-noite: a curva vai até 30 h (06:00
+/// do dia seguinte) quando há check-in de madrugada.
+const double maxDayHour = 30;
+
+/// Hora fracionada de [at] contada da meia-noite de [day] (antes = 0, limite
+/// [maxDayHour]). Depois da meia-noite passa de 24: 01:30 do dia seguinte é
+/// 25,5.
 double hourOfDay(DateTime at, DateTime day) {
   final start = DateTime(day.year, day.month, day.day);
   final hours = at.difference(start).inMinutes / 60.0;
-  return hours.clamp(0.0, 24.0);
+  return hours.clamp(0.0, maxDayHour);
 }
 
 double energyLevel(EnergyLevel level) => switch (level) {
@@ -66,12 +73,14 @@ DayEnergyCurve buildDayEnergyCurve({
   List<(DateTime, DateTime)> doseWindows = const [],
 }) {
   final dayStart = DateTime(day.year, day.month, day.day);
-  final dayEnd = dayStart.add(const Duration(days: 1));
+  final dayEnd = dayStart.add(Duration(hours: maxDayHour.toInt()));
   final sorted = [...checkIns]
     ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+  // Check-in do dia da pessoa, inclusive o de madrugada antes de dormir. O
+  // fechamento resume o dia e não é um ponto da curva.
   final inDay = [
     for (final e in sorted)
-      if (!e.timestamp.isBefore(dayStart) && e.timestamp.isBefore(dayEnd)) e,
+      if (!e.isDayClosing && isSameCivilDay(e.day, dayStart)) e,
   ];
 
   List<HourBand> bands(List<(DateTime, DateTime)> spans) => [

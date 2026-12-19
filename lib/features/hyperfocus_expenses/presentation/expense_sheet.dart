@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
@@ -69,7 +70,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     HapticFeedback.lightImpact();
     await ref
         .read(expenseRepositoryProvider)
-        .add(amount: value, at: DateTime.now(), title: _title.text);
+        .add(
+          amount: value,
+          at: DateTime.now(),
+          day: ref.read(lumenTodayProvider),
+          title: _title.text,
+        );
     ref.invalidate(expensesProvider);
     if (!mounted) return;
     Navigator.of(context).pop(true);
@@ -178,8 +184,7 @@ class ExpenseSummary extends ConsumerWidget {
       loading: () => const FormSkeleton(),
       error: (err, _) => Text(l10n.errorWithDetails('$err')),
       data: (all) {
-        final now = DateTime.now();
-        final total = expensesTotalForMonth(all, now);
+        final total = expensesTotalForMonth(all, ref.watch(lumenTodayProvider));
         final recent = [...all]
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         return Column(

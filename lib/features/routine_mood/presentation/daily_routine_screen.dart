@@ -15,6 +15,7 @@ import '../../../app/lumen_shell.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../bedtime/presentation/wind_down_card.dart';
 import '../../cycle/domain/cycle.dart';
 import '../../cycle/presentation/cycle_day_tool.dart';
 import '../../exit_checklist/presentation/exit_checklist_card.dart';
@@ -25,6 +26,7 @@ import '../../unstuck_assistant/presentation/unstuck_providers.dart';
 import '../../unstuck_assistant/presentation/unstuck_sheet.dart';
 import '../domain/routine_snapshot.dart';
 import 'check_in_sheet.dart';
+import 'day_closing_line.dart';
 import 'routine_notes_sheet.dart';
 import 'routine_providers.dart';
 import 'routine_snapshot_card.dart';
@@ -32,6 +34,8 @@ import 'routine_snapshot_card.dart';
 export 'routine_providers.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../core/time/civil_day.dart';
+import '../../../core/time/lumen_day_store.dart';
 
 /// Aba Dia: onde se faz. Cada bloco grava sozinho: carinha abre o Check-in,
 /// tarefa e Foco gravam no toque, água grava no toque, notas têm gaveta.
@@ -79,17 +83,19 @@ class DailyRoutineScreen extends ConsumerWidget {
     final inertia = showInertiaNudge(steps: todaySteps, now: now);
     final unstuckWeek = unstuckUsesThisWeek(
       ref.watch(unstuckSessionsProvider),
-      now,
+      ref.watch(lumenTodayProvider),
     );
     final unstuckHint = inertia
         ? l10n.inertiaNudge(todaySteps ?? 0)
         : unstuckWeek > 0
         ? l10n.unstuckWeekCount(unstuckWeek)
         : l10n.diaUnstuckPrompt;
+    // O Dia mostra o dia da pessoa: de madrugada, antes de dormir, ainda é
+    // o dia anterior.
     final todayFormatted = DateFormat(
       l10n.dateFormatFullPattern,
       l10n.localeName,
-    ).format(DateTime.now());
+    ).format(ref.watch(lumenTodayProvider));
 
     return Scaffold(
       extendBody: true,
@@ -185,13 +191,21 @@ class DailyRoutineScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.section),
+              const WindDownCard(),
               _SectionCard(
                 icon: AppIcons.checkin,
                 title: l10n.checkinSectionTitle,
                 subtitle: l10n.checkinModalSubtitle,
-                child: _MoodQuickRow(
-                  l10n: l10n,
-                  onPick: (valence) => _openCheckIn(context, l10n, valence),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _MoodQuickRow(
+                      l10n: l10n,
+                      onPick: (valence) => _openCheckIn(context, l10n, valence),
+                    ),
+                    const DayClosingLine(),
+                    const DayClosingRequestListener(),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.section),
@@ -380,13 +394,11 @@ class _MoodQuickRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final muted = AppColors.mutedText(isDark);
-    final now = DateTime.now();
+    final today = ref.watch(lumenTodayProvider);
     DateTime? lastToday;
     for (final entry in ref.watch(moodEntriesProvider).value ?? const []) {
+      if (entry.isDayClosing || !isSameCivilDay(entry.day, today)) continue;
       final at = entry.timestamp;
-      if (at.year != now.year || at.month != now.month || at.day != now.day) {
-        continue;
-      }
       if (lastToday == null || at.isAfter(lastToday)) lastToday = at;
     }
     final labels = [
@@ -486,7 +498,7 @@ class _TodayChecklist extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final muted = isDark ? AppColors.textMutedDark : AppColors.textMuted;
-    final now = DateTime.now();
+    final now = ref.watch(lumenTodayProvider);
     final todayTasks = tasks
         .where((task) => TaskPeriod.appliesOn(task, now))
         .toList();

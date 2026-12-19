@@ -107,9 +107,13 @@ void main() {
         l10n,
         DateTime(2026, 12, 7, 13),
       );
+      // Sem ritmo no Perfil, o fechamento chega às 22:30 (dormir às 23:00).
       expect(plan.map((r) => r.when), [
+        DateTime(2026, 12, 7, 22, 30),
         DateTime(2026, 12, 8, 12, 30),
+        DateTime(2026, 12, 8, 22, 30),
         DateTime(2026, 12, 9, 12, 30),
+        DateTime(2026, 12, 9, 22, 30),
       ]);
       expect(
         plan.every((r) => jsonDecode(r.payload)['kind'] == checkInReminderKind),

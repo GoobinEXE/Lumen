@@ -23,11 +23,13 @@ class ExpenseRepository {
   Future<List<HyperfocusExpense>> add({
     required double amount,
     required DateTime at,
+    DateTime? day,
     String title = '',
   }) {
     final expense = HyperfocusExpense(
       id: _uuid.v4(),
       createdAt: at,
+      assignedDay: day,
       estimatedCost: amount,
       title: title.trim(),
     );

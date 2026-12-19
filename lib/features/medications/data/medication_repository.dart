@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/stored_json.dart';
 import '../../../core/time/civil_day.dart';
+import '../../../core/time/lumen_day.dart';
 import '../domain/dose_event_merge.dart';
 import '../domain/medication.dart';
 import '../domain/medication_log.dart';
@@ -61,6 +62,52 @@ class MedicationRepository {
 
   Future<List<MedicationLog>> getLogsForDate(DateTime date) {
     return _synchronized(() => _getLogsForDate(date));
+  }
+
+  /// Doses do dia [day] da pessoa. A agenda de remédio é de relógio, então
+  /// o dia vai do corte de [clock] ao corte do dia seguinte: a dose das 00:30
+  /// é da noite de [day], e a do dia civil antes do corte é da noite
+  /// anterior. Reconcilia e grava os dois dias civis.
+  Future<List<MedicationLog>> getLogsForPersonDay(
+    DateTime day,
+    LumenDayClock clock,
+  ) {
+    return _synchronized(() async {
+      final civil = civilDay(day);
+      final next = DateTime(civil.year, civil.month, civil.day + 1);
+      final own = await _getLogsForDate(civil);
+      final night = await _getLogsForDate(next);
+      return _personDayLogs(own, night, clock);
+    });
+  }
+
+  /// [getLogsForPersonDay] sem reconciliar nem gravar (digest / feed).
+  Future<List<MedicationLog>> getLogsForPersonDayReadOnly(
+    DateTime day,
+    LumenDayClock clock,
+  ) async {
+    final civil = civilDay(day);
+    final next = DateTime(civil.year, civil.month, civil.day + 1);
+    return _personDayLogs(
+      await getLogsForDateReadOnly(civil),
+      await getLogsForDateReadOnly(next),
+      clock,
+    );
+  }
+
+  static List<MedicationLog> _personDayLogs(
+    List<MedicationLog> own,
+    List<MedicationLog> nextDay,
+    LumenDayClock clock,
+  ) {
+    int minutes(MedicationLog log) =>
+        log.scheduledTime.hour * 60 + log.scheduledTime.minute;
+    return [
+      for (final log in own)
+        if (!clock.isNightClock(minutes(log))) log,
+      for (final log in nextDay)
+        if (clock.isNightClock(minutes(log))) log,
+    ]..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
   }
 
   /// Leitura do dia sem reconciliar nem gravar (digest / feed).

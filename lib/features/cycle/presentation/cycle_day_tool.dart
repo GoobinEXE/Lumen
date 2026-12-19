@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/responsive.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../domain/cycle.dart';
 import 'cycle_section.dart';
@@ -78,8 +79,7 @@ class CycleDayTool extends ConsumerWidget {
     }
 
     final cycle = ref.watch(cycleProvider);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = ref.watch(lumenTodayProvider);
     final reading = cycleReadingOn(cycle.starts, today);
     final markedToday = cycle.starts.contains(today);
 

@@ -67,8 +67,10 @@ List<DayTimelineEvent> buildDayTimeline({
         timestamp: wakeTime,
         eventType: TimelineEventType.sleepWake,
       ),
+    // As doses do digest já vêm do dia do Lumen (a dose das 00:30 antes de
+    // dormir fica no dia anterior), então não passam pelo filtro civil.
     for (final log in digest.medicationLogs)
-      if (log.isTaken && log.takenAt != null && inDay(log.takenAt!))
+      if (log.isTaken && log.takenAt != null)
         DayTimelineEvent(
           id: 'dose_${log.id}',
           timestamp: log.takenAt!,
@@ -96,7 +98,7 @@ List<DayTimelineEvent> buildDayTimeline({
           detail: event.calendarName,
         ),
     for (final s in unstuckSessions)
-      if (inDay(s.startedAt))
+      if (DayDigest.sameCivilDay(s.day, day))
         DayTimelineEvent(
           id: 'unstuck_${s.id}',
           timestamp: s.startedAt,
@@ -104,7 +106,7 @@ List<DayTimelineEvent> buildDayTimeline({
           value: s.completed ? 1 : 0,
         ),
     for (final e in expenses)
-      if (inDay(e.createdAt))
+      if (DayDigest.sameCivilDay(e.day, day))
         DayTimelineEvent(
           id: 'expense_${e.id}',
           timestamp: e.createdAt,

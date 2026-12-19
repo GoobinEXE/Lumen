@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
@@ -50,7 +51,8 @@ class TasksHubScreen extends ConsumerWidget {
         loading: () => const FormSkeleton(),
         error: (err, _) => Center(child: Text(l10n.errorWithDetails('$err'))),
         data: (tasks) {
-          final now = DateTime.now();
+          // Feita antes de dormir, conta no dia da pessoa.
+          final now = ref.watch(lumenTodayProvider);
           final active = tasks.where((t) => t.active).toList();
           final allRecurring = active
               .where((t) => t.recurrence != TaskRecurrence.once)

@@ -8,6 +8,7 @@ import 'package:noa/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_toast.dart';
 import 'unstuck_providers.dart';
@@ -47,7 +48,7 @@ class _UnstuckSheetState extends ConsumerState<UnstuckSheet>
     _container = ProviderScope.containerOf(context, listen: false);
     final repo = _container.read(unstuckRepositoryProvider);
     _sessionId = repo
-        .start(DateTime.now())
+        .start(DateTime.now(), day: _container.read(lumenTodayProvider))
         .then<String?>((session) {
           _container.invalidate(unstuckSessionsProvider);
           return session.id;

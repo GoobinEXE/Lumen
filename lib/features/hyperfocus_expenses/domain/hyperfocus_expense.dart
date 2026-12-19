@@ -1,3 +1,5 @@
+import '../../../core/time/civil_day.dart';
+
 /// Estado de um gasto de hiperfoco. Nesta fase só existe `purchased` (o
 /// registro simples); cooldown e descarte ficam para o FUT-72.
 enum ExpenseStatus { cooldown, purchased, dismissedSaved }
@@ -13,10 +15,15 @@ class HyperfocusExpense {
     this.status = ExpenseStatus.purchased,
     this.cooldownEndsAt,
     this.savedAmount = 0,
+    this.assignedDay,
   });
 
   final String id;
   final DateTime createdAt;
+
+  /// Dia do Lumen em que o gasto foi anotado (o dia vira no sono, não à
+  /// meia-noite). Registro antigo sem o campo usa o dia civil de [createdAt].
+  final DateTime? assignedDay;
   final double estimatedCost;
   final String title;
   final String hyperfocusCategory;
@@ -24,9 +31,12 @@ class HyperfocusExpense {
   final DateTime? cooldownEndsAt;
   final double savedAmount;
 
+  DateTime get day => civilDay(assignedDay ?? createdAt);
+
   Map<String, dynamic> toMap() => {
     'id': id,
     'createdAt': createdAt.toIso8601String(),
+    if (assignedDay != null) 'day': civilDayKey(assignedDay!),
     'estimatedCost': estimatedCost,
     'title': title,
     'hyperfocusCategory': hyperfocusCategory,
@@ -53,16 +63,17 @@ class HyperfocusExpense {
       ),
       cooldownEndsAt: DateTime.tryParse('${map['cooldownEndsAt'] ?? ''}'),
       savedAmount: (map['savedAmount'] as num?)?.toDouble() ?? 0,
+      assignedDay: DateTime.tryParse('${map['day'] ?? ''}'),
     );
   }
 }
 
-/// Soma dos gastos registrados no mês civil de [month].
+/// Soma dos gastos registrados no mês de [month], pelo dia do Lumen.
 double expensesTotalForMonth(List<HyperfocusExpense> all, DateTime month) {
   var total = 0.0;
   for (final e in all) {
     if (e.status != ExpenseStatus.purchased) continue;
-    if (e.createdAt.year == month.year && e.createdAt.month == month.month) {
+    if (e.day.year == month.year && e.day.month == month.month) {
       total += e.estimatedCost;
     }
   }

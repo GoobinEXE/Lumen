@@ -118,10 +118,26 @@ Série `1.1`:
 
 | Versão | Item | Tipo | Pontos |
 |--------|------|------|-------:|
+| 1.2.0 | Dia do Lumen (P14): o app vira no sono, cada registro guarda o dia em que foi salvo e Remédios conta a dose de madrugada no dia anterior | Função nova (marco: muda como se registra o dia) | 10 |
+| 1.2.0 | Lembretes de check-in ao longo do dia ou uma vez por dia e check-in de fechamento do dia, com "Fechar ontem" de manhã (C11, C12) | absorvido pela função nova | 0 |
+| 1.2.0 | Preparo para dormir com aviso e lista no Dia, remédio de dormir preso à hora de dormir e hora planejada contra a real no card de Sono (S09, M11, S10) | absorvido pela função nova | 0 |
+| 1.2.0 | Sinais de sono do aparelho: "Na cama" e Filtro de Foco do Foco Sono e atalhos do Relaxar no iPhone; detecção de sono do Google e modo Hora de dormir no Android (S11) | absorvido pela função nova | 0 |
+
+A `1.2.0` muda como o dia é registrado, que é fluxo principal novo e marco de MINOR: sai `1.2.0 (23)`, com a contagem zerada.
+
+Última versão: `1.2.0 (23)`, 2026-12-16.
 
 ## Notas de versão
 
 Texto para a loja, sem pontos.
+
+### 1.2.0 (23)
+
+- O dia termina quando você dorme: o que você registra de madrugada, antes de dormir, conta no dia anterior.
+- Lembretes de check-in ao longo do dia ou uma vez por dia, e um check-in que fecha o dia.
+- Preparo para dormir: aviso antes da hora de dormir e uma lista curta no Dia. O remédio de dormir pode seguir a hora de dormir.
+- No card de Sono, a hora em que você dormiu ao lado da hora planejada.
+- No iPhone, filtro do Lumen para o Foco Sono e atalhos para o Relaxar. No Android, detecção de sono do Google e modo Hora de dormir no Android 15 ou mais novo.
 
 ### 1.1.0 (22)
 

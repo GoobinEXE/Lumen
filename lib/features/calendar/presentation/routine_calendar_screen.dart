@@ -12,6 +12,7 @@ import 'day_timeline_providers.dart';
 import 'day_digest_sheet.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
+import '../../../core/time/lumen_day_store.dart';
 
 class RoutineCalendarScreen extends ConsumerStatefulWidget {
   const RoutineCalendarScreen({super.key});
@@ -29,7 +30,7 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = ref.read(lumenTodayProvider);
     _month = DateTime(now.year, now.month);
     _weekStart = DateTime(now.year, now.month, now.day);
   }
@@ -39,8 +40,7 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
     super.didChangeDependencies();
     // Semana começa no dia que o idioma usa (domingo ou segunda).
     final first = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-    final today = DateTime.now();
-    final day = DateTime(today.year, today.month, today.day);
+    final day = ref.read(lumenTodayProvider);
     final back = (day.weekday % 7 - first + 7) % 7;
     if (!_weekMoved) _weekStart = day.subtract(Duration(days: back));
   }
@@ -145,6 +145,7 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
             else
               _MonthGrid(
                 month: _month,
+                today: ref.watch(lumenTodayProvider),
                 marked: marked,
                 localeName: locale,
                 isDark: isDark,
@@ -160,6 +161,7 @@ class _RoutineCalendarScreenState extends ConsumerState<RoutineCalendarScreen> {
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
+    required this.today,
     required this.marked,
     required this.localeName,
     required this.isDark,
@@ -167,6 +169,9 @@ class _MonthGrid extends StatelessWidget {
   });
 
   final DateTime month;
+
+  /// Dia da pessoa de agora (vira no sono).
+  final DateTime today;
   final Set<DateTime> marked;
   final String localeName;
   final bool isDark;
@@ -179,8 +184,7 @@ class _MonthGrid extends StatelessWidget {
     final start = MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final firstSunday0 = first.weekday % 7;
     final leading = (firstSunday0 - start + 7) % 7;
-    final today = DateTime.now();
-    final todayDay = DateTime(today.year, today.month, today.day);
+    final todayDay = today;
     final labels = List<String>.generate(7, (index) {
       final weekday = DateTime(2024, 1, 7 + ((start + index) % 7));
       return DateFormat.E(localeName).format(weekday);
@@ -272,8 +276,7 @@ class _WeekList extends ConsumerWidget {
     final events =
         ref.watch(deviceEventsProvider((start, 7))).valueOrNull ?? const [];
     final muted = AppColors.mutedText(isDark);
-    final today = DateTime.now();
-    final todayDay = DateTime(today.year, today.month, today.day);
+    final todayDay = ref.watch(lumenTodayProvider);
     final hm = DateFormat.Hm(localeName);
 
     return Column(

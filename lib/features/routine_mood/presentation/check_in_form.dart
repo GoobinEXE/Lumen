@@ -78,9 +78,12 @@ class CheckInDraft {
     );
   }
 
-  StateOfMindEntry toStateOfMind({DateTime? timestamp}) {
+  StateOfMindEntry toStateOfMind({
+    DateTime? timestamp,
+    StateOfMindKind kind = StateOfMindKind.momentary,
+  }) {
     return StateOfMindEntry(
-      kind: StateOfMindKind.momentary,
+      kind: kind,
       valence: StateOfMindEntry.checkinScaleToValence(valence),
       labels: Set<String>.from(emotionLabels),
       timestamp: timestamp ?? DateTime.now(),
@@ -96,11 +99,15 @@ class CheckInForm extends ConsumerStatefulWidget {
     this.initial,
     this.showHalo = true,
     this.showFeelingHeader = true,
+    this.closing = false,
   });
 
   final CheckInDraft? initial;
   final bool showHalo;
   final bool showFeelingHeader;
+
+  /// Check-in de fechamento: pergunta pelo dia inteiro e não marca dose.
+  final bool closing;
 
   @override
   ConsumerState<CheckInForm> createState() => CheckInFormState();
@@ -163,8 +170,8 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
       valence: _valence,
       focus: _focus,
       energy: _energy,
-      tookMedication: _tookMedicationFor(doseStatus),
-      markDoseLogId: _doseToMark(doseStatus)?.id,
+      tookMedication: !widget.closing && _tookMedicationFor(doseStatus),
+      markDoseLogId: widget.closing ? null : _doseToMark(doseStatus)?.id,
       sensoryOverload: _sensoryOverload,
       emotionLabels: Set<String>.from(emotions),
       note: _noteController.text.trim(),
@@ -198,7 +205,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
       DateTime.now(),
     );
     final tookMedication = _tookMedicationFor(doseStatus);
-    final doseToMark = _doseToMark(doseStatus);
+    final doseToMark = widget.closing ? null : _doseToMark(doseStatus);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -214,7 +221,7 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
           const SizedBox(height: 20),
         ],
         Text(
-          l10n.howAreYouFeeling,
+          widget.closing ? l10n.dayClosingQuestion : l10n.howAreYouFeeling,
           style: theme.textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -313,15 +320,16 @@ class CheckInFormState extends ConsumerState<CheckInForm> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            GlassChip(
-              label: l10n.tookMedicationChip,
-              selected: tookMedication,
-              avatar: const Icon(AppIcons.medication, size: 16),
-              onTap: () => setState(() {
-                _medicationTouched = true;
-                _tookMedication = !tookMedication;
-              }),
-            ),
+            if (!widget.closing)
+              GlassChip(
+                label: l10n.tookMedicationChip,
+                selected: tookMedication,
+                avatar: const Icon(AppIcons.medication, size: 16),
+                onTap: () => setState(() {
+                  _medicationTouched = true;
+                  _tookMedication = !tookMedication;
+                }),
+              ),
             GlassChip(
               label: l10n.sensoryOverloadChip,
               selected: _sensoryOverload,

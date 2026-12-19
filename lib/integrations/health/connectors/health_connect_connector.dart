@@ -11,6 +11,7 @@ import '../health_capability.dart';
 import '../models/daily_environment_snapshot.dart';
 import '../models/daily_recovery_snapshot.dart';
 import '../models/external_day_intake.dart';
+import '../models/in_bed_interval.dart';
 import '../models/heart_rate_sample.dart';
 import '../models/health_demographics.dart';
 import '../models/sleep_record.dart';
@@ -56,6 +57,10 @@ class HealthConnectConnector implements HealthAppConnector {
   @override
   Future<List<SleepRecord>> getSleepHistory({int days = 7}) =>
       _store.getSleepHistory(days: days);
+
+  @override
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3}) =>
+      _store.getInBedIntervals(days: days);
 
   @override
   Future<List<HeartRateSample>> getHeartRateSamples({

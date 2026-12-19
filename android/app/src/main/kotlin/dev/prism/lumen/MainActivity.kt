@@ -2,6 +2,7 @@ package dev.prism.lumen
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -18,6 +19,32 @@ class MainActivity : FlutterFragmentActivity() {
             grants[Manifest.permission.WRITE_CALENDAR] == true
         pendingCalendarResult?.success(ok)
         pendingCalendarResult = null
+    }
+
+    private var pendingActivityRecognition: ((Boolean) -> Unit)? = null
+
+    private val activityRecognitionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        pendingActivityRecognition?.invoke(granted)
+        pendingActivityRecognition = null
+    }
+
+    /// Permissão "Atividade física" para a detecção de sono (Android 10+;
+    /// abaixo disso ela vem na instalação).
+    fun requestActivityRecognition(onResult: (Boolean) -> Unit) {
+        if (SleepDetection.hasPermission(this)) {
+            onResult(true)
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            pendingActivityRecognition != null
+        ) {
+            onResult(false)
+            return
+        }
+        pendingActivityRecognition = onResult
+        activityRecognitionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -47,5 +74,6 @@ class MainActivity : FlutterFragmentActivity() {
         }.register(flutterEngine.dartExecutor.binaryMessenger)
         SystemSettingsBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
         SamsungHealthBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
+        SleepSignalsBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
     }
 }

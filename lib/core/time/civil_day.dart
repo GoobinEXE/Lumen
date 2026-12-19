@@ -13,3 +13,11 @@ String civilDayKey(DateTime value) {
   final d = day.day.toString().padLeft(2, '0');
   return '$y-$m-$d';
 }
+
+/// Dias civis de [from] até [to] (negativo se [to] vem antes), sem o erro
+/// de uma hora da troca de horário de verão.
+int civilDaysBetween(DateTime from, DateTime to) {
+  final a = DateTime.utc(from.year, from.month, from.day);
+  final b = DateTime.utc(to.year, to.month, to.day);
+  return b.difference(a).inDays;
+}

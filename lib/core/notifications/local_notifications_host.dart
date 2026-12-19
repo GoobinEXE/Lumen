@@ -108,14 +108,18 @@ class LocalNotificationsHost {
     required bool notifyUi,
   }) async {
     final kind = kindFromPayload(response.payload);
-    if (kind == appointmentReminderKind || kind == checkInReminderKind) {
+    if (kind == appointmentReminderKind ||
+        kind == checkInReminderKind ||
+        kind == bedtimeReminderKind) {
       // Aviso sem botão: o toque só abre a aba.
       if (response.notificationResponseType ==
           NotificationResponseType.selectedNotification) {
         if (kind == appointmentReminderKind) {
           ReminderNotificationBus.requestOpenClinicalFolder();
         } else {
-          ReminderNotificationBus.requestOpenCheckIn();
+          ReminderNotificationBus.requestOpenCheckIn(
+            closingDay: closingDayFromPayload(response.payload),
+          );
         }
       }
       return;

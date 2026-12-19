@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/providers.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
@@ -14,7 +15,7 @@ import '../domain/energy_curve.dart';
 
 /// Curva de hoje: check-ins de energia e foco, janela do remédio e sono.
 final todayEnergyCurveProvider = Provider<DayEnergyCurve>((ref) {
-  final now = DateTime.now();
+  final now = ref.watch(lumenTodayProvider);
   final mood = ref.watch(moodEntriesProvider).valueOrNull ?? const [];
   final sleep = ref.watch(sleepHistoryProvider).valueOrNull ?? const [];
   final logs = ref.watch(todayMedicationLogsProvider).valueOrNull ?? const [];
@@ -54,7 +55,14 @@ class EnergyCurveCard extends ConsumerWidget {
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final muted = AppColors.mutedText(isDark);
     final focusColor = isDark ? AppColors.accentSoft : AppColors.accent;
-    final nowHour = hourOfDay(DateTime.now(), DateTime.now());
+    final today = ref.watch(lumenTodayProvider);
+    final nowHour = hourOfDay(DateTime.now(), today);
+    // Depois da meia-noite, antes de dormir, o eixo passa de 24 h.
+    final lastHour = [
+      nowHour,
+      for (final p in curve.energy) p.hour,
+    ].reduce((a, b) => a > b ? a : b);
+    final maxX = lastHour > 24 ? lastHour.ceilToDouble() : 24.0;
 
     LineChartBarData line(List<EnergyPoint> points, Color color, bool dashed) {
       return LineChartBarData(
@@ -95,7 +103,7 @@ class EnergyCurveCard extends ConsumerWidget {
                 child: LineChart(
                   LineChartData(
                     minX: 0,
-                    maxX: 24,
+                    maxX: maxX,
                     minY: 0.5,
                     maxY: 5.5,
                     lineTouchData: const LineTouchData(enabled: false),
@@ -143,7 +151,7 @@ class EnergyCurveCard extends ConsumerWidget {
                           getTitlesWidget: (value, meta) => SideTitleWidget(
                             meta: meta,
                             child: Text(
-                              '${value.toInt()}h',
+                              '${value.toInt() % 24}h',
                               style: TextStyle(fontSize: 11, color: muted),
                             ),
                           ),

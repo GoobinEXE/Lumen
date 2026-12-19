@@ -24,5 +24,7 @@ MoodEntry moodEntryForExport(MoodEntry entry) {
     sensoryOverload: entry.sensoryOverload,
     emotionLabels: entry.emotionLabels,
     emotionSource: entry.emotionSource,
+    assignedDay: entry.assignedDay,
+    isDayClosing: entry.isDayClosing,
   );
 }

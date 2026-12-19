@@ -42,6 +42,13 @@ class Medication {
   /// Grupo escolhido para remédio livre. Remédio do catálogo usa o dele.
   final MedicationCategory? category;
 
+  /// Remédio de dormir que segue a hora de dormir do Perfil: a dose fica
+  /// estes minutos antes dela, e [scheduledTimes] acompanha quando a hora
+  /// muda. `null` é horário fixo, como antes do campo.
+  final int? bedtimeOffsetMinutes;
+
+  bool get followsBedtime => bedtimeOffsetMinutes != null;
+
   /// Entrada do catálogo deste remédio, ou `null` para remédio livre.
   CatalogMedication? get catalogEntry {
     if (catalogId == null) return matchCatalogByName(name);
@@ -93,6 +100,7 @@ class Medication {
     this.confirmDose,
     this.catalogId,
     this.category,
+    this.bedtimeOffsetMinutes,
   });
 
   bool get needsRefillWarning => remainingStock <= refillWarningThreshold;
@@ -124,6 +132,8 @@ class Medication {
     MedicationCategory? category,
     bool clearCategory = false,
     bool clearAppleLink = false,
+    int? bedtimeOffsetMinutes,
+    bool clearBedtimeOffset = false,
   }) {
     return Medication(
       id: id ?? this.id,
@@ -148,6 +158,9 @@ class Medication {
       confirmDose: confirmDose ?? this.confirmDose,
       catalogId: catalogId ?? this.catalogId,
       category: clearCategory ? null : category ?? this.category,
+      bedtimeOffsetMinutes: clearBedtimeOffset
+          ? null
+          : bedtimeOffsetMinutes ?? this.bedtimeOffsetMinutes,
     );
   }
 
@@ -174,6 +187,8 @@ class Medication {
       if (confirmDose != null) 'confirmDose': confirmDose,
       if (catalogId != null) 'catalogId': catalogId,
       if (category != null) 'category': category!.name,
+      if (bedtimeOffsetMinutes != null)
+        'bedtimeOffsetMinutes': bedtimeOffsetMinutes,
     };
   }
 
@@ -232,6 +247,39 @@ class Medication {
       category: MedicationCategory.values
           .where((c) => c.name == map['category'])
           .firstOrNull,
+      bedtimeOffsetMinutes: (map['bedtimeOffsetMinutes'] as num?)?.toInt(),
     );
   }
+}
+
+/// Minutos antes da hora de dormir que o editor oferece para o remédio de
+/// dormir.
+const bedtimeOffsetChoices = <int>[0, 15, 30, 60, 90, 120];
+
+/// HH:mm da dose [offsetMinutes] antes de [sleepTime] (HH:mm), ou `null`
+/// sem hora de dormir.
+String? bedtimeDoseTime(String? sleepTime, int offsetMinutes) {
+  final match = RegExp(
+    r'^([01]\d|2[0-3]):([0-5]\d)$',
+  ).firstMatch(sleepTime ?? '');
+  if (match == null) return null;
+  final sleep = int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
+  final minutes = (sleep - offsetMinutes) % (24 * 60);
+  final h = (minutes ~/ 60).toString().padLeft(2, '0');
+  final m = (minutes % 60).toString().padLeft(2, '0');
+  return '$h:$m';
+}
+
+/// Remédios que seguem a hora de dormir com o horário de [sleepTime]. Volta
+/// só os que mudaram, para gravar e replanejar os avisos.
+List<Medication> realignToBedtime(List<Medication> meds, String? sleepTime) {
+  return [
+    for (final med in meds)
+      if (med.bedtimeOffsetMinutes != null)
+        if (bedtimeDoseTime(sleepTime, med.bedtimeOffsetMinutes!)
+            case final time?)
+          if (med.scheduledTimes.length != 1 ||
+              med.scheduledTimes.single != time)
+            med.copyWith(scheduledTimes: [time]),
+  ];
 }

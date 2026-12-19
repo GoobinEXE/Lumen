@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/stored_json.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../routine_mood/data/micro_habits_prefs.dart';
 import '../domain/task_item.dart';
 import 'task_completion_log.dart';
@@ -95,6 +96,8 @@ class TaskRepository {
     });
   }
 
+  /// Marca feita em [now]. O período é o do dia da pessoa: feita à 01:00,
+  /// antes de dormir, conta no dia anterior.
   Future<TaskItem> markComplete(String id, DateTime now) {
     return _synchronized(() async {
       final all = List<TaskItem>.from(_read());
@@ -103,9 +106,10 @@ class TaskRepository {
         throw StateError('task missing: $id');
       }
       final task = all[index];
+      final day = lumenToday(_prefs, now: now);
       final period = TaskPeriod.window(
         recurrence: task.recurrence,
-        now: now,
+        now: day,
         onceDate: task.onceDate,
       );
       final updated = task.copyWith(
@@ -114,7 +118,7 @@ class TaskRepository {
       );
       all[index] = updated;
       await _saveAll(all);
-      await _completions.record(task, now);
+      await _completions.record(task, now, day: day);
       return updated;
     });
   }
@@ -129,7 +133,7 @@ class TaskRepository {
       final updated = all[index].copyWith(clearCompletedPeriodKey: true);
       all[index] = updated;
       await _saveAll(all);
-      await _completions.undoToday(id, DateTime.now());
+      await _completions.undoToday(id, lumenToday(_prefs));
       return updated;
     });
   }

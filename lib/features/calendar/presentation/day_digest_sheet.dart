@@ -99,6 +99,7 @@ class DayDigestSheet extends ConsumerWidget {
                                         for (final entry in digest.checkIns)
                                           _CheckInTile(
                                             entry: entry,
+                                            closingLabel: l10n.dayClosingLabel,
                                             languageCode: lang,
                                             noteLabel: l10n.dayDigestNoteLabel,
                                             isDark: isDark,
@@ -238,6 +239,7 @@ class _Section extends StatelessWidget {
 class _CheckInTile extends StatelessWidget {
   const _CheckInTile({
     required this.entry,
+    required this.closingLabel,
     required this.languageCode,
     required this.noteLabel,
     required this.isDark,
@@ -246,6 +248,9 @@ class _CheckInTile extends StatelessWidget {
 
   final String Function(Set<IntakeTag> tags) intakeLabel;
   final MoodEntry entry;
+
+  /// "Fechamento do dia", ao lado da hora do check-in que fecha o dia.
+  final String closingLabel;
   final String languageCode;
   final String Function(String note) noteLabel;
   final bool isDark;
@@ -272,7 +277,10 @@ class _CheckInTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(time, style: Theme.of(context).textTheme.labelMedium),
+                Text(
+                  entry.isDayClosing ? '$time · $closingLabel' : time,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
                 if (labels.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(labels),

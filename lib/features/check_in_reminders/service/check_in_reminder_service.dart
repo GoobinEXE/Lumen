@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/notifications/local_notifications_host.dart';
 import '../../../core/notifications/passive_reminder_scheduler.dart';
 import '../../../core/notifications/reminder_notification_bus.dart';
+import '../../../core/time/civil_day.dart';
+import '../../../core/time/lumen_day.dart';
 import '../domain/check_in_reminder_settings.dart';
 
 /// Dias planejados de uma vez. O app replaneja ao abrir; três dias com até
@@ -24,14 +26,25 @@ class CheckInReminderService {
   final PassiveReminderScheduler _scheduler;
   Future<void> _queue = Future<void>.value();
 
+  /// [closedDays]: dias do Lumen que já têm o check-in de fechamento; nenhum
+  /// aviso desses dias fica agendado.
   Future<void> sync(
     CheckInReminderSettings settings,
     AppLocalizations l10n, {
     String? wakeTime,
     String? sleepTime,
+    LumenDayClock clock = const LumenDayClock(),
+    Set<DateTime> closedDays = const {},
   }) {
     final next = _queue.then(
-      (_) => _sync(settings, l10n, wakeTime: wakeTime, sleepTime: sleepTime),
+      (_) => _sync(
+        settings,
+        l10n,
+        wakeTime: wakeTime,
+        sleepTime: sleepTime,
+        clock: clock,
+        closedDays: closedDays,
+      ),
     );
     _queue = next.then((_) {}, onError: (_, _) {});
     return next;
@@ -42,6 +55,8 @@ class CheckInReminderService {
     AppLocalizations l10n, {
     String? wakeTime,
     String? sleepTime,
+    required LumenDayClock clock,
+    required Set<DateTime> closedDays,
   }) async {
     try {
       await LocalNotificationsHost.ensureInitialized(l10n);
@@ -52,6 +67,8 @@ class CheckInReminderService {
           DateTime.now(),
           wakeTime: wakeTime,
           sleepTime: sleepTime,
+          clock: clock,
+          closedDays: closedDays,
         ),
         channels: PassiveReminderChannels(
           quietId: 'checkin_reminders',
@@ -67,7 +84,13 @@ class CheckInReminderService {
   }
 }
 
-/// Lembretes de hoje e dos próximos dias que ainda não passaram.
+/// Lembretes de hoje e dos próximos dias que ainda não passaram, mais o
+/// fechamento de cada dia do Lumen.
+///
+/// No modo ao longo do dia, o fechamento noturno é o último aviso do dia:
+/// horário fixo ou sorteado depois dele fica de fora. Dia já fechado
+/// ([closedDays]) não recebe aviso nenhum. Nada é agendado depois da hora de
+/// dormir, salvo o fechamento da manhã seguinte (docs/DIA_E_SONO.md, D5).
 @visibleForTesting
 List<PassiveReminder> planCheckInReminders(
   CheckInReminderSettings settings,
@@ -75,6 +98,8 @@ List<PassiveReminder> planCheckInReminders(
   DateTime now, {
   String? wakeTime,
   String? sleepTime,
+  LumenDayClock clock = const LumenDayClock(),
+  Set<DateTime> closedDays = const {},
 }) {
   if (!settings.enabled) return const [];
   final copies = [
@@ -82,30 +107,63 @@ List<PassiveReminder> planCheckInReminders(
     (l10n.checkInReminderTitle2, l10n.checkInReminderBody2),
     (l10n.checkInReminderTitle3, l10n.checkInReminderBody3),
   ];
+  final morning = closingIsNextMorning(settings);
+  final closed = {for (final d in closedDays) civilDay(d)};
+  final today = clock.dayOf(now);
   final result = <PassiveReminder>[];
-  for (var offset = 0; offset < checkInReminderDaysAhead; offset++) {
-    final day = DateTime(now.year, now.month, now.day + offset);
-    final times = checkInReminderTimes(
+  // Ontem entra pelo fechamento da manhã de hoje.
+  for (var offset = -1; offset < checkInReminderDaysAhead; offset++) {
+    final day = DateTime(today.year, today.month, today.day + offset);
+    if (closed.contains(day)) continue;
+    final closingAt = dayClosingReminderAt(
       settings: settings,
       day: day,
       wakeTime: wakeTime,
       sleepTime: sleepTime,
     );
-    for (var i = 0; i < times.length; i++) {
-      final at = times[i];
-      if (!at.isAfter(now)) continue;
-      final copy = copies[(day.day + i) % copies.length];
-      result.add(
-        PassiveReminder(
-          key: 'checkin|${at.toIso8601String()}',
-          when: at,
-          title: copy.$1,
-          body: copy.$2,
-          payload: jsonEncode({'kind': checkInReminderKind}),
-          level: settings.level,
-        ),
+    if (offset >= 0) {
+      final times = checkInReminderTimes(
+        settings: settings,
+        day: day,
+        wakeTime: wakeTime,
+        sleepTime: sleepTime,
       );
+      for (var i = 0; i < times.length; i++) {
+        final at = times[i];
+        if (!at.isAfter(now)) continue;
+        if (!morning && !at.isBefore(closingAt)) continue;
+        final copy = copies[(day.day + i) % copies.length];
+        result.add(
+          PassiveReminder(
+            key: 'checkin|${at.toIso8601String()}',
+            when: at,
+            title: copy.$1,
+            body: copy.$2,
+            payload: jsonEncode({'kind': checkInReminderKind}),
+            level: settings.level,
+          ),
+        );
+      }
     }
+    if (!closingAt.isAfter(now)) continue;
+    result.add(
+      PassiveReminder(
+        key: 'checkin-close|${civilDayKey(day)}',
+        when: closingAt,
+        title: morning
+            ? l10n.dayClosingReminderMorningTitle
+            : l10n.dayClosingReminderTitle,
+        body: morning
+            ? l10n.dayClosingReminderMorningBody
+            : l10n.dayClosingReminderBody,
+        payload: jsonEncode({
+          'kind': checkInReminderKind,
+          'closing': civilDayKey(day),
+        }),
+        level: settings.level,
+      ),
+    );
   }
+  result.sort((a, b) => a.when.compareTo(b.when));
   return result;
 }

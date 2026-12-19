@@ -8,7 +8,10 @@ import '../features/home/presentation/home_ficha_screen.dart';
 import '../features/medications/presentation/medications_screen.dart';
 import '../features/medications/presentation/providers/medication_providers.dart';
 import '../features/medications/service/medication_notification_bus.dart';
+import '../features/bedtime/data/bedtime_prefs.dart';
+import '../features/bedtime/data/sleep_signals_sync.dart';
 import '../features/onboarding/presentation/first_launch_onboarding.dart';
+import '../features/profile/data/user_profile_repository.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/routine_mood/presentation/daily_routine_screen.dart';
 import '../features/tasks/presentation/task_providers.dart';
@@ -22,6 +25,8 @@ import '../core/icons/app_icons.dart';
 import '../core/notifications/local_notifications_host.dart';
 import '../core/notifications/reminder_notification_bus.dart';
 import '../core/providers.dart';
+import '../core/time/civil_day.dart';
+import '../core/time/lumen_day_store.dart';
 import '../core/localization/locale_provider.dart';
 import '../core/theme/lumen_glass_style.dart';
 import '../core/widgets/glass_nav_bar.dart';
@@ -194,7 +199,15 @@ class _LumenShellState extends ConsumerState<LumenShell>
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) syncPassiveReminders(ref);
+      if (!mounted) return;
+      syncPassiveReminders(ref);
+      // Remédio que segue a hora de dormir confere o horário na abertura.
+      alignBedtimeMedications(ref);
+      // Foco Sono, atalhos e detecção de sono que chegaram com o app fechado.
+      ref.read(sleepSignalsPlatformProvider).onSignalsChanged(() {
+        if (mounted) syncSleepSignals(ref);
+      });
+      syncSleepSignals(ref);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -218,6 +231,13 @@ class _LumenShellState extends ConsumerState<LumenShell>
     if (state != AppLifecycleState.resumed) return;
     // Toques no alarme do sistema avisam os buses, que recarregam as telas.
     LocalNotificationsHost.consumeSystemAlarmTaps(notifyUi: true);
+    // O dia da pessoa vira quando ela dorme: recalcula antes das telas de
+    // hoje. Sem a noite de hoje lida, pede o sono de novo ao app de saúde.
+    ref.invalidate(lumenDayClockProvider);
+    final lastSleep = readLastSleep(ref.read(sharedPreferencesProvider));
+    if (lastSleep == null || !isSameCivilDay(lastSleep.wake, DateTime.now())) {
+      ref.invalidate(sleepHistoryProvider);
+    }
     ref.invalidate(medicationsListProvider);
     ref.read(todayMedicationLogsProvider.notifier).loadTodayLogs();
     // Na virada do dia, água, Foco e cards de hoje passam a ser os do novo dia.
@@ -228,6 +248,9 @@ class _LumenShellState extends ConsumerState<LumenShell>
     ref.read(tasksListProvider.notifier).load();
     // Consulta fixa e check-in aleatório planejam os próximos dias.
     syncPassiveReminders(ref);
+    // Sinais de sono do sistema e acessos liberados em Ajustes.
+    syncSleepSignals(ref);
+    ref.invalidate(sleepSignalsStatusProvider);
   }
 
   void _onStackChanged() {
@@ -474,6 +497,16 @@ class _LumenShellState extends ConsumerState<LumenShell>
 
   @override
   Widget build(BuildContext context) {
+    // Hora de acordar ou de dormir mudou no Perfil (ou em Ajustes): remédios
+    // de dormir e avisos que dependem do ritmo acompanham.
+    ref.listen(
+      userProfileProvider.select(
+        (p) => (p.rhythm.sleepTime, p.rhythm.wakeTime),
+      ),
+      (previous, next) {
+        if (previous != null && previous != next) onRhythmChanged(ref);
+      },
+    );
     final l10n = ref.watch(appLocalizationsProvider);
     final media = MediaQuery.of(context);
     final materialChrome = lumenUsesMaterialChrome();

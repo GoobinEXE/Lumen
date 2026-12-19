@@ -29,31 +29,31 @@ List<AtypicalDay> findAtypicalDays({
   List<HyperfocusExpense> expenses = const [],
 }) {
   final byDay = <DateTime, Set<AtypicalReason>>{};
-  bool inRange(DateTime at) => !at.isBefore(start) && at.isBefore(end);
-  DateTime civil(DateTime at) => DateTime(at.year, at.month, at.day);
-  void mark(DateTime at, AtypicalReason reason) =>
-      byDay.putIfAbsent(civil(at), () => <AtypicalReason>{}).add(reason);
+  // Agrupa pelo dia do Lumen: um check-in à 1h antes de dormir conta no dia
+  // que a pessoa ainda estava vivendo.
+  bool inRange(DateTime day) => !day.isBefore(start) && day.isBefore(end);
+  void mark(DateTime day, AtypicalReason reason) =>
+      byDay.putIfAbsent(day, () => <AtypicalReason>{}).add(reason);
 
   for (final e in checkIns) {
-    if (!inRange(e.timestamp)) continue;
-    if (e.valence <= 2) mark(e.timestamp, AtypicalReason.lowMood);
+    if (!inRange(e.day)) continue;
+    if (e.valence <= 2) mark(e.day, AtypicalReason.lowMood);
     if (e.focus == FocusState.paralyzed) {
-      mark(e.timestamp, AtypicalReason.paralyzed);
+      mark(e.day, AtypicalReason.paralyzed);
     }
-    if (e.sensoryOverload) mark(e.timestamp, AtypicalReason.sensoryOverload);
+    if (e.sensoryOverload) mark(e.day, AtypicalReason.sensoryOverload);
   }
   final unstuckCount = <DateTime, int>{};
   for (final s in unstuck) {
-    if (!inRange(s.startedAt)) continue;
-    final day = civil(s.startedAt);
-    unstuckCount[day] = (unstuckCount[day] ?? 0) + 1;
+    if (!inRange(s.day)) continue;
+    unstuckCount[s.day] = (unstuckCount[s.day] ?? 0) + 1;
   }
   unstuckCount.forEach((day, count) {
     if (count >= 2) mark(day, AtypicalReason.repeatedUnstuck);
   });
   for (final e in expenses) {
-    if (e.status == ExpenseStatus.purchased && inRange(e.createdAt)) {
-      mark(e.createdAt, AtypicalReason.expense);
+    if (e.status == ExpenseStatus.purchased && inRange(e.day)) {
+      mark(e.day, AtypicalReason.expense);
     }
   }
   final days = [

@@ -149,7 +149,7 @@ class CorrelationEngine {
       var sensoryDaysWithEnv = 0;
 
       for (final mood in moodEntries) {
-        final snap = recoveryByDay[civilDayKey(mood.timestamp)];
+        final snap = recoveryByDay[civilDayKey(mood.day)];
 
         final hardHrv =
             mood.focus == FocusState.paralyzed ||

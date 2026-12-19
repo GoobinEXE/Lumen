@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.26 · **Data:** 2026-12-06  
+> **Versão do doc:** 1.27 · **Data:** 2026-12-11  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -87,7 +87,7 @@ Dois pilares complementares no mesmo app:
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.1.0 (22)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
+| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.2.0 (23)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -243,6 +243,7 @@ Na §11 o board usa outra numeração: letra do **epic** + número sequencial se
 | **H** | Calendário e Raio-X |
 | **I** | Prótese do dia |
 | **J** | Itens desta fase (ciclo, cafeína, picos de FC, bateria mental) |
+| **K** | Dia e sono: o dia vira no sono, fechamento e preparo para dormir (Fase 2) |
 
 Cada task da §11 costuma apontar para uma feature da §6 (ex.: task `H3` → feature `CAL03`), mas o texto do ID é outro sistema.
 
@@ -312,7 +313,7 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 
 ### 6.2 Check-in (mood)
 
-Nome único na UI: **Check-in**. Não existe "micro check-in" como produto. A única porta é a linha "Como você está agora?" da aba **Dia**: a carinha tocada abre `CheckInSheet` (`CheckInForm` numa `GlassSheet`) com o humor marcado, e nada grava até o botão "Salvar check-in". Abrir o Dia ou mexer em água e tarefas não cria `MoodEntry`.
+Nome único na UI: **Check-in**. Não existe "micro check-in" como produto. A única porta é a linha "Como você está agora?" da aba **Dia**: a carinha tocada abre `CheckInSheet` (`CheckInForm` numa `GlassSheet`) com o humor marcado, e nada grava até o botão "Salvar check-in". Abrir o Dia ou mexer em água e tarefas não cria `MoodEntry`. O check-in de fechamento (C12) usa a mesma gaveta e tem duas portas próprias: a linha "Fechar o dia", logo abaixo da linha de humor, e o aviso de fechamento.
 
 O Salvar (`saveCheckIn`, `day_cards.dart`) marca a dose devida, grava o `MoodEntry` e abre um card do dia (`RoutineSnapshot`) com o SoM, a água, o Foco e as tarefas feitas, com o mesmo timestamp. O SoM do card é a fonte canônica: `DayDigest.latestStateOfMind` lê só dos cards, nunca deriva SoM de `MoodEntry`. Health recusado não bloqueia o save local. Antes da versão 0.6.0, o botão "Salvar o dia" criava um `MoodEntry` com valores padrão mesmo sem check-in; esses registros antigos continuam no histórico.
 
@@ -330,7 +331,8 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | C08 | Persistência local | ✅ | `MoodRepository` |
 | C09 | Espelho automático no Apple SoM | ✅ | check-in e rotina espelham via `RoutineHealthMirror` (iOS 18+; Android só local); SoM canônico do dia = snapshot (ver nota acima) |
 | C10 | Cafeína e álcool | ✅ | chips no Check-in, gravados em `MoodEntry.intakeTags` e mostrados no DayDigest (J2). Sem dose nem quantidade |
-| C11 | Lembretes de check-in | ✅ | Ajustes › Lembretes (`CheckInRemindersSection`, `noa_checkin_reminders_v1`, desligado por padrão): horários fixos (padrão 12:30 e 19:30, até 6) e 0 a 3 sorteados por dia entre 30 min depois de acordar e 1 h antes de dormir, pelo ritmo do Perfil (sem ritmo, 09:00–21:00), com 1 h ou mais entre um e outro; o sorteio usa a data como semente. Nível Notificação ou Em destaque. Planeja 3 dias e replaneja na abertura e na volta ao app. O toque abre o Dia, na linha de humor |
+| C11 | Lembretes de check-in | ✅ | Ajustes › Lembretes (`CheckInRemindersSection`, `noa_checkin_reminders_v1`, desligado por padrão), em dois modos. **Ao longo do dia:** horários fixos (padrão 12:30 e 19:30, até 6) e 0 a 3 sorteados por dia entre 30 min depois de acordar e 1 h antes de dormir, pelo ritmo do Perfil (sem ritmo, 09:00–21:00), com 1 h ou mais entre um e outro; o sorteio usa a data como semente. **Uma vez por dia:** só o aviso de fechamento. Nos dois modos chega o aviso de fechamento do dia (C12) no horário escolhido: Ao acordar (30 min depois da hora de acordar, fecha o dia anterior), Depois do jantar (20:30), Antes de dormir (30 min antes da hora de dormir, padrão) ou Outro horário. Aviso comum que cairia depois do fechamento não é agendado; dia já fechado não recebe aviso. Nível Notificação ou Em destaque. Planeja 3 dias e replaneja na abertura, na volta ao app e ao salvar um fechamento. O toque abre o Dia, na linha de humor ou, no aviso de fechamento, na gaveta do fechamento |
+| C12 | Check-in de fechamento do dia | ✅ | o mesmo `CheckInForm` com a pergunta "Como foi o dia no geral?" e sem o chip de remédio. Grava `MoodEntry.isDayClosing` com o dia do Lumen (P14) e, quando o dia é hoje, um card com o SoM do tipo humor do dia (`dailyMood`), espelhado no app Saúde; o fechamento de ontem fica só no Lumen. No Dia, abaixo da linha de humor, "Fechar o dia" aparece a partir das 18:00 (ou 3 h antes da hora de dormir, se for mais cedo) e de madrugada; de manhã, se a noite passou sem fechamento e houve check-in no dia anterior, a linha vira "Fechar ontem". Dia fechado mostra a hora do fechamento. O fechamento aparece no resumo do dia, em Meus dias e no PDF com o rótulo Fechamento do dia (`day_closing.dart`, `day_closing_line.dart`) |
 ### 6.3 Rotina do dia
 
 | ID | Feature | Status | Notas |
@@ -361,6 +363,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | M08 | Notificações locais | ✅ | um aviso por horário na semana; Tomar e Adiar, inclusive com o app fechado; o toque abre Remédios. Nível por remédio (`ReminderLevel`, padrão **Alarme**; ver §9.6) |
 | M10 | Confirmar a dose | ✅ | opção por remédio (`Medication.confirmDose`, padrão ligado no nível Alarme). O aviso mostra **Vou tomar** e Adiar: o toque silencia sem marcar e grava `MedicationLog.acknowledgedAt`. Depois de 10, 20 e 30 minutos chega "Já tomou {nome}?", com Tomei e Ainda não; Ainda não recomeça a série, sem resposta ela para. Tomar no app ou pular cancela as perguntas. No iOS 26+ o botão de parar do alarme do sistema também vira Vou tomar. Card e Início mostram a dose esperando confirmação; a adesão do export só conta dose confirmada |
 | M09 | Vincular med local ↔ concept Apple | ✅ | seção App Saúde no editor (iOS 26+): lista os remédios liberados para o Lumen (`requestPerObjectReadAuthorization` só por toque), um conceito por remédio local, desvincular limpa os campos. O import da aba Remédios usa a mesma leitura (Fase 1, etapa 1.2) |
+| M11 | Remédio de dormir segue a hora de dormir | ✅ | no editor, só para remédio do grupo sono: "Seguir a hora de dormir", com quando tomar (na hora, 15, 30 ou 90 min, 1 h ou 2 h antes). O remédio fica com um horário só, que muda junto com a hora de dormir do Perfil (ao salvar o ritmo, em Ajustes e na abertura do app). Ponto de partida pela bula: Circadin 1 h antes (a fonte diz 1 a 2 h), zolpidem na hora; sem instrução da fonte, na hora. Remédio novo do grupo sono já nasce seguindo quando o Perfil tem hora de dormir; sem ela, o lembrete começa às 22:00 como antes. Campo opcional `Medication.bedtimeOffsetMinutes`: remédio salvo antes do campo continua com horário fixo |
 
 ### 6.5 Sono & analytics
 
@@ -374,6 +377,9 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | S06 | Gráficos (`fl_chart`) | ✅ | nos cards |
 | S07 | Correlação sono × humor × recuperação | ✅ | `CorrelationEngine` |
 | S08 | Insights acionáveis na home | ✅ | multilíngue |
+| S09 | Preparo para dormir | ✅ | Ajustes › Lembretes › Preparo para dormir (`BedtimeSection`, `noa_bedtime_v1`, desligado por padrão): hora de dormir do Perfil (editável ali; é o mesmo campo), começo do preparo 30, 45, 60 (padrão) ou 90 min antes e nível Notificação ou Em destaque. O aviso (`BedtimeReminderService`, canais `bedtime_reminders` / `bedtime_reminders_alert`) planeja 3 dias e abre o Dia. Do começo do preparo até o dia do Lumen virar, o Dia mostra o bloco "Preparar para dormir" (`WindDownCard`) acima do check-in: luz baixa, telas de lado e despertador ligado marcados no toque (`noa_wind_down_v1`, zera no dia seguinte); remédio de dormir marcado pela dose tomada (o toque abre Remédios) e Fechar o dia pelo check-in de fechamento (C12). Nenhum aviso depois da hora de dormir |
+| S10 | Hora planejada e hora real | ✅ | no card de Sono (`BedtimePlanSummary`), com hora de dormir no Perfil: a hora em que a pessoa dormiu na última noite ao lado da planejada e, com 3 noites ou mais nos últimos 7 dias, quantas ficaram até 30 min do planejado. A noite conta no dia em que começou |
+| S11 | Sinais de sono do aparelho | 🟡 | dizem ao dia do Lumen (P14) quando a pessoa dormiu e acordou, também sem relógio. iPhone: tempo "Na cama" do app Saúde (`HealthService.getInBedIntervals`, mesma permissão de sono), Filtro de Foco "Sono no Lumen" no Foco Sono e os atalhos Preparar para dormir, Fechar o dia e Fui dormir, para o Relaxar e o app Atalhos (App Intents em `ios/Runner/SleepSignalsBridge.swift`). Android: detecção de sono do Google Play Services (`play-services-location` 21.4.0, permissão Atividade física; `SleepDetection.kt`, `SleepSegmentReceiver.kt`) e, no Android 15 ou mais novo, o modo "Hora de dormir do Lumen" (API de Modos, acesso Não perturbe; `BedtimeMode.kt`), que liga Não perturbe, tons de cinza e tema escuro da hora de dormir à de acordar. Os sinais chegam pelo canal `dev.prism.lumen/sleep_signals` (sem leitura de app de saúde), ficam em `noa_sleep_signals_v1` por 14 dias, e a noite mais recente de 3 h ou mais vira o último sono (`noa_last_sleep_v1`). Ajustes › Lembretes › Sinais de sono do aparelho mostra só o caso do aparelho. Builds de iOS e Android passam; falta o teste num celular |
 
 **Insights implementados:** coletando dados (estado vazio), déficit REM × paralisia ou esgotamento, fluxo mental (dias bons), overload sensorial (contagem), HRV baixa × dias difíceis, poucos passos × travamento, pouca luz do dia × humor baixo e ruído alto × overload sensorial.
 
@@ -447,6 +453,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | P11 | Navegação: um papel por aba | ✅ | 4 abas (Início · Dia · Remédios · Pasta clínica). Início olha, Dia faz. Meus dias na pilha do Início; Central de Tarefas na pilha do Dia; Pasta clínica por `openClinicalFolderScreen`. Cada aba guarda a própria pilha na troca pela barra; atalho e notificação abrem o destino na raiz. Sem `go_router` (FUT-52). Regras no §10. Stitch em `Design/Stitch/new/` |
 | P12 | Assinatura “from Prism” | ✅ | `lib/core/widgets/prism_signature.dart`; regra de uso na §2. PNGs da abertura nativa gerados do mesmo vetor, claro e escuro |
 | P13 | APK no site do Prism + aviso de versão nova | ✅ | Android fora da Play: APK assinado com a chave de upload (`android/key.properties`), publicado nos Releases de `GoobinEXE/lumen-android` e baixado em `goobinexe.github.io/prism-site/lumen/android`. Só esse APK é gerado com `--dart-define=LUMEN_SIDELOAD=true` (`tool/release.sh`); o AAB da Play e o iPhone ficam sem. Com a flag, `AppUpdateRepository` (`lib/features/app_update/`) lê `…/prism-site/lumen/latest.json` (contrato `schema: 1`: version, build, minSupportedBuild, apkUrl, pageUrl, notas) no máximo uma vez por dia, sem enviar dado da pessoa, e guarda a resposta em `noa_app_update_latest_v1`. Versão nova vira a faixa `AppUpdateBanner` no topo do Início (Baixar abre a página no navegador; Agora não dispensa aquela versão). Abaixo de `minSupportedBuild` a faixa não tem Agora não. Ajustes › Atualizações: interruptor (`noa_app_update_enabled_v1`, ligado por padrão) e Procurar versão nova. Sem rede ou JSON inválido, nada aparece. A chave de assinatura não pode mudar: APK com outra chave não instala por cima |
+| P14 | Dia do Lumen | ✅ | o dia da pessoa vai do despertar até ela dormir, a qualquer hora (`LumenDayClock`, `lib/core/time/lumen_day.dart`). Com o despertar desta madrugada lido do app de saúde ou dos sinais (S11), antes dele o momento é do dia anterior; sem essa leitura, vale o corte do relógio 2 h antes da hora de acordar do Perfil, entre 04:00 e 07:00 (05:00 sem ritmo). Cada registro guarda o dia na hora em que é salvo (`day` em `MoodEntry`, `RoutineSnapshot`, `TaskCompletion`, `UnstuckSession` e `HyperfocusExpense`); JSON antigo lê o dia civil, sem migração. Água, Foco, tarefas do dia, checklist de saída, Des-Trava, gastos, ciclo, curva de energia, Meus dias e o resumo do dia seguem esse dia. Em Remédios o dia vai de um corte ao outro: a dose das 00:30 aparece com as do dia anterior. Decisões e etapas em [DIA_E_SONO.md](DIA_E_SONO.md) |
 
 ### 6.11 Calendário & Raio-X do Dia (Timeline Diária)
 
@@ -507,6 +514,8 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | emotionLabels | Set\<String\> | IDs Apple-like |
 | emotionSource | StateOfMindSource | lumen / appleHealth |
 | intakeTags | Set\<IntakeTag\> | `caffeine` / `alcohol` marcados no check-in (J2); ausente no JSON antigo = vazio |
+| assignedDay | DateTime? | dia do Lumen em que o check-in foi salvo (JSON `day`, `yyyy-mm-dd`); ausente = dia civil do `timestamp` (P14) |
+| isDayClosing | bool | check-in de fechamento do dia (C12); ausente = falso |
 
 ### DailyRoutineState
 
@@ -545,6 +554,7 @@ Cada `RoutineSnapshot` é um card do dia (check-in ou nota salva). O registro do
 | confirmDose | bool? | pedir confirmação depois do aviso; ausente = segue o nível (ligado no Alarme) |
 | catalogId | String? | remédio do catálogo; ausente = liga pelo nome; vazio = remédio livre escolhido pela pessoa |
 | category | MedicationCategory? | grupo do remédio livre (`adhd`, `mood`, `sleep`, `other`); o do catálogo vem da entrada |
+| bedtimeOffsetMinutes | int? | remédio de dormir que segue a hora de dormir: minutos antes dela (M11); ausente = horário fixo |
 
 ### MedicationLog
 
@@ -621,6 +631,16 @@ Montado na hora por `buildDayTimeline` (`lib/features/calendar/domain/day_timeli
 | Ciclo | `noa_cycle_enabled_v1`, `noa_cycle_starts_v1`, `noa_cycle_prompt_answered_v1` | opt-in desligado por padrão; lista de datas de início; resposta à pergunta do Dia (sim ou agora não). `CycleReading.toMap` dá dia, média, fase e a origem `lumen_calendar_estimate`, para export e para o contexto de um assistente no futuro. Fase estimada por `cycleReadingOn` (média dos ciclos de 15 a 60 dias, padrão 28; menstruação 1–5, folicular, perto da ovulação em média − 14 ± 1, lútea, fim da lútea nos 5 últimos dias) |
 | `DeviceCalendarEvent` | nenhuma | id, title, start, end, allDay, calendarName; lido do aparelho a cada tela, sem cópia |
 | `HeartRateSample` / `HeartRateSummary` | nenhuma | lido do app de saúde (`HealthService.getHeartRateSamples`); pico = máxima 40 bpm ou mais acima da FC de repouso do dia |
+
+### Dia e sono (Fase 2)
+
+| Modelo | Chave | Campos |
+|--------|-------|--------|
+| `SleepBoundary` | `noa_last_sleep_v1` | onset e wake do último sono principal (3 h ou mais), do app de saúde ou dos sinais do aparelho; base do `LumenDayClock` também com o app fechado |
+| `CheckInReminderSettings` | `noa_checkin_reminders_v1` | campos de antes mais `mode` (`throughoutDay` / `oncePerDay`), `closingPreset` (`onWaking`, `afterDinner`, `beforeBed`, `custom`) e `closingTime` (HH:mm do Outro horário); JSON antigo lê ao longo do dia e antes de dormir |
+| `BedtimeSettings` | `noa_bedtime_v1` | enabled, leadMinutes (30, 45, 60 ou 90), level |
+| `WindDownState` | `noa_wind_down_v1` | day, checked (`WindDownItem`: dimLights, screensAway, alarmSet); outro dia lê vazio |
+| `SleepSignal` | `noa_sleep_signals_v1` | source (`iphoneInBed`, `sleepFocus`, `shortcut`, `androidSleepDetection`), kind (`asleep`, `awake`, `segment`), start, end; até 14 dias |
 
 ### VoiceToneProfile (Perfis de Voz)
 
@@ -749,6 +769,24 @@ Início (Meus dias → Ver calendário) → openRoutineCalendarScreen (pilha do 
   → Selecionar data
   → DayDigest local: check-ins (palavras + nota), SoM, rotina (reflexão/pauta), doses, tarefas
   → Ainda fora: compromissos nativos (EventKit), Des-Trava e impulsos numa linha 24h
+```
+
+### F9 — Fechar o dia
+
+```
+Aviso de fechamento (C11) ou linha "Fechar o dia" / "Fechar ontem" no Dia
+  → gaveta do Check-in com a data no topo e "Como foi o dia no geral?"
+  → MoodEntry com isDayClosing e o dia do Lumen; card com SoM dailyMood se o dia é hoje
+  → avisos de check-in replanejados (o dia fechado não recebe outro aviso)
+```
+
+### F10 — Preparar para dormir
+
+```
+Aviso do preparo (S09), atalho Preparar para dormir (iPhone) ou Dia à noite
+  → bloco "Preparar para dormir": luz baixa, telas de lado, despertador, remédio de dormir, Fechar o dia
+  → Foco Sono, "Fui dormir", Na cama ou detecção de sono anotam a hora (S11)
+  → no despertar o dia do Lumen vira (P14)
 ```
 
 ---
@@ -940,6 +978,8 @@ Alarme do sistema no iPhone: remédio vira um alarme semanal por horário (`week
 **Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar; o toque no corpo abre a aba Dia na raiz, onde a tarefa está no checklist.
 
 **Consultas** — canais `appointment_reminders` / `appointment_reminders_alarm` (T10): aviso sem botão na véspera e antes da consulta; o toque abre a Pasta clínica. **Check-in** — canais `checkin_reminders` / `checkin_reminders_alert` (C11): o toque abre o Dia. Os dois usam `PassiveReminderScheduler` (`lib/core/notifications/`), que troca o grupo inteiro e só reagenda quando a lista muda; o toque passa por `ReminderNotificationBus` até o `ShellNotificationRouter`. Nenhum dos dois entra no horário silencioso de tarefas.
+
+**Preparo para dormir** — canais `bedtime_reminders` / `bedtime_reminders_alert` (S09): um aviso sem botão no começo do preparo, pelo mesmo `PassiveReminderScheduler`; o toque abre o Dia. Nada é agendado depois da hora de dormir. O aviso de fechamento do dia sai pelos canais do check-in.
 
 Horário silencioso (`noa_task_quiet_hours_v1`, padrão 22:00–07:00) empurra só o aviso de **tarefa** para depois da janela. Remédio continua no horário.
 
@@ -1156,6 +1196,15 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 - [x] J3 Picos de FC depois da dose
 - [x] J4 Medidor de bateria mental na tela; o cálculo espera a seção Pesquisar mais
 
+### Epic K — Dia e sono (Fase 2)
+
+Plano e decisões em [DIA_E_SONO.md](DIA_E_SONO.md).
+
+- [x] K1 Dia do Lumen: o app vira no sono (P14)
+- [x] K2 Modos dos lembretes de check-in e check-in de fechamento (C11, C12)
+- [x] K3 Preparo para dormir, remédio de dormir na hora de dormir e hora planejada contra a real (S09, M11, S10)
+- [ ] K4 Sinais de sono do iPhone e do Android (S11): no código, falta o teste num celular
+
 ---
 
 ## 12. Roadmap
@@ -1260,6 +1309,7 @@ A função já existe nas duas plataformas (§9.0). Esta fase é a sincronia ond
 | Cache Health offline | P1 | 🔎 o plugin devolve lista vazia no erro, então o cache não separa falha de permissão retirada; espera decisão |
 | Notificações Android estáveis | P0 | pendente de teste em aparelho |
 | Testes engine + repos | P1 | 🟡 domínio e repositórios cobertos; faltam os serviços de lembrete |
+| Dia e sono: o dia vira no sono, fechamento do dia, preparo para dormir e sinais do aparelho ([DIA_E_SONO.md](DIA_E_SONO.md)) | P0 | 🟡 no código em 2026-12-11 (K1–K4); falta o teste num celular |
 
 **Meta:** v1.2 dual-platform.
 
@@ -1314,7 +1364,7 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 |----|-------|-------|
 | FUT-01 | Onboarding narrativo opcional | Boas-vindas, valores Lumen e consentimento local (100% pulável) |
 | FUT-03 | Widgets iOS (check-in / próxima dose) | |
-| FUT-04 | Shortcuts / App Intents “check-in” | |
+| FUT-04 | Shortcuts / App Intents “check-in” | Os atalhos de sono (Preparar para dormir, Fechar o dia, Fui dormir) entraram em 2026-12-11 (S11); o atalho de check-in rápido continua aqui |
 | FUT-05 | Modo “dia difícil” (UI reduzida) | menos estímulos |
 | FUT-06 | Rotina com templates (dias úteis / fds) | |
 | FUT-07 | Reflexão noturna com prompt guiado | |
@@ -1374,7 +1424,7 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 | FUT-60 | Biblioteca de protocolos (body double, body scan, 5-4-3-2-1) | |
 | FUT-61 | Áudio guiado curto (local) | |
 | FUT-62 | Modo “body doubling” timer com check silencioso | |
-| FUT-63 | Integração Focus modes iOS | |
+| ~~FUT-63~~ | ~~Integração Focus modes iOS~~ | ✅ Feito em 2026-12-11 pelo Filtro de Foco do Foco Sono (S11). Outros Focos seguem sem integração |
 
 ### 13.7 Prótese Executiva, Calendário & Vida Real TDAH
 
@@ -1516,4 +1566,4 @@ flutter analyze
 
 ---
 
-*Fim do DD v1.26 — Lumen*
+*Fim do DD v1.27 — Lumen*

@@ -24,6 +24,8 @@ import '../../../../core/widgets/glass_chip.dart';
 import '../../../../core/widgets/glass_toast.dart';
 import '../../../../core/widgets/reminder_level_picker.dart';
 import '../../../../core/notifications/reminder_level.dart';
+import '../../../profile/data/user_profile_repository.dart';
+import '../../../profile/domain/daily_rhythm.dart';
 
 class AddMedicationSheet extends ConsumerStatefulWidget {
   const AddMedicationSheet({super.key, this.existing});
@@ -69,6 +71,9 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
 
   /// `null` até a pessoa mexer no interruptor: segue o nível do aviso.
   bool? _confirmDose;
+
+  /// Minutos antes da hora de dormir do Perfil; `null` é horário fixo.
+  int? _bedtimeOffset;
   bool _isSaving = false;
 
   /// Vínculo com o app Saúde; grava só no Salvar.
@@ -117,6 +122,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     _shapeIcon = existing.shapeIcon;
     _reminderLevel = existing.reminderLevel;
     _confirmDose = existing.confirmDose;
+    _bedtimeOffset = existing.bedtimeOffsetMinutes;
     _appleConceptId = existing.appleConceptId;
     _rxNormCode = existing.rxNormCode;
     if (existing.isLinkedToAppleHealth) _resolveAppleName();
@@ -255,15 +261,47 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     });
   }
 
-  /// Remédio de dormir não pode nascer com alarme de manhã: se a pessoa ainda
-  /// não mexeu no horário, o lembrete começa às 22:00.
+  /// Remédio de dormir não pode nascer com alarme de manhã. Com hora de
+  /// dormir no Perfil, o lembrete segue essa hora; sem ela, começa às 22:00
+  /// se a pessoa ainda não mexeu no horário.
   void _useNightTimeForSleep(CatalogMedication? entry) {
     if (_isEditing || entry?.category != MedicationCategory.sleep) return;
+    if (_sleepTime != null) {
+      _bedtimeOffset ??= _defaultBedtimeOffset(entry);
+      return;
+    }
     const morning = TimeOfDay(hour: 8, minute: 0);
     if (_times.length == 1 && _times.single == morning) {
       _times = [const TimeOfDay(hour: 22, minute: 0)];
     }
   }
+
+  /// Hora de dormir do Perfil › Seu ritmo.
+  String? get _sleepTime {
+    final value = ref.read(userProfileProvider).rhythm.sleepTime;
+    return DailyRhythm.isValidTime(value) ? value : null;
+  }
+
+  bool get _isSleepMed {
+    final category = _forcedFree
+        ? _category
+        : (_catalog?.category ?? _category);
+    return category == MedicationCategory.sleep;
+  }
+
+  /// Ponto de partida pela bula: Circadin 1 a 2 h antes (EMA), zolpidem
+  /// logo antes de deitar (FDA). Sem instrução da fonte, na hora de dormir.
+  static int _defaultBedtimeOffset(CatalogMedication? entry) =>
+      switch (entry?.instruction) {
+        CatalogInstruction.afterFoodBeforeBed => 60,
+        CatalogInstruction.rightBeforeBed => 0,
+        null => 0,
+      };
+
+  /// O lembrete segue a hora de dormir: remédio de dormir, opção ligada e
+  /// hora de dormir no Perfil.
+  bool get _followsBedtime =>
+      _isSleepMed && _bedtimeOffset != null && _sleepTime != null;
 
   /// O nome digitado decide se é do catálogo; a duração segue a bula até a
   /// pessoa mexer.
@@ -313,7 +351,12 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
     HapticFeedback.lightImpact();
     setState(() => _isSaving = true);
     final name = _nameController.text.trim();
-    final times = sortedTimes.map(_formatTime).toList();
+    final bedtimeTime = _followsBedtime
+        ? bedtimeDoseTime(_sleepTime, _bedtimeOffset!)
+        : null;
+    final times = bedtimeTime != null
+        ? [bedtimeTime]
+        : sortedTimes.map(_formatTime).toList();
     final stock = int.tryParse(_stockController.text.trim()) ?? 30;
     final existing = widget.existing;
     final totalStock = existing == null
@@ -342,6 +385,7 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
       source: _sourceForSave(existing),
       reminderLevel: _reminderLevel,
       confirmDose: _confirmDose,
+      bedtimeOffsetMinutes: bedtimeTime != null ? _bedtimeOffset : null,
     );
 
     try {
@@ -724,7 +768,21 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
 
             // Horários, janela e estoque um embaixo do outro: em duas
             // colunas os rótulos quebravam linha no iPhone.
-            timesEditor,
+            if (_isSleepMed) ...[
+              _BedtimeFollowEditor(
+                sleepTime: ref.watch(
+                  userProfileProvider.select((p) => p.rhythm.sleepTime),
+                ),
+                offset: _bedtimeOffset,
+                onChanged: (offset) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _bedtimeOffset = offset);
+                },
+                defaultOffset: _defaultBedtimeOffset(_catalog),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (!_followsBedtime) timesEditor,
             if (_catalog?.defaultDurationHours != null) ...[
               const SizedBox(height: 16),
               durationEditor,
@@ -789,6 +847,90 @@ class _AddMedicationSheetState extends ConsumerState<AddMedicationSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Remédio de dormir: o lembrete pode seguir a hora de dormir do Perfil,
+/// com quanto tempo antes tomar.
+class _BedtimeFollowEditor extends ConsumerWidget {
+  const _BedtimeFollowEditor({
+    required this.sleepTime,
+    required this.offset,
+    required this.onChanged,
+    required this.defaultOffset,
+  });
+
+  final String? sleepTime;
+  final int? offset;
+  final int defaultOffset;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = ref.watch(appLocalizationsProvider);
+    final theme = Theme.of(context);
+    final muted = AppColors.mutedText(theme.brightness == Brightness.dark);
+    final parsed = DailyRhythm.parseTime(sleepTime);
+    String format(String hhmm) {
+      final time = DailyRhythm.parseTime(hhmm)!;
+      return MaterialLocalizations.of(
+        context,
+      ).formatTimeOfDay(TimeOfDay(hour: time.$1, minute: time.$2));
+    }
+
+    final on = parsed != null && offset != null;
+    final doseTime = on ? bedtimeDoseTime(sleepTime, offset!) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile.adaptive(
+          applyCupertinoTheme: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.medFollowBedtimeTitle),
+          subtitle: Text(
+            parsed == null
+                ? l10n.medFollowBedtimeNeedsTime
+                : l10n.medFollowBedtimeSubtitle(format(sleepTime!)),
+          ),
+          value: on,
+          onChanged: parsed == null
+              ? null
+              : (value) => onChanged(value ? defaultOffset : null),
+        ),
+        if (on) ...[
+          Text(
+            l10n.medBedtimeOffsetLabel,
+            style: TextStyle(
+              fontSize: kMinBodySecondary,
+              fontWeight: FontWeight.w600,
+              color: muted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final minutes in bedtimeOffsetChoices)
+                GlassChip(
+                  label: minutes == 0
+                      ? l10n.medBedtimeAtBedtime
+                      : minutes >= 60 && minutes % 60 == 0
+                      ? l10n.hoursBeforeOption(minutes ~/ 60)
+                      : l10n.minutesBeforeOption(minutes),
+                  selected: offset == minutes,
+                  onTap: () => onChanged(minutes),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.medBedtimeReminderAt(format(doseTime!)),
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ],
+      ],
     );
   }
 }

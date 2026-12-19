@@ -124,7 +124,7 @@
 <main>
 <p class="brand">Lumen</p>
 <h1>Política de Privacidade</h1>
-<p><strong>Última atualização:</strong> 2026-12-06<br />
+<p><strong>Última atualização:</strong> 2026-12-11<br />
 <strong>App:</strong> Lumen (<code>dev.prism.lumen</code>)<br />
 <strong>URL pública:</strong> <a href="https://goobinexe.github.io/lumen-privacy/">https://goobinexe.github.io/lumen-privacy/</a><br />
 <strong>Contato:</strong> pelo app, em Configurações → Mandar feedback (e-mail de suporte dedicado entra nesta página quando existir)</p>
@@ -149,6 +149,14 @@
 <p><strong>Escrita (quando o tipo existe nos dois lados e você autorizou):</strong> o que o Lumen puder espelhar de volta (ex.: hidratação). Tipos só de um SDK ficam no domínio local do app na outra plataforma.</p>
 <p>Sem permissão, o app continua usável com o que você registrou localmente — ou vazio, se não houver registro. O Lumen <strong>não inventa</strong> dado de saúde.</p>
 <p>HRV: SDNN no iOS e RMSSD no Android; unidades ficam no domínio, sem métrica misturada.</p>
+<h2>Sono e fim do dia</h2>
+<p>O Lumen considera que o seu dia termina quando você dorme. Para saber a que horas isso aconteceu, ele usa o sono lido do app de saúde e, quando você liga, sinais do próprio aparelho:</p>
+<ul><li><strong>Tempo "Na cama" (iPhone):</strong> com a permissão de sono que você já deu ao app Saúde, o Lumen lê o tempo na cama que o iPhone registra quando o horário de sono está ligado.</li>
+<li><strong>Foco Sono (iPhone):</strong> se você adicionar o filtro do Lumen ao Foco Sono, o sistema avisa o Lumen quando o Foco liga e desliga. O Lumen anota só esses dois horários.</li>
+<li><strong>Atalhos (iPhone):</strong> "Fui dormir" anota a hora; "Preparar para dormir" e "Fechar o dia" só abrem o app.</li>
+<li><strong>Detecção de sono (Android):</strong> com a permissão Atividade física, o Google Play Services entrega ao Lumen o início e o fim de cada trecho de sono que ele detectou no aparelho. O Lumen não recebe outro dado de movimento.</li>
+<li><strong>Modo Hora de dormir (Android 15 ou mais novo):</strong> com o acesso Não perturbe, o Lumen cria um modo que liga o Não perturbe, os tons de cinza e o tema escuro na hora de dormir do seu Perfil e desliga na hora de acordar. Você pode apagar o modo nos Ajustes do sistema ou desligar no Lumen.</li></ul>
+<p>Esses horários ficam só no aparelho por até 14 dias, servem para decidir a que dia cada registro pertence e não vão ao export.</p>
 <h2>Calendário, notificações e alarmes</h2>
 <ul><li><strong>Calendário:</strong> leitura/escrita do calendário do aparelho só com permissão, para enriquecer o Raio-X do dia. Os compromissos são lidos na hora de mostrar a linha do dia e a semana em Meus dias; o Lumen não os altera, não guarda cópia e não os coloca no export. O evento espelhado inclui água, hábitos e medicação do dia — <strong>não</strong> inclui reflexão noturna nem pauta íntima (essas só saem no export clínico quando você libera o toggle).</li>
 <li><strong>Notificações locais:</strong> lembretes de dose e de tarefas no próprio aparelho (canais locais). Não passam por servidor do Lumen.</li>
@@ -178,6 +186,7 @@
 <p>O Lumen não é dirigido a crianças menores de 13 anos.</p>
 <h2>Seus controles</h2>
 <ul><li>Revogar Health Connect / Apple Health e calendário nos Ajustes do sistema.</li>
+<li>Tirar o filtro do Lumen do Foco Sono, revogar a permissão Atividade física ou o acesso Não perturbe nos Ajustes do sistema.</li>
 <li>Apagar dados do app (limpar armazenamento / desinstalar).</li>
 <li>Exportar backup local quando quiser levar os dados consigo.</li>
 <li>Escolher o que entra no material clínico (ex.: ocultar notas íntimas).</li>

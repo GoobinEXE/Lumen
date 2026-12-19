@@ -200,12 +200,13 @@ class RoutineHealthMirror {
     required int valence,
     required Set<String> emotionLabels,
     required DateTime timestamp,
+    StateOfMindKind kind = StateOfMindKind.momentary,
   }) async {
     if (!syncEnabled) return;
     try {
       await healthService.initialize();
       final entry = StateOfMindEntry(
-        kind: StateOfMindKind.momentary,
+        kind: kind,
         valence: StateOfMindEntry.checkinScaleToValence(valence),
         labels: emotionLabels,
         timestamp: timestamp,

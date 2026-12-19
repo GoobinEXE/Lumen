@@ -9,6 +9,7 @@ import '../health_capability.dart';
 import '../models/daily_environment_snapshot.dart';
 import '../models/daily_recovery_snapshot.dart';
 import '../models/external_day_intake.dart';
+import '../models/in_bed_interval.dart';
 import '../models/heart_rate_sample.dart';
 import '../models/health_demographics.dart';
 import '../models/sleep_record.dart';
@@ -104,6 +105,11 @@ class SamsungHealthConnector implements HealthAppConnector {
     if (!_sdkReady) return const [];
     return _bridge.readSleep(days: days);
   }
+
+  /// "Na cama" é do iPhone; no Android o sinal vem da detecção de sono.
+  @override
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3}) async =>
+      const [];
 
   /// O Data SDK não expõe a série de FC aqui; a fachada lê do Health Connect.
   @override

@@ -31,5 +31,8 @@ import flutter_local_notifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ContactPickerBridge") {
       ContactPickerBridge.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SleepSignalsBridge") {
+      SleepSignalsBridge.register(with: registrar.messenger())
+    }
   }
 }

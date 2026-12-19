@@ -2817,7 +2817,7 @@
   "@checkInRemindersTitle": {
     "description": "Settings: check-in reminders toggle title"
   },
-  "checkInRemindersSubtitle": "Avisos ao longo do dia para registrar como você está.",
+  "checkInRemindersSubtitle": "Avisos para registrar como você está e para fechar o dia.",
   "@checkInRemindersSubtitle": {
     "description": "Settings: check-in reminders toggle subtitle"
   },
@@ -2878,7 +2878,7 @@
   "@checkInReminderChannelName": {
     "description": "Android notification channel name for check-in reminders"
   },
-  "checkInReminderChannelDesc": "Lembretes ao longo do dia para fazer o check-in.",
+  "checkInReminderChannelDesc": "Lembretes de check-in e do fechamento do dia.",
   "@checkInReminderChannelDesc": {
     "description": "Android notification channel description for check-in reminders"
   },
@@ -2958,6 +2958,410 @@
     "placeholders": {
       "minutes": {
         "type": "int"
+      }
+    }
+  },
+  "checkInRemindersModeLabel": "Quando avisar",
+  "@checkInRemindersModeLabel": {
+    "description": "Label of the check-in reminder mode choice"
+  },
+  "checkInRemindersModeThroughout": "Ao longo do dia",
+  "@checkInRemindersModeThroughout": {
+    "description": "Mode: several reminders during the day"
+  },
+  "checkInRemindersModeOnce": "Uma vez por dia",
+  "@checkInRemindersModeOnce": {
+    "description": "Mode: a single daily reminder"
+  },
+  "checkInRemindersModeThroughoutHint": "Avisos em horários fixos e variados, e um último para fechar o dia.",
+  "@checkInRemindersModeThroughoutHint": {
+    "description": "Hint for the throughout-the-day mode"
+  },
+  "checkInRemindersModeOnceHint": "Um aviso só, para um check-in que resume o dia inteiro.",
+  "@checkInRemindersModeOnceHint": {
+    "description": "Hint for the once-a-day mode"
+  },
+  "dayClosingLabel": "Fechamento do dia",
+  "@dayClosingLabel": {
+    "description": "Label of the day-closing check-in (settings, digest, export)"
+  },
+  "dayClosingPresetOnWaking": "Ao acordar",
+  "@dayClosingPresetOnWaking": {
+    "description": "Closing preset: after waking up, closes the previous day"
+  },
+  "dayClosingPresetAfterDinner": "Depois do jantar",
+  "@dayClosingPresetAfterDinner": {
+    "description": "Closing preset: 20:30"
+  },
+  "dayClosingPresetBeforeBed": "Antes de dormir",
+  "@dayClosingPresetBeforeBed": {
+    "description": "Closing preset: 30 min before bedtime"
+  },
+  "dayClosingPresetCustom": "Outro horário",
+  "@dayClosingPresetCustom": {
+    "description": "Closing preset: a time the person picks"
+  },
+  "dayClosingHintOnWaking": "Às {time}, 30 min depois da hora de acordar do Perfil. O check-in fecha o dia anterior.",
+  "@dayClosingHintOnWaking": {
+    "description": "Hint for the on-waking preset",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosingHintAfterDinner": "Às {time}.",
+  "@dayClosingHintAfterDinner": {
+    "description": "Hint for the after-dinner preset",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosingHintBeforeBed": "Às {time}, 30 min antes da hora de dormir do Perfil.",
+  "@dayClosingHintBeforeBed": {
+    "description": "Hint for the before-bed preset",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosingHintCustom": "Às {time}. Antes do meio-dia, o check-in fecha o dia anterior.",
+  "@dayClosingHintCustom": {
+    "description": "Hint for the custom preset",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosingReminderTitle": "Hora de fechar o dia",
+  "@dayClosingReminderTitle": {
+    "description": "Evening day-closing notification title"
+  },
+  "dayClosingReminderBody": "Como foi o seu dia no geral? Toque para registrar.",
+  "@dayClosingReminderBody": {
+    "description": "Evening day-closing notification body"
+  },
+  "dayClosingReminderMorningTitle": "Como foi ontem?",
+  "@dayClosingReminderMorningTitle": {
+    "description": "Morning day-closing notification title"
+  },
+  "dayClosingReminderMorningBody": "Toque para fechar o dia de ontem com um check-in.",
+  "@dayClosingReminderMorningBody": {
+    "description": "Morning day-closing notification body"
+  },
+  "dayClosingAction": "Fechar o dia",
+  "@dayClosingAction": {
+    "description": "Button in Dia that opens the day-closing check-in"
+  },
+  "dayClosingActionHint": "Um check-in que resume o dia inteiro.",
+  "@dayClosingActionHint": {
+    "description": "Hint under the close-the-day button"
+  },
+  "dayClosingYesterdayAction": "Fechar ontem",
+  "@dayClosingYesterdayAction": {
+    "description": "Button in Dia, in the morning, to close the previous day"
+  },
+  "dayClosingYesterdayHint": "Como foi {weekday} no geral?",
+  "@dayClosingYesterdayHint": {
+    "description": "Hint under the close-yesterday button",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosedAt": "Dia fechado às {time}.",
+  "@dayClosedAt": {
+    "description": "Shown in Dia after the closing check-in",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosingQuestion": "Como foi o dia no geral?",
+  "@dayClosingQuestion": {
+    "description": "Valence question in the closing check-in"
+  },
+  "dayClosingSaved": "Dia fechado.",
+  "@dayClosingSaved": {
+    "description": "Toast after saving the closing check-in"
+  },
+  "bedtimeReminderTitle": "Hora de preparar para dormir",
+  "@bedtimeReminderTitle": {
+    "description": "Wind-down notification title"
+  },
+  "bedtimeReminderBody": "Faltam {minutes} min para a hora de dormir. A lista da noite está no Dia.",
+  "@bedtimeReminderBody": {
+    "description": "Wind-down notification body",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bedtimeReminderChannelName": "Preparo para dormir",
+  "@bedtimeReminderChannelName": {
+    "description": "Android channel name for the wind-down notification"
+  },
+  "bedtimeReminderChannelDesc": "Aviso antes da hora de dormir para começar o preparo.",
+  "@bedtimeReminderChannelDesc": {
+    "description": "Android channel description for the wind-down notification"
+  },
+  "bedtimeSectionTitle": "Preparo para dormir",
+  "@bedtimeSectionTitle": {
+    "description": "Settings card title"
+  },
+  "bedtimeSectionSubtitle": "Um aviso antes da hora de dormir e uma lista curta no Dia.",
+  "@bedtimeSectionSubtitle": {
+    "description": "Settings card subtitle"
+  },
+  "bedtimeSleepTimeLabel": "Hora de dormir",
+  "@bedtimeSleepTimeLabel": {
+    "description": "Label of the bedtime chip"
+  },
+  "bedtimeSleepTimeChoose": "Escolher",
+  "@bedtimeSleepTimeChoose": {
+    "description": "Chip shown when there is no bedtime yet"
+  },
+  "bedtimeSleepTimeHint": "A mesma de Perfil › Seu ritmo. Mudar aqui muda lá.",
+  "@bedtimeSleepTimeHint": {
+    "description": "Hint under the bedtime chip"
+  },
+  "bedtimeLeadLabel": "Começar o preparo",
+  "@bedtimeLeadLabel": {
+    "description": "Label of the lead time choice"
+  },
+  "minutesBeforeOption": "{minutes} min antes",
+  "@minutesBeforeOption": {
+    "description": "Chip: N minutes before bedtime",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "windDownTitle": "Preparar para dormir",
+  "@windDownTitle": {
+    "description": "Dia block title"
+  },
+  "windDownSubtitleBefore": "Hora de dormir: {time}. Faltam {remaining}.",
+  "@windDownSubtitleBefore": {
+    "description": "Dia block subtitle before bedtime",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "windDownSubtitleAt": "Hora de dormir: {time}.",
+  "@windDownSubtitleAt": {
+    "description": "Dia block subtitle at or after bedtime",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "windDownHoursMinutes": "{hours} h {minutes} min",
+  "@windDownHoursMinutes": {
+    "description": "Remaining time with hours",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "windDownDimLights": "Luz baixa",
+  "@windDownDimLights": {
+    "description": "Wind-down item"
+  },
+  "windDownScreensAway": "Telas de lado",
+  "@windDownScreensAway": {
+    "description": "Wind-down item"
+  },
+  "windDownAlarmSet": "Despertador ligado",
+  "@windDownAlarmSet": {
+    "description": "Wind-down item"
+  },
+  "windDownSleepMed": "Remédio de dormir",
+  "@windDownSleepMed": {
+    "description": "Wind-down item that reflects the sleep medication dose"
+  },
+  "windDownCloseDay": "Fechar o dia",
+  "@windDownCloseDay": {
+    "description": "Wind-down item that reflects the closing check-in"
+  },
+  "windDownProgress": "{done} de {total} feitos",
+  "@windDownProgress": {
+    "description": "Wind-down progress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepPlanVsActual": "Dormiu às {actual}. Hora planejada: {planned}.",
+  "@sleepPlanVsActual": {
+    "description": "Sleep card: actual vs planned bedtime last night",
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepRegularityWeek": "{count} de {total} noites até 30 min da hora planejada.",
+  "@sleepRegularityWeek": {
+    "description": "Sleep card: nights on plan in the last 7 days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "medFollowBedtimeTitle": "Seguir a hora de dormir",
+  "@medFollowBedtimeTitle": {
+    "description": "Medication editor switch for sleep medications"
+  },
+  "medFollowBedtimeSubtitle": "Hora de dormir no Perfil: {time}. O lembrete muda junto quando ela mudar.",
+  "@medFollowBedtimeSubtitle": {
+    "description": "Subtitle of the follow-bedtime switch",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medFollowBedtimeNeedsTime": "Escolha a hora de dormir em Perfil › Seu ritmo para usar esta opção.",
+  "@medFollowBedtimeNeedsTime": {
+    "description": "Shown when there is no bedtime in the profile"
+  },
+  "medBedtimeOffsetLabel": "Quando tomar",
+  "@medBedtimeOffsetLabel": {
+    "description": "Label of the offset choice"
+  },
+  "medBedtimeAtBedtime": "Na hora de dormir",
+  "@medBedtimeAtBedtime": {
+    "description": "Offset chip: at bedtime"
+  },
+  "medBedtimeReminderAt": "Lembrete às {time}.",
+  "@medBedtimeReminderAt": {
+    "description": "Resulting reminder time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursBeforeOption": "{hours} h antes",
+  "@hoursBeforeOption": {
+    "description": "Chip: N hours before bedtime",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepSignalsTitle": "Sinais de sono do aparelho",
+  "@sleepSignalsTitle": {
+    "description": "Settings card title"
+  },
+  "sleepSignalsSubtitle": "Ajudam o Lumen a saber quando o seu dia terminou, mesmo sem relógio no pulso.",
+  "@sleepSignalsSubtitle": {
+    "description": "Settings card subtitle"
+  },
+  "sleepSignalsInBed": "Tempo na cama: o Lumen lê o que o iPhone grava no app Saúde quando o horário de sono está ligado. Não precisa de outra permissão.",
+  "@sleepSignalsInBed": {
+    "description": "iOS: in-bed time explanation"
+  },
+  "sleepSignalsFocusTitle": "Foco Sono",
+  "@sleepSignalsFocusTitle": {
+    "description": "iOS: Sleep Focus filter title"
+  },
+  "sleepSignalsFocusSteps": "Em Ajustes › Foco › Sono › Filtros de Foco, adicione o Lumen e ligue \"Marcar a hora de dormir\". O Lumen anota quando o Foco liga e desliga.",
+  "@sleepSignalsFocusSteps": {
+    "description": "iOS: how to add the focus filter"
+  },
+  "sleepSignalsShortcutsTitle": "Atalhos no Relaxar",
+  "@sleepSignalsShortcutsTitle": {
+    "description": "iOS: Wind Down shortcuts title"
+  },
+  "sleepSignalsShortcutsSteps": "No app Saúde, em Sono, abra as opções do horário e adicione atalhos do Lumen ao Relaxar: Preparar para dormir, Fechar o dia ou Fui dormir. Eles aparecem na tela bloqueada antes da hora de dormir.",
+  "@sleepSignalsShortcutsSteps": {
+    "description": "iOS: how to add wind-down shortcuts"
+  },
+  "sleepDetectionTitle": "Detectar quando você dorme",
+  "@sleepDetectionTitle": {
+    "description": "Android: Sleep API switch title"
+  },
+  "sleepDetectionSubtitle": "Usa a detecção de sono do Google Play Services e pede a permissão Atividade física.",
+  "@sleepDetectionSubtitle": {
+    "description": "Android: Sleep API switch subtitle"
+  },
+  "sleepDetectionUnavailable": "Este aparelho não tem a detecção de sono do Google Play Services.",
+  "@sleepDetectionUnavailable": {
+    "description": "Android: Sleep API not available"
+  },
+  "sleepDetectionDenied": "Sem a permissão Atividade física, a detecção fica desligada. Você pode liberar nos ajustes do app.",
+  "@sleepDetectionDenied": {
+    "description": "Android: permission denied"
+  },
+  "bedtimeModeName": "Hora de dormir do Lumen",
+  "@bedtimeModeName": {
+    "description": "Name of the Android mode created by the app"
+  },
+  "bedtimeModeTitle": "Modo Hora de dormir",
+  "@bedtimeModeTitle": {
+    "description": "Android: bedtime mode switch title"
+  },
+  "bedtimeModeSubtitle": "Na hora de dormir, liga o Não perturbe, a tela em tons de cinza e o tema escuro. Desliga na hora de acordar.",
+  "@bedtimeModeSubtitle": {
+    "description": "Android: bedtime mode subtitle"
+  },
+  "bedtimeModeNeedsAccess": "Para criar o modo, libere o acesso Não perturbe para o Lumen e volte aqui.",
+  "@bedtimeModeNeedsAccess": {
+    "description": "Android: needs DND access"
+  },
+  "bedtimeModeOpenAccess": "Liberar acesso",
+  "@bedtimeModeOpenAccess": {
+    "description": "Android: button to open DND access settings"
+  },
+  "bedtimeModeNeedsTimes": "Escolha as horas de acordar e de dormir em Perfil › Seu ritmo para usar o modo.",
+  "@bedtimeModeNeedsTimes": {
+    "description": "Android: missing rhythm times"
+  },
+  "bedtimeModeFailed": "Não foi possível criar o modo. Tente de novo.",
+  "@bedtimeModeFailed": {
+    "description": "Android: mode creation failed"
+  },
+  "bedtimeModeOn": "Modo criado. Ele liga às {sleep} e desliga às {wake}.",
+  "@bedtimeModeOn": {
+    "description": "Android: mode created toast",
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
       }
     }
   }

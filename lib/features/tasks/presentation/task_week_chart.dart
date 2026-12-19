@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/providers.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
@@ -16,7 +17,7 @@ import 'task_providers.dart';
 final weeklyTaskCompletionsProvider = Provider<List<int>>((ref) {
   ref.watch(tasksListProvider);
   final log = TaskCompletionLog(ref.watch(sharedPreferencesProvider));
-  return completionsPerDay(log.readSync(), DateTime.now());
+  return completionsPerDay(log.readSync(), ref.watch(lumenTodayProvider));
 });
 
 /// Barras da semana na Central de Tarefas (TSK06). Sem meta e sem cobrança.
@@ -32,7 +33,7 @@ class TaskWeekChart extends ConsumerWidget {
     final total = counts.fold<int>(0, (a, b) => a + b);
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final muted = AppColors.mutedText(isDark);
-    final today = DateTime.now();
+    final today = ref.watch(lumenTodayProvider);
     final maxY = counts.fold<int>(0, (a, b) => b > a ? b : a);
 
     return GlassSurface(

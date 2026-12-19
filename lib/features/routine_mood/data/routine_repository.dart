@@ -54,19 +54,26 @@ class RoutineRepository {
     return decoded.snapshots;
   }
 
+  /// Grava o card no dia dele ([RoutineSnapshot.day], o dia da pessoa).
   Future<void> appendSnapshot(RoutineSnapshot snapshot) {
     return _synchronized(() async {
-      final existing = getSnapshotsForDate(snapshot.savedAt);
+      final existing = getSnapshotsForDate(snapshot.day);
       final next = [...existing, snapshot]
         ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
-      await _write(snapshot.savedAt, next);
+      await _write(snapshot.day, next);
       await setMicroHabitsTemplate(_prefs, snapshot.microHabits);
     });
   }
 
-  Future<RoutineSnapshot> mergeTodayStateOfMind(StateOfMindEntry entry) {
+  /// Funde o SoM no último card de [day] (o dia da pessoa; sem ele, o dia
+  /// do relógio de [StateOfMindEntry.timestamp]).
+  Future<RoutineSnapshot> mergeTodayStateOfMind(
+    StateOfMindEntry entry, {
+    DateTime? day,
+  }) {
+    final target = day ?? entry.timestamp;
     return _synchronized(() async {
-      final existing = getSnapshotsForDate(entry.timestamp);
+      final existing = getSnapshotsForDate(target);
       // O registro do dia não vira card: o SoM vai para o último card.
       final cards = routineCards(existing);
       if (cards.isEmpty) {
@@ -74,8 +81,9 @@ class RoutineRepository {
           id: const Uuid().v4(),
           savedAt: entry.timestamp,
           stateOfMind: entry,
+          assignedDay: day == null ? null : civilDay(day),
         );
-        await _write(entry.timestamp, [...existing, snapshot]);
+        await _write(target, [...existing, snapshot]);
         return snapshot;
       }
       final latest = cards.last;
@@ -84,22 +92,25 @@ class RoutineRepository {
         for (final snapshot in existing)
           if (snapshot.id == latest.id) merged else snapshot,
       ];
-      await _write(entry.timestamp, next);
+      await _write(target, next);
       return merged;
     });
   }
 
-  /// Grava o que o Dia muda no toque no registro do dia de [now]: soma
-  /// [waterDelta] aos copos e troca o Foco do dia quando [mainFocusAnchor]
-  /// vem. Os cards de check-in e nota não mudam. Sem registro do dia, cria um
-  /// com a água e o Foco que o dia já tinha.
+  /// Grava o que o Dia muda no toque no registro de [day] (o dia da pessoa;
+  /// sem ele, o dia do relógio de [now]): soma [waterDelta] aos copos e troca
+  /// o Foco do dia quando [mainFocusAnchor] vem. Os cards de check-in e nota
+  /// não mudam. Sem registro do dia, cria um com a água e o Foco que o dia já
+  /// tinha.
   Future<RoutineSnapshot> mergeTodayDayState({
     required DateTime now,
+    DateTime? day,
     int waterDelta = 0,
     String? mainFocusAnchor,
   }) {
+    final target = day ?? now;
     return _synchronized(() async {
-      final existing = getSnapshotsForDate(now);
+      final existing = getSnapshotsForDate(target);
       final current = existing.where((s) => s.isDayState).firstOrNull;
       final base = dayStateFrom(existing);
       final carrier =
@@ -109,6 +120,7 @@ class RoutineRepository {
             savedAt: now,
             waterGlasses: base.waterGlasses,
             mainFocusAnchor: base.mainFocusAnchor,
+            assignedDay: day == null ? null : civilDay(day),
           );
       final water = carrier.waterGlasses + waterDelta;
       final merged = carrier.copyWith(
@@ -120,7 +132,7 @@ class RoutineRepository {
           if (snapshot.id != merged.id) snapshot,
         merged,
       ];
-      await _write(now, next);
+      await _write(target, next);
       return merged;
     });
   }
@@ -129,16 +141,18 @@ class RoutineRepository {
     required DateTime savedAt,
     required String snapshotId,
     required String eventId,
+    DateTime? day,
   }) {
+    final target = day ?? savedAt;
     return _synchronized(() async {
       final next = [
-        for (final snapshot in getSnapshotsForDate(savedAt))
+        for (final snapshot in getSnapshotsForDate(target))
           if (snapshot.id == snapshotId)
             snapshot.copyWith(calendarEventId: eventId)
           else
             snapshot,
       ];
-      await _write(savedAt, next);
+      await _write(target, next);
     });
   }
 

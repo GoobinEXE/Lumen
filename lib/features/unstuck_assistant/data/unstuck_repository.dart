@@ -22,8 +22,12 @@ class UnstuckRepository {
 
   List<UnstuckSession> readSync() => _store.readSync();
 
-  Future<UnstuckSession> start(DateTime at) async {
-    final session = UnstuckSession(id: _uuid.v4(), startedAt: at);
+  Future<UnstuckSession> start(DateTime at, {DateTime? day}) async {
+    final session = UnstuckSession(
+      id: _uuid.v4(),
+      startedAt: at,
+      assignedDay: day,
+    );
     await _store.update((all) {
       all.add(session);
       return all.length > _cap ? all.sublist(all.length - _cap) : all;

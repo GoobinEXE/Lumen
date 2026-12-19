@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/providers.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../domain/check_in_reminder_settings.dart';
 import '../service/check_in_reminder_service.dart';
@@ -48,9 +49,12 @@ class CheckInReminderSettingsNotifier
     await sync();
   }
 
-  /// Replaneja os próximos dias com o ritmo atual do Perfil.
-  Future<void> sync() {
+  /// Replaneja os próximos dias com o ritmo atual do Perfil. Dia que já
+  /// tem o check-in de fechamento fica sem aviso.
+  Future<void> sync() async {
     final rhythm = _ref.read(userProfileProvider).rhythm;
+    final prefs = _ref.read(sharedPreferencesProvider);
+    final entries = await _ref.read(moodRepositoryProvider).getAllEntries();
     return _ref
         .read(checkInReminderServiceProvider)
         .sync(
@@ -58,6 +62,11 @@ class CheckInReminderSettingsNotifier
           _ref.read(appLocalizationsProvider),
           wakeTime: rhythm.wakeTime,
           sleepTime: rhythm.sleepTime,
+          clock: readLumenDayClock(prefs),
+          closedDays: {
+            for (final entry in entries)
+              if (entry.isDayClosing) entry.day,
+          },
         );
   }
 }

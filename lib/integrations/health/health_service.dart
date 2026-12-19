@@ -5,6 +5,7 @@ import 'health_app_source.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
 import 'models/external_day_intake.dart';
+import 'models/in_bed_interval.dart';
 import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
@@ -65,6 +66,10 @@ abstract class HealthService {
   Future<SleepRecord?> getLastNightSleep();
 
   Future<List<SleepRecord>> syncFromHealth({int days = 14});
+
+  /// Tempo "Na cama" do iPhone, só para o dia do Lumen saber quando a
+  /// pessoa foi dormir e acordou. Sem leitura: lista vazia.
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3});
 
   /// Amostras de FC no intervalo (J3, picos depois da dose). Sem permissão
   /// ou sem leitura: lista vazia, nunca valor inventado.

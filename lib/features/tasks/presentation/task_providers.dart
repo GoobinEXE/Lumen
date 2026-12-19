@@ -14,6 +14,7 @@ import '../domain/task_period.dart';
 import '../domain/task_quiet_hours.dart';
 import '../service/task_notification_bus.dart';
 import '../service/task_reminder_service.dart';
+import '../../../core/time/lumen_day_store.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return TaskRepository(ref.watch(sharedPreferencesProvider));
@@ -147,12 +148,14 @@ class TasksListNotifier extends StateNotifier<AsyncValue<List<TaskItem>>> {
 
   Future<void> toggleComplete(TaskItem task) async {
     final repo = _ref.read(taskRepositoryProvider);
-    final now = DateTime.now();
-    final done = TaskPeriod.isCompletedInCurrentPeriod(task, now);
+    final done = TaskPeriod.isCompletedInCurrentPeriod(
+      task,
+      _ref.read(lumenTodayProvider),
+    );
     if (done) {
       await repo.markIncomplete(task.id);
     } else {
-      await repo.markComplete(task.id, now);
+      await repo.markComplete(task.id, DateTime.now());
     }
     _checkedSchedule = false;
     await load();

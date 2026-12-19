@@ -14,6 +14,8 @@ import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../integrations/system/system_settings.dart';
 import '../../app_update/presentation/app_update_banner.dart';
+import '../../bedtime/presentation/bedtime_section.dart';
+import '../../bedtime/presentation/sleep_signals_section.dart';
 import '../../check_in_reminders/presentation/check_in_reminders_section.dart';
 import '../../app_update/presentation/app_update_providers.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
@@ -229,6 +231,10 @@ class SettingsSections extends ConsumerWidget {
         const SizedBox(height: AppSpacing.section),
         _SectionLabel(text: l10n.settingsRemindersSection),
         const CheckInRemindersSection(),
+        const SizedBox(height: 12),
+        const BedtimeSection(),
+        const SizedBox(height: 12),
+        const SleepSignalsSection(),
         if (ref.watch(appUpdateSupportedProvider)) ...[
           const SizedBox(height: AppSpacing.section),
           _SectionLabel(text: l10n.appUpdateSection),

@@ -557,7 +557,11 @@ class TherapistPdfGenerator {
               final labels = entry.emotionLabels
                   .map((id) => StateOfMindLabels.label(id, languageCode))
                   .join(', ');
-              final labelsSuffix = labels.isNotEmpty ? ' · $labels' : '';
+              final closingSuffix = entry.isDayClosing
+                  ? ' · ${l10n.dayClosingLabel}'
+                  : '';
+              final labelsSuffix =
+                  '${labels.isNotEmpty ? ' · $labels' : ''}$closingSuffix';
               return pw.Container(
                 margin: const pw.EdgeInsets.only(bottom: 6),
                 padding: const pw.EdgeInsets.symmetric(

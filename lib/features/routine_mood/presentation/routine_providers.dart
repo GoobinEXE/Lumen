@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/persistence/sync_ledger.dart';
 import '../../../core/providers.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../integrations/calendar/device_calendar.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/service/routine_health_mirror.dart';
@@ -23,10 +24,10 @@ final deviceCalendarProvider = Provider<DeviceCalendar>((ref) {
   return DeviceCalendar();
 });
 
-/// Água e Foco do dia de hoje, como o Dia grava no toque.
+/// Água e Foco do dia de hoje (o dia da pessoa), como o Dia grava no toque.
 final todayDayStateProvider = Provider<DayState>((ref) {
   final repo = ref.watch(routineRepositoryProvider);
-  return dayStateFrom(repo.getSnapshotsForDate(DateTime.now()));
+  return dayStateFrom(repo.getSnapshotsForDate(ref.watch(lumenTodayProvider)));
 });
 
 /// Cards de hoje (check-ins e notas salvas), sem o registro do dia.
@@ -34,7 +35,7 @@ final todaySnapshotsProvider = FutureProvider<List<RoutineSnapshot>>((
   ref,
 ) async {
   final repo = ref.watch(routineRepositoryProvider);
-  return routineCards(repo.getSnapshotsForDate(DateTime.now()));
+  return routineCards(repo.getSnapshotsForDate(ref.watch(lumenTodayProvider)));
 });
 
 /// Cards dos últimos 31 dias, base do export. O registro do dia fica fora.
@@ -101,6 +102,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
     final repo = _ref.read(routineRepositoryProvider);
     final carrier = await repo.mergeTodayDayState(
       now: DateTime.now(),
+      day: _ref.read(lumenTodayProvider),
       waterDelta: waterDelta,
       mainFocusAnchor: mainFocusAnchor,
     );
@@ -171,7 +173,10 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
   /// emocional da aba Dia. Retorna o snapshot resultante.
   Future<RoutineSnapshot> mergeTodayStateOfMind(StateOfMindEntry entry) async {
     final repo = _ref.read(routineRepositoryProvider);
-    final snapshot = await repo.mergeTodayStateOfMind(entry);
+    final snapshot = await repo.mergeTodayStateOfMind(
+      entry,
+      day: _ref.read(lumenTodayProvider),
+    );
     _ref.invalidate(todaySnapshotsProvider);
     _ref.invalidate(recentRoutineSnapshotsProvider);
     _ref.invalidate(markedRoutineDaysProvider);
@@ -200,6 +205,7 @@ class RoutineHealthMirrorNotifier extends StateNotifier<bool> {
     await SyncLedger.remember(prefs, SyncLedger.calendarSnapshots, snapshot.id);
     await repo.setCalendarEventId(
       savedAt: snapshot.savedAt,
+      day: snapshot.day,
       snapshotId: snapshot.id,
       eventId: eventId,
     );

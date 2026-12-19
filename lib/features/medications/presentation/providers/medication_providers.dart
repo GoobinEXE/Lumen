@@ -14,6 +14,7 @@ import '../../domain/medication_log.dart';
 import '../../service/medication_notification_bus.dart';
 import '../../service/medication_reminder_service.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/time/lumen_day_store.dart';
 
 final medicationReminderServiceProvider = Provider<MedicationReminderService>((
   ref,
@@ -82,7 +83,10 @@ class TodayMedicationLogsNotifier
   Future<void> loadTodayLogs() async {
     try {
       await _repository.reload();
-      final logs = await _repository.getLogsForDate(DateTime.now());
+      final logs = await _repository.getLogsForPersonDay(
+        _ref.read(lumenTodayProvider),
+        _ref.read(lumenDayClockProvider),
+      );
       if (!mounted) return;
       state = AsyncValue.data(logs);
     } catch (e, st) {

@@ -6,6 +6,7 @@ import 'package:health/health.dart';
 import 'models/daily_recovery_snapshot.dart';
 import 'models/external_day_intake.dart';
 import 'models/heart_rate_sample.dart';
+import 'models/in_bed_interval.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_night.dart';
 import 'models/sleep_record.dart';
@@ -290,6 +291,28 @@ class PluginHealthStore {
     } catch (e) {
       debugPrint('[PluginHealthStore] Erro ao consultar sono: $e');
       return [];
+    }
+  }
+
+  /// Tempo "Na cama" gravado pelo iPhone (horário de sono do Saúde). Usa a
+  /// mesma permissão de sono; no Android e sem leitura, lista vazia.
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3}) async {
+    if (kIsWeb || !Platform.isIOS) return const [];
+    try {
+      final now = DateTime.now();
+      final points = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.SLEEP_IN_BED],
+        startTime: now.subtract(Duration(days: days)),
+        endTime: now,
+      );
+      return mergeInBedIntervals([
+        for (final point in points)
+          if (point.type == HealthDataType.SLEEP_IN_BED)
+            InBedInterval(start: point.dateFrom, end: point.dateTo),
+      ]);
+    } catch (e) {
+      debugPrint('[PluginHealthStore] Erro ao ler tempo na cama: $e');
+      return const [];
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:noa/core/time/civil_day.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_entry.dart';
 
 /// Níveis de foco específicos para a experiência com TDAH
@@ -29,6 +30,16 @@ class MoodEntry {
   /// Cafeína e álcool marcados no check-in. Vazio nos registros antigos.
   final Set<IntakeTag> intakeTags;
 
+  /// Dia da pessoa a que o check-in pertence. O dia vira quando ela dorme,
+  /// então um check-in de madrugada é do dia anterior; o fechamento feito de
+  /// manhã também. Check-in de antes do campo usa o dia do relógio.
+  final DateTime? assignedDay;
+
+  /// Check-in que fecha o dia [day] (o resumo do dia inteiro).
+  final bool isDayClosing;
+
+  DateTime get day => civilDay(assignedDay ?? timestamp);
+
   const MoodEntry({
     required this.id,
     required this.timestamp,
@@ -41,6 +52,8 @@ class MoodEntry {
     this.emotionLabels = const {},
     this.emotionSource = StateOfMindSource.lumen,
     this.intakeTags = const {},
+    this.assignedDay,
+    this.isDayClosing = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -57,6 +70,8 @@ class MoodEntry {
       'emotionSource': emotionSource.name,
       if (intakeTags.isNotEmpty)
         'intakeTags': [for (final t in intakeTags) t.name],
+      if (assignedDay != null) 'day': civilDayKey(assignedDay!),
+      if (isDayClosing) 'isDayClosing': true,
     };
   }
 
@@ -90,6 +105,8 @@ class MoodEntry {
           for (final tag in IntakeTag.values)
             if (tag.name == raw) tag,
       },
+      assignedDay: DateTime.tryParse(map['day'] as String? ?? ''),
+      isDayClosing: map['isDayClosing'] == true,
     );
   }
 }

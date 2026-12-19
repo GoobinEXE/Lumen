@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
@@ -35,7 +36,10 @@ class _TaskFocusScreenState extends ConsumerState<TaskFocusScreen> {
     setState(() => _saving = true);
     HapticFeedback.mediumImpact();
     final l10n = ref.read(appLocalizationsProvider);
-    if (!TaskPeriod.isCompletedInCurrentPeriod(task, DateTime.now())) {
+    if (!TaskPeriod.isCompletedInCurrentPeriod(
+      task,
+      ref.read(lumenTodayProvider),
+    )) {
       await ref.read(tasksListProvider.notifier).toggleComplete(task);
     }
     if (!mounted) return;

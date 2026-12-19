@@ -31,6 +31,8 @@ import '../../app_update/presentation/app_update_banner.dart';
 import '../../app_update/presentation/app_update_providers.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
+import '../../../core/time/civil_day.dart';
+import '../../../core/time/lumen_day_store.dart';
 
 /// Início: painel de leitura. Mostra o dia, o sono e os últimos dias; cada
 /// card leva ao lugar onde a coisa se faz (Dia, Remédios, Meus dias).
@@ -424,7 +426,11 @@ class _RecentEntries extends ConsumerWidget {
                       endIndent: AppSpacing.card,
                       color: AppColors.glassBorder(isDark),
                     ),
-                  _RecentEntryRow(entry: shown[i], l10n: l10n),
+                  _RecentEntryRow(
+                    entry: shown[i],
+                    l10n: l10n,
+                    today: ref.watch(lumenTodayProvider),
+                  ),
                 ],
               ],
             ),
@@ -437,21 +443,29 @@ class _RecentEntries extends ConsumerWidget {
 
 /// Uma linha de Meus dias: humor, foco e energia, e quando foi.
 class _RecentEntryRow extends StatelessWidget {
-  const _RecentEntryRow({required this.entry, required this.l10n});
+  const _RecentEntryRow({
+    required this.entry,
+    required this.l10n,
+    required this.today,
+  });
 
   final MoodEntry entry;
   final AppLocalizations l10n;
 
-  String _when(DateTime at) {
+  /// Dia da pessoa de agora. "Hoje" e "Ontem" seguem o dia do check-in, que
+  /// vira no sono: o das 01:20, antes de dormir, é de ontem.
+  final DateTime today;
+
+  String _when(MoodEntry entry) {
     final locale = l10n.localeName;
-    final time = DateFormat.Hm(locale).format(at);
-    final now = DateTime.now();
-    if (DateUtils.isSameDay(at, now)) return l10n.homeEntryToday(time);
-    final yesterday = DateTime(now.year, now.month, now.day - 1);
-    if (DateUtils.isSameDay(at, yesterday)) {
-      return l10n.homeEntryYesterday(time);
-    }
-    return l10n.homeEntryOnDate(DateFormat.MMMd(locale).format(at), time);
+    final time = DateFormat.Hm(locale).format(entry.timestamp);
+    final back = civilDaysBetween(entry.day, today);
+    if (back == 0) return l10n.homeEntryToday(time);
+    if (back == 1) return l10n.homeEntryYesterday(time);
+    return l10n.homeEntryOnDate(
+      DateFormat.MMMd(locale).format(entry.day),
+      time,
+    );
   }
 
   @override
@@ -513,7 +527,7 @@ class _RecentEntryRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                _when(entry.timestamp),
+                _when(entry),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: muted,
                   fontSize: kMinBodySecondary,
@@ -538,7 +552,7 @@ class _AnchorCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final now = DateTime.now();
+    final now = ref.watch(lumenTodayProvider);
     final todayTasks = (ref.watch(tasksListProvider).value ?? const [])
         .where((task) => TaskPeriod.appliesOn(task, now))
         .toList();

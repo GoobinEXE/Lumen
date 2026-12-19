@@ -7,6 +7,8 @@ import '../features/health_sync/service/routine_health_mirror.dart';
 import '../features/routine_mood/data/mood_repository.dart';
 import '../features/routine_mood/domain/mood_entry.dart';
 import '../features/sleep_analytics/domain/correlation_engine.dart';
+import '../integrations/sleep_signals/sleep_signal.dart';
+import '../integrations/sleep_signals/sleep_signal_store.dart';
 import '../integrations/health/facade_health_service.dart';
 import '../integrations/health/health_app_source.dart';
 import '../integrations/health/health_service.dart';
@@ -19,6 +21,8 @@ import '../integrations/system/system_alarm.dart';
 import '../features/state_of_mind/domain/state_of_mind_entry.dart';
 import 'localization/correlation_copy.dart';
 import 'localization/locale_provider.dart';
+import 'time/civil_day.dart';
+import 'time/lumen_day_store.dart';
 
 /// Provedor de SharedPreferences (inicializado no main)
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -84,11 +88,28 @@ final healthSourceStatusProvider = FutureProvider<HealthSourceStatus>((
   );
 });
 
-/// Histórico de Sono dos últimos 14 dias
+/// Histórico de Sono dos últimos 14 dias. A noite mais recente fica guardada
+/// no aparelho: ela diz quando o dia do Lumen virou.
 final sleepHistoryProvider = FutureProvider<List<SleepRecord>>((ref) async {
   final healthService = ref.watch(healthServiceProvider);
   await healthService.initialize();
-  return healthService.getSleepHistory(days: kHealthHistoryDays);
+  final records = await healthService.getSleepHistory(days: kHealthHistoryDays);
+  final prefs = ref.read(sharedPreferencesProvider);
+  var changed = await rememberLastSleep(prefs, records);
+  // Sem relógio, o "Na cama" do iPhone ainda diz quando o dia virou.
+  final inBed = await healthService.getInBedIntervals();
+  await recordSleepSignals(prefs, [
+    for (final interval in inBed)
+      SleepSignal(
+        source: SleepSignalSource.iphoneInBed,
+        kind: SleepSignalKind.segment,
+        start: interval.start,
+        end: interval.end,
+      ),
+  ]);
+  if (await rememberSleepFromSignals(prefs)) changed = true;
+  if (changed) ref.invalidate(lumenDayClockProvider);
+  return records;
 });
 
 /// Dias lidos do app de saúde para os cards e insights da Início.
@@ -210,8 +231,11 @@ class MoodEntriesNotifier extends StateNotifier<AsyncValue<List<MoodEntry>>> {
     Set<String> emotionLabels = const {},
     Set<IntakeTag> intakeTags = const {},
     DateTime? timestamp,
+    DateTime? day,
+    bool isDayClosing = false,
   }) async {
     final when = timestamp ?? DateTime.now();
+    final prefs = _ref.read(sharedPreferencesProvider);
     final newEntry = MoodEntry(
       id: const Uuid().v4(),
       timestamp: when,
@@ -223,17 +247,29 @@ class MoodEntriesNotifier extends StateNotifier<AsyncValue<List<MoodEntry>>> {
       note: note,
       emotionLabels: emotionLabels,
       intakeTags: intakeTags,
+      assignedDay: day ?? lumenToday(prefs, now: when),
+      isDayClosing: isDayClosing,
     );
 
     await _repository.addEntry(newEntry);
-    await RoutineHealthMirror.mirrorCheckInIfEnabled(
-      prefs: _ref.read(sharedPreferencesProvider),
-      healthService: _ref.read(healthServiceProvider),
-      syncEnabled: _ref.read(healthSyncEnabledProvider),
-      valence: valence,
-      emotionLabels: emotionLabels,
-      timestamp: newEntry.timestamp,
-    );
+    // O fechamento vira humor do dia no app Saúde. O de um dia que já passou
+    // ("Fechar ontem") fica só no Lumen: a amostra cairia no dia de hoje.
+    final pastClosing =
+        isDayClosing &&
+        !isSameCivilDay(newEntry.day, lumenToday(prefs, now: when));
+    if (!pastClosing) {
+      await RoutineHealthMirror.mirrorCheckInIfEnabled(
+        prefs: prefs,
+        healthService: _ref.read(healthServiceProvider),
+        syncEnabled: _ref.read(healthSyncEnabledProvider),
+        valence: valence,
+        emotionLabels: emotionLabels,
+        timestamp: newEntry.timestamp,
+        kind: isDayClosing
+            ? StateOfMindKind.dailyMood
+            : StateOfMindKind.momentary,
+      );
+    }
     await loadEntries();
   }
 }

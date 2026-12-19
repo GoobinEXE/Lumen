@@ -70,4 +70,6 @@ dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // Detecção de sono do Google (Sleep API) para o dia do Lumen.
+    implementation("com.google.android.gms:play-services-location:21.4.0")
 }

@@ -13,6 +13,7 @@ import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../../../core/widgets/glass_toast.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
+import '../../bedtime/presentation/bedtime_plan_summary.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 
@@ -315,6 +316,7 @@ class SleepDashboardCard extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    BedtimePlanSummary(lastNight: sleep),
                     AnimatedSize(
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOut,

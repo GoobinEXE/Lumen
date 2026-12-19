@@ -46,14 +46,15 @@ class MoodRepository {
     });
   }
 
-  Future<List<MoodEntry>> getEntriesForCivilDay(DateTime day) {
+  /// Check-ins do dia [day] da pessoa ([MoodEntry.day]).
+  Future<List<MoodEntry>> getEntriesForDay(DateTime day) {
     return _synchronized(() async {
       final key = civilDayKey(day);
       return List<MoodEntry>.from(_indexByDay()[key] ?? const []);
     });
   }
 
-  Future<Set<DateTime>> markedCivilDays() {
+  Future<Set<DateTime>> markedDays() {
     return _synchronized(() async {
       return {
         for (final key in _indexByDay().keys) DateTime.parse('${key}T00:00:00'),
@@ -93,7 +94,7 @@ class MoodRepository {
     if (cached != null) return cached;
     final index = <String, List<MoodEntry>>{};
     for (final entry in _readAll()) {
-      final key = civilDayKey(entry.timestamp);
+      final key = civilDayKey(entry.day);
       (index[key] ??= []).add(entry);
     }
     for (final list in index.values) {

@@ -6,6 +6,7 @@ import 'package:noa/l10n/app_localizations.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/providers.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/responsive.dart';
@@ -18,19 +19,21 @@ final exitChecklistRepositoryProvider = Provider<ExitChecklistRepository>((
   return ExitChecklistRepository(ref.watch(sharedPreferencesProvider));
 });
 
+/// O checklist zera quando o dia da pessoa vira (no sono), não à meia-noite.
 class ExitChecklistNotifier extends StateNotifier<ExitChecklistState> {
-  ExitChecklistNotifier(this._repo) : super(_repo.read(DateTime.now()));
+  ExitChecklistNotifier(this._repo, this._today) : super(_repo.read(_today()));
 
   final ExitChecklistRepository _repo;
+  final DateTime Function() _today;
 
   Future<void> toggle(ExitItem item) async {
-    final next = state.forDay(DateTime.now()).toggle(item);
+    final next = state.forDay(_today()).toggle(item);
     state = next;
     await _repo.save(next);
   }
 
   Future<void> clear() async {
-    final next = ExitChecklistState(day: state.forDay(DateTime.now()).day);
+    final next = ExitChecklistState(day: state.forDay(_today()).day);
     state = next;
     await _repo.save(next);
   }
@@ -38,7 +41,10 @@ class ExitChecklistNotifier extends StateNotifier<ExitChecklistState> {
 
 final exitChecklistProvider =
     StateNotifierProvider<ExitChecklistNotifier, ExitChecklistState>((ref) {
-      return ExitChecklistNotifier(ref.watch(exitChecklistRepositoryProvider));
+      return ExitChecklistNotifier(
+        ref.watch(exitChecklistRepositoryProvider),
+        () => ref.read(lumenTodayProvider),
+      );
     });
 
 IconData exitItemIcon(ExitItem item) => switch (item) {
@@ -68,7 +74,9 @@ class ExitChecklistGrid extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = ref.watch(appLocalizationsProvider);
-    final state = ref.watch(exitChecklistProvider).forDay(DateTime.now());
+    final state = ref
+        .watch(exitChecklistProvider)
+        .forDay(ref.watch(lumenTodayProvider));
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final muted = AppColors.mutedText(isDark);
 

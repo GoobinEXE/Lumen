@@ -127,9 +127,23 @@ A `1.2.0` muda como o dia é registrado, que é fluxo principal novo e marco de 
 
 Última versão: `1.2.0 (23)`, 2026-12-16.
 
+Série `1.2`:
+
+| Versão | Item | Tipo | Pontos |
+|--------|------|------|-------:|
+| 1.2.1 | APK do site: notificação quando sai versão nova, uma vez por build, e lembretes 3 e 7 dias depois; o toque abre a página de download | Ajuste de função existente | 3 |
+
+Soma da `1.2.1`: 3 pontos, sem função nova. Pela regra do PATCH, 3 ÷ 2 = 1: sai `1.2.1 (24)`, com 1 ponto guardado. Só o APK do site; o iPhone segue na `1.2.0 (23)`.
+
+Última versão: `1.2.1 (24)`, 2026-12-19.
+
 ## Notas de versão
 
 Texto para a loja, sem pontos.
+
+### 1.2.1 (24)
+
+- Android baixado pelo site: quando sai versão nova, o Lumen avisa por notificação e lembra de novo alguns dias depois. O toque abre a página de download.
 
 ### 1.2.0 (23)
 

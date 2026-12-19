@@ -1950,10 +1950,14 @@
   "appUpdateLater": "Not now",
   "appUpdateOpenFailed": "Couldn''t open the browser.",
   "appUpdateSettingTitle": "Tell me about new versions",
-  "appUpdateSettingSubtitle": "Once a day Lumen checks the Prism site. None of your data leaves the phone.",
+  "appUpdateSettingSubtitle": "Once a day Lumen checks the Prism site and sends a notification when a new version is out. None of your data leaves your phone.",
   "appUpdateCheckNow": "Check for a new version",
   "appUpdateCheckNowSubtitle": "If there is one, opens the download page.",
   "appUpdateChecking": "Checking…",
   "appUpdateUpToDate": "You''re on the latest version.",
-  "appUpdateCheckFailed": "Can''t reach the site right now. Try again later."
+  "appUpdateCheckFailed": "Can''t reach the site right now. Try again later.",
+  "appUpdateChannelName": "New version",
+  "appUpdateChannelDesc": "Alert when a new version of Lumen is out on the Prism site.",
+  "appUpdateNotificationBody": "Tap to open the download page. Install over the current app without uninstalling: your data stays on your phone.",
+  "appUpdateReminderTitle": "Version {version} is still available"
 }

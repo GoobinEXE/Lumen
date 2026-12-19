@@ -1950,10 +1950,14 @@
   "appUpdateLater": "あとで",
   "appUpdateOpenFailed": "ブラウザを開けませんでした。",
   "appUpdateSettingTitle": "新しいバージョンを知らせる",
-  "appUpdateSettingSubtitle": "1日1回、LumenがPrismのサイトを確認します。あなたのデータはスマホから出ません。",
+  "appUpdateSettingSubtitle": "Lumen は 1 日 1 回 Prism のサイトを確認し、新しいバージョンが出たら通知でお知らせします。あなたのデータがスマートフォンの外に出ることはありません。",
   "appUpdateCheckNow": "新しいバージョンを探す",
   "appUpdateCheckNowSubtitle": "見つかればダウンロードページを開きます。",
   "appUpdateChecking": "確認中…",
   "appUpdateUpToDate": "最新のバージョンです。",
-  "appUpdateCheckFailed": "今はサイトに接続できません。あとでもう一度試してください。"
+  "appUpdateCheckFailed": "今はサイトに接続できません。あとでもう一度試してください。",
+  "appUpdateChannelName": "新しいバージョン",
+  "appUpdateChannelDesc": "Prism のサイトで Lumen の新しいバージョンが出たときのお知らせ。",
+  "appUpdateNotificationBody": "タップするとダウンロードページが開きます。アンインストールせずに上書きでインストールできます。データはスマートフォンに残ります。",
+  "appUpdateReminderTitle": "バージョン {version} を引き続き利用できます"
 }

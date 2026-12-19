@@ -1950,10 +1950,14 @@
   "appUpdateLater": "Ahora no",
   "appUpdateOpenFailed": "No pude abrir el navegador.",
   "appUpdateSettingTitle": "Avisar cuando salga una versión nueva",
-  "appUpdateSettingSubtitle": "Una vez al día Lumen revisa el sitio de Prism. Ningún dato tuyo sale del teléfono.",
+  "appUpdateSettingSubtitle": "Una vez al día Lumen revisa el sitio de Prism y avisa con una notificación cuando sale una versión nueva. Ningún dato tuyo sale del teléfono.",
   "appUpdateCheckNow": "Buscar versión nueva",
   "appUpdateCheckNowSubtitle": "Si hay una, abre la página de descarga.",
   "appUpdateChecking": "Buscando…",
   "appUpdateUpToDate": "Ya tienes la versión más nueva.",
-  "appUpdateCheckFailed": "No hay conexión con el sitio ahora. Inténtalo más tarde."
+  "appUpdateCheckFailed": "No hay conexión con el sitio ahora. Inténtalo más tarde.",
+  "appUpdateChannelName": "Versión nueva",
+  "appUpdateChannelDesc": "Aviso cuando sale una versión nueva de Lumen en el sitio de Prism.",
+  "appUpdateNotificationBody": "Toca para abrir la página de descarga. Instálala encima, sin desinstalar: tus datos siguen en el teléfono.",
+  "appUpdateReminderTitle": "La versión {version} sigue disponible"
 }

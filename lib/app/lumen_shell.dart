@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/app_update/presentation/app_update_providers.dart';
 import '../features/calendar/presentation/routine_calendar_screen.dart';
 import '../features/home/presentation/home_ficha_screen.dart';
 import '../features/medications/presentation/medications_screen.dart';
@@ -198,8 +199,11 @@ class _LumenShellState extends ConsumerState<LumenShell>
         if (pending.clinical) _notificationRouter.openClinical();
       });
     }
+    // Toque na notificação de versão nova: abre a página de download.
+    ReminderNotificationBus.appUpdatePage.addListener(_onAppUpdatePage);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _onAppUpdatePage();
       syncPassiveReminders(ref);
       // Remédio que segue a hora de dormir confere o horário na abertura.
       alignBedtimeMedications(ref);
@@ -220,6 +224,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
     GlassNavBar.nativeExtent.removeListener(_onNativeBarMeasured);
     WidgetsBinding.instance.removeObserver(this);
     _notificationRouter.dispose();
+    ReminderNotificationBus.appUpdatePage.removeListener(_onAppUpdatePage);
     _routineRequests.dispose();
     _pageController.dispose();
     _activeCanPopNotifier.dispose();
@@ -246,6 +251,8 @@ class _LumenShellState extends ConsumerState<LumenShell>
     // Água e atenção plena que outros apps gravaram enquanto o Lumen dormia.
     ref.invalidate(externalDayIntakeProvider);
     ref.read(tasksListProvider.notifier).load();
+    // APK do site: confere versão nova (no máximo uma busca por dia).
+    ref.invalidate(appUpdateOfferProvider);
     // Consulta fixa e check-in aleatório planejam os próximos dias.
     syncPassiveReminders(ref);
     // Sinais de sono do sistema e acessos liberados em Ajustes.
@@ -292,6 +299,14 @@ class _LumenShellState extends ConsumerState<LumenShell>
 
   /// Atalho ou notificação: a aba de destino abre na raiz; a de origem fica
   /// como estava.
+  void _onAppUpdatePage() {
+    final url = ReminderNotificationBus.appUpdatePage.value;
+    if (url == null || !mounted) return;
+    ReminderNotificationBus.appUpdatePage.value = null;
+    _openTab(_ShellTab.home);
+    ref.read(appUpdateLauncherProvider).open(url);
+  }
+
   void _openTab(_ShellTab tab) {
     if (!mounted) return;
     final index = tab.index;
@@ -497,6 +512,13 @@ class _LumenShellState extends ConsumerState<LumenShell>
 
   @override
   Widget build(BuildContext context) {
+    // APK do site: versão nova vira notificação e lembretes; atualizado ou
+    // dispensado, os lembretes saem.
+    ref.listen<AsyncValue<AppUpdateOffer?>>(appUpdateOfferProvider, (_, next) {
+      if (next is AsyncData<AppUpdateOffer?>) {
+        syncAppUpdateNotifications(ref, next.value);
+      }
+    });
     // Hora de acordar ou de dormir mudou no Perfil (ou em Ajustes): remédios
     // de dormir e avisos que dependem do ritmo acompanham.
     ref.listen(

@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/locale_provider.dart';
+
 import '../../../core/providers.dart';
 import '../../settings/domain/app_version.dart';
 import '../data/app_update_repository.dart';
 import '../domain/app_release.dart';
 import '../service/app_distribution.dart';
+import '../service/app_update_notification_service.dart';
 
 /// Verdadeiro só no APK do site rodando no Android.
 final appUpdateSupportedProvider = Provider<bool>(
@@ -17,6 +20,12 @@ final installedBuildProvider = Provider<int>((ref) => AppVersion.build);
 final appUpdateRepositoryProvider = Provider<AppUpdateRepository>(
   (ref) => AppUpdateRepository(ref.watch(sharedPreferencesProvider)),
 );
+
+final appUpdateNotificationServiceProvider =
+    Provider<AppUpdateNotificationService>(
+      (ref) =>
+          AppUpdateNotificationService(ref.watch(sharedPreferencesProvider)),
+    );
 
 final appUpdateLauncherProvider = Provider<AppUpdateLauncher>(
   (ref) => const AppUpdateLauncher(),
@@ -72,3 +81,20 @@ final appUpdateOfferProvider = FutureProvider<AppUpdateOffer?>((ref) async {
   }
   return AppUpdateOffer(release: release, status: status);
 });
+
+/// Leva o resultado do aviso às notificações: versão nova notifica uma vez
+/// e agenda os lembretes; sem versão a avisar, cancela os lembretes. Fora do
+/// APK do site não faz nada.
+Future<void> syncAppUpdateNotifications(
+  WidgetRef ref,
+  AppUpdateOffer? offer,
+) async {
+  if (!ref.read(appUpdateSupportedProvider)) return;
+  await ref
+      .read(appUpdateNotificationServiceProvider)
+      .sync(
+        offer?.release,
+        required: offer?.required ?? false,
+        l10n: ref.read(appLocalizationsProvider),
+      );
+}

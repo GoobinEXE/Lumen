@@ -2690,12 +2690,33 @@
   "appUpdateLater": "Agora não",
   "appUpdateOpenFailed": "Não foi possível abrir o navegador.",
   "appUpdateSettingTitle": "Avisar quando sair versão nova",
-  "appUpdateSettingSubtitle": "Uma vez por dia o Lumen confere o site do Prism. Nenhum dado seu sai do celular.",
+  "appUpdateSettingSubtitle": "Uma vez por dia o Lumen confere o site do Prism e avisa por notificação quando sai versão nova. Nenhum dado seu sai do celular.",
   "appUpdateCheckNow": "Procurar versão nova",
   "appUpdateCheckNowSubtitle": "Se tiver uma, abre a página de download.",
   "appUpdateChecking": "Procurando…",
   "appUpdateUpToDate": "Você já está na versão mais nova.",
   "appUpdateCheckFailed": "Não foi possível consultar o site agora. Tente novamente mais tarde.",
+  "appUpdateChannelName": "Versão nova",
+  "@appUpdateChannelName": {
+    "description": "Android channel name for the new-version notification"
+  },
+  "appUpdateChannelDesc": "Aviso quando sai uma versão nova do Lumen no site do Prism.",
+  "@appUpdateChannelDesc": {
+    "description": "Android channel description for the new-version notification"
+  },
+  "appUpdateNotificationBody": "Toque para abrir a página de download. Instale por cima, sem desinstalar: seus dados continuam no celular.",
+  "@appUpdateNotificationBody": {
+    "description": "Body of the new-version notification and its reminders"
+  },
+  "appUpdateReminderTitle": "A versão {version} continua disponível",
+  "@appUpdateReminderTitle": {
+    "description": "Title of the reminder a few days after a new version was found",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentRepeatLabel": "Repete",
   "@appointmentRepeatLabel": {
     "description": "Care contact editor: appointment repetition label"

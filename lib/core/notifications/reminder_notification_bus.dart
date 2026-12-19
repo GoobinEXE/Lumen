@@ -11,6 +11,9 @@ const checkInReminderKind = 'checkin';
 /// Tipo do payload do aviso de início do preparo para dormir.
 const bedtimeReminderKind = 'bedtime';
 
+/// Tipo do payload da notificação de versão nova (APK do site).
+const appUpdateReminderKind = 'appUpdate';
+
 /// Pedidos de UI vindos dos avisos sem botão (consulta e check-in).
 ///
 /// O toque abre a aba: consulta na Pasta clínica, check-in e preparo para
@@ -30,7 +33,19 @@ class ReminderNotificationBus {
     null,
   );
 
+  /// Página de download pedida pelo toque na notificação de versão nova.
+  /// O shell abre o navegador e limpa o valor.
+  static final ValueNotifier<String?> appUpdatePage = ValueNotifier<String?>(
+    null,
+  );
+
   static void requestOpenClinicalFolder() => openClinicalFolder.value++;
+
+  static void requestOpenAppUpdate(String url) {
+    // Mesmo endereço de novo também abre: limpa antes de gravar.
+    appUpdatePage.value = null;
+    appUpdatePage.value = url;
+  }
 
   static void requestOpenCheckIn({DateTime? closingDay}) {
     if (closingDay != null) dayClosing.value = closingDay;

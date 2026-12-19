@@ -108,6 +108,14 @@ class LocalNotificationsHost {
     required bool notifyUi,
   }) async {
     final kind = kindFromPayload(response.payload);
+    if (kind == appUpdateReminderKind) {
+      if (response.notificationResponseType ==
+          NotificationResponseType.selectedNotification) {
+        final url = urlFromPayload(response.payload);
+        if (url != null) ReminderNotificationBus.requestOpenAppUpdate(url);
+      }
+      return;
+    }
     if (kind == appointmentReminderKind ||
         kind == checkInReminderKind ||
         kind == bedtimeReminderKind) {
@@ -134,6 +142,19 @@ class LocalNotificationsHost {
         kind == medicationCheckKind) {
       final handler = medicationHandler;
       if (handler != null) await handler(response, notifyUi: notifyUi);
+    }
+  }
+
+  /// Endereço da página de download no payload da versão nova.
+  static String? urlFromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return null;
+    try {
+      final map = jsonDecode(payload);
+      if (map is! Map) return null;
+      final url = map['url'];
+      return url is String && url.startsWith('https://') ? url : null;
+    } catch (_) {
+      return null;
     }
   }
 

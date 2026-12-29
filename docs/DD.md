@@ -2,7 +2,7 @@
 
 > Documento vivo de produto e desenvolvimento.  
 > **App:** Lumen (package `noa`)  
-> **Versão do doc:** 1.27 · **Data:** 2026-12-11  
+> **Versão do doc:** 1.29 · **Data:** 2026-12-28  
 > **Stack:** Flutter · Riverpod · SharedPreferences · Apple Health / Samsung Health / Health Connect  
 > **Plataformas-alvo:** iOS (primário), Android, Web (parcial)  
 > **Referências:** [PRD](PRD.md) (requisitos do protótipo) · telas em `Design/`
@@ -55,10 +55,11 @@ Dois pilares complementares no mesmo app:
 | Pilar | Componente | O que faz |
 |-------|------------|-----------|
 | **Prótese Executiva (Dia a Dia)** | **Calendário & Raio-X do Dia** | Calendário do app integrado ao calendário do celular (EventKit no iOS, CalendarProvider no Android) e timeline de 24h. Entra na fase atual |
-| | **Gastos de Hiperfoco** | Agora: um registro simples do gasto e do valor. Cooldown, contador de economia e gráficos ficam para depois |
+| | **Gastos impulsivos** | Registro com valor, dia e hora da compra, edição e total por mês. Cooldown e contador de economia ficam para depois |
+| | **Acalmar agora** | Exercícios curtos de respiração, dos sentidos e de relaxamento muscular para crise de ansiedade ou estímulo demais |
 | | **Ferramentas Visuais de Ritmo** | Curva contínua de energia/foco do dia (`fl_chart`) e checklist tátil de saída ("Cadê minhas coisas?"). Entram na fase atual |
 | | **Central de Tarefas & Lembretes** | To-do com alarme persistente (5 min) e modo foco. Entra na fase atual |
-| | **Des-Trava Anti-Paralisia** | Assistente de 3 micro-passos + timer 60s com haptic |
+| | **Primeiro passo Anti-Paralisia** | Assistente de 3 micro-passos + timer 60s com haptic |
 | **Acompanhamento Clínico** | **Check-in** | Humor + foco + energia (gaveta aberta pela linha de humor do Dia) |
 | | **Dia** | Linha de humor do Check-in, Foco do dia (tarefa fixada), água, fechamento e pauta; cada bloco grava sozinho |
 | | **Medicação & Janela** | Agenda, estoque, tomada/snooze/pular/desfazer, janela de eficácia |
@@ -83,11 +84,11 @@ Dois pilares complementares no mesmo app:
 | Tom de voz | 100% humanizado, empático, sem clichês de IA (perfis selecionáveis) |
 | TDAH na interface | Desde 2026-12-06 o texto geral do app não cita TDAH (boas-vindas, Sobre, grupos de remédio, nome do PDF, política de privacidade). A missão continua a mesma; a palavra aparece só onde a pessoa a escolhe: na lista de neurodivergências da ficha e no tipo de TDAH, mostrado só com TDAH marcado. O campo oculto de palavras-chave da loja pode manter o termo |
 | Metáfora visual | **iOS:** Apple Liquid Glass do sistema no chrome (`cupertino_native_better`, iOS 26+; níveis `clear`/`tinted`/`solid`), chrome opaco no iOS 17–25; conteúdo em superfícies sólidas (HIG). **Android:** Material 3 nativo (`MaterialApp`, `NavigationBar`, `Card`, `FilterChip`, `AppBar`, `FAB`, `SnackBar`) com tokens Lumen (teal `#1FAF8A`), sem vidro no chrome |
-| Cores-chave | Organic Biophilic: teal `#1FAF8A` (primária/CTA), sage/terra `#5F7A6C` (acento), coral `#FF8A5C` (Des-Trava); fundo sage-stone `#F2F5F3` / carvão `#141816` |
+| Cores-chave | Organic Biophilic: teal `#1FAF8A` (primária/CTA), sage/terra `#5F7A6C` (acento), coral `#FF8A5C` (Primeiro passo); fundo sage-stone `#F2F5F3` / carvão `#141816` |
 | Ícone | Arte em `lumen.ai`. iOS é o `ios/Runner/Lumen.icon` do Icon Composer, com vidro e luz, sem raster chapado por cima. Android usa essa arte no adaptive icon: fundo `#F6F1DE` no claro e `#16161A` no escuro; o L fica `#3A3A40` no claro e `#F4F1EC` no escuro |
 | Assinatura da marca-mãe | “from Prism” com o Monograma “P” V1 num ladrilho squircle Marfim `#F2ECE1` (`PrismSignature`). Aparece no rodapé de Configurações, nas boas-vindas da 1ª abertura e na abertura nativa (iOS `LaunchScreen.storyboard`; Android `windowSplashScreenBrandingImage` no 12+ e `launch_background` antes disso). O símbolo Master 3D não entra no app: o manual Prism o veta abaixo de 48 px e como ícone, e pede substrato Marfim. Cores do feixe pela tabela do manual, em `AppColors.prismSpectrum` |
 | Locales | `pt` (fonte), `en`, `es`, `ja` |
-| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.2.1 (24)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
+| Versão do app | `MAJOR.MINOR.PATCH+BUILD` em `pubspec.yaml`, com pesos por item e MINOR pelo conjunto acumulado; regra e contagem em [CHANGELOG.md](CHANGELOG.md). Atual: `1.3.0 (25)`. A `1.0.0 (20)` foi o primeiro lançamento público, na App Store; a `1.0.2` é a primeira com APK para Android no site do Prism |
 
 ### Perfis de tom de voz (humanizados, zero dialeto de IA)
 
@@ -143,7 +144,7 @@ Persona de produto do PRD (nome dinâmico na UI via perfil local, `H14`):
 2. **Sem culpa e 100% humanizado** — copy sem “você falhou”. Pular dose ou hábito cabe numa frase natural e leve (ex: *"Sem estresse, fica pra próxima"*). Sem vermelho de reprovação, sem sermão.
 3. **Uma coisa por tela/seção** — home é hub; cada card leva a um job claro.
 4. **Visual antes de numérico** — o cérebro com TDAH processa cores, linhas de tendência e gráficos (`fl_chart`) muito melhor do que números soltos e tabelas secas.
-5. **Feedback imediato** — haptic no Des-Trava; snackbars curtos; skeletons em vez de spinners longos.
+5. **Feedback imediato** — haptic no Primeiro passo; snackbars curtos; skeletons em vez de spinners longos.
 6. **Offline-first** — SharedPreferences; Health e Calendário são enriquecimento, não bloqueio.
 7. **Acessibilidade cognitiva** — contraste alto, tipografia legível, ícones Material consistentes (`AppIcons`).
 8. **Glass com propósito** — sheets e CTAs secundários; fundo sólido (sem auras/ruído).
@@ -160,11 +161,11 @@ lib/
 │   ├── home/                 # HomeFichaScreen (Início / painel de leitura)
 │   ├── routine_mood/         # check-in, rotina diária, mood repo
 │   ├── medications/          # meds + logs + lembretes + efficacy
-│   ├── sleep_analytics/      # cards + CorrelationEngine
+│   ├── sleep_analytics/      # cards + PatternEngine e Seus padrões
 │   ├── state_of_mind/        # modelo/labels/editor (clone Apple)
 │   ├── health_sync/          # consent + mirror → Health
 │   ├── therapist_export/     # PDF / WhatsApp / share card
-│   └── unstuck_assistant/    # Des-Trava
+│   └── unstuck_assistant/    # Primeiro passo
 ├── integrations/
 │   ├── health/               # HealthService + AppleHealthService
 │   └── healthkit_bridge/     # MethodChannel iOS extra
@@ -219,10 +220,10 @@ Isso **não** é a mesma coisa que:
 | **SM** | **S**tate of **M**ind | §6.6 |
 | **HS** | **H**ealth **S**ync | §6.7 |
 | **T** | Hub **t**erapeuta / export | §6.8 |
-| **U** | Des-Trava (**U**nstuck) | §6.9 |
+| **U** | Primeiro passo (**U**nstuck) | §6.9 |
 | **P** | **P**lataforma / infra | §6.10 |
 | **CAL** | **Cal**endário & Raio-X do dia | §6.11 |
-| **EXP** | Gastos de hiperfoco (**exp**enses) | §6.12 |
+| **EXP** | Gastos impulsivos (**exp**enses) | §6.12 |
 | **VIS** | Ferramentas **vis**uais de apoio executivo | §6.13 |
 | **TSK** | **T**a**sk**s / lembretes unificados | §6.14 |
 | **FUT-** | Backlog **fut**uro (ainda não shipped) | §13 |
@@ -238,7 +239,7 @@ Na §11 o board usa outra numeração: letra do **epic** + número sequencial se
 | **C** | Medicações |
 | **D** | Health & insights |
 | **E** | Export clínico |
-| **F** | Des-Trava |
+| **F** | Primeiro passo |
 | **G** | Qualidade & release |
 | **H** | Calendário e Raio-X |
 | **I** | Prótese do dia |
@@ -286,7 +287,7 @@ Cada task da §11 costuma apontar para uma feature da §6 (ex.: task `H3` → fe
 | **UI** / **UX** | Interface / experiência do usuário |
 | **FC** | Frequência cardíaca (ex.: picos depois da dose no Epic J) |
 
-Termos de produto (Check-in, Des-Trava, Mirror, Foco do dia…) estão no [§15 Glossário](#15-glossário).
+Termos de produto (Check-in, Primeiro passo, Mirror, Foco do dia…) estão no [§15 Glossário](#15-glossário).
 
 ### 6.1 Início (ficha viva / hub)
 
@@ -298,13 +299,13 @@ Shell: **Início · Dia · Remédios · Pasta clínica** (4 abas; sem quinta). O
 | H02 | Tema claro/escuro/sistema | ✅ | `SettingsSections` em Ajustes |
 | H03 | Idioma pelo sistema | ✅ | atalho em Ajustes abre o idioma do SO / do app |
 | H04 | CTA Check-in | ✅ | única porta: linha de humor na aba **Dia**, que abre `CheckInSheet` |
-| H05 | CTA Des-Trava | ✅ | só na aba **Dia** (linha “Travou…? Abrir Des-Trava” → `UnstuckSheet`) |
+| H05 | CTA Primeiro passo | ✅ | só na aba **Dia** (linha “Primeiro passo” → `UnstuckSheet`) |
 | H06 | Atalho Rotina / Foco do dia | ✅ | card no Início com o Foco atual e X de Y tarefas → aba Dia na raiz |
 | H07 | Card Medicações (resumo do dia) | ✅ | card no Início → aba Remédios |
 | H08 | Card Sono | ✅ | `SleepDashboardCard` no Início |
 | H09 | Card Recuperação | ✅ | `RecoveryDashboardCard` no Início; o estado vazio tem o botão de conectar |
 | H10 | Pasta clínica (export) | ✅ | `ClinicalFolderScreen` — 4ª aba via `openClinicalFolderScreen`; período, notes, WhatsApp/card/PDF |
-| H11 | Insights “padrões do cérebro” | ✅ | no Início |
+| H11 | Insights “Seus padrões” | ✅ | card no Início com o padrão mais forte, os dias comparados e a confiança; o toque abre Seus padrões (S12). Sem comparação feita, o card diz o que falta, sem afirmar que não há diferença |
 | H12 | Lista entradas recentes (mood) | ✅ | seção Meus dias do Início, com Ver calendário; tap abre DayDigest; vazio tem o botão Fazer check-in |
 | H13 | Pull-to-refresh | ✅ | Início (sono / recuperação / mood) |
 | H14 | Perfil / nome dinâmico | ✅ | avatar no cabeçalho do Início → `ProfileScreen` (Perfil), por cima das abas e sem a barra de navegação. Ordem: cartão do perfil (toque edita), Seu acompanhamento (`CareContext`: neurodivergências declaradas, situação, tipo de TDAH informado pelo profissional só com TDAH marcado, desde, anotação; texto diz que o Lumen não diagnostica), Seu ritmo (`DailyRhythm`: acorda, dorme, sono previsto, dias de trabalho ou estudo) e, por último e discreta, a linha de tempo com o Lumen (`LumenUsage`: desde quando e dias com registro, sem meta nem sequência). Cada card abre a própria gaveta (`profile_sections.dart`). Foto do perfil (`profile_photo.dart`, `ProfilePhotoService`, pacote `image_picker`): tocar no avatar abre a gaveta com galeria (seletor do sistema, sem permissão), câmera (aviso do app antes do pedido do sistema, só na primeira vez) e remover; acesso negado mostra aviso com Abrir ajustes. O arquivo fica em `Documents/profile_photo/` e o perfil guarda só o nome (`photoFileName`); no Android, foto tirada com o app fechado pelo sistema é recuperada na abertura. Aparece no Perfil e no avatar do Início; não vai para PDF nem WhatsApp. Nenhum app de saúde expõe foto de perfil |
@@ -331,7 +332,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | C08 | Persistência local | ✅ | `MoodRepository` |
 | C09 | Espelho automático no Apple SoM | ✅ | check-in e rotina espelham via `RoutineHealthMirror` (iOS 18+; Android só local); SoM canônico do dia = snapshot (ver nota acima) |
 | C10 | Cafeína e álcool | ✅ | chips no Check-in, gravados em `MoodEntry.intakeTags` e mostrados no DayDigest (J2). Sem dose nem quantidade |
-| C11 | Lembretes de check-in | ✅ | Ajustes › Lembretes (`CheckInRemindersSection`, `noa_checkin_reminders_v1`, desligado por padrão), em dois modos. **Ao longo do dia:** horários fixos (padrão 12:30 e 19:30, até 6) e 0 a 3 sorteados por dia entre 30 min depois de acordar e 1 h antes de dormir, pelo ritmo do Perfil (sem ritmo, 09:00–21:00), com 1 h ou mais entre um e outro; o sorteio usa a data como semente. **Uma vez por dia:** só o aviso de fechamento. Nos dois modos chega o aviso de fechamento do dia (C12) no horário escolhido: Ao acordar (30 min depois da hora de acordar, fecha o dia anterior), Depois do jantar (20:30), Antes de dormir (30 min antes da hora de dormir, padrão) ou Outro horário. Aviso comum que cairia depois do fechamento não é agendado; dia já fechado não recebe aviso. Nível Notificação ou Em destaque. Planeja 3 dias e replaneja na abertura, na volta ao app e ao salvar um fechamento. O toque abre o Dia, na linha de humor ou, no aviso de fechamento, na gaveta do fechamento |
+| C11 | Lembretes de check-in | ✅ | Ajustes › Lembretes (`CheckInRemindersSection`, `noa_checkin_reminders_v1`, desligado por padrão), em dois modos. **Ao longo do dia:** horários fixos (padrão 12:30 e 19:30, até 6) e 0 a 3 sorteados por dia entre 30 min depois de acordar e 1 h antes de dormir, pelo ritmo do Perfil (sem ritmo, 09:00–21:00), com 1 h ou mais entre um e outro; o sorteio usa a data como semente. **Uma vez por dia:** só o aviso de fechamento. Nos dois modos chega o aviso de fechamento do dia (C12) no horário escolhido: Ao acordar (30 min depois da hora de acordar, fecha o dia anterior), Depois do jantar (20:30), Antes de dormir (30 min antes da hora de dormir, padrão) ou Outro horário. Aviso comum que cairia depois do fechamento não é agendado; dia já fechado não recebe aviso. Nível Notificação ou Em destaque. Planeja 3 dias e replaneja na abertura, na volta ao app e ao salvar um fechamento. O toque abre o Dia, na linha de humor ou, no aviso de fechamento, na gaveta do fechamento. Lembrete comum a menos de 1h30 do último check-in é pulado; salvar um check-in replaneja a fila |
 | C12 | Check-in de fechamento do dia | ✅ | o mesmo `CheckInForm` com a pergunta "Como foi o dia no geral?" e sem o chip de remédio. Grava `MoodEntry.isDayClosing` com o dia do Lumen (P14) e, quando o dia é hoje, um card com o SoM do tipo humor do dia (`dailyMood`), espelhado no app Saúde; o fechamento de ontem fica só no Lumen. No Dia, abaixo da linha de humor, "Fechar o dia" aparece a partir das 18:00 (ou 3 h antes da hora de dormir, se for mais cedo) e de madrugada; de manhã, se a noite passou sem fechamento e houve check-in no dia anterior, a linha vira "Fechar ontem". Dia fechado mostra a hora do fechamento. O fechamento aparece no resumo do dia, em Meus dias e no PDF com o rótulo Fechamento do dia (`day_closing.dart`, `day_closing_line.dart`) |
 ### 6.3 Rotina do dia
 
@@ -355,7 +356,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 |----|---------|--------|-------|
 | M01 | CRUD medicamento | ✅ | qualquer remédio pode ser cadastrado. Catálogo (`medication_catalog.dart`): Venvanse, Ritalina, Ritalina LA, Concerta, Melatonina, Circadin, Zolpidem, Clonazepam, Escitalopram, Sertralina, Fluoxetina, Atentah e Bupropiona, cada número conferido na fonte citada (bula FDA/EMA, MHRA ou estudo publicado) e um tipo de efeito: por dose (um ou dois picos e, só quando a fonte informa, início, duração e atraso com comida) ou contínuo (o que a fonte diz sobre o tempo de resposta). Dado que a fonte não dá fica vazio e a tela diz isso. O app não sugere dose nem instrução própria; lembrete de remédio de dormir começa às 22:00. Outra liberação do mesmo princípio ("Stilnox CR") fica como remédio livre. Instrução de uso da bula quando existe (Circadin, zolpidem). Os atalhos do cadastro filtram pelo nome digitado. Nome digitado liga ao catálogo; "Cadastrar como remédio livre" desliga. Remédio livre não mostra efeito e tem grupo opcional (TDAH, humor e ansiedade, sono, outro). A duração da bula pode ser ajustada por pessoa e os picos escalam junto. Remédio salvo antes do campo liga pelo nome. Editar na lista; vários horários; dias seguem a semana toda. O estoque fala em cápsulas, comprimidos ou doses conforme a forma (`medicationUnitsLabel`) |
 | M02 | Logs do dia (gerar a partir da agenda) | ✅ | cria a dose que falta e tira o log do remédio apagado; tomada, pulada e adiada continuam após `_alignDayLogs` e resume. Fase 0.6 (multi-dose por slot): editor de `scheduledTimes` (adicionar/remover/editar com seletor do sistema, ordem cronológica, horário repetido recusado com aviso); um card e um log por ocorrência do dia; copy de pular cita o horário (“Pular a dose das {time}”) e diz que só aquela dose fica pulada; curva de eficácia por dose tomada; adesão por slot independente (tomar/pular/adiar não mexe nas outras doses do mesmo remédio), coberta por `test/medication_multi_dose_test.dart` e `test/next_dose_occurrence_test.dart` |
-| M03 | Marcar tomado / pular / snooze | ✅ | dose tomada ou pulada por engano tem Desfazer no card: volta a pendente e devolve o estoque; dose vinda do app Saúde não |
+| M03 | Marcar tomado / pular / snooze | ✅ | dose tomada ou pulada por engano tem Desfazer no card: volta a pendente e devolve o estoque; dose vinda do app Saúde não. Dose tomada ou pulada antes da hora cancela o aviso, o alarme do iPhone, o adiamento e a pergunta "Já tomou?" daquele horário no dia, e o card diz isso; desfazer traz o aviso de volta. As outras doses e as semanas seguintes continuam |
 | M04 | Janela de eficácia (pico / crash) | ✅ | só para remédio do catálogo que age por dose (`EfficacyWindow.fromProfile`; Ritalina LA mostra os dois picos e o trecho entre eles). Remédio contínuo mostra a constância dos últimos 7 dias e a semana de uso (`continuousUseOf`); remédio livre não mostra efeito. No card da dose tomada: uma frase com a fase e a hora que importa (começando, no pico até, diminuindo, acabou) e uma linha fina com a faixa do pico e o ponto de agora (`EfficacyWindow.phaseAt`). O topo de Remédios mostra o resumo do dia (tomadas de quantas, próxima dose, um trecho por dose) no lugar da curva desenhada. Pico fica dentro da janela, inclusive em 4 h. Na última hora da duração cadastrada, a barra diz o horário do fim e sugere lanche leve e água (`EfficacyWindow.isEnding`, sem notificação; Fase 1, etapa 1.8) |
 | M05 | Alerta de refil | ✅ | threshold; o aviso tem o botão Pedir receita, que abre o WhatsApp do psiquiatra (ou o seletor de contatos, ou o compartilhar do sistema sem contato) com nome, dosagem e doses restantes (Fase 1, etapa 1.7) |
 | M06 | Importar meds do Apple Health | ✅ | bridge `readMedications` |
@@ -363,7 +364,7 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | M08 | Notificações locais | ✅ | um aviso por horário na semana; Tomar e Adiar, inclusive com o app fechado; o toque abre Remédios. Nível por remédio (`ReminderLevel`, padrão **Alarme**; ver §9.6) |
 | M10 | Confirmar a dose | ✅ | opção por remédio (`Medication.confirmDose`, padrão ligado no nível Alarme). O aviso mostra **Vou tomar** e Adiar: o toque silencia sem marcar e grava `MedicationLog.acknowledgedAt`. Depois de 10, 20 e 30 minutos chega "Já tomou {nome}?", com Tomei e Ainda não; Ainda não recomeça a série, sem resposta ela para. Tomar no app ou pular cancela as perguntas. No iOS 26+ o botão de parar do alarme do sistema também vira Vou tomar. Card e Início mostram a dose esperando confirmação; a adesão do export só conta dose confirmada |
 | M09 | Vincular med local ↔ concept Apple | ✅ | seção App Saúde no editor (iOS 26+): lista os remédios liberados para o Lumen (`requestPerObjectReadAuthorization` só por toque), um conceito por remédio local, desvincular limpa os campos. O import da aba Remédios usa a mesma leitura (Fase 1, etapa 1.2) |
-| M11 | Remédio de dormir segue a hora de dormir | ✅ | no editor, só para remédio do grupo sono: "Seguir a hora de dormir", com quando tomar (na hora, 15, 30 ou 90 min, 1 h ou 2 h antes). O remédio fica com um horário só, que muda junto com a hora de dormir do Perfil (ao salvar o ritmo, em Ajustes e na abertura do app). Ponto de partida pela bula: Circadin 1 h antes (a fonte diz 1 a 2 h), zolpidem na hora; sem instrução da fonte, na hora. Remédio novo do grupo sono já nasce seguindo quando o Perfil tem hora de dormir; sem ela, o lembrete começa às 22:00 como antes. Campo opcional `Medication.bedtimeOffsetMinutes`: remédio salvo antes do campo continua com horário fixo |
+| M11 | Remédio de dormir segue a hora de dormir | ✅ | no editor, só para remédio do grupo sono: "Seguir a hora de dormir", com quando tomar (na hora, 15, 30 ou 90 min, 1 h ou 2 h antes). O remédio fica com um horário só, que muda junto com a hora de dormir do Perfil (ao salvar o ritmo, em Ajustes e na abertura do app). Ponto de partida pela bula: Circadin 1 h antes (a fonte diz 1 a 2 h), zolpidem na hora; sem instrução da fonte, na hora. Remédio novo do grupo sono já nasce seguindo quando o Perfil tem hora de dormir; sem ela, o lembrete começa às 22:00 como antes. Campo opcional `Medication.bedtimeOffsetMinutes`: remédio salvo antes do campo continua com horário fixo Se a hora de dormir muda depois de a dose ser tomada, o registro acompanha a noite, inclusive cruzando a meia-noite |
 
 ### 6.5 Sono & analytics
 
@@ -375,13 +376,14 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | S04 | Recuperação (HRV, RHR, passos, exercício) | ✅ | |
 | S05 | Ambiente (luz, dB ambiental/fones) | ✅ | iOS bridge |
 | S06 | Gráficos (`fl_chart`) | ✅ | nos cards |
-| S07 | Correlação sono × humor × recuperação | ✅ | `CorrelationEngine` |
-| S08 | Insights acionáveis na home | ✅ | multilíngue |
+| S07 | Comparação de dias com e sem um fator | ✅ | `PatternEngine` ([FASE_3.md](FASE_3.md)): 12 regras sobre sono, HRV, passos, luz, som, exercício, dias de trabalho, álcool e cafeína. Cada dia do Lumen conta uma vez; padrão exige 10 dias, 3 de cada lado, 20 pontos de diferença e o teste exato de Fisher corrigido pelas outras comparações do período |
+| S08 | Insights acionáveis na home | ✅ | uma ação por padrão; textos no ARB, nos quatro idiomas |
 | S09 | Preparo para dormir | ✅ | Ajustes › Lembretes › Preparo para dormir (`BedtimeSection`, `noa_bedtime_v1`, desligado por padrão): hora de dormir do Perfil (editável ali; é o mesmo campo), começo do preparo 30, 45, 60 (padrão) ou 90 min antes e nível Notificação ou Em destaque. O aviso (`BedtimeReminderService`, canais `bedtime_reminders` / `bedtime_reminders_alert`) planeja 3 dias e abre o Dia. Do começo do preparo até o dia do Lumen virar, o Dia mostra o bloco "Preparar para dormir" (`WindDownCard`) acima do check-in: luz baixa, telas de lado e despertador ligado marcados no toque (`noa_wind_down_v1`, zera no dia seguinte); remédio de dormir marcado pela dose tomada (o toque abre Remédios) e Fechar o dia pelo check-in de fechamento (C12). Nenhum aviso depois da hora de dormir |
 | S10 | Hora planejada e hora real | ✅ | no card de Sono (`BedtimePlanSummary`), com hora de dormir no Perfil: a hora em que a pessoa dormiu na última noite ao lado da planejada e, com 3 noites ou mais nos últimos 7 dias, quantas ficaram até 30 min do planejado. A noite conta no dia em que começou |
 | S11 | Sinais de sono do aparelho | 🟡 | dizem ao dia do Lumen (P14) quando a pessoa dormiu e acordou, também sem relógio. iPhone: tempo "Na cama" do app Saúde (`HealthService.getInBedIntervals`, mesma permissão de sono), Filtro de Foco "Sono no Lumen" no Foco Sono e os atalhos Preparar para dormir, Fechar o dia e Fui dormir, para o Relaxar e o app Atalhos (App Intents em `ios/Runner/SleepSignalsBridge.swift`). Android: detecção de sono do Google Play Services (`play-services-location` 21.4.0, permissão Atividade física; `SleepDetection.kt`, `SleepSegmentReceiver.kt`) e, no Android 15 ou mais novo, o modo "Hora de dormir do Lumen" (API de Modos, acesso Não perturbe; `BedtimeMode.kt`), que liga Não perturbe, tons de cinza e tema escuro da hora de dormir à de acordar. Os sinais chegam pelo canal `dev.prism.lumen/sleep_signals` (sem leitura de app de saúde), ficam em `noa_sleep_signals_v1` por 14 dias, e a noite mais recente de 3 h ou mais vira o último sono (`noa_last_sleep_v1`). Ajustes › Lembretes › Sinais de sono do aparelho mostra só o caso do aparelho. Builds de iOS e Android passam; falta o teste num celular |
+| S12 | Tela Seus padrões | ✅ | na pilha do Início (`openPatternsScreen`): período de 14, 30 ou 90 dias (`noa_patterns_period_v1`, padrão 30), um card por padrão com a frase, as barras com e sem o fator, dias comparados, confiança (Sinal inicial ou Padrão consistente) e uma ação; abaixo, as comparações ainda sem padrão. "Como o Lumen compara" explica o método |
 
-**Insights implementados:** coletando dados (estado vazio), déficit REM × paralisia ou esgotamento, fluxo mental (dias bons), overload sensorial (contagem), HRV baixa × dias difíceis, poucos passos × travamento, pouca luz do dia × humor baixo e ruído alto × overload sensorial.
+**Regras de comparação:** pouco REM, noite curta, dormir depois do planejado, HRV baixa e poucos passos contra dias difíceis; pouca luz do dia contra humor baixo; som alto e dia de trabalho contra sobrecarga sensorial; noite de 7 horas e exercício contra dias bons; álcool contra REM; cafeína à tarde contra noite curta. Noite em que o aparelho não mede REM não conta como déficit, nem nos padrões nem no resto do app.
 
 ### 6.6 State of Mind
 
@@ -417,13 +419,16 @@ O registro mostra a palavra do botão tocado (Muito mal, Pesado, Neutro, Bem, Ex
 | T03 | Enviar resumo WhatsApp | ✅ | picker de contato + fallback clipboard |
 | T04 | Compartilhar card imagem | ✅ | `ShareCardExporter` |
 | T05 | Relatório PDF (preview + print/share) | ✅ | `TherapistPdfGenerator` — estilos Clínico/Lumen (`noa_pdf_style_v1`); share na Pasta clínica e no preview (`Printing.sharePdf`); Noto Sans embutida |
-| T06 | Incluir sono, mood, recovery, insights | ✅ | PDF, WhatsApp e card. Sem noite lida do app de saúde, os três dizem "Sem dados de sono", sem média zero nem alerta de REM; horas usam o separador decimal do idioma |
+| T06 | Incluir sono, mood, recovery, insights | ✅ | PDF, WhatsApp e card. Os padrões vão com os dias, a confiança e o período da comparação (30 dias quando o resumo é de 7 ou 14); álcool e cafeína ficam só no aparelho. Sem noite lida do app de saúde, os três dizem "Sem dados de sono", sem média zero nem alerta de REM; horas usam o separador decimal do idioma |
 | T07 | Nome do paciente configurável | ✅ | `UserProfile.name` |
 | T08 | Período custom (7/14/30) | ✅ | chips na Pasta clínica; sono e recuperação leem o período inteiro (30 dias pede de novo ao app de saúde) |
 | T10 | Avisos de consulta | ✅ | no editor do profissional, abaixo da data: Repete (não repete, todo dia, toda semana, a cada 2 semanas, todo mês; `CareContact.appointmentRepeat`) e Avisos (`appointmentReminder`: na véspera, no mesmo horário; no dia 15 min, 30 min, 1 h ou 2 h antes, ou sem aviso; nível do `ReminderLevelPicker`). Padrão da avulsa: véspera e 30 min; da fixa: só 15 min. Mensal no dia 31 cai no último dia do mês curto. `AppointmentReminderService` agenda as duas próximas ocorrências de cada contato e replaneja ao salvar, na abertura e na volta ao app; Alarme no iOS 26+ usa o AlarmKit (grupo `appointment`). O toque abre a Pasta clínica. Uma consulta por profissional: exame avulso entra como contato Outro |
 | T09 | Adesão real de dose no export | ✅ | `doseAdherenceForPeriod` conta tomadas, puladas e sem registro por remédio a partir de `MedicationLog`; dose futura e dia sem log não entram. WhatsApp e PDF ganham a seção Doses, o card mostra o total; com dose registrada, a contagem do Check-in sai do export (Fase 1, etapa 1.1) |
+| T11 | Detalhe de cada bloco do card | ✅ | na Pasta clínica, tocar num bloco do card abre `ClinicalDetailScreen` na pilha da aba (`openClinicalDetail`): sono, check-ins, travou, bom foco, sobrecarga sensorial, doses, medicação do check-in, HRV, padrão e rotina, com gráfico e tabela. Período de 7, 14 ou 30 dias compartilhado com a pasta (`clinicalPeriodDataProvider`), com os mesmos números do bloco. Dia sem leitura é lacuna; o toque num dia abre o resumo dele. Notas seguem "Ocultar notas íntimas". A imagem compartilhada não muda |
 
-### 6.9 Des-Trava (Unstuck)
+### 6.9 Primeiro passo (Unstuck) e Acalmar agora
+
+Até a versão 1.2 a ferramenta se chamava Des-Trava. O nome mudou em 2026-12-28 porque dava a entender que era para crise de ansiedade, que agora tem ferramenta própria (U08). O código, as chaves salvas e os ids mantêm `unstuck`.
 
 Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trava_resgate_anti_paralisia/`.
 
@@ -431,10 +436,12 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 |----|---------|--------|-------|
 | U01 | Bottom sheet glass | ✅ | badge “Modo resgate” |
 | U02 | 3 micro-passos sequenciais | ✅ | |
-| U03 | Timer 60s + orb animada | ✅ | concluir só quando a contagem chega a zero |
+| U03 | Timer 60s + orb animada | ✅ | a contagem segue o relógio, então sair do app e voltar não atrasa o minuto; a sessão conta como concluída quando chega a zero |
 | U04 | Haptic + snack de conclusão | ✅ | |
-| U05 | Passos personalizáveis / contexto mood | 🔮 | |
+| U05 | Passos por situação e passos da pessoa | ✅ | quatro situações (Não consigo começar, Perdi o foco, Estímulo demais, Estou sem energia), cada uma com dois passos e o minuto. O check-in das últimas 4 horas sugere a situação e a pessoa troca com um toque. Os passos 2 e 3 citam a tarefa em foco e o próximo micro-passo, menos em Estímulo demais. Em Ajustes › Primeiro passo a pessoa escreve os próprios passos 1 e 2 (`noa_unstuck_steps_v1`) |
 | U06 | Histórico da semana e aviso de inércia | ✅ | cada abertura vira `UnstuckSession` (`noa_unstuck_sessions_v1`); a linha do Dia diz quantas vezes foi usado nos últimos 7 dias. Depois das 14 h, com menos de 2.000 passos lidos hoje, a mesma linha sugere uma volta curta (sem notificação; sem passos lidos, sem aviso) |
+| U07 | Passo que vira tarefa diária | ✅ | no fim do minuto, "Repetir um passo todo dia" cria uma tarefa diária sem horário na Central de Tarefas, sem duplicar |
+| U08 | Acalmar agora | ✅ | tela cheia no navegador raiz (`CalmScreen`), aberta pela linha do Dia abaixo de Primeiro passo e pela situação "Estímulo demais". Respiração com expiração longa de 4 e 6 s (padrão), suspiro, respiração quadrada, 5-4-3-2-1 e relaxamento muscular; 1, 3 ou 5 minutos, com a contagem pelo relógio e versão parada em reduzir movimento. "Preciso de ajuda" mostra os sinais de alerta e liga para 192 e 188. Pergunta final, técnica que abre primeiro, vibração e registro são opcionais; as fontes ficam na tela. A sessão tem linha própria na linha do dia e não vai a PDF, WhatsApp nem card |
 
 ### 6.10 Plataforma / infra
 
@@ -453,7 +460,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | P11 | Navegação: um papel por aba | ✅ | 4 abas (Início · Dia · Remédios · Pasta clínica). Início olha, Dia faz. Meus dias na pilha do Início; Central de Tarefas na pilha do Dia; Pasta clínica por `openClinicalFolderScreen`. Cada aba guarda a própria pilha na troca pela barra; atalho e notificação abrem o destino na raiz. Sem `go_router` (FUT-52). Regras no §10. Stitch em `Design/Stitch/new/` |
 | P12 | Assinatura “from Prism” | ✅ | `lib/core/widgets/prism_signature.dart`; regra de uso na §2. PNGs da abertura nativa gerados do mesmo vetor, claro e escuro |
 | P13 | APK no site do Prism + aviso de versão nova | ✅ | Android fora da Play: APK assinado com a chave de upload (`android/key.properties`), publicado nos Releases de `GoobinEXE/lumen-android` e baixado em `goobinexe.github.io/prism-site/lumen/android`. Só esse APK é gerado com `--dart-define=LUMEN_SIDELOAD=true` (`tool/release.sh`); o AAB da Play e o iPhone ficam sem. Com a flag, `AppUpdateRepository` (`lib/features/app_update/`) lê `…/prism-site/lumen/latest.json` (contrato `schema: 1`: version, build, minSupportedBuild, apkUrl, pageUrl, notas) no máximo uma vez por dia, sem enviar dado da pessoa, e guarda a resposta em `noa_app_update_latest_v1`. Versão nova vira a faixa `AppUpdateBanner` no topo do Início (Baixar abre a página no navegador; Agora não dispensa aquela versão). A mesma versão nova vira uma notificação na hora em que o Lumen a encontra, uma vez por build, e lembretes às 10:00, 3 e 7 dias depois (abaixo do mínimo, nos três dias seguintes), no canal `app_update` (`AppUpdateNotificationService`, `noa_app_update_notified_v1`). Atualizar, desligar o aviso ou tocar em Agora não cancela os lembretes; o toque abre a página de download. A busca acontece com o app aberto: sem trabalho em segundo plano. Abaixo de `minSupportedBuild` a faixa não tem Agora não. Ajustes › Atualizações: interruptor (`noa_app_update_enabled_v1`, ligado por padrão) e Procurar versão nova. Sem rede ou JSON inválido, nada aparece. A chave de assinatura não pode mudar: APK com outra chave não instala por cima |
-| P14 | Dia do Lumen | ✅ | o dia da pessoa vai do despertar até ela dormir, a qualquer hora (`LumenDayClock`, `lib/core/time/lumen_day.dart`). Com o despertar desta madrugada lido do app de saúde ou dos sinais (S11), antes dele o momento é do dia anterior; sem essa leitura, vale o corte do relógio 2 h antes da hora de acordar do Perfil, entre 04:00 e 07:00 (05:00 sem ritmo). Cada registro guarda o dia na hora em que é salvo (`day` em `MoodEntry`, `RoutineSnapshot`, `TaskCompletion`, `UnstuckSession` e `HyperfocusExpense`); JSON antigo lê o dia civil, sem migração. Água, Foco, tarefas do dia, checklist de saída, Des-Trava, gastos, ciclo, curva de energia, Meus dias e o resumo do dia seguem esse dia. Em Remédios o dia vai de um corte ao outro: a dose das 00:30 aparece com as do dia anterior. Decisões e etapas em [DIA_E_SONO.md](DIA_E_SONO.md) |
+| P14 | Dia do Lumen | ✅ | o dia da pessoa vai do despertar até ela dormir, a qualquer hora (`LumenDayClock`, `lib/core/time/lumen_day.dart`). Com o despertar desta madrugada lido do app de saúde ou dos sinais (S11), antes dele o momento é do dia anterior; sem essa leitura, vale o corte do relógio 2 h antes da hora de acordar do Perfil, entre 04:00 e 07:00 (05:00 sem ritmo). Cada registro guarda o dia na hora em que é salvo (`day` em `MoodEntry`, `RoutineSnapshot`, `TaskCompletion`, `UnstuckSession` e `HyperfocusExpense`); JSON antigo lê o dia civil, sem migração. Água, Foco, tarefas do dia, checklist de saída, Primeiro passo, gastos, ciclo, curva de energia, Meus dias e o resumo do dia seguem esse dia. Em Remédios o dia vai de um corte ao outro: a dose das 00:30 aparece com as do dia anterior. Decisões e etapas em [DIA_E_SONO.md](DIA_E_SONO.md) |
 
 ### 6.11 Calendário & Raio-X do Dia (Timeline Diária)
 
@@ -461,18 +468,21 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 |----|---------|--------|-------|
 | CAL01 | Ponte com o calendário do celular | ✅ | nos dois sentidos. Escrita: cada card salvo (check-in ou nota) cria um evento (EventKit / CalendarContract) com água e tarefas do dia, sem reflexão nem pauta. Leitura (Fase 1.5): `listEvents` nas duas pontes nativas, chamado só com o acesso já dado (`DeviceCalendar.eventsBetween`), sem pedido novo; os compromissos aparecem na linha do dia e na semana, sem cópia local e fora do export. O evento que o próprio Lumen criou não aparece duas vezes |
 | CAL02 | Visão de Calendário (Mês / Semana) | ✅ | Meus dias alterna Mês e Semana (`GlassChip`). O mês marca dias com card e/ou check-in; a semana lista um dia por linha com o registro e até 3 compromissos do aparelho. Toque abre o DayDigest |
-| CAL03 | Timeline do Raio-X do Dia (24h) | ✅ | "Linha do dia" no topo do DayDigest (`buildDayTimeline`, `day_timeline_view.dart`): acordar, doses tomadas, check-ins, compromissos do aparelho, aberturas do Des-Trava e gastos, por hora; compromisso de dia inteiro fica no topo. Embaixo seguem os blocos de antes |
-| CAL04 | Inspeção de anatomia de dias atípicos no Hub Clínico | ✅ | "Dias fora da curva" no fim da Pasta clínica (`findAtypicalDays`): humor 1–2, foco travado, sobrecarga sensorial, Des-Trava aberto 2 vezes ou mais, gasto de hiperfoco. Segue o período escolhido; o toque abre a linha do dia. Não vai ao PDF nem ao WhatsApp |
+| CAL03 | Timeline do Raio-X do Dia (24h) | ✅ | "Linha do dia" no topo do DayDigest (`buildDayTimeline`, `day_timeline_view.dart`): acordar, doses tomadas, check-ins, compromissos do aparelho, aberturas do Primeiro passo, sessões do Acalmar agora e gastos, por hora; compromisso de dia inteiro fica no topo. Embaixo seguem os blocos de antes |
+| CAL04 | Inspeção de anatomia de dias atípicos no Hub Clínico | ✅ | "Dias fora da curva" no fim da Pasta clínica (`findAtypicalDays`): humor 1–2, foco travado, sobrecarga sensorial, Primeiro passo aberto 2 vezes ou mais, gasto impulsivo. Segue o período escolhido; o toque abre a linha do dia. Não vai ao PDF nem ao WhatsApp |
 
-### 6.12 Gestor de Gastos de Hiperfoco & Impulso
+### 6.12 Gastos impulsivos
+
+Até a versão 1.2 o texto dizia "gasto de hiperfoco". O código e a chave salva mantêm o nome antigo.
 
 | ID | Feature | Status | Notas |
 |----|---------|--------|-------|
-| EXP01 | Registro simples de gasto de hiperfoco | ✅ | bloco no Dia: total do mês, últimos 3 com apagar, gaveta com valor (vírgula ou ponto) e descrição opcional (`noa_hyperfocus_expenses_v1`). Moeda do idioma. Sem cooldown, contador ou gráfico; fora do export |
+| EXP01 | Registro de gasto impulsivo | ✅ | bloco no Dia: total do mês, últimas 3 compras (o toque edita ou apaga) e Ver todos. Gaveta com valor, dia da compra (hoje, ontem ou outro dia, sem futuro), hora opcional e descrição (`noa_hyperfocus_expenses_v1`). A compra conta no dia do Lumen em que foi feita, também na linha do dia e nos dias fora da curva; sem hora informada, fica no topo da linha do dia. Moeda do idioma; fora do export |
 | EXP02 | Timer de Cooldown de 48h | 🔮 | Fica para depois, junto com o pacote completo |
 | EXP03 | Notificação casual pós-cooldown | 🔮 | |
 | EXP04 | Contador de "Dinheiro Salvo do Hiperfoco" | 🔮 | |
-| EXP05 | Gráficos visuais de gastos (`fl_chart`) | 🔮 | |
+| EXP05 | Gráficos visuais de gastos (`fl_chart`) | 🟡 | barras por trecho de 7 dias na tela do mês (EXP06); por categoria fica para depois |
+| EXP06 | Tela Gastos impulsivos | ✅ | na pilha do Dia: mês com setas, total, comparação com o mês anterior (até o mesmo dia, no mês em andamento), barras e lista por dia da compra |
 
 ### 6.13 Ferramentas Visuais de Apoio Executivo
 
@@ -481,6 +491,8 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | VIS01 | Curva Visual de Energia & Foco do Dia | ✅ | card no Início (`EnergyCurveCard`, `fl_chart`): energia e foco de cada check-in de hoje ligados por linha, faixa da janela do remédio (tomada até a duração cadastrada) e faixa do sono, com a hora atual marcada. Nada é estimado entre dois check-ins |
 | VIS02 | Checklist Visual de Saída ("Cadê Minhas Coisas?") | ✅ | grade de 1 toque no Dia: chave, carteira, celular, fone, remédio, óculos, com `Semantics` de marcado e haptic. Zera na virada do dia (`noa_exit_checklist_v1`) |
 | VIS03 | Medidor Adaptativo de Bateria Mental | ✅ tela / 🔎 cálculo | card no Início (`MentalBatteryCard`): REM da última noite contra 75 min e HRV mais recente contra 40 ms, cada um na sua barra, com SDNN ou RMSSD no rótulo. Sem nota única: o cálculo combinado segue em [Pesquisar mais](#pesquisar-mais) |
+| VIS04 | Tela Energia e foco | ✅ | na pilha do Início (`openEnergyFocusScreen`), aberta pelo card VIS01: dia, semana, mês ou intervalo de até 90 dias. Energia e foco em painéis separados, com sono e janela do remédio; filtros de série, parte do dia, sobrecarga e remédio valem para a tela toda. Seis blocos que a pessoa esconde e reordena (`noa_energy_view_v1`). Lista de check-ins com detalhes, edição de energia, foco, sobrecarga e nota, e apagar com confirmação. O fechamento do dia não entra; nada é estimado |
+| VIS05 | Widget "Cadê minhas coisas?" | 🟡 | tela de início do iPhone (WidgetKit, extensão `LumenWidgets`: pequeno, médio e grande) e do Android (redimensionável, três layouts). Marca sem abrir o app; o toque fora dos itens abre o Dia; zera na virada do dia do Lumen. Itens e ordem na gaveta "Widget da tela de início". App e extensão trocam o estado por um grupo de Keychain (`dev.prism.lumen.shared`), que não pede App Group no portal da Apple; o toque entra numa fila que o Dart confirma depois de gravar. Falta o teste num celular |
 
 ### 6.14 Central Unificada de Tarefas & Lembretes
 
@@ -491,7 +503,7 @@ Entrada só na aba Dia (linha discreta). Protótipo: `Design/Stitch/new/des_trav
 | TSK01 | Pacote único integrado de tarefas | ✅ | Central de Tarefas via `openTasksHub` (pilha do Dia: Recorrentes / Pontuais); o checklist do período vigente mora no Dia. Avisos locais do app; sem ponte com o app Lembretes nativo (`EKReminder` fora) |
 | TSK02 | Alarme Persistente (Nagging) | ✅ | toca no horário; repete no intervalo escolhido (padrão 5 min) até concluir ou adiar. Nível (`ReminderLevel`, o mesmo do remédio; ver §9.6): Notificação, Em destaque, Alarme. Horário silencioso (padrão 22:00–07:00) vale **só para tarefas** — remédios ficam no canal próprio. Permissão negada / exact alarm ausente: CTA via `SystemSettings` (notificações / ficha do app). App fechado: o SO entrega o aviso já agendado; Foco, DND e bateria podem segurar ou atrasar |
 | TSK03 | Recorrência flexível | ✅ | pontual, diária, semanal, quinzenal ou mensal — só a janela vigente, sem empilhar períodos |
-| TSK04 | Modo Foco ("Uma Coisa Só") | ✅ | `TaskFocusScreen` no navegador raiz, sem a barra de abas (`openTaskFocus`): título, micro-passos para marcar, Concluir e atalho para o Des-Trava. Abre pelo alvo na Central de Tarefas e no Foco do dia |
+| TSK04 | Modo Foco ("Uma Coisa Só") | ✅ | `TaskFocusScreen` no navegador raiz, sem a barra de abas (`openTaskFocus`): título, micro-passos para marcar, Concluir e atalho para o Primeiro passo. Abre pelo alvo na Central de Tarefas e no Foco do dia |
 | TSK05 | Fatiador de Tarefas em micro-passos | ✅ | até 3 micro-passos no editor (`TaskItem.microSteps`, campo novo e opcional, sem migração). A marcação dos passos fica na tela do modo foco |
 | TSK06 | Gráfico visual de conclusão semanal | ✅ | barras dos últimos 7 dias no topo da Central (`TaskWeekChart`), a partir do histórico `noa_task_completions_v1` (120 dias), gravado pelo repositório no Concluir do app e do aviso |
 
@@ -573,7 +585,7 @@ Ver `lib/integrations/health/models/`.
 | Luz baixa | `< 20 min` |
 | Ruído alto | ambiental `≥ 70 dB` ou fones `≥ 80 dB` |
 
-### HyperfocusExpense (Gasto de Hiperfoco)
+### HyperfocusExpense (gasto impulsivo)
 
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
@@ -585,6 +597,9 @@ Ver `lib/integrations/health/models/`.
 | cooldownEndsAt | DateTime | Momento em que as 48h completam |
 | status | ExpenseStatus | `cooldown`, `purchased`, `dismissedSaved` |
 | savedAmount | double | Valor contabilizado como poupado se descartado |
+| assignedDay | DateTime? | dia do Lumen da compra (JSON `day`) |
+| purchasedAt | DateTime? | hora informada da compra; ausente = `createdAt` |
+| timeUnknown | bool | compra sem hora; ausente = falso |
 
 ### TaskItem (Central de Tarefas)
 
@@ -619,14 +634,14 @@ O Concluir grava também uma linha em `noa_task_completions_v1` (`TaskCompletion
 | detail | String? | Metadados extras (ex: dose tomada, valor gasto, duração) |
 | icon | String | Ícone temático para o feed do dia |
 
-Montado na hora por `buildDayTimeline` (`lib/features/calendar/domain/day_timeline.dart`), sem chave própria: lê o DayDigest, o sono, os compromissos do aparelho, as aberturas do Des-Trava e os gastos. `title` e `detail` são dados crus; a tela monta a frase pelo tipo.
+Montado na hora por `buildDayTimeline` (`lib/features/calendar/domain/day_timeline.dart`), sem chave própria: lê o DayDigest, o sono, os compromissos do aparelho, as aberturas do Primeiro passo e os gastos. `title` e `detail` são dados crus; a tela monta a frase pelo tipo.
 
 ### Prótese do dia (Fase 1.5)
 
 | Modelo | Chave | Campos |
 |--------|-------|--------|
 | `HyperfocusExpense` | `noa_hyperfocus_expenses_v1` | a tabela acima; nesta fase só `purchased` |
-| `UnstuckSession` | `noa_unstuck_sessions_v1` | id, startedAt, completed (os 60 s chegaram a zero); até 400 |
+| `UnstuckSession` | `noa_unstuck_sessions_v1` | id, startedAt, completed (os 60 s chegaram a zero), context (situação; opcional, ausente no JSON antigo); até 400 |
 | `ExitChecklistState` | `noa_exit_checklist_v1` | day, checked (`ExitItem`: keys, wallet, phone, headphones, medication, glasses); outro dia lê vazio |
 | Ciclo | `noa_cycle_enabled_v1`, `noa_cycle_starts_v1`, `noa_cycle_prompt_answered_v1` | opt-in desligado por padrão; lista de datas de início; resposta à pergunta do Dia (sim ou agora não). `CycleReading.toMap` dá dia, média, fase e a origem `lumen_calendar_estimate`, para export e para o contexto de um assistente no futuro. Fase estimada por `cycleReadingOn` (média dos ciclos de 15 a 60 dias, padrão 28; menstruação 1–5, folicular, perto da ovulação em média − 14 ± 1, lútea, fim da lútea nos 5 últimos dias) |
 | `DeviceCalendarEvent` | nenhuma | id, title, start, end, allDay, calendarName; lido do aparelho a cada tela, sem cópia |
@@ -641,6 +656,18 @@ Montado na hora por `buildDayTimeline` (`lib/features/calendar/domain/day_timeli
 | `BedtimeSettings` | `noa_bedtime_v1` | enabled, leadMinutes (30, 45, 60 ou 90), level |
 | `WindDownState` | `noa_wind_down_v1` | day, checked (`WindDownItem`: dimLights, screensAway, alarmSet); outro dia lê vazio |
 | `SleepSignal` | `noa_sleep_signals_v1` | source (`iphoneInBed`, `sleepFocus`, `shortcut`, `androidSleepDetection`), kind (`asleep`, `awake`, `segment`), start, end; até 14 dias |
+
+### Padrões e Primeiro passo por situação (Fase 3)
+
+| Modelo | Chave | Campos |
+|--------|-------|--------|
+| `PatternFinding` | nenhuma | rule, outcome, hits e dias de cada lado, pValue e status (`tooFewDays`, `noDifference`, `emerging`, `consistent`); calculado na hora, sem cópia |
+| Período de Seus padrões | `noa_patterns_period_v1` | 14, 30 ou 90 dias |
+| `UnstuckOwnSteps` | `noa_unstuck_steps_v1` | textos dos passos 1 e 2 por situação (até 120 caracteres); texto ilegível vai para `noa_unstuck_steps_v1_unreadable` antes de gravar por cima |
+| `EnergyView` | `noa_energy_view_v1` | order, hidden, period, customStart e customEnd da tela Energia e foco |
+| `CalmSession` | `noa_calm_sessions_v1` | técnica, início, duração, resposta final e dia do Lumen; até 400 |
+| `CalmSettings` | `noa_calm_settings_v1` | first, minutes (1, 3 ou 5; padrão 3), haptics, record |
+| `ExitWidgetConfig` | `noa_exit_widget_v1` | order e hidden dos itens do widget; `ExitChecklistState` ganhou `changedAt` por item, opcional |
 
 ### VoiceToneProfile (Perfis de Voz)
 
@@ -708,7 +735,9 @@ Aba Remédios (ou Início → card Remédios de hoje) → card dose pendente →
 ### F4 — Paralisia executiva
 
 ```
-Aba Dia → Des-Trava → passo 1 → timer 60s → passo 2 → passo 3 → snack
+Aba Dia (ou modo "Uma coisa só") → Primeiro passo com a situação do último check-in
+  → passo 1 → passo 2, com a tarefa em foco → passo 3, timer 60s
+  → Concluir, ou Repetir um passo todo dia → tarefa diária
 ```
 
 ### F5 — Preparar sessão clínica
@@ -768,7 +797,7 @@ Pasta clínica → Meus profissionais → adicionar/editar CareContact (papel + 
 Início (Meus dias → Ver calendário) → openRoutineCalendarScreen (pilha do Início)
   → Selecionar data
   → DayDigest local: check-ins (palavras + nota), SoM, rotina (reflexão/pauta), doses, tarefas
-  → Ainda fora: compromissos nativos (EventKit), Des-Trava e impulsos numa linha 24h
+  → Ainda fora: compromissos nativos (EventKit), Primeiro passo e impulsos numa linha 24h
 ```
 
 ### F9 — Fechar o dia
@@ -799,7 +828,7 @@ O Lumen é o meio-termo entre Apple HealthKit e Android Health Connect. A funç�
 
 - **Os dois SDKs têm o tipo.** Ponte mútua: o app lê o que o SDK gravou e grava de volta o que a pessoa registrou no Lumen, com o consentimento que já existe. Água e mindfulness ganharam a volta em 2026-12-07 (Fase 2): o Dia mostra o que outros apps gravaram hoje, sem somar o que veio do Lumen. Sono e recuperação seguem de mão única, porque o Lumen não produz esses dados.
 - **Só um SDK tem o tipo.** A função continua no outro aparelho. A única diferença é a ausência de espelho no app de saúde. Hoje isso vale para State of Mind, agenda e eventos de dose, luz do dia, áudio ambiental e áudio de fones (só no HealthKit). Se um tipo existir só no Health Connect, a mesma regra vale para o iPhone.
-- **Nenhum SDK tem o tipo.** A função é só do Lumen (rotina, Des-Trava, gasto simples, calendário do produto). Fora desta regra.
+- **Nenhum SDK tem o tipo.** A função é só do Lumen (rotina, Primeiro passo, gasto simples, calendário do produto). Fora desta regra.
 
 Sem permissão do SDK, o app mostra o que a pessoa registrou localmente, ou vazio se não houver registro. Não inventar dado de saúde. Não amostrar microfone nem sensor de luz para imitar o Apple Watch: luz e áudio no Android, enquanto essa permissão não for pedida, são registro local. HRV continua SDNN no iOS e RMSSD no Android, com a unidade no domínio.
 
@@ -954,7 +983,7 @@ Abaixo, os dados biométricos e contextuais são classificados por nível de imp
 | 🥈 **P1** | **Tempo em Luz Natural (Daylight)** | Luz solar matinal ativa o núcleo supraquiasmático, disparando dopamina e sincronizando o ritmo circadiano. Pessoas com TDAH em hiperfoco tendem ao isolamento escuro. | ✅ Implementado (`S05`, `S07`) | Insight: correlaciona pouca luz solar com humor deprimido e insônia à noite. |
 | 🥈 **P1** | **Ciclo Menstrual & Modulação Hormonal** | O estrogênio potencializa a dopamina; na fase lútea tardia (queda de estrogênio), estimulantes perdem eficácia e sintomas de TDAH/TDPM disparam. | ✅ local (`J1`) | Opt-in no Perfil: a pessoa marca o início da menstruação, o Lumen estima a fase pela média e compara o foco disperso/travado da lútea tardia com o resto do ciclo. Sem leitura do app de saúde nesta fase (decisão de 2026-11-27; a leitura e o uso como contexto da LLM estão no FUT-38). No Dia, perfil feminino recebe a pergunta uma vez e, com o ciclo ligado, vê o dia e a fase com o atalho Começou hoje. |
 | 🥉 **P2** | **Frequência Cardíaca de Repouso (RHR)** | Monitoramento de efeitos colaterais de psicoestimulantes e somatização de ansiedade (distinguir procrastinação por falta de dopamina vs. paralisia por ansiedade). | ✅ (`S04`, `J3`) | RHR diário nos cards; no DayDigest, cada dose tomada mostra a FC máxima e a média até o fim da duração cadastrada, em destaque quando a máxima passa 40 bpm acima do repouso. |
-| 🥉 **P2** | **Passos & Inércia Motora** | O movimento aeróbico estimula a liberação de dopamina e BDNF, atuando como "resgate" da inércia. Dias com <2.000 passos coincidem com paralisia executiva. | ✅ (`S04`, `I6`) | Passos diários nos cards; abaixo de 2.000 depois das 14 h, a linha do Des-Trava no Dia sugere uma volta curta. |
+| 🥉 **P2** | **Passos & Inércia Motora** | O movimento aeróbico estimula a liberação de dopamina e BDNF, atuando como "resgate" da inércia. Dias com <2.000 passos coincidem com paralisia executiva. | ✅ (`S04`, `I6`) | Passos diários nos cards; abaixo de 2.000 depois das 14 h, a linha do Primeiro passo no Dia sugere uma volta curta. |
 | 🥉 **P2** | **Hidratação & Cafeína** | Estimulantes inibem a sede e aumentam diurese. Cafeína excessiva combinada a estimulantes dispara taquicardia e ataques de pânico. | ✅ (`R04`, `J2`) | Água na rotina; chips de cafeína e álcool no Check-in (`MoodEntry.intakeTags`), mostrados no DayDigest. |
 
 ### 9.5 WhatsApp
@@ -971,9 +1000,13 @@ Abaixo, os dados biométricos e contextuais são classificados por nível de imp
 - **Em destaque** — Android: canal de alarme, importância máxima, volume de alarme. iPhone: `.timeSensitive` (sem o entitlement Time Sensitive, quem decide é o sistema).
 - **Alarme** — iPhone com iOS 26+: alarme do sistema (AlarmKit, `ios/Runner/SystemAlarmBridge.swift`, canal `dev.prism.lumen/system_alarm`, `lib/integrations/system/system_alarm.dart`). Tela cheia, toca no silencioso e no Foco, botões Tomar/Concluir e Adiar. A notificação local continua agendada, sem som, para guardar as ações na Central. iOS 17–25 ou permissão negada: chega como Em destaque, e o seletor mostra o aviso com atalho para Ajustes (`NSAlarmKitUsageDescription` no `Info.plist`). Android: alarme exato, tela cheia e som repetindo (`FLAG_INSISTENT`) até a resposta.
 
-Alarme do sistema no iPhone: remédio vira um alarme semanal por horário (`weekly` nos dias do remédio); tarefa vira um alarme único no primeiro aviso da janela, e a insistência segue nas notificações. Os botões rodam no processo do app sem o Dart: Adiar reagenda um alarme único na hora (15 min no remédio, o intervalo da tarefa) e os dois botões deixam o toque numa fila que o Dart aplica na abertura e no resume (`LocalNotificationsHost.consumeSystemAlarmTaps`), pelo mesmo caminho da ação da notificação. A dose marcada pelo alarme grava a hora em que o app aplicou o toque, não a hora do toque. O Dart é a fonte da verdade: cada sync troca o grupo inteiro (`med` / `task`).
+Alarme do sistema no iPhone: remédio vira um alarme semanal por horário (`weekly` nos dias do remédio); tarefa vira um alarme único no primeiro aviso da janela, e a insistência segue nas notificações. Os botões rodam no processo do app sem o Dart: Adiar reagenda um alarme único na hora (15 min no remédio, o intervalo da tarefa) e os dois botões deixam o toque numa fila que o Dart aplica na abertura e no resume (`LocalNotificationsHost.consumeSystemAlarmTaps`), pelo mesmo caminho da ação da notificação. O toque vale pela hora em que a pessoa tocou, mesmo que o app só abra no dia seguinte: a dose e a tarefa marcadas são as daquele momento. O Dart é a fonte da verdade: cada sync troca o grupo inteiro (`med` / `task`).
+
+O aviso de dose leva o dia da semana. Respondido depois da meia-noite, no dia seguinte ou em outro fuso, ele marca a dose que pedia (`doseSlotFor`). Os botões de "Já tomou?" funcionam com o app fechado.
 
 **Remédios** — canal por nível (`medication_reminders` = Alarme, `medication_reminders_highlight`, `medication_reminders_quiet`): cada horário ativo vira um aviso semanal no fuso do aparelho; Tomar grava a dose, Adiar empurra 15 minutos, toque no corpo abre Remédios. Fora do horário silencioso de tarefas.
+
+Uma dose já resolvida antes da hora troca o aviso semanal daquele horário por avisos únicos nas semanas seguintes (até 4, com teto de 48 avisos de dose, porque o iPhone aceita 64 pendentes) e volta ao semanal na primeira sincronização depois do horário. O plugin ignora a data do primeiro aviso repetido, então adiar o semanal não bastaria. Marcar a dose também tira da Central o aviso já entregue e não pede permissão.
 
 **Tarefas** — canais `task_reminders` / `task_reminders_alarm`: aviso no horário, nagging no intervalo escolhido, Concluir/Adiar; o toque no corpo abre a aba Dia na raiz, onde a tarefa está no checklist.
 
@@ -1006,7 +1039,7 @@ A fonte das strings é `lib/l10n/app_pt.arb`, lida por `AppLocalizations.of(cont
 - **Android:** `MaterialApp` + `AppTheme.androidTheme` (M3 visível: ripple/`InkSparkle`, `NavigationBarTheme`, `Card`, elevação FAB, predictive back)
 - Direção visual: **Organic Biophilic** (wellness, cantos orgânicos, sage/teal, motion suave; tipografia do sistema recalibrada — sem fonte custom na UI). No iOS o texto corrido usa o tracking do SF Pro por tamanho; no Android fica o padrão do Material
 - Tokens compartilhados: `AppColors`, `AppSpacing`, `AppRadii`, `LumenGlassLevel` (`clear` / `tinted` / `solid`)
-  - Primária/CTA `#1FAF8A`, soft `#E3F4EE`; acento sage `#5F7A6C` / soft `#E8EEEA`; Des-Trava coral `#FF8A5C`
+  - Primária/CTA `#1FAF8A`, soft `#E3F4EE`; acento sage `#5F7A6C` / soft `#E8EEEA`; Primeiro passo coral `#FF8A5C`
   - Fundo claro sage-stone `#F2F5F3` (sem lilás); escuro `#141816`; cards `#FFFFFF` / `#1C211E`
   - `AppSpacing.section` 24; raios `card` 24, `sheet` 36, `input` 18 (`button` / `buttonMaterial` inalterados)
   - Nível de vidro: vem só do sistema (desde 2026-11-11 o app não tem seletor nem atalho para isso). Reduzir Transparência → `solid`; Aumentar Contraste → `tinted` + borda; padrão `clear`. A chave antiga `noa_glass_level_v1` deixou de ser lida. Spec: `docs/DESIGN_LIQUID_GLASS.md`
@@ -1054,10 +1087,13 @@ Portas canônicas (helpers em `lib/app/lumen_shell.dart`; o toque na notificaç�
 
 - **Tarefas:** `openTasksHub` empilha `TasksHubScreen` na pilha do Dia, a partir de “Ver todas as tarefas”.
 - **Meus dias:** `openRoutineCalendarScreen` empilha na pilha do Início, a partir de “Ver calendário”.
+- **Energia e foco:** `openEnergyFocusScreen` empilha na pilha do Início, a partir do card da curva.
+- **Detalhe do card semanal:** `openClinicalDetail` empilha na pilha da Pasta clínica.
+- **Seus padrões:** `openPatternsScreen` empilha na pilha do Início, a partir do card de padrões.
 - **Perfil:** `openProfileScreen` abre no navegador raiz, por cima das abas e sem a barra, a partir do avatar. A engrenagem do Perfil abre os Ajustes (`openSettingsScreen`) na mesma pilha raiz; volta-se pelo botão ou pelo gesto.
 - **Pasta clínica, Dia, Remédios:** `openClinicalFolderScreen`, `openRoutineScreen` e `openMedicationsScreen` abrem a aba na raiz.
 
-Check-in e Des-Trava moram só na aba Dia. O toque na notificação de remédio abre Remédios; o de tarefa abre o Dia.
+Check-in, Primeiro passo e Acalmar agora moram só na aba Dia. O toque na notificação de remédio abre Remédios; o de tarefa abre o Dia.
 
 ### Protótipo visual (Stitch, 2026-09-24)
 
@@ -1118,13 +1154,13 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 
 - [x] D1 HealthService abstrato + AppleHealthService
 - [x] D2 Sleep + recovery cards
-- [x] D3 CorrelationEngine (vários insights)
+- [x] D3 CorrelationEngine (vários insights), trocado pelo `PatternEngine` na Fase 3
 - [x] D4 Consent + mirror rotina
 - [x] D5 Bridge luz/áudio/SoM/meds
 - [x] D6 Implementação sólida Health Connect (Android)
 - [ ] D7 Cache local de snapshots Health (offline resiliente)
 - [x] D8 Onboarding guiado na 1ª abertura (intro + permissões já usadas; FUT-01 narrativo continua no backlog)
-- [ ] D9 Insights com período configurável e confiança estatística
+- [x] D9 Insights com período configurável e confiança estatística (Fase 3, etapas 3.1 e 3.2; ver S07 e S12)
 
 ### Epic E — Export clínico
 
@@ -1157,13 +1193,13 @@ Use esta lista como board. Tasks usam letra do epic + número sem zero (`H3`, `B
 ### Epic F — Des-Trava
 
 - [x] F1 Fluxo 3 passos + timer
-- [ ] F2 Variantes por contexto (paralisia vs scattered vs overload)
+- [x] F2 Variantes por contexto: quatro situações, sugeridas pelo check-in (U05)
 - [x] F3 Histórico “quantas vezes usei esta semana”
-- [ ] F4 Integração opcional: criar micro-hábito a partir do passo
+- [x] F4 Integração opcional: o passo vira tarefa diária na Central de Tarefas (U07)
 
 ### Epic G — Qualidade & release
 
-- [ ] G1 Cobertura de testes unitários (domínio + engine). Em 2026-12-07 todo arquivo de `domain/` e `data/` das features tem teste, exceto prefs de poucas linhas; entraram `period_export_stats_test`, `passive_reminder_plans_test` (avisos de consulta e de check-in) e `cycle_day_tool_test`. Faltam os serviços de lembrete de remédio e de tarefa, que dependem do plugin de notificação
+- [ ] G1 Cobertura de testes unitários (domínio + engine). Em 2026-12-07 todo arquivo de `domain/` e `data/` das features tem teste, exceto prefs de poucas linhas; entraram `period_export_stats_test`, `passive_reminder_plans_test` (avisos de consulta e de check-in) e `cycle_day_tool_test`. Em 2026-12-28 entraram os serviços de lembrete de remédio e de tarefa (`medication_reminder_service_test`, `task_reminder_service_test`), contra um aparelho simulado
 - [ ] G2 Testes de widget por feature crítica
 - [ ] G3 CI (analyze + test + gen-l10n check)
 - [x] G4 Política de privacidade revisada em 2026-10-31 (alarme do iPhone, remédios e doses do app Saúde, próxima consulta, pedido de receita). A Nutrition Label no App Store Connect é passo da pessoa
@@ -1308,18 +1344,21 @@ A função já existe nas duas plataformas (§9.0). Esta fase é a sincronia ond
 | Ponte mútua onde os dois SDKs têm o tipo (sono, recuperação, água, mindfulness) | P0 | 🟡 água e mindfulness ✅ (2026-12-07); sono e recuperação não têm dado do Lumen para gravar |
 | Cache Health offline | P1 | 🔎 o plugin devolve lista vazia no erro, então o cache não separa falha de permissão retirada; espera decisão |
 | Notificações Android estáveis | P0 | pendente de teste em aparelho |
-| Testes engine + repos | P1 | 🟡 domínio e repositórios cobertos; faltam os serviços de lembrete |
+| Testes engine + repos | P1 | ✅ domínio, repositórios e serviços de lembrete cobertos |
 | Dia e sono: o dia vira no sono, fechamento do dia, preparo para dormir e sinais do aparelho ([DIA_E_SONO.md](DIA_E_SONO.md)) | P0 | 🟡 no código em 2026-12-11 (K1–K4); falta o teste num celular |
 
 **Meta:** v1.2 dual-platform.
 
-### Fase 3 — Inteligência & personalização
+### Fase 3 — Inteligência & personalização (aberta em 2026-12-28)
 
-| Item | Prioridade |
-|------|------------|
-| Des-Trava contextual | P1 |
-| Mais regras de correlação + transparência (“com base em N dias”) | P1 |
-| Lembretes suaves de check-in (não spam) | P2 |
+Plano, decisões e etapas em [FASE_3.md](FASE_3.md). As três linhas estão no código; falta o teste num celular.
+
+| Item | Prioridade | Estado |
+|------|------------|--------|
+| Des-Trava contextual | P1 | ✅ U05, U07 |
+| Mais regras de correlação + transparência (“com base em N dias”) | P1 | ✅ S07, S12 |
+| Lembretes suaves de check-in (não spam) | P2 | ✅ C11 |
+| Pedidos de uso da pessoa (2026-12-28): dose antes da hora sem aviso, tela Energia e foco, Primeiro passo e Acalmar agora, widget, gasto impulsivo e detalhe do card clínico | P0 | ✅ no código (M03, VIS04, U08, VIS05, EXP06, T11) |
 
 Crash predictor e bateria biológica foram para Pesquisar mais. O alerta sonoro ficou no backlog, sem pressa. A inércia foi para a fase 1.5. Os gráficos de adesão ficam para depois do primeiro uso.
 
@@ -1363,7 +1402,7 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 | ID | Ideia | Notas |
 |----|-------|-------|
 | FUT-01 | Onboarding narrativo opcional | Boas-vindas, valores Lumen e consentimento local (100% pulável) |
-| FUT-03 | Widgets iOS (check-in / próxima dose) | |
+| FUT-03 | Widgets de check-in e de próxima dose | O widget "Cadê minhas coisas?" saiu em 2026-12-28 (VIS05); estes dois continuam aqui |
 | FUT-04 | Shortcuts / App Intents “check-in” | Os atalhos de sono (Preparar para dormir, Fechar o dia, Fui dormir) entraram em 2026-12-11 (S11); o atalho de check-in rápido continua aqui |
 | FUT-05 | Modo “dia difícil” (UI reduzida) | menos estímulos |
 | FUT-06 | Rotina com templates (dias úteis / fds) | |
@@ -1417,11 +1456,11 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 | ~~FUT-57~~ | ~~Migrar wrappers glass para `liquid_glass_renderer`~~ | ✅ Feito e substituído em 2026-11-11 pelo vidro do sistema (`cupertino_native_better`) |
 | ~~FUT-58~~ | ~~Migrar para `CupertinoApp`~~ | ✅ Feito — iOS: `CupertinoApp` + Material engine; Android voltou a `MaterialApp` + M3 (P03) |
 
-### 13.6 Des-Trava & bem-estar
+### 13.6 Primeiro passo & bem-estar
 
 | ID | Ideia | Notas |
 |----|-------|-------|
-| FUT-60 | Biblioteca de protocolos (body double, body scan, 5-4-3-2-1) | |
+| FUT-60 | Biblioteca de protocolos (body double, body scan) | Respiração, 5-4-3-2-1 e relaxamento muscular saíram em 2026-12-28 (U08) |
 | FUT-61 | Áudio guiado curto (local) | |
 | FUT-62 | Modo “body doubling” timer com check silencioso | |
 | ~~FUT-63~~ | ~~Integração Focus modes iOS~~ | ✅ Feito em 2026-12-11 pelo Filtro de Foco do Foco Sono (S11). Outros Focos seguem sem integração |
@@ -1430,7 +1469,7 @@ Ideias que ficam fora da implementação até a pergunta ter resposta. Não são
 
 | ID | Ideia | Notas |
 |----|-------|-------|
-| FUT-72 | Gestor completo de gastos de hiperfoco | O botão com valor está na fase 1.5 (I5). Aqui ficam cooldown de 48h, aviso depois do cooldown, contador de dinheiro salvo e gráficos |
+| FUT-72 | Gestor completo de gastos impulsivos | Registro, edição e tela por mês já existem (EXP01, EXP06). Aqui ficam cooldown de 48h, aviso depois do cooldown e contador de dinheiro salvo |
 | FUT-76 | Seletor de Perfis de Tom de Voz Humanizado | Sem fase nesta rodada. Despojado, casual, não-formal, formal, feminino, meninas, meninos |
 
 ### 13.8 Caixa livre (rascunhos)
@@ -1467,7 +1506,7 @@ _Use esta lista em brainstorms. Não priorizar aqui._
 |---------|--------------|
 | Check-ins / semana | ≥ 5 |
 | Tempo médio de check-in | < 12 s |
-| Sessões de Des-Trava que completam os 60 s | > 65% |
+| Sessões de Primeiro passo que completam os 60 s | > 65% |
 | Retenção no dia 30 | > 45% |
 | Export usado antes de consulta | ≥ 1× / 2 semanas |
 | Crash-free sessions | ≥ 99% |
@@ -1481,9 +1520,10 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 | Termo | Significado |
 |-------|-------------|
 | Check-in | Registro rápido de humor/foco/energia |
-| Des-Trava | Assistente anti-paralisia (Unstuck) |
+| Primeiro passo | Assistente para quando a pessoa não consegue começar ou perdeu o foco (Unstuck; antes Des-Trava) |
+| Acalmar agora | Exercícios curtos de respiração, sentidos e músculos para ansiedade ou estímulo demais |
 | Janela de eficácia | Período estimado pós-dose (pico → crash) |
-| Insight | Correlação textual acionável |
+| Insight | Comparação entre dias com e sem um fator, com uma ação (tela Seus padrões) |
 | Mirror | Escrita de dados locais no Apple Health |
 | State of Mind (SoM) | Modelo emocional estilo Apple Health |
 | Foco do dia | Nome de UI da tarefa principal do dia (fixada no checklist da aba Dia); grava o título em `mainFocusAnchor`. Escrito sempre com F maiúsculo para não confundir com o foco do Check-in |
@@ -1518,7 +1558,8 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 | Dia / Rotina | `lib/features/routine_mood/presentation/daily_routine_screen.dart` |
 | Meus dias | `lib/features/calendar/presentation/routine_calendar_screen.dart` |
 | Medicações | `lib/features/medications/presentation/medications_screen.dart` |
-| Des-Trava | `lib/features/unstuck_assistant/presentation/unstuck_sheet.dart` |
+| Primeiro passo | `lib/features/unstuck_assistant/presentation/unstuck_sheet.dart` (`unstuck_steps_sheet.dart` em Ajustes) |
+| Seus padrões | `lib/features/sleep_analytics/presentation/patterns_screen.dart` |
 | Pasta clínica | `lib/features/therapist_export/presentation/clinical_folder_screen.dart` |
 | Meus profissionais | `lib/features/therapist_export/presentation/care_contacts_section.dart` |
 | Contato profissional (sheet) | `lib/features/therapist_export/presentation/care_contact_editor_sheet.dart` |
@@ -1527,7 +1568,11 @@ IDs de feature (`H03`, `M04`), epics (`H3`, `B7`), prioridades (`P0`) e siglas t
 | Modo "Uma coisa só" | `lib/features/tasks/presentation/task_focus_screen.dart` |
 | Linha do dia | `lib/features/calendar/presentation/day_timeline_view.dart` |
 | Checklist de saída | `lib/features/exit_checklist/presentation/exit_checklist_card.dart` |
-| Gasto de hiperfoco | `lib/features/hyperfocus_expenses/presentation/expense_sheet.dart` |
+| Gasto impulsivo | `lib/features/hyperfocus_expenses/presentation/expense_sheet.dart` (`expenses_screen.dart` é a tela do mês) |
+| Acalmar agora | `lib/features/calm/presentation/calm_screen.dart` |
+| Energia e foco | `lib/features/energy_curve/presentation/energy_focus_screen.dart` |
+| Detalhe do card semanal | `lib/features/therapist_export/presentation/detail/clinical_detail_screen.dart` |
+| Widget da tela de início | `ios/LumenWidgets/`, `android/app/src/main/kotlin/dev/prism/lumen/ExitWidget*.kt`, `lib/features/exit_checklist/presentation/exit_widget_sheet.dart` |
 | Curva de energia e foco | `lib/features/energy_curve/presentation/energy_curve_card.dart` |
 | Bateria mental | `lib/features/mental_battery/presentation/mental_battery_card.dart` |
 | Ciclo (Perfil) | `lib/features/cycle/presentation/cycle_section.dart` |
@@ -1566,4 +1611,4 @@ flutter analyze
 
 ---
 
-*Fim do DD v1.27 — Lumen*
+*Fim do DD v1.29 — Lumen*

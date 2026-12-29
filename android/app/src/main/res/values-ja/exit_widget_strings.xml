@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_widget_title">持ち物チェック</string>
+    <string name="exit_widget_description">Lumenを開かずに、出かける前の持ち物をチェックできます。</string>
+    <string name="exit_widget_keys">鍵</string>
+    <string name="exit_widget_wallet">財布</string>
+    <string name="exit_widget_phone">スマホ</string>
+    <string name="exit_widget_headphones">イヤホン</string>
+    <string name="exit_widget_medication">薬</string>
+    <string name="exit_widget_glasses">メガネ</string>
+    <string name="exit_widget_count">%2$d 個中 %1$d 個</string>
+    <string name="exit_widget_all_set">全部そろいました。</string>
+    <string name="exit_widget_checked">チェック済み</string>
+    <string name="exit_widget_unchecked">未チェック</string>
+</resources>

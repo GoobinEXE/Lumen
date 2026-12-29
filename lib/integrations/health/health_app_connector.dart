@@ -29,7 +29,10 @@ abstract class HealthAppConnector {
 
   Future<bool> hasPermissions();
 
-  Future<List<SleepRecord>> getSleepHistory({int days = 7});
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  });
 
   /// Tempo "Na cama" do iPhone, só para o dia do Lumen saber quando a
   /// pessoa foi dormir e acordou. Sem leitura: lista vazia.

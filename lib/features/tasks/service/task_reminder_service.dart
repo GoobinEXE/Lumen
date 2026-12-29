@@ -173,10 +173,12 @@ class TaskReminderService {
 
     final repo = TaskRepository(_prefs);
     await repo.reload();
-    final now = DateTime.now();
+    // O toque no alarme do iPhone só chega aqui na próxima abertura do app;
+    // vale a hora em que a pessoa tocou.
+    final at = LocalNotificationsHost.tappedAt(response);
 
     if (intent == TaskReminderLaunchIntent.complete) {
-      await repo.markComplete(payload.taskId, now);
+      await repo.markComplete(payload.taskId, at);
       await _systemAlarm.cancelSnoozes(
         group: taskSystemAlarmGroup,
         ref: payload.taskId,
@@ -186,7 +188,7 @@ class TaskReminderService {
       final minutes = task?.naggingIntervalMinutes ?? payload.minutes ?? 5;
       await repo.snooze(
         payload.taskId,
-        now.add(Duration(minutes: minutes < 1 ? 1 : minutes)),
+        at.add(Duration(minutes: minutes < 1 ? 1 : minutes)),
       );
     }
 
@@ -231,7 +233,12 @@ class TaskReminderService {
     if (!force && stored.signature == peekedSignature) return;
 
     if (expected.isNotEmpty) {
-      await _requestPermissions();
+      try {
+        await _requestPermissions();
+      } catch (e) {
+        // Outro pedido já na tela (Android): a tarefa é agendada mesmo assim.
+        debugPrint('[TaskReminder] permissão: $e');
+      }
     }
     if (wantsSystemAlarm && alarmStatus == SystemAlarmStatus.notDetermined) {
       alarmStatus = await _systemAlarm.requestAuthorization();
@@ -253,6 +260,12 @@ class TaskReminderService {
 
   /// Nível Alarme no iOS 26+: o primeiro aviso da janela vira alarme do
   /// sistema. A insistência seguinte continua nas notificações (sem som).
+  ///
+  /// Tarefa adiada segue a mesma regra, com o alarme na hora nova. O botão
+  /// Adiar do alarme já se reagenda no iPhone, mas o do aviso não; aqui um
+  /// alarme só, na hora guardada pelo Dart, substitui o que houver. Quando o
+  /// silêncio ou o fim do dia tiram essa hora da agenda, o adiamento que a
+  /// pessoa pediu no alarme continua.
   Future<void> _syncSystemAlarms(
     List<TaskItem> tasks,
     AppLocalizations l10n,
@@ -260,20 +273,18 @@ class TaskReminderService {
   ) async {
     final now = DateTime.now();
     final specs = <SystemAlarmSpec>[];
-    final snoozed = <String>{};
+    final keepSnooze = <String>{};
     for (final task in tasks) {
       if (!task.hasReminder || task.alertStyle != ReminderLevel.alarm) continue;
-      final until = task.snoozedUntil;
-      if (until != null && until.isAfter(now)) {
-        // O botão Adiar já reagendou o alarme no iPhone.
-        snoozed.add(task.id);
-        continue;
-      }
       final fires = TaskPeriod.upcomingFires(
         task: task,
         now: now,
         quietHours: quiet,
       );
+      final until = task.snoozedUntil;
+      if (until != null && until.isAfter(now) && fires.firstOrNull != until) {
+        keepSnooze.add(task.id);
+      }
       if (fires.isEmpty) continue;
       final period = TaskPeriod.window(
         recurrence: task.recurrence,
@@ -302,7 +313,7 @@ class TaskReminderService {
     await _systemAlarm.replace(
       group: taskSystemAlarmGroup,
       alarms: specs,
-      activeRefs: snoozed,
+      activeRefs: keepSnooze,
     );
   }
 
@@ -501,8 +512,14 @@ class TaskReminderService {
     }
 
     await _prefs.setBool(_exactPromptedKey, true);
-    final granted = await android.requestExactAlarmsPermission();
-    if (granted == true) return AndroidScheduleMode.alarmClock;
+    try {
+      final granted = await android.requestExactAlarmsPermission();
+      if (granted == true) return AndroidScheduleMode.alarmClock;
+    } catch (e) {
+      // O pedido não chegou a abrir: fica para a próxima vez.
+      await _prefs.remove(_exactPromptedKey);
+      debugPrint('[TaskReminder] alarme exato: $e');
+    }
     return AndroidScheduleMode.inexactAllowWhileIdle;
   }
 

@@ -326,7 +326,10 @@ class _RecordingHealth implements HealthService {
       ExternalDayIntake.empty;
 
   @override
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) async => const [];
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) async => const [];
 
   @override
   Future<List<StateOfMindEntry>> getStateOfMindHistory({int days = 14}) async =>

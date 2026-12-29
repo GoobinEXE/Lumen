@@ -84,6 +84,22 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <!-- Widget "Cadê minhas coisas?" da tela de início. -->
+        <receiver
+            android:exported="false"
+            android:label="@string/exit_widget_title"
+            android:name=".ExitWidgetProvider">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/exit_widget_info" />
+        </receiver>
         <!-- Liga e desliga o modo Hora de dormir do Lumen. -->
         <receiver android:exported="false" android:name=".BedtimeModeReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

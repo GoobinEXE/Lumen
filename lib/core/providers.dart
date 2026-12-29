@@ -6,7 +6,6 @@ import '../features/health_sync/data/health_sync_prefs.dart';
 import '../features/health_sync/service/routine_health_mirror.dart';
 import '../features/routine_mood/data/mood_repository.dart';
 import '../features/routine_mood/domain/mood_entry.dart';
-import '../features/sleep_analytics/domain/correlation_engine.dart';
 import '../integrations/sleep_signals/sleep_signal.dart';
 import '../integrations/sleep_signals/sleep_signal_store.dart';
 import '../integrations/health/facade_health_service.dart';
@@ -19,8 +18,6 @@ import '../integrations/health/models/external_day_intake.dart';
 import '../integrations/health/models/sleep_record.dart';
 import '../integrations/system/system_alarm.dart';
 import '../features/state_of_mind/domain/state_of_mind_entry.dart';
-import 'localization/correlation_copy.dart';
-import 'localization/locale_provider.dart';
 import 'time/civil_day.dart';
 import 'time/lumen_day_store.dart';
 
@@ -280,22 +277,3 @@ final moodEntriesProvider =
     ) {
       return MoodEntriesNotifier(ref);
     });
-
-/// Provedor de Insights de Correlação entre Sono, Recuperação e Sintomas de TDAH
-final correlationInsightsProvider = Provider<List<CorrelationInsight>>((ref) {
-  final sleepAsync = ref.watch(sleepHistoryProvider);
-  final moodAsync = ref.watch(moodEntriesProvider);
-  final recoveryAsync = ref.watch(recoveryHistoryProvider);
-
-  final sleepRecords = sleepAsync.asData?.value ?? [];
-  final moodEntries = moodAsync.asData?.value ?? [];
-  final recoverySnapshots = recoveryAsync.asData?.value ?? [];
-
-  final l10n = ref.watch(appLocalizationsProvider);
-  return CorrelationEngine.analyze(
-    sleepRecords: sleepRecords,
-    moodEntries: moodEntries,
-    recoverySnapshots: recoverySnapshots,
-    copy: L10nCorrelationCopy(l10n),
-  );
-});

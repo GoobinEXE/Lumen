@@ -12,6 +12,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/responsive.dart';
 import '../data/exit_checklist_repository.dart';
 import '../domain/exit_checklist.dart';
+import '../domain/exit_widget.dart';
+import 'exit_widget_providers.dart';
+import 'exit_widget_sheet.dart';
 
 final exitChecklistRepositoryProvider = Provider<ExitChecklistRepository>((
   ref,
@@ -33,7 +36,21 @@ class ExitChecklistNotifier extends StateNotifier<ExitChecklistState> {
   }
 
   Future<void> clear() async {
-    final next = ExitChecklistState(day: state.forDay(_today()).day);
+    final next = state.forDay(_today()).clear(at: DateTime.now());
+    state = next;
+    await _repo.save(next);
+  }
+
+  /// Aplica os toques feitos no widget da tela de início. Repetir a mesma
+  /// lista não muda nada.
+  Future<void> applyWidgetTaps(
+    List<ExitWidgetTap> taps, {
+    required DateTime today,
+    required DateTime Function(DateTime moment) dayOf,
+  }) async {
+    final current = state.forDay(today);
+    final next = applyExitWidgetTaps(current, taps, dayOf: dayOf);
+    if (identical(next, current)) return;
     state = next;
     await _repo.save(next);
   }
@@ -136,6 +153,18 @@ class ExitChecklistGrid extends ConsumerWidget {
               ),
           ],
         ),
+        if (ref.watch(exitWidgetStatusProvider).valueOrNull?.isSupported ??
+            false)
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, kMinTapTarget),
+              // Texto na mesma margem da contagem.
+              padding: const EdgeInsets.only(right: 12),
+            ),
+            onPressed: () => ExitWidgetSheet.show(context),
+            icon: const Icon(Icons.widgets_outlined, size: 18),
+            label: Text(l10n.exitWidgetTitle),
+          ),
       ],
     );
   }

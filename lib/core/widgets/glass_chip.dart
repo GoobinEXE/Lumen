@@ -14,6 +14,7 @@ class GlassChip extends StatelessWidget {
     this.onTap,
     this.avatar,
     this.selectedColor,
+    this.checkColor,
   });
 
   final String label;
@@ -21,6 +22,10 @@ class GlassChip extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? avatar;
   final Color? selectedColor;
+
+  /// Cor do check no tema claro, quando [selectedColor] é clara demais para
+  /// um ícone. Sem ela, vale o acento.
+  final Color? checkColor;
 
   /// Espaço do check (ícone 16 + respiro) no chip do iOS.
   static const double _checkSlot = 22;
@@ -48,7 +53,7 @@ class GlassChip extends StatelessWidget {
           ? Icon(
               Icons.check_rounded,
               size: 18,
-              color: isDark ? AppColors.textLight : accent,
+              color: isDark ? AppColors.textLight : checkColor ?? accent,
             )
           : (avatar ?? const SizedBox.shrink());
       final hasLead = selected || avatar != null;
@@ -132,7 +137,7 @@ class GlassChip extends StatelessWidget {
                 child: Icon(
                   Icons.check_rounded,
                   size: 16,
-                  color: isDark ? AppColors.textLight : accent,
+                  color: isDark ? AppColors.textLight : checkColor ?? accent,
                 ),
               )
             else if (avatar != null)

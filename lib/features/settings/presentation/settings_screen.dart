@@ -22,6 +22,7 @@ import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/presentation/health_source_section.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 import '../../routine_mood/presentation/routine_providers.dart';
+import '../../unstuck_assistant/presentation/unstuck_steps_sheet.dart';
 import '../domain/app_version.dart';
 import '../service/feedback_form_launcher.dart';
 import 'about_screen.dart';
@@ -235,6 +236,17 @@ class SettingsSections extends ConsumerWidget {
         const BedtimeSection(),
         const SizedBox(height: 12),
         const SleepSignalsSection(),
+        const SizedBox(height: AppSpacing.section),
+        _SectionLabel(text: l10n.unstuckSheetTitle),
+        GlassSurface(
+          child: _SettingsTile(
+            icon: AppIcons.unstuck,
+            title: l10n.unstuckStepsSettingsTitle,
+            subtitle: l10n.unstuckStepsSettingsSubtitle,
+            trailing: Icon(AppIcons.forward, size: 16, color: muted),
+            onTap: () => _editUnstuckSteps(context, l10n),
+          ),
+        ),
         if (ref.watch(appUpdateSupportedProvider)) ...[
           const SizedBox(height: AppSpacing.section),
           _SectionLabel(text: l10n.appUpdateSection),
@@ -381,6 +393,16 @@ class SettingsSections extends ConsumerWidget {
     if (!opened) {
       showGlassToast(context, l10n.settingsCalendarDenied);
     }
+  }
+
+  Future<void> _editUnstuckSteps(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    HapticFeedback.selectionClick();
+    final saved = await UnstuckStepsSheet.show(context);
+    if (saved != true || !context.mounted) return;
+    showGlassToast(context, l10n.unstuckStepsSaved);
   }
 
   Future<void> _exportLocal(

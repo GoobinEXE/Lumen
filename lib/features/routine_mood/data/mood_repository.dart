@@ -28,6 +28,28 @@ class MoodRepository {
     });
   }
 
+  /// Apaga o check-in [id]. Devolve `false` quando ele não está na lista ou
+  /// quando o texto salvo não pode ser lido, e aí nada muda.
+  Future<bool> deleteEntry(String id) => _replaceEntry(id, null);
+
+  /// Troca o check-in de mesmo id por [entry], no mesmo lugar da lista.
+  Future<bool> updateEntry(MoodEntry entry) => _replaceEntry(entry.id, entry);
+
+  Future<bool> _replaceEntry(String id, MoodEntry? next) {
+    return _synchronized(() async {
+      final list = List<MoodEntry>.from(_readAll());
+      final index = list.indexWhere((e) => e.id == id);
+      if (index < 0 || _preserveUnreadablePayload) return false;
+      if (next == null) {
+        list.removeAt(index);
+      } else {
+        list[index] = next;
+      }
+      await _saveList(list);
+      return true;
+    });
+  }
+
   Future<List<MoodEntry>> getAllEntries() =>
       _synchronized(() async => _readAll());
 

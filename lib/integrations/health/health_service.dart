@@ -61,7 +61,10 @@ abstract class HealthService {
     required DateTime end,
   });
 
-  Future<List<SleepRecord>> getSleepHistory({int days = 7});
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  });
 
   Future<SleepRecord?> getLastNightSleep();
 

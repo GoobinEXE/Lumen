@@ -34,6 +34,9 @@ class MedicationLog {
       snoozedUntil != null && snoozedUntil!.isAfter(DateTime.now());
   bool get isPending => !isTaken && !skipped && !isSnoozed;
 
+  /// Tomada ou pulada: não há mais o que lembrar.
+  bool get isSettled => isTaken || skipped;
+
   /// Aviso visto com "Vou tomar" e dose ainda não confirmada.
   bool get awaitsConfirmation => acknowledgedAt != null && !isTaken && !skipped;
 

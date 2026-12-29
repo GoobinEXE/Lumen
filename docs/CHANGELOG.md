@@ -137,9 +137,42 @@ Soma da `1.2.1`: 3 pontos, sem função nova. Pela regra do PATCH, 3 ÷ 2 = 1: s
 
 Última versão: `1.2.1 (24)`, 2026-12-19.
 
+Série `1.3`, aberta pela Fase 3 (marco: fase nova):
+
+| Versão | Item | Tipo | Pontos |
+|--------|------|------|-------:|
+| 1.3.0 | Seus padrões (S12): tela com período, barras, dias comparados e confiança; motor novo com 12 regras no lugar das correlações sem comparação (S07) | Função nova (marco: fase nova) | 10 |
+| 1.3.0 | Des-Trava por situação, com passos da pessoa e passo que vira tarefa diária (U05, U07) | absorvido pela função nova | 0 |
+| 1.3.0 | Lembrete de check-in pulado logo depois de um check-in (C11) | absorvido pela função nova | 0 |
+| 1.3.0 | Avisos de dose: "Tomei" com o app fechado, dose certa depois da meia-noite e em outro fuso, som ao adiar no iPhone; contagem zero em português; REM não medido fora dos alertas | absorvido pela função nova | 0 |
+| 1.3.0 | Inglês, espanhol e japonês completos: 123 textos das versões 1.1 e 1.2 apareciam em português | absorvido pela função nova | 0 |
+| 1.3.0 | Dose tomada ou pulada antes da hora não avisa mais no dia, nem por notificação nem pelo alarme do iPhone; desfazer traz o aviso de volta (M03) | absorvido pela função nova | 0 |
+| 1.3.0 | Tela Energia e foco (VIS04): períodos, filtros, blocos que a pessoa organiza, editar e apagar check-in | absorvido pela função nova | 0 |
+| 1.3.0 | Des-Trava vira Primeiro passo; Acalmar agora (U08) entra com respiração, 5-4-3-2-1 e relaxamento muscular | absorvido pela função nova | 0 |
+| 1.3.0 | Widget "Cadê minhas coisas?" em três tamanhos, com itens e ordem à escolha (VIS05) | absorvido pela função nova | 0 |
+| 1.3.0 | Gasto impulsivo: dia e hora da compra, edição e tela por mês (EXP01, EXP06) | absorvido pela função nova | 0 |
+| 1.3.0 | Pasta clínica: cada bloco do card abre o detalhe do período, com gráfico e tabela (T11) | absorvido pela função nova | 0 |
+
+Fase nova é marco de MINOR: sai `1.3.0 (25)`, o ponto guardado da `1.2.1` se perde e a contagem volta a 0. Enviada ao TestFlight em 2026-12-28; ainda não foi publicada nas lojas.
+
 ## Notas de versão
 
 Texto para a loja, sem pontos.
+
+### 1.3.0 (25)
+
+- Seus padrões: o Lumen compara os dias com e sem um fator, como pouco sono REM ou poucos passos, e mostra quando há diferença, com quantos dias entraram na conta. Toque no card do Início para ver tudo.
+- O Des-Trava agora se chama Primeiro passo e atende quatro situações: não consigo começar, perdi o foco, estímulo demais e sem energia. Você também pode escrever os seus passos em Ajustes e transformar um passo em tarefa diária.
+- Acalmar agora: exercícios curtos de respiração, dos sentidos e de relaxamento, no Dia. Se precisar, a tela liga para o SAMU ou o CVV.
+- Energia e foco: toque no card do Início para ver o gráfico do dia, da semana, do mês ou do intervalo que você escolher, com filtros e blocos que você organiza.
+- Widget "Cadê minhas coisas?" para a tela de início, em três tamanhos. Escolha os itens e marque sem abrir o app.
+- Gasto impulsivo: anote a compra no dia em que ela aconteceu, mesmo que você só perceba depois, e veja o total de cada mês.
+- Pasta clínica: toque num bloco do card para ver os detalhes do período.
+- Remédios: se você marca a dose antes da hora, o lembrete daquele horário não toca mais no dia.
+- Lembretes de check-in não chegam logo depois de um check-in.
+- Remédios: "Tomei" na pergunta "Já tomou?" funciona com o app fechado, e o aviso respondido depois da meia-noite marca a dose certa.
+- O resumo para o profissional mostra zero quando não houve registro.
+- Os textos em inglês, espanhol e japonês estão completos.
 
 ### 1.2.1 (24)
 

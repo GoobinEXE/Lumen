@@ -6,6 +6,7 @@ import 'package:noa/l10n/app_localizations.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/l10n_labels.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/localization/pattern_labels.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -23,6 +24,10 @@ import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/presentation/daily_routine_screen.dart';
 import '../../energy_curve/presentation/energy_curve_card.dart';
 import '../../mental_battery/presentation/mental_battery_card.dart';
+import '../../sleep_analytics/domain/pattern_finding.dart';
+import '../../sleep_analytics/presentation/pattern_providers.dart';
+import '../../sleep_analytics/presentation/patterns_finding_card.dart';
+import '../../sleep_analytics/presentation/patterns_last_report.dart';
 import '../../sleep_analytics/presentation/recovery_dashboard_card.dart';
 import '../../sleep_analytics/presentation/sleep_dashboard_card.dart';
 import '../../tasks/domain/task_period.dart';
@@ -136,6 +141,7 @@ class HomeFichaScreen extends ConsumerWidget {
               const RepaintBoundary(child: MentalBatteryCard()),
               const SizedBox(height: 12),
               const RepaintBoundary(child: EnergyCurveCard()),
+              const SizedBox(height: 12),
               RepaintBoundary(child: _InsightsCard(l10n: l10n)),
               const SizedBox(height: AppSpacing.section),
               Row(
@@ -307,6 +313,8 @@ class _MedWindowCard extends ConsumerWidget {
   }
 }
 
+/// O padrão mais forte do período escolhido em Seus padrões. O card aparece
+/// sempre: sem padrão, diz o que falta, e o toque abre a tela.
 class _InsightsCard extends ConsumerWidget {
   const _InsightsCard({required this.l10n});
 
@@ -314,44 +322,103 @@ class _InsightsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final insights = ref.watch(correlationInsightsProvider);
-    if (insights.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
+    final isDark = theme.brightness == Brightness.dark;
+    final period = ref.watch(patternPeriodProvider);
+    final async = ref.watch(lastPatternReportProvider(period));
+    final report = async.valueOrNull;
+    final strongest = report?.patterns.firstOrNull;
+    return Semantics(
+      button: true,
+      hint: l10n.navOpensScreenHint(l10n.patternsScreenTitle),
       child: GlassSurface(
-        tint: AppColors.primary,
+        tint: strongest == null ? null : AppColors.primary,
         padding: const EdgeInsets.all(AppSpacing.card),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(AppIcons.brain, size: 18, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.homeBrainPatternsTitle,
-                      style: theme.textTheme.titleMedium,
-                    ),
+        onTap: () => openPatternsScreen(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(AppIcons.brain, size: 20, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.homeBrainPatternsTitle,
+                    style: theme.textTheme.titleMedium,
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                insights.first.description,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.brightness == Brightness.dark
-                      ? AppColors.textLight
-                      : AppColors.textDark,
                 ),
+                Icon(
+                  AppIcons.chevron,
+                  size: 20,
+                  color: AppColors.mutedText(isDark),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (strongest != null)
+              _StrongestPattern(finding: strongest, l10n: l10n)
+            else if (report == null && async.isLoading)
+              const SlotSkeleton(height: 44)
+            else
+              Text(
+                report == null
+                    ? l10n.patternsLoadError
+                    : report.checkInDays < patternMinDays
+                    ? l10n.homePatternsCollecting(report.checkInDays)
+                    : report.findings.any(
+                        (f) => f.status == PatternStatus.noDifference,
+                      )
+                    ? l10n.homePatternsNoneYet(report.periodDays)
+                    : l10n.homePatternsNeedData,
+                style: theme.textTheme.bodyMedium,
               ),
-            ],
-          ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _StrongestPattern extends StatelessWidget {
+  const _StrongestPattern({required this.finding, required this.l10n});
+
+  final PatternFinding finding;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          patternTitle(l10n, finding.rule),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          patternSentence(l10n, finding),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            PatternConfidenceBadge(finding: finding, l10n: l10n),
+            Text(
+              l10n.patternsBasedOn(finding.basedOnDays),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

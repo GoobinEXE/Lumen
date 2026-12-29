@@ -25,7 +25,9 @@ flutter build appbundle --release
 # O APK é o do site do Prism: com a flag, ele procura versão nova
 # (lib/features/app_update). O AAB da Play fica sem ela.
 flutter build apk --release --dart-define=LUMEN_SIDELOAD=true
-flutter build ipa --release
+# Perfis de loja do app e do widget declarados à mão: o Xcode não precisa de
+# conta aberta.
+flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
 
 mkdir -p release
 cp build/app/outputs/bundle/release/app-release.aab "release/$NAME.aab"

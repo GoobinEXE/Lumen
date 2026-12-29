@@ -9,6 +9,7 @@ class AppIcons {
   // Ações / navegação
   static const IconData checkin = Icons.auto_awesome_rounded;
   static const IconData unstuck = Icons.bolt_outlined;
+  static const IconData calm = Icons.air_rounded;
   static const IconData medication = Icons.medication_outlined;
   static const IconData medicationFilled = Icons.medication_rounded;
   static const IconData water = Icons.water_drop_outlined;
@@ -22,7 +23,6 @@ class AppIcons {
   static const IconData tip = Icons.tips_and_updates_outlined;
   static const IconData brain = Icons.psychology_alt_outlined;
   static const IconData headphones = Icons.headphones_rounded;
-  static const IconData sprout = Icons.eco_outlined;
   static const IconData tasks = Icons.checklist_outlined;
   static const IconData sparkle = Icons.auto_awesome_rounded;
   static const IconData couch = Icons.weekend_outlined;
@@ -69,6 +69,8 @@ class AppIcons {
   static const IconData lock = Icons.lock_outline_rounded;
   static const IconData notifications = Icons.notifications_outlined;
   static const IconData check = Icons.check_rounded;
+  static const IconData info = Icons.info_outline_rounded;
+  static const IconData early = Icons.hourglass_empty_rounded;
 
   // Idiomas (sem bandeira emoji)
   static const IconData langSystem = Icons.smartphone_rounded;
@@ -135,21 +137,6 @@ class AppIcons {
       case 'capsule':
       default:
         return Icons.medication_rounded;
-    }
-  }
-
-  static IconData forInsight(String key) {
-    switch (key) {
-      case 'sprout':
-        return sprout;
-      case 'brain':
-        return brain;
-      case 'sparkle':
-        return sparkle;
-      case 'headphones':
-        return headphones;
-      default:
-        return tip;
     }
   }
 

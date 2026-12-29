@@ -247,13 +247,23 @@ class PluginHealthStore {
     }
   }
 
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) async {
+  /// [withHeartRate] falso deixa de fora as amostras de FC: em 90 dias de
+  /// relógio elas são dezenas de milhares e só servem para a média da noite.
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) async {
     if (!isMobile) return [];
     try {
       final now = DateTime.now();
       final startTime = now.subtract(Duration(days: days + 1));
       final healthData = await _health.getHealthDataFromTypes(
-        types: sleepReadTypes,
+        types: withHeartRate
+            ? sleepReadTypes
+            : [
+                for (final type in sleepReadTypes)
+                  if (type != HealthDataType.HEART_RATE) type,
+              ],
         startTime: startTime,
         endTime: now,
       );

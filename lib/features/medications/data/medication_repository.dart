@@ -75,10 +75,64 @@ class MedicationRepository {
     return _synchronized(() async {
       final civil = civilDay(day);
       final next = DateTime(civil.year, civil.month, civil.day + 1);
-      final own = await _getLogsForDate(civil);
-      final night = await _getLogsForDate(next);
+      await _moveSettledAcrossMidnight(civil, clock);
+      final own = await _getLogsForDate(civil, clock);
+      final night = await _getLogsForDate(next, clock);
       return _personDayLogs(own, night, clock);
     });
+  }
+
+  /// O horário do remédio mudou para o outro lado da meia-noite (23:30 para
+  /// 00:15) depois de a dose da noite ser tomada ou pulada: o registro vai
+  /// junto, para a mesma dose não voltar como pendente.
+  Future<void> _moveSettledAcrossMidnight(
+    DateTime day,
+    LumenDayClock clock,
+  ) async {
+    final meds = await _readMeds();
+    final logs = List<MedicationLog>.from(_readLogs());
+    if (_preserveUnreadableLogs || _preserveUnreadableMeds) return;
+    var changed = false;
+    for (final med in meds) {
+      if (!med.active || med.scheduledTimes.length != 1) continue;
+      var slot = _timeOnDay(day, med.scheduledTimes.single);
+      if (clock.isNightClock(slot.hour * 60 + slot.minute)) {
+        slot = DateTime(
+          day.year,
+          day.month,
+          day.day + 1,
+          slot.hour,
+          slot.minute,
+        );
+      }
+      if (!med.daysOfWeek.contains(slot.weekday)) continue;
+      final settled = logs
+          .where(
+            (log) =>
+                log.medicationId == med.id &&
+                log.isSettled &&
+                clock.scheduleDayOf(log.scheduledTime) == day,
+          )
+          .toList();
+      if (settled.any((log) => _sameMinute(log.scheduledTime, slot))) continue;
+      final moved = settled
+          .where(
+            (log) =>
+                log.source == MedicationLogSource.lumen &&
+                !isSameCivilDay(log.scheduledTime, slot),
+          )
+          .lastOrNull;
+      if (moved == null) continue;
+      logs.removeWhere(
+        (log) =>
+            log.medicationId == med.id && _sameMinute(log.scheduledTime, slot),
+      );
+      logs[logs.indexWhere((log) => log.id == moved.id)] = moved.copyWith(
+        scheduledTime: slot,
+      );
+      changed = true;
+    }
+    if (changed) await _saveLogs(logs);
   }
 
   /// [getLogsForPersonDay] sem reconciliar nem gravar (digest / feed).
@@ -119,7 +173,10 @@ class MedicationRepository {
       ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
   }
 
-  Future<List<MedicationLog>> _getLogsForDate(DateTime date) async {
+  Future<List<MedicationLog>> _getLogsForDate(
+    DateTime date, [
+    LumenDayClock clock = const LumenDayClock(),
+  ]) async {
     final allLogs = _readLogs();
     final meds = await _readMeds();
     if (_preserveUnreadableLogs || _preserveUnreadableMeds) {
@@ -143,7 +200,7 @@ class MedicationRepository {
       }
     }
 
-    final reconciled = alignDayLogs(day, meds, dayLogs);
+    final reconciled = alignDayLogs(day, meds, dayLogs, clock);
     final changed =
         reconciled.length != dayLogs.length ||
         !_sameLogList(reconciled, dayLogs);
@@ -156,11 +213,20 @@ class MedicationRepository {
   }
 
   /// Reconcilição pura do dia — testável sem SharedPreferences.
+  ///
+  /// Dose já resolvida só acompanha a mudança de horário dentro da mesma noite
+  /// ou do mesmo dia da pessoa ([clock]): a das 00:15, de ontem à noite, não
+  /// vira a das 23:30 de hoje.
   static List<MedicationLog> alignDayLogs(
     DateTime day,
     List<Medication> meds,
-    List<MedicationLog> dayLogs,
-  ) {
+    List<MedicationLog> dayLogs, [
+    LumenDayClock clock = const LumenDayClock(),
+  ]) {
+    bool sameNight(MedicationLog log, DateTime slot) =>
+        !log.isSettled ||
+        clock.scheduleDayOf(log.scheduledTime) == clock.scheduleDayOf(slot);
+
     final result = <MedicationLog>[];
     final used = <String>{};
 
@@ -204,13 +270,18 @@ class MedicationRepository {
             ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
 
       final relocated = <MedicationLog>[];
-      final pairCount = openSlots.length < movable.length
-          ? openSlots.length
-          : movable.length;
-      for (var i = 0; i < pairCount; i++) {
-        final log = movable[i];
+      final leftover = <MedicationLog>[];
+      for (final log in movable) {
+        final index = openSlots.indexWhere((slot) => sameNight(log, slot));
+        if (index < 0) {
+          leftover.add(log);
+          continue;
+        }
         relocated.add(
-          log.copyWith(medicationName: display, scheduledTime: openSlots[i]),
+          log.copyWith(
+            medicationName: display,
+            scheduledTime: openSlots.removeAt(index),
+          ),
         );
       }
 
@@ -238,7 +309,7 @@ class MedicationRepository {
       used.addAll(own.map((log) => log.id));
 
       final resultIds = coveredById.keys.toSet();
-      for (final log in movable.skip(pairCount)) {
+      for (final log in leftover) {
         if (_staticHasStatus(log)) {
           result.add(
             log.medicationName == display

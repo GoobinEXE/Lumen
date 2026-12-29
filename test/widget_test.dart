@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noa/core/localization/correlation_copy.dart';
 import 'package:noa/core/localization/locale_provider.dart';
 import 'package:noa/features/medications/domain/dose_event_merge.dart';
 import 'package:noa/features/medications/domain/medication.dart';
@@ -8,7 +7,6 @@ import 'package:noa/features/medications/domain/medication_log.dart';
 import 'package:noa/features/routine_mood/data/micro_habits_prefs.dart';
 import 'package:noa/features/routine_mood/domain/daily_routine_state.dart';
 import 'package:noa/features/routine_mood/domain/mood_entry.dart';
-import 'package:noa/features/sleep_analytics/domain/correlation_engine.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_entry.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_associations.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_labels.dart';
@@ -38,72 +36,6 @@ void main() {
       expect(deficitNight.hasSleepDeficit, isTrue);
       expect(deficitNight.hasRemDeficit, isTrue);
       expect(deficitNight.totalHours, closeTo(5.25, 0.01));
-    });
-
-    test(
-      'CorrelationEngine generates insights when REM deficit aligns with paralysis',
-      () {
-        final now = DateTime.now();
-        final sleepRecords = [
-          SleepRecord(
-            date: now.subtract(const Duration(days: 1)),
-            bedtime: now.subtract(const Duration(days: 1, hours: 7)),
-            wakeTime: now.subtract(const Duration(days: 1)),
-            totalSleep: const Duration(hours: 5),
-            remSleep: const Duration(minutes: 45),
-          ),
-        ];
-
-        final moodEntries = [
-          MoodEntry(
-            id: 'test-1',
-            timestamp: now.subtract(const Duration(hours: 12)),
-            valence: 2,
-            energy: EnergyLevel.drained,
-            focus: FocusState.paralyzed,
-          ),
-        ];
-
-        final insights = CorrelationEngine.analyze(
-          sleepRecords: sleepRecords,
-          moodEntries: moodEntries,
-          copy: L10nCorrelationCopy(lookupAppLocalizations(const Locale('pt'))),
-        );
-
-        expect(insights, isNotEmpty);
-        expect(insights.first.title, contains('Pouco REM e dias travados'));
-      },
-    );
-
-    test('CorrelationEngine links low HRV with overwhelmed labels', () {
-      final day = DateTime(2026, 9, 20);
-      final recovery = [
-        DailyRecoverySnapshot(
-          date: day,
-          hrvMs: 28,
-          restingHeartRate: 72,
-          steps: 2200,
-        ),
-      ];
-      final moods = [
-        MoodEntry(
-          id: 'hrv-1',
-          timestamp: day.add(const Duration(hours: 14)),
-          valence: 2,
-          energy: EnergyLevel.drained,
-          focus: FocusState.paralyzed,
-          emotionLabels: {'overwhelmed', 'stressed'},
-        ),
-      ];
-
-      final insights = CorrelationEngine.analyze(
-        sleepRecords: const [],
-        moodEntries: moods,
-        recoverySnapshots: recovery,
-        copy: L10nCorrelationCopy(lookupAppLocalizations(const Locale('pt'))),
-      );
-
-      expect(insights.any((i) => i.title.contains('HRV')), isTrue);
     });
 
     test('StateOfMindEntry and labels serialize correctly', () {

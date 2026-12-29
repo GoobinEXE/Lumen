@@ -60,10 +60,8 @@ void main() {
       expect(l10n.weeklyCardReportsCount(3), '3 registros');
       expect(l10n.waSensoryCount(1), '- Sobrecarga sensorial: *1 vez*');
       expect(l10n.waParalysisCount(1), '- Travado: *1 registro*');
-      expect(
-        l10n.insightSensoryDesc(1),
-        'Você marcou sobrecarga sensorial 1 vez nos últimos dias.',
-      );
+      expect(l10n.patternsExportPeriod(1), 'Comparação do último dia');
+      expect(l10n.patternsExportPeriod(30), 'Comparação dos últimos 30 dias');
       expect(l10n.weeklyCardNightsUnder6h(1), '1 noite < 6h');
       expect(en.weeklyCardReportsCount(1), '1 entry');
       expect(en.exportRoutineWater(1), 'Water: 1 glass');

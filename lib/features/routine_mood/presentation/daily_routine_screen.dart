@@ -17,6 +17,7 @@ import '../../tasks/domain/task_period.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../../bedtime/presentation/wind_down_card.dart';
 import '../../cycle/domain/cycle.dart';
+import '../../calm/presentation/calm_day_line.dart';
 import '../../cycle/presentation/cycle_day_tool.dart';
 import '../../exit_checklist/presentation/exit_checklist_card.dart';
 import '../../hyperfocus_expenses/presentation/expense_sheet.dart';
@@ -24,6 +25,7 @@ import '../../unstuck_assistant/domain/inertia.dart';
 import '../../unstuck_assistant/domain/unstuck_session.dart';
 import '../../unstuck_assistant/presentation/unstuck_providers.dart';
 import '../../unstuck_assistant/presentation/unstuck_sheet.dart';
+import '../domain/day_state.dart';
 import '../domain/routine_snapshot.dart';
 import 'check_in_sheet.dart';
 import 'day_closing_line.dart';
@@ -59,6 +61,34 @@ class DailyRoutineScreen extends ConsumerWidget {
     if (saved == true && context.mounted) {
       showGlassToast(context, l10n.routineNoteSaved);
     }
+  }
+
+  /// Des-Trava com o Foco do dia, se ele ainda for uma tarefa de hoje por
+  /// fazer. Foco já concluído não é o que trava a pessoa.
+  void _openUnstuck(BuildContext context, WidgetRef ref) {
+    final today = ref.read(lumenTodayProvider);
+    final tasks = ref.read(tasksListProvider).valueOrNull ?? const <TaskItem>[];
+    final open = [
+      for (final task in tasks)
+        if (TaskPeriod.appliesOn(task, today) &&
+            !TaskPeriod.isCompletedInCurrentPeriod(task, today))
+          task,
+    ];
+    final focus = resolveDayFocus(
+      ref.read(todayDayStateProvider).mainFocusAnchor,
+      open.map((task) => task.title),
+    );
+    String? firstPart;
+    for (final task in open) {
+      if (focus.isEmpty || task.title.trim() != focus) continue;
+      firstPart = task.microSteps.firstOrNull;
+      break;
+    }
+    UnstuckSheet.show(
+      context,
+      taskTitle: focus.isEmpty ? null : focus,
+      firstPart: firstPart,
+    );
   }
 
   @override
@@ -143,7 +173,7 @@ class DailyRoutineScreen extends ConsumerWidget {
                     horizontal: AppSpacing.card,
                     vertical: 12,
                   ),
-                  onTap: () => UnstuckSheet.show(context),
+                  onTap: () => _openUnstuck(context, ref),
                   child: Row(
                     children: [
                       Container(
@@ -190,6 +220,8 @@ class DailyRoutineScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              const CalmDayLine(),
               const SizedBox(height: AppSpacing.section),
               const WindDownCard(),
               _SectionCard(

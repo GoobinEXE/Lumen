@@ -171,10 +171,16 @@ class PassiveReminderScheduler {
         return AndroidScheduleMode.inexactAllowWhileIdle;
       }
       await _prefs.setBool(_exactPromptedKey, true);
-      final granted = await android.requestExactAlarmsPermission();
-      return granted == true
-          ? AndroidScheduleMode.alarmClock
-          : AndroidScheduleMode.inexactAllowWhileIdle;
+      try {
+        final granted = await android.requestExactAlarmsPermission();
+        if (granted == true) return AndroidScheduleMode.alarmClock;
+      } catch (e) {
+        // O pedido não chegou a abrir: fica para a próxima vez. A marca é a
+        // mesma do remédio.
+        await _prefs.remove(_exactPromptedKey);
+        debugPrint('[PassiveReminder] alarme exato: $e');
+      }
+      return AndroidScheduleMode.inexactAllowWhileIdle;
     } catch (e) {
       debugPrint('[PassiveReminder] alarme exato: $e');
       return AndroidScheduleMode.inexactAllowWhileIdle;

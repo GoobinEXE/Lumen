@@ -171,13 +171,24 @@ class FacadeHealthService implements HealthService {
   }
 
   @override
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) async {
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) async {
     await _ensureResolved();
     final connector = _forCapability(HealthCapability.sleep);
-    final result = await connector?.getSleepHistory(days: days) ?? const [];
+    final result =
+        await connector?.getSleepHistory(
+          days: days,
+          withHeartRate: withHeartRate,
+        ) ??
+        const [];
     if (result.isNotEmpty) return result;
     if (connector != _fallback && _fallback != null) {
-      return _fallback!.getSleepHistory(days: days);
+      return _fallback!.getSleepHistory(
+        days: days,
+        withHeartRate: withHeartRate,
+      );
     }
     return result;
   }

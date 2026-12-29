@@ -15,7 +15,9 @@ final mentalBatteryProvider = Provider<MentalBatteryReading>((ref) {
   final recovery = ref.watch(lastRecoveryProvider).valueOrNull;
   final source = ref.watch(healthSourceStatusProvider).valueOrNull?.active;
   return MentalBatteryReading(
-    remMinutes: sleep?.remSleep.inMinutes,
+    remMinutes: sleep != null && sleep.hasRemReading
+        ? sleep.remSleep.inMinutes
+        : null,
     hrvMs: recovery?.hrvMs,
     hrvIsRmssd: source != null && source != HealthAppSource.appleHealthKit,
   );

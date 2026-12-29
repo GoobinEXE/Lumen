@@ -136,7 +136,7 @@ void main() {
     });
   });
 
-  group('gasto de hiperfoco (EXP01)', () {
+  group('gasto impulsivo (EXP01)', () {
     test('lê vírgula, ponto e milhar', () {
       expect(parseExpenseAmount('49,90'), 49.90);
       expect(parseExpenseAmount('49.90'), 49.90);

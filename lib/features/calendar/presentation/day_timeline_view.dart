@@ -8,7 +8,13 @@ import '../../../core/localization/l10n_labels.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_placeholders.dart';
-import '../../hyperfocus_expenses/presentation/expense_sheet.dart';
+import '../../calm/domain/calm_session.dart';
+import '../../calm/domain/calm_technique.dart';
+import '../../calm/presentation/calm_copy.dart';
+import '../../hyperfocus_expenses/presentation/expense_format.dart';
+import '../../hyperfocus_expenses/presentation/expense_providers.dart';
+import '../../unstuck_assistant/domain/unstuck_context.dart';
+import '../../unstuck_assistant/presentation/unstuck_copy.dart';
 import '../domain/day_timeline.dart';
 import 'day_timeline_providers.dart';
 
@@ -19,6 +25,7 @@ IconData timelineIcon(TimelineEventType type) => switch (type) {
   TimelineEventType.taskCompleted => AppIcons.tasks,
   TimelineEventType.moodCheckin => AppIcons.checkin,
   TimelineEventType.unstuckTriggered => AppIcons.unstuck,
+  TimelineEventType.calmSession => AppIcons.calm,
   TimelineEventType.impulseExpense => Icons.shopping_bag_outlined,
 };
 
@@ -33,13 +40,26 @@ String timelineText(AppLocalizations l10n, DayTimelineEvent e) {
     TimelineEventType.moodCheckin => l10n.timelineCheckIn(
       checkInValenceLabel(l10n, (e.value ?? 3).toInt()),
     ),
-    TimelineEventType.unstuckTriggered =>
+    TimelineEventType.unstuckTriggered => [
       e.value == 1 ? l10n.timelineUnstuckDone : l10n.timelineUnstuckOpened,
+      ?UnstuckContext.fromName(e.detail)?.label(l10n),
+    ].join(' · '),
+    TimelineEventType.calmSession => _calmText(l10n, e),
     TimelineEventType.impulseExpense =>
       e.title.isEmpty
           ? l10n.timelineExpense(money.format(e.value ?? 0))
           : l10n.timelineExpenseNamed(money.format(e.value ?? 0), e.title),
   };
+}
+
+String _calmText(AppLocalizations l10n, DayTimelineEvent e) {
+  final technique = CalmTechnique.fromName(e.title) ?? CalmTechnique.longExhale;
+  final answer = CalmAnswer.fromName(e.detail);
+  return [
+    l10n.timelineCalm(technique.label(l10n)),
+    if (answer != null)
+      l10n.timelineCalmAfter(answer.label(l10n).toLowerCase()),
+  ].join(' · ');
 }
 
 /// Linha de 24 h do Raio-X do dia (CAL03), com os compromissos de dia
@@ -59,6 +79,11 @@ class DayTimelineView extends ConsumerWidget {
       ref.watch(deviceEventsProvider((day, 1))).valueOrNull ?? const [],
       day,
     );
+    final untimedExpenses = untimedExpensesOn(
+      ref.watch(expensesProvider).valueOrNull ?? const [],
+      day,
+    );
+    final money = expenseCurrency(l10n.localeName);
     final muted = AppColors.mutedText(isDark);
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final hm = DateFormat.Hm(l10n.localeName);
@@ -67,7 +92,7 @@ class DayTimelineView extends ConsumerWidget {
       loading: () => const FormSkeleton(),
       error: (err, _) => Text(l10n.errorWithDetails('$err')),
       data: (events) {
-        if (events.isEmpty && allDay.isEmpty) {
+        if (events.isEmpty && allDay.isEmpty && untimedExpenses.isEmpty) {
           return Text(l10n.timelineEmpty);
         }
         return Column(
@@ -86,6 +111,35 @@ class DayTimelineView extends ConsumerWidget {
                           e.title.isEmpty
                               ? l10n.timelineCalendarUntitled
                               : e.title,
+                        ),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            for (final e in untimedExpenses)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      timelineIcon(TimelineEventType.impulseExpense),
+                      size: 18,
+                      color: muted,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.timelineExpenseUntimed(
+                          e.title.isEmpty
+                              ? l10n.timelineExpense(
+                                  money.format(e.estimatedCost),
+                                )
+                              : l10n.timelineExpenseNamed(
+                                  money.format(e.estimatedCost),
+                                  e.title,
+                                ),
                         ),
                         style: theme.textTheme.bodySmall,
                       ),
@@ -124,11 +178,12 @@ class DayTimelineView extends ConsumerWidget {
                           Icon(
                             timelineIcon(events[i].eventType),
                             size: 18,
-                            color:
-                                events[i].eventType ==
-                                    TimelineEventType.unstuckTriggered
-                                ? AppColors.unstuck
-                                : accent,
+                            color: switch (events[i].eventType) {
+                              TimelineEventType.unstuckTriggered =>
+                                AppColors.unstuck,
+                              TimelineEventType.calmSession => calmInk(isDark),
+                              _ => accent,
+                            },
                           ),
                           if (i < events.length - 1)
                             Expanded(

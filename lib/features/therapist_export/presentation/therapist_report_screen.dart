@@ -18,6 +18,8 @@ import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/domain/routine_export.dart';
 import '../../routine_mood/presentation/daily_routine_screen.dart';
+import '../../sleep_analytics/domain/pattern_finding.dart';
+import '../../sleep_analytics/presentation/pattern_providers.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../../../integrations/health/models/daily_recovery_snapshot.dart';
@@ -57,6 +59,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     required List<TaskExportLine> taskLines,
     required List<DoseAdherence> doseAdherence,
     required List<String> careLines,
+    required PatternReport patterns,
     required PdfReportStyle style,
     required AppLocalizations l10n,
   }) {
@@ -70,6 +73,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       taskLines: taskLines,
       doseAdherence: doseAdherence,
       careLines: careLines,
+      patterns: patterns,
       tasksHeading: l10n.exportTasksHeading,
       tasksNone: l10n.exportTasksNone,
       tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -94,6 +98,11 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     final moodAsync = ref.watch(moodEntriesProvider);
     final recoveryAsync = ref.watch(
       exportRecoveryHistoryProvider(widget.periodDays),
+    );
+    // Mesma regra da Pasta clínica: espera a comparação e, se ela falhar, o
+    // relatório sai sem a seção de padrões.
+    final patternsAsync = ref.watch(
+      exportPatternReportProvider(widget.periodDays),
     );
     final doseLogs =
         ref.watch(medicationLogsHistoryProvider).valueOrNull ?? const [];
@@ -132,7 +141,10 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isLoading =
-        sleepAsync.isLoading || moodAsync.isLoading || routineAsync.isLoading;
+        sleepAsync.isLoading ||
+        moodAsync.isLoading ||
+        routineAsync.isLoading ||
+        patternsAsync.isLoading;
     final hasError = sleepAsync.hasError || moodAsync.hasError;
     final pageBorder = isDark
         ? AppColors.cardBorderDark
@@ -259,6 +271,7 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
                   taskLines: taskLines,
                   doseAdherence: doseAdherence,
                   careLines: careLines,
+                  patterns: patternsAsync.valueOrNull ?? PatternReport.empty,
                   style: pdfStyle,
                   l10n: l10n,
                 ),

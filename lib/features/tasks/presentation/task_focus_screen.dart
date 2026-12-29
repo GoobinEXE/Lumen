@@ -47,6 +47,17 @@ class _TaskFocusScreenState extends ConsumerState<TaskFocusScreen> {
     showGlassToast(context, l10n.taskFocusDone);
   }
 
+  /// Des-Trava com esta tarefa e o primeiro micro-passo ainda não marcado.
+  void _openUnstuck(TaskItem task) {
+    String? firstPart;
+    for (var i = 0; i < task.microSteps.length; i++) {
+      if (_doneSteps.contains(i)) continue;
+      firstPart = task.microSteps[i];
+      break;
+    }
+    UnstuckSheet.show(context, taskTitle: task.title, firstPart: firstPart);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -141,7 +152,7 @@ class _TaskFocusScreenState extends ConsumerState<TaskFocusScreen> {
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, kMinTapTarget),
                       ),
-                      onPressed: () => UnstuckSheet.show(context),
+                      onPressed: () => _openUnstuck(task!),
                       icon: const Icon(AppIcons.unstuck, size: 18),
                       label: Text(l10n.taskFocusUnstuck),
                     ),

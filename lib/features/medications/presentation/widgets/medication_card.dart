@@ -509,6 +509,22 @@ class _MedicationCardState extends ConsumerState<MedicationCard> {
                   : const SizedBox.shrink(),
             ),
 
+            // Resolvida antes da hora: o aviso de hoje não toca mais.
+            if (log.isSettled &&
+                medication.active &&
+                log.scheduledTime.isAfter(DateTime.now()))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.medReminderCanceledForDose(scheduledTimeLabel),
+                  style: TextStyle(
+                    fontSize: kMinBodySecondary,
+                    height: 1.35,
+                    color: AppColors.mutedText(isDark),
+                  ),
+                ),
+              ),
+
             // "Vou tomar" no aviso: a dose espera o toque em Tomar.
             if (log.awaitsConfirmation && !isTaken && !isSkipped)
               Padding(

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -16,17 +19,22 @@ import 'check_in_form.dart';
 import 'routine_providers.dart';
 
 /// Salva um Check-in da gaveta: marca a dose devida, grava o `MoodEntry` e
-/// abre um card do dia com o SoM, a água, o Foco e as tarefas feitas.
+/// abre um card do dia com o SoM, a água, o Foco e as tarefas feitas. Depois
+/// replaneja os lembretes: o que chegaria logo em seguida sai da fila.
 Future<void> saveCheckIn(WidgetRef ref, CheckInDraft checkIn) async {
+  // A gaveta pode fechar antes do fim, e o `ref` vai junto com ela.
+  final container = ProviderScope.containerOf(ref.context, listen: false);
   final savedAt = DateTime.now();
   // O dia da pessoa: de madrugada, antes de dormir, ainda é o dia anterior.
-  final day = ref.read(lumenTodayProvider);
+  final day = container.read(lumenTodayProvider);
   // A dose entra antes do card, para Remédios e o card verem a mesma coisa.
   final doseLogId = checkIn.markDoseLogId;
   if (doseLogId != null) {
-    await ref.read(todayMedicationLogsProvider.notifier).markTaken(doseLogId);
+    await container
+        .read(todayMedicationLogsProvider.notifier)
+        .markTaken(doseLogId);
   }
-  await ref
+  await container
       .read(moodEntriesProvider.notifier)
       .addEntry(
         valence: checkIn.valence,
@@ -42,13 +50,21 @@ Future<void> saveCheckIn(WidgetRef ref, CheckInDraft checkIn) async {
       );
   // SoM do card usa o mesmo timestamp do MoodEntry → ledger evita espelho duplo.
   final card = _captureDayCard(
-    ref,
+    container,
     savedAt: savedAt,
     day: day,
     stateOfMind: checkIn.toStateOfMind(timestamp: savedAt),
     tookMedication: checkIn.tookMedication,
   );
-  await ref.read(routineHealthMirrorProvider.notifier).saveSnapshot(card);
+  await container.read(routineHealthMirrorProvider.notifier).saveSnapshot(card);
+  // Sem await: o plugin de aviso, o fuso ou o pedido de permissão podem
+  // demorar, e a gaveta já tem tudo gravado.
+  unawaited(
+    container
+        .read(checkInReminderSettingsProvider.notifier)
+        .sync()
+        .catchError((Object e) => debugPrint('[CheckInReminder] $e')),
+  );
 }
 
 /// Salva o check-in que fecha [day]. O fechamento de hoje também abre um
@@ -60,8 +76,9 @@ Future<void> saveDayClosing(
   CheckInDraft checkIn, {
   required DateTime day,
 }) async {
+  final container = ProviderScope.containerOf(ref.context, listen: false);
   final savedAt = DateTime.now();
-  await ref
+  await container
       .read(moodEntriesProvider.notifier)
       .addEntry(
         valence: checkIn.valence,
@@ -76,9 +93,9 @@ Future<void> saveDayClosing(
         day: day,
         isDayClosing: true,
       );
-  if (isSameCivilDay(day, ref.read(lumenTodayProvider))) {
+  if (isSameCivilDay(day, container.read(lumenTodayProvider))) {
     final card = _captureDayCard(
-      ref,
+      container,
       savedAt: savedAt,
       day: day,
       stateOfMind: checkIn.toStateOfMind(
@@ -86,9 +103,11 @@ Future<void> saveDayClosing(
         kind: StateOfMindKind.dailyMood,
       ),
     );
-    await ref.read(routineHealthMirrorProvider.notifier).saveSnapshot(card);
+    await container
+        .read(routineHealthMirrorProvider.notifier)
+        .saveSnapshot(card);
   }
-  await ref.read(checkInReminderSettingsProvider.notifier).sync();
+  await container.read(checkInReminderSettingsProvider.notifier).sync();
 }
 
 /// Salva Fechamento e pauta como um card do dia, sem check-in.
@@ -97,18 +116,19 @@ Future<void> saveRoutineNote(
   required String eveningReflection,
   required String therapistNotes,
 }) async {
+  final container = ProviderScope.containerOf(ref.context, listen: false);
   final card = _captureDayCard(
-    ref,
+    container,
     savedAt: DateTime.now(),
-    day: ref.read(lumenTodayProvider),
+    day: container.read(lumenTodayProvider),
     eveningReflection: eveningReflection.trim(),
     therapistNotes: therapistNotes.trim(),
   );
-  await ref.read(routineHealthMirrorProvider.notifier).saveSnapshot(card);
+  await container.read(routineHealthMirrorProvider.notifier).saveSnapshot(card);
 }
 
 RoutineSnapshot _captureDayCard(
-  WidgetRef ref, {
+  ProviderContainer container, {
   required DateTime savedAt,
   required DateTime day,
   StateOfMindEntry? stateOfMind,
@@ -116,9 +136,9 @@ RoutineSnapshot _captureDayCard(
   String eveningReflection = '',
   String? therapistNotes,
 }) {
-  final tasks = ref.read(tasksListProvider).value ?? const [];
-  final taskRepo = ref.read(taskRepositoryProvider);
-  final dayState = ref.read(todayDayStateProvider);
+  final tasks = container.read(tasksListProvider).value ?? const [];
+  final taskRepo = container.read(taskRepositoryProvider);
+  final dayState = container.read(todayDayStateProvider);
   final todayTitles = tasks
       .where((task) => TaskPeriod.appliesOn(task, day))
       .map((task) => task.title);

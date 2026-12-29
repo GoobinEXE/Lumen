@@ -50,11 +50,24 @@ class CheckInReminderSettingsNotifier
   }
 
   /// Replaneja os próximos dias com o ritmo atual do Perfil. Dia que já
-  /// tem o check-in de fechamento fica sem aviso.
+  /// tem o check-in de fechamento fica sem aviso, e o lembrete logo depois do
+  /// último check-in é pulado.
+  ///
+  /// Vale a hora em que a pessoa respondeu, não o dia do registro: "Fechar
+  /// ontem" feito agora também pula o lembrete seguinte, porque ela acabou de
+  /// dizer como está.
   Future<void> sync() async {
     final rhythm = _ref.read(userProfileProvider).rhythm;
     final prefs = _ref.read(sharedPreferencesProvider);
     final entries = await _ref.read(moodRepositoryProvider).getAllEntries();
+    final now = DateTime.now();
+    DateTime? lastCheckIn;
+    for (final entry in entries) {
+      final at = entry.timestamp;
+      // Registro no futuro (relógio mudado) não esconde o último de verdade.
+      if (at.isAfter(now)) continue;
+      if (lastCheckIn == null || at.isAfter(lastCheckIn)) lastCheckIn = at;
+    }
     return _ref
         .read(checkInReminderServiceProvider)
         .sync(
@@ -67,6 +80,7 @@ class CheckInReminderSettingsNotifier
             for (final entry in entries)
               if (entry.isDayClosing) entry.day,
           },
+          lastCheckIn: lastCheckIn,
         );
   }
 }

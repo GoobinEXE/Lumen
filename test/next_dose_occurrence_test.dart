@@ -2,6 +2,62 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noa/features/medications/service/reminder_schedule.dart';
 
 void main() {
+  group('doseSlotFor', () {
+    // 28/12/2026 é segunda.
+    final monday = DateTime(2026, 12, 28);
+    const everyDay = [1, 2, 3, 4, 5, 6, 7];
+
+    test('dose das 23:50 respondida à 00:10 é a de ontem', () {
+      final at = DateTime(2026, 12, 29, 0, 10);
+      final slot = DateTime(2026, 12, 28, 23, 50);
+      expect(doseSlotFor(time: '23:50', at: at, weekday: 1), slot);
+      expect(doseSlotFor(time: '23:50', at: at, daysOfWeek: everyDay), slot);
+    });
+
+    test('aviso no fuso antigo toca antes da hora local e é a de hoje', () {
+      // São Paulo para Manaus: o das 08:00 toca às 07:00.
+      final at = DateTime(2026, 12, 28, 7);
+      final slot = DateTime(2026, 12, 28, 8);
+      expect(doseSlotFor(time: '08:00', at: at, weekday: 1), slot);
+      expect(doseSlotFor(time: '08:00', at: at, daysOfWeek: everyDay), slot);
+      // Lisboa para São Paulo no inverno: três horas.
+      expect(
+        doseSlotFor(
+          time: '08:00',
+          at: monday.add(const Duration(hours: 5)),
+          weekday: 1,
+        ),
+        slot,
+      );
+    });
+
+    test('aviso da noite respondido na manhã seguinte é o da noite', () {
+      final at = DateTime(2026, 12, 29, 9);
+      final slot = DateTime(2026, 12, 28, 20);
+      expect(doseSlotFor(time: '20:00', at: at, weekday: 1), slot);
+      expect(doseSlotFor(time: '20:00', at: at, daysOfWeek: everyDay), slot);
+    });
+
+    test('aviso de sábado respondido na segunda é o de sábado', () {
+      final at = DateTime(2026, 12, 28, 9);
+      final slot = DateTime(2026, 12, 26, 8);
+      expect(doseSlotFor(time: '08:00', at: at, weekday: 6), slot);
+      // O alarme do iPhone não traz o dia: valem os dias do remédio.
+      expect(doseSlotFor(time: '08:00', at: at, daysOfWeek: const [6]), slot);
+    });
+
+    test('aviso de ontem respondido depois da hora de hoje é o de ontem', () {
+      expect(
+        doseSlotFor(
+          time: '08:00',
+          at: DateTime(2026, 12, 29, 9),
+          weekday: DateTime.monday,
+        ),
+        DateTime(2026, 12, 28, 8),
+      );
+    });
+  });
+
   group('upcomingDoseOccurrences', () {
     test('inclui o horário de hoje quando ainda não passou', () {
       final fridayMorning = DateTime(2026, 9, 25, 7);

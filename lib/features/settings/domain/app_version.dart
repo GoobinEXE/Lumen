@@ -3,8 +3,8 @@
 class AppVersion {
   const AppVersion._();
 
-  static const String name = '1.2.1';
-  static const int build = 24;
+  static const String name = '1.3.0';
+  static const int build = 25;
 
   /// Ano do primeiro lançamento, para o aviso de copyright.
   static const int copyrightSince = 2026;

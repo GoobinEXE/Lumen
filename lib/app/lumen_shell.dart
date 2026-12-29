@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/app_update/presentation/app_update_providers.dart';
 import '../features/calendar/presentation/routine_calendar_screen.dart';
+import '../features/exit_checklist/presentation/exit_widget_providers.dart';
+import '../features/energy_curve/presentation/energy_focus_screen.dart';
 import '../features/home/presentation/home_ficha_screen.dart';
 import '../features/medications/presentation/medications_screen.dart';
 import '../features/medications/presentation/providers/medication_providers.dart';
@@ -15,6 +17,7 @@ import '../features/onboarding/presentation/first_launch_onboarding.dart';
 import '../features/profile/data/user_profile_repository.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/routine_mood/presentation/daily_routine_screen.dart';
+import '../features/sleep_analytics/presentation/patterns_screen.dart';
 import '../features/tasks/presentation/task_providers.dart';
 import '../features/tasks/service/task_notification_bus.dart';
 import '../features/tasks/presentation/task_focus_screen.dart';
@@ -101,6 +104,24 @@ void openRoutineCalendarScreen(BuildContext context) {
     _LumenShellScope.of(context),
     _ShellTab.home,
     (_) => const RoutineCalendarScreen(),
+  );
+}
+
+/// Seus padrões: pilha do Início.
+void openPatternsScreen(BuildContext context) {
+  _pushOnTab(
+    _LumenShellScope.of(context),
+    _ShellTab.home,
+    (_) => const PatternsScreen(),
+  );
+}
+
+/// Energia e foco: abre na pilha do Início, a partir do card da curva.
+void openEnergyFocusScreen(BuildContext context) {
+  _pushOnTab(
+    _LumenShellScope.of(context),
+    _ShellTab.home,
+    (_) => const EnergyFocusScreen(),
   );
 }
 
@@ -212,6 +233,8 @@ class _LumenShellState extends ConsumerState<LumenShell>
         if (mounted) syncSleepSignals(ref);
       });
       syncSleepSignals(ref);
+      // Toques no widget "Cadê minhas coisas?" com o app fechado.
+      ref.read(exitWidgetSyncProvider).sync();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -258,6 +281,7 @@ class _LumenShellState extends ConsumerState<LumenShell>
     // Sinais de sono do sistema e acessos liberados em Ajustes.
     syncSleepSignals(ref);
     ref.invalidate(sleepSignalsStatusProvider);
+    ref.read(exitWidgetSyncProvider).sync();
   }
 
   void _onStackChanged() {

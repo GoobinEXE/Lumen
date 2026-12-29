@@ -10,6 +10,8 @@ import 'package:noa/core/providers.dart';
 import 'package:noa/core/theme/glass_surface.dart';
 import 'package:noa/features/routine_mood/domain/day_state.dart';
 import 'package:noa/features/routine_mood/presentation/daily_routine_screen.dart';
+import 'package:noa/features/tasks/domain/task_item.dart';
+import 'package:noa/features/tasks/presentation/task_providers.dart';
 import 'package:noa/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -144,6 +146,49 @@ void main() {
 
     expect(container(tester).read(moodEntriesProvider).value, isEmpty);
     expect(container(tester).read(todaySnapshotsProvider).value, isEmpty);
+  });
+
+  testWidgets('Des-Trava cita o Foco do dia enquanto ele está por fazer', (
+    tester,
+  ) async {
+    await pumpDay(tester);
+    const task = TaskItem(
+      id: 'foco',
+      title: 'Relatório',
+      microSteps: ['Abrir o arquivo'],
+    );
+    final tasks = container(tester).read(tasksListProvider.notifier);
+    await tasks.upsert(task);
+    await container(tester)
+        .read(routineHealthMirrorProvider.notifier)
+        .mergeDayState(mainFocusAnchor: 'Relatório');
+    await settle(tester);
+
+    Future<void> openStepTwo() async {
+      await tapVisible(tester, find.text(l10n.diaUnstuckOpen));
+      await tapVisible(tester, find.text(l10n.unstuckStep1Action));
+    }
+
+    Future<void> close() async {
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester);
+    }
+
+    await openStepTwo();
+    expect(find.text(l10n.unstuckStepForTask('Relatório')), findsOneWidget);
+    expect(
+      find.text(l10n.unstuckStepFirstPart('Abrir o arquivo')),
+      findsOneWidget,
+    );
+    await close();
+
+    // Foco concluído não é o que trava a pessoa.
+    await tasks.toggleComplete(task);
+    await settle(tester);
+    await openStepTwo();
+    expect(find.text(l10n.unstuckStep2Instruction), findsOneWidget);
+    expect(find.text(l10n.unstuckStepForTask('Relatório')), findsNothing);
+    await close();
   });
 
   testWidgets('a carinha abre o Check-in e o Salvar cria registro e card', (

@@ -55,7 +55,7 @@
       }
     }
   },
-  "exportDoseTaken": "{total, plural, =1{{taken} de 1 tomada} other{{taken} de {total} tomadas}}",
+  "exportDoseTaken": "{total, plural, =0{{taken} de {total} tomadas} =1{{taken} de 1 tomada} other{{taken} de {total} tomadas}}",
   "@exportDoseTaken": {
     "description": "Doses taken out of the doses due in the export period",
     "placeholders": {
@@ -67,7 +67,7 @@
       }
     }
   },
-  "exportDoseSkipped": "{count, plural, =1{1 pulada} other{{count} puladas}}",
+  "exportDoseSkipped": "{count, plural, =0{{count} puladas} =1{1 pulada} other{{count} puladas}}",
   "@exportDoseSkipped": {
     "description": "Doses the person skipped in the export period",
     "placeholders": {
@@ -76,7 +76,7 @@
       }
     }
   },
-  "exportDoseUnmarked": "{count, plural, =1{1 sem registro} other{{count} sem registro}}",
+  "exportDoseUnmarked": "{count, plural, =0{{count} sem registro} =1{1 sem registro} other{{count} sem registro}}",
   "@exportDoseUnmarked": {
     "description": "Past doses with no taken/skipped mark (never called missed)",
     "placeholders": {
@@ -101,7 +101,7 @@
   "@pdfColUnmarked": {
     "description": "PDF dose table column: past doses without a mark"
   },
-  "pdfDosesTakenSubtitle": "{total, plural, =1{{taken} de 1 dose tomada} other{{taken} de {total} doses tomadas}}",
+  "pdfDosesTakenSubtitle": "{total, plural, =0{{taken} de {total} doses tomadas} =1{{taken} de 1 dose tomada} other{{taken} de {total} doses tomadas}}",
   "@pdfDosesTakenSubtitle": {
     "description": "PDF at-a-glance KPI subtitle with real dose adherence",
     "placeholders": {
@@ -190,9 +190,9 @@
       }
     }
   },
-  "diaUnstuckPrompt": "Travou em alguma etapa?",
-  "diaUnstuckOpen": "Abrir Des-Trava",
-  "unstuckModeBadge": "Modo resgate",
+  "diaUnstuckPrompt": "Para quando você não consegue começar ou perdeu o foco.",
+  "diaUnstuckOpen": "Primeiro passo",
+  "unstuckModeBadge": "3 passos curtos",
   "microHabitsTitle": "Tarefas",
   "therapistNotesTitle": "Pauta da terapia",
   "checkinModalSubtitle": "Como você está agora?",
@@ -281,9 +281,8 @@
   "snooze15mButton": "Adiar 15 min",
   "skipButton": "Pular",
   "newMedicationButton": "Novo remédio",
-  "unstuckSheetTitle": "Des-Trava",
-  "unstuckSheetSubtitle": "Três passos curtos para sair da trava.",
-  "startTimerButton": "Começar 60 segundos",
+  "unstuckSheetTitle": "Primeiro passo",
+  "unstuckSheetSubtitle": "Para quando você não consegue começar ou perdeu o foco.",
   "finishUnstuckButton": "Concluir",
   "sendWhatsAppButton": "Abrir no WhatsApp",
   "shareCardButton": "Compartilhar imagem",
@@ -446,7 +445,7 @@
   "@dateFormatFullPattern": {
     "description": "intl DateFormat pattern for full date on routine screen"
   },
-  "medsTodaySummary": "{total, plural, =1{{taken} de 1 tomada hoje} other{{taken} de {total} tomadas hoje}}",
+  "medsTodaySummary": "{total, plural, =0{{taken} de {total} tomadas hoje} =1{{taken} de 1 tomada hoje} other{{taken} de {total} tomadas hoje}}",
   "@medsTodaySummary": {
     "placeholders": {
       "taken": {
@@ -570,7 +569,7 @@
       }
     }
   },
-  "capsulesCount": "{count, plural, =1{1 cápsula} other{{count} cápsulas}}",
+  "capsulesCount": "{count, plural, =0{{count} cápsulas} =1{1 cápsula} other{{count} cápsulas}}",
   "@capsulesCount": {
     "placeholders": {
       "count": {
@@ -578,7 +577,7 @@
       }
     }
   },
-  "tabletsCount": "{count, plural, =1{1 comprimido} other{{count} comprimidos}}",
+  "tabletsCount": "{count, plural, =0{{count} comprimidos} =1{1 comprimido} other{{count} comprimidos}}",
   "@tabletsCount": {
     "placeholders": {
       "count": {
@@ -586,7 +585,7 @@
       }
     }
   },
-  "dosesCount": "{count, plural, =1{1 dose} other{{count} doses}}",
+  "dosesCount": "{count, plural, =0{{count} doses} =1{1 dose} other{{count} doses}}",
   "@dosesCount": {
     "placeholders": {
       "count": {
@@ -1037,7 +1036,7 @@
       }
     }
   },
-  "homeMedsAwaitingConfirm": "{count, plural, =1{1 esperando confirmação} other{{count} esperando confirmação}}",
+  "homeMedsAwaitingConfirm": "{count, plural, =0{{count} esperando confirmação} =1{1 esperando confirmação} other{{count} esperando confirmação}}",
   "@homeMedsAwaitingConfirm": {
     "placeholders": {
       "count": {
@@ -1066,7 +1065,7 @@
   "unstuckStep3Instruction": "Ligue o timer e trabalhe nisso por 60 segundos. Depois, decida se continua.",
   "unstuckStep3Action": "Ligar o timer",
   "unstuckTimerHint": "Só esse minuto.",
-  "unstuckCongratsSnack": "Um minuto concluído. Se for possível, continue.",
+  "unstuckCongratsSnack": "Minuto concluído. Você decide se continua.",
   "recoveryCardTitle": "Recuperação",
   "recoveryCardSubtitle": "HRV, passos, luz do dia e ruído",
   "recoveryReadError": "Não foi possível ler os dados de recuperação.",
@@ -1151,86 +1150,6 @@
   "healthSourceCopyDiagnostics": "Copiar detalhes técnicos",
   "healthSourceDiagnosticsCopied": "Detalhes técnicos copiados",
   "healthSyncSamsungGuideBody": "No Samsung Health, abra Configurações › Health Connect e ligue a sincronização. Assim o sono e os batimentos chegam ao Lumen pelo Health Connect.",
-  "insightCollectingTitle": "Ainda juntando dados",
-  "insightCollectingDescHealth": "Com 3 a 5 dias de registros e de dados do app de saúde, seus padrões aparecem aqui.",
-  "@insightCollectingDescHealth": {
-    "description": "Empty-state insight when no Health/mood data yet"
-  },
-  "insightCollectingDescGeneric": "Com 3 a 5 dias de registros, seus padrões aparecem aqui.",
-  "insightCollectingAdvice": "Faça um check-in depois do almoço.",
-  "insightRemParalysisTitle": "Pouco REM e dias travados",
-  "@insightRemParalysisTitle": {
-    "description": "Clinical correlation insight title"
-  },
-  "insightRemParalysisDesc": "Em {percent}% das vezes em que você travou ou se esgotou, a noite anterior teve menos de 1h15 de REM.",
-  "@insightRemParalysisDesc": {
-    "description": "REM deficit correlated with executive paralysis",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insightRemParalysisAdvice": "Depois de uma noite assim, deixe menos decisões para o dia e quebre as tarefas em partes pequenas.",
-  "@insightRemParalysisAdvice": {
-    "description": "Clinical advice after REM deficit"
-  },
-  "insightMentalFlowTitle": "Dias de bom foco",
-  "insightMentalFlowDesc": "Seus dias de melhor foco e humor vieram depois de noites com mais de 7 horas e poucos despertares.",
-  "insightMentalFlowAdvice": "Acorde no mesmo horário todo dia.",
-  "insightSensoryTitle": "Sobrecarga sensorial",
-  "insightSensoryDesc": "{count, plural, =1{Você marcou sobrecarga sensorial 1 vez nos últimos dias.} other{Você marcou sobrecarga sensorial {count} vezes nos últimos dias.}}",
-  "@insightSensoryDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "insightSensoryAdvice": "Quando começar, vá para um lugar quieto ou ponha fone com cancelamento de ruído.",
-  "insightHrvTitle": "HRV baixa e dias pesados",
-  "@insightHrvTitle": {
-    "description": "Clinical correlation: low HRV and hard days"
-  },
-  "insightHrvDesc": "Em {percent}% dos dias em que você travou, se esgotou ou se disse estressado, sua HRV estava abaixo de 40 ms.",
-  "@insightHrvDesc": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insightHrvAdvice": "Nesses dias, corte compromissos e faça pausas curtas.",
-  "insightMovementTitle": "Poucos passos e dias difíceis",
-  "insightMovementDesc": "Em {percent}% dos dias de pouco foco ou pouca energia, você andou menos de 4 mil passos.",
-  "@insightMovementDesc": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insightMovementAdvice": "Uma caminhada de 10 minutos já conta.",
-  "insightDaylightTitle": "Pouca luz do dia e humor baixo",
-  "insightDaylightDesc": "Em {percent}% dos dias de humor mais baixo, você pegou menos de 20 minutos de luz do dia.",
-  "@insightDaylightDesc": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insightDaylightAdvice": "Pegue sol de manhã, nem que seja por 10 minutos.",
-  "insightNoiseTitle": "Barulho e sobrecarga",
-  "insightNoiseDesc": "Em {percent}% das vezes em que você marcou sobrecarga, o barulho do ambiente estava alto (70 dB ou mais).",
-  "@insightNoiseDesc": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insightNoiseAdvice": "Use fone com cancelamento de ruído ou procure um lugar quieto.",
   "errorLoadingData": "Erro ao carregar dados: {error}",
   "@errorLoadingData": {
     "placeholders": {
@@ -1273,7 +1192,7 @@
   "weeklyCardAvgSleep": "Sono médio",
   "exportNoSleepData": "Sem dados de sono",
   "exportNoValue": "—",
-  "weeklyCardNightsUnder6h": "{count, plural, =1{1 noite < 6h} other{{count} noites < 6h}}",
+  "weeklyCardNightsUnder6h": "{count, plural, =0{{count} noites < 6h} =1{1 noite < 6h} other{{count} noites < 6h}}",
   "@weeklyCardNightsUnder6h": {
     "placeholders": {
       "count": {
@@ -1282,7 +1201,7 @@
     }
   },
   "weeklyCardParalysis": "Travou",
-  "weeklyCardReportsCount": "{count, plural, =1{1 registro} other{{count} registros}}",
+  "weeklyCardReportsCount": "{count, plural, =0{{count} registros} =1{1 registro} other{{count} registros}}",
   "@weeklyCardReportsCount": {
     "placeholders": {
       "count": {
@@ -1372,7 +1291,7 @@
   "pdfStatFocused": "Foco estável",
   "pdfStatHyperfocus": "Hiperfoco",
   "pdfStatSensory": "Sobrecarga",
-  "pdfReportsLabel": "{count, plural, =1{1 relato} other{{count} relatos}}",
+  "pdfReportsLabel": "{count, plural, =0{{count} relatos} =1{1 relato} other{{count} relatos}}",
   "@pdfReportsLabel": {
     "placeholders": {
       "count": {
@@ -1380,7 +1299,7 @@
       }
     }
   },
-  "pdfTimesLabel": "{count, plural, =1{1 vez} other{{count} vezes}}",
+  "pdfTimesLabel": "{count, plural, =0{{count} vezes} =1{1 vez} other{{count} vezes}}",
   "@pdfTimesLabel": {
     "placeholders": {
       "count": {
@@ -1401,14 +1320,6 @@
     }
   },
   "pdfSection3Correlations": "Correlações",
-  "pdfClinicalSuggestion": "Sugestão: {advice}",
-  "@pdfClinicalSuggestion": {
-    "placeholders": {
-      "advice": {
-        "type": "String"
-      }
-    }
-  },
   "pdfSection4Triggers": "Notas",
   "pdfEntryLine": "{date} às {time} · Foco: {focus} · Humor: {mood}{labels}",
   "@pdfEntryLine": {
@@ -1549,7 +1460,7 @@
     }
   },
   "waSectionExecutive": "*Foco e humor*",
-  "waParalysisCount": "{count, plural, =1{- Travado: *1 registro*} other{- Travado: *{count} registros*}}",
+  "waParalysisCount": "{count, plural, =0{- Travado: *{count} registros*} =1{- Travado: *1 registro*} other{- Travado: *{count} registros*}}",
   "@waParalysisCount": {
     "placeholders": {
       "count": {
@@ -1557,7 +1468,7 @@
       }
     }
   },
-  "waScatteredCount": "{count, plural, =1{- Disperso: *1 registro*} other{- Disperso: *{count} registros*}}",
+  "waScatteredCount": "{count, plural, =0{- Disperso: *{count} registros*} =1{- Disperso: *1 registro*} other{- Disperso: *{count} registros*}}",
   "@waScatteredCount": {
     "placeholders": {
       "count": {
@@ -1565,7 +1476,7 @@
       }
     }
   },
-  "waFocusedCount": "{count, plural, =1{- Bom foco: *1 registro*} other{- Bom foco: *{count} registros*}}",
+  "waFocusedCount": "{count, plural, =0{- Bom foco: *{count} registros*} =1{- Bom foco: *1 registro*} other{- Bom foco: *{count} registros*}}",
   "@waFocusedCount": {
     "placeholders": {
       "count": {
@@ -1573,7 +1484,7 @@
       }
     }
   },
-  "waHyperfocusCount": "{count, plural, =1{- Hiperfoco: *1 registro*} other{- Hiperfoco: *{count} registros*}}",
+  "waHyperfocusCount": "{count, plural, =0{- Hiperfoco: *{count} registros*} =1{- Hiperfoco: *1 registro*} other{- Hiperfoco: *{count} registros*}}",
   "@waHyperfocusCount": {
     "placeholders": {
       "count": {
@@ -1581,7 +1492,7 @@
       }
     }
   },
-  "waSensoryCount": "{count, plural, =1{- Sobrecarga sensorial: *1 vez*} other{- Sobrecarga sensorial: *{count} vezes*}}",
+  "waSensoryCount": "{count, plural, =0{- Sobrecarga sensorial: *{count} vezes*} =1{- Sobrecarga sensorial: *1 vez*} other{- Sobrecarga sensorial: *{count} vezes*}}",
   "@waSensoryCount": {
     "placeholders": {
       "count": {
@@ -1612,7 +1523,7 @@
       }
     }
   },
-  "waSectionPatterns": "*Padrões do período*",
+  "waSectionPatterns": "*Padrões*",
   "waInsightLine": "- *{title}*: {description}",
   "@waInsightLine": {
     "placeholders": {
@@ -1873,7 +1784,7 @@
   "routineCalendarNext": "Próximo mês",
   "routineCalendarEventTitle": "Rotina",
   "exportRoutineHeading": "Rotina salva",
-  "exportRoutineCount": "{count, plural, =1{1 registro no período} other{{count} registros no período}}",
+  "exportRoutineCount": "{count, plural, =0{{count} registros no período} =1{1 registro no período} other{{count} registros no período}}",
   "@exportRoutineCount": {
     "placeholders": {
       "count": {
@@ -1931,7 +1842,7 @@
   "homeOpenCalendar": "Ver calendário",
   "homeGoToCheckIn": "Fazer check-in",
   "homeNoMedsForToday": "Nenhum remédio para hoje.",
-  "homeTasksDoneToday": "{total, plural, =1{{done} de 1 tarefa} other{{done} de {total} tarefas}}",
+  "homeTasksDoneToday": "{total, plural, =0{{done} de {total} tarefas} =1{{done} de 1 tarefa} other{{done} de {total} tarefas}}",
   "@homeTasksDoneToday": {
     "placeholders": {
       "done": {
@@ -2262,7 +2173,7 @@
     }
   },
   "profileRhythmNoWorkDays": "Sem dias fixos",
-  "profileUsageLine": "Usando o Lumen desde {date} · {count, plural, =1{1 dia com registro} other{{count} dias com registro}}",
+  "profileUsageLine": "Usando o Lumen desde {date} · {count, plural, =0{{count} dias com registro} =1{1 dia com registro} other{{count} dias com registro}}",
   "@profileUsageLine": {
     "placeholders": {
       "date": {
@@ -2325,7 +2236,7 @@
   "profilePhotoFailed": "Não foi possível salvar a foto. Tente novamente.",
   "checkInCaffeineChip": "Cafeína",
   "checkInAlcoholChip": "Álcool",
-  "unstuckWeekCount": "{count, plural, =1{Usado 1 vez nesta semana} other{Usado {count} vezes nesta semana}}",
+  "unstuckWeekCount": "{count, plural, =0{Usado {count} vezes nesta semana} =1{Usado 1 vez nesta semana} other{Usado {count} vezes nesta semana}}",
   "@unstuckWeekCount": {
     "placeholders": {
       "count": {
@@ -2333,7 +2244,7 @@
       }
     }
   },
-  "inertiaNudge": "{steps} passos até agora. Uma volta de 5 minutos ajuda a destravar.",
+  "inertiaNudge": "{steps} passos até agora. Uma volta de 5 minutos ajuda a começar.",
   "@inertiaNudge": {
     "placeholders": {
       "steps": {
@@ -2362,9 +2273,9 @@
   },
   "exitChecklistAllSet": "Tudo com você. Pode ir.",
   "exitChecklistClear": "Limpar",
-  "expenseSectionTitle": "Gasto de hiperfoco",
-  "expenseSectionSubtitle": "Anote o que comprou no embalo. Só fica neste celular.",
-  "expenseEmpty": "Nenhum gasto anotado.",
+  "expenseSectionTitle": "Gasto impulsivo",
+  "expenseSectionSubtitle": "Anote uma compra feita por impulso, no dia ou depois. Só fica neste celular.",
+  "expenseEmpty": "Nenhum gasto impulsivo anotado.",
   "expenseMonthTotal": "Este mês: {total}",
   "@expenseMonthTotal": {
     "placeholders": {
@@ -2376,8 +2287,8 @@
   "expenseUntitled": "Sem descrição",
   "expenseDelete": "Apagar gasto",
   "expenseAdd": "Anotar gasto",
-  "expenseSheetTitle": "Anotar gasto",
-  "expenseSheetSubtitle": "Só o valor já basta. O que foi é opcional.",
+  "expenseSheetTitle": "Anotar gasto impulsivo",
+  "expenseSheetSubtitle": "Só o valor é obrigatório.",
   "expenseAmountLabel": "Valor",
   "expenseTitleLabel": "O que foi (opcional)",
   "expenseTitleHint": "Ex.: kit de aquarela",
@@ -2386,7 +2297,7 @@
   "energyCurveTitle": "Energia e foco de hoje",
   "energyCurveSubtitle": "Seus check-ins ao longo do dia, com a janela do remédio e o sono.",
   "energyCurveEmpty": "Faça um check-in na aba Dia para a curva começar.",
-  "energyCurveSemantics": "{count, plural, =1{Curva com 1 check-in hoje} other{Curva com {count} check-ins hoje}}",
+  "energyCurveSemantics": "{count, plural, =0{Curva com {count} check-ins hoje} =1{Curva com 1 check-in hoje} other{Curva com {count} check-ins hoje}}",
   "@energyCurveSemantics": {
     "placeholders": {
       "count": {
@@ -2438,9 +2349,9 @@
       }
     }
   },
-  "timelineUnstuckOpened": "Abriu o Des-Trava",
-  "timelineUnstuckDone": "Des-Trava até o fim",
-  "timelineExpense": "Gasto de {amount}",
+  "timelineUnstuckOpened": "Abriu o Primeiro passo",
+  "timelineUnstuckDone": "Primeiro passo até o fim",
+  "timelineExpense": "Gasto impulsivo de {amount}",
   "@timelineExpense": {
     "placeholders": {
       "amount": {
@@ -2448,7 +2359,7 @@
       }
     }
   },
-  "timelineExpenseNamed": "Gasto de {amount}: {title}",
+  "timelineExpenseNamed": "Gasto impulsivo de {amount}: {title}",
   "@timelineExpenseNamed": {
     "placeholders": {
       "amount": {
@@ -2504,7 +2415,7 @@
   "calendarWeekView": "Semana",
   "calendarWeekHasRecord": "Tem registro no Lumen",
   "calendarWeekNoRecord": "Sem registro",
-  "calendarWeekMoreEvents": "{count, plural, =1{+1 compromisso} other{+{count} compromissos}}",
+  "calendarWeekMoreEvents": "{count, plural, =0{+{count} compromissos} =1{+1 compromisso} other{+{count} compromissos}}",
   "@calendarWeekMoreEvents": {
     "placeholders": {
       "count": {
@@ -2529,10 +2440,10 @@
   "taskFocusStepsHint": "Um passo de cada vez. Marque quando fizer.",
   "taskFocusComplete": "Concluir tarefa",
   "taskFocusDone": "Feito.",
-  "taskFocusUnstuck": "Travou? Abrir Des-Trava",
+  "taskFocusUnstuck": "Não consegue começar? Abrir Primeiro passo",
   "taskWeekTitle": "Feitas na semana",
   "taskWeekEmpty": "Nenhuma tarefa marcada nos últimos 7 dias.",
-  "taskWeekTotal": "{count, plural, =1{1 tarefa feita nos últimos 7 dias} other{{count} tarefas feitas nos últimos 7 dias}}",
+  "taskWeekTotal": "{count, plural, =0{{count} tarefas feitas nos últimos 7 dias} =1{1 tarefa feita nos últimos 7 dias} other{{count} tarefas feitas nos últimos 7 dias}}",
   "@taskWeekTotal": {
     "placeholders": {
       "count": {
@@ -2553,8 +2464,8 @@
   "atypicalLowMood": "Humor baixo",
   "atypicalParalyzed": "Travado",
   "atypicalOverload": "Sobrecarga sensorial",
-  "atypicalUnstuck": "Des-Trava mais de uma vez",
-  "atypicalExpense": "Gasto de hiperfoco",
+  "atypicalUnstuck": "Primeiro passo mais de uma vez",
+  "atypicalExpense": "Gasto impulsivo",
   "cycleSectionTitle": "Ciclo menstrual",
   "cycleToggle": "Acompanhar o ciclo",
   "cycleToggleHelp": "Opcional. Você marca o início da menstruação e o Lumen cruza a fase com o foco.",
@@ -3385,5 +3296,1355 @@
         "type": "String"
       }
     }
-  }
+  },
+  "patternsScreenTitle": "Seus padrões",
+  "@patternsScreenTitle": {
+    "description": "Patterns screen title"
+  },
+  "patternsIntro": "O Lumen compara os dias em que uma coisa aconteceu com os outros dias e mostra quando há diferença.",
+  "patternsPeriodLabel": "Período comparado",
+  "patternsPeriodDays": "{count} dias",
+  "@patternsPeriodDays": {
+    "description": "Period chip: 14, 30 or 90 days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternsFoundTitle": "O que apareceu",
+  "patternsWatchingTitle": "Ainda sem padrão",
+  "patternsWatchingSubtitle": "O Lumen continua acompanhando estas comparações.",
+  "patternsBasedOn": "{count, plural, =0{Com base em {count} dias} =1{Com base em 1 dia} other{Com base em {count} dias}}",
+  "@patternsBasedOn": {
+    "description": "How many days entered the comparison",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternsCheckInDays": "{count, plural, =0{Nenhum dia com check-in neste período.} =1{1 dia com check-in neste período.} other{{count} dias com check-in neste período.}}",
+  "@patternsCheckInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternsEmptyTitle": "Nenhum padrão neste período",
+  "patternsEmptyBody": "Cada comparação precisa de pelo menos 10 dias com check-in, e a maioria também precisa do app de saúde conectado.",
+  "patternsLoadError": "Não foi possível ler os dados deste período. Tente de novo.",
+  "patternsRetry": "Tentar de novo",
+  "patternConfidenceConsistent": "Padrão consistente",
+  "@patternConfidenceConsistent": {
+    "description": "Confidence label: strong"
+  },
+  "patternConfidenceEmerging": "Sinal inicial",
+  "@patternConfidenceEmerging": {
+    "description": "Confidence label: weak"
+  },
+  "patternConfidenceEmergingHint": "Ainda pode ser coincidência. Mais dias de registro deixam a comparação mais clara.",
+  "patternTooFewDays": "{count, plural, =0{Nenhum dia comparado até agora.} =1{1 dia comparado até agora.} other{{count} dias comparados até agora.}}",
+  "@patternTooFewDays": {
+    "description": "Not enough days for this comparison yet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternNoDifference": "{count, plural, =0{Sem diferença clara em {count} dias comparados.} =1{Sem diferença clara em 1 dia comparado.} other{Sem diferença clara em {count} dias comparados.}}",
+  "@patternNoDifference": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternDaysOf": "{hits} de {total}",
+  "@patternDaysOf": {
+    "description": "Bar value: outcome happened in {hits} of {total} days",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "patternBarSemantics": "{label}: {hits} de {total} dias",
+  "@patternBarSemantics": {
+    "description": "Screen reader label of one comparison bar",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "hits": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "patternOutcomeHardDay": "Dias com trava ou esgotamento",
+  "@patternOutcomeHardDay": {
+    "description": "What the bars count"
+  },
+  "patternOutcomeLowMood": "Dias de humor baixo",
+  "patternOutcomeOverload": "Dias com sobrecarga sensorial",
+  "patternOutcomeGoodDay": "Dias de foco ou bom humor",
+  "patternOutcomeLowRem": "Noites com menos de 1h15 de REM",
+  "patternOutcomeShortNight": "Noites com menos de 6 horas",
+  "patternsHowButton": "Como o Lumen compara",
+  "@patternsHowButton": {
+    "description": "Opens the sheet that explains the method"
+  },
+  "patternsHowDays": "Cada dia conta uma vez, mesmo com vários check-ins. Dia difícil é o que teve algum check-in travado ou esgotado. Dia bom teve foco ou bom humor e nenhum check-in travado ou esgotado.",
+  "patternsHowThreshold": "Uma comparação aparece com 10 dias ou mais, pelo menos 3 de cada lado, e uma diferença de 20 pontos percentuais ou mais.",
+  "patternsHowConfidence": "Entre os sinais iniciais, até 1 em cada 5 pode ser coincidência. Entre os padrões consistentes, até 1 em cada 20. A conta já considera que o Lumen faz várias comparações ao mesmo tempo.",
+  "patternsHowToday": "Passos, exercício e luz do dia de hoje ficam de fora, porque o dia ainda não terminou.",
+  "patternsHowCause": "Um padrão mostra que duas coisas apareceram juntas, não que uma causou a outra. Se quiser entender melhor, leve a comparação à consulta.",
+  "homePatternsCollecting": "{count, plural, =0{Seus padrões aparecem aqui depois de 10 dias com check-in.} =1{Seus padrões aparecem aqui depois de 10 dias com check-in. Até agora, 1.} other{Seus padrões aparecem aqui depois de 10 dias com check-in. Até agora, {count}.}}",
+  "@homePatternsCollecting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePatternsNoneYet": "Sem diferença clara nos últimos {count} dias. O Lumen continua comparando.",
+  "@homePatternsNoneYet": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternsExportPeriod": "{count, plural, =0{Comparação dos últimos {count} dias} =1{Comparação do último dia} other{Comparação dos últimos {count} dias}}",
+  "@patternsExportPeriod": {
+    "description": "Export: period used for the patterns section",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternExportSentence": "{sentence} ({confidence})",
+  "@patternExportSentence": {
+    "description": "Export: pattern sentence plus confidence label",
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      },
+      "confidence": {
+        "type": "String"
+      }
+    }
+  },
+  "patternRemHardDayTitle": "Pouco REM e dias difíceis",
+  "@patternRemHardDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternRemHardDayDesc": "Depois de noites com menos de 1h15 de REM, você travou ou se esgotou em {hits} de {days} dias. Depois das outras noites, em {otherHits} de {otherDays}.",
+  "@patternRemHardDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternRemHardDayWith": "Menos de 1h15 de REM",
+  "@patternRemHardDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternRemHardDayWithout": "1h15 de REM ou mais",
+  "@patternRemHardDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternRemHardDayAdvice": "Depois de uma noite assim, deixe menos decisões para o dia e quebre as tarefas em partes pequenas.",
+  "@patternRemHardDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternShortSleepHardDayTitle": "Noites curtas e dias difíceis",
+  "@patternShortSleepHardDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternShortSleepHardDayDesc": "Depois de noites com menos de 6 horas, você travou ou se esgotou em {hits} de {days} dias. Depois das outras noites, em {otherHits} de {otherDays}.",
+  "@patternShortSleepHardDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternShortSleepHardDayWith": "Menos de 6 horas",
+  "@patternShortSleepHardDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternShortSleepHardDayWithout": "6 horas ou mais",
+  "@patternShortSleepHardDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternShortSleepHardDayAdvice": "Nesses dias, faça primeiro a tarefa que mais importa e adie o que puder.",
+  "@patternShortSleepHardDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternLateBedtimeHardDayTitle": "Dormir depois do planejado e dias difíceis",
+  "@patternLateBedtimeHardDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternLateBedtimeHardDayDesc": "Depois de noites em que você pegou no sono mais de 30 minutos depois da hora planejada, travou ou se esgotou em {hits} de {days} dias. Depois das outras noites, em {otherHits} de {otherDays}.",
+  "@patternLateBedtimeHardDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternLateBedtimeHardDayWith": "Mais de 30 min depois",
+  "@patternLateBedtimeHardDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternLateBedtimeHardDayWithout": "No horário ou antes",
+  "@patternLateBedtimeHardDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternLateBedtimeHardDayAdvice": "O aviso de preparo para dormir, em Ajustes › Lembretes, ajuda a começar mais cedo.",
+  "@patternLateBedtimeHardDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternHrvHardDayTitle": "HRV baixa e dias difíceis",
+  "@patternHrvHardDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternHrvHardDayDesc": "Nos dias com HRV abaixo de 40 ms, você travou ou se esgotou em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternHrvHardDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternHrvHardDayWith": "HRV abaixo de 40 ms",
+  "@patternHrvHardDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternHrvHardDayWithout": "40 ms ou mais",
+  "@patternHrvHardDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternHrvHardDayAdvice": "Nesses dias, corte compromissos e faça pausas curtas.",
+  "@patternHrvHardDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternMovementHardDayTitle": "Poucos passos e dias difíceis",
+  "@patternMovementHardDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternMovementHardDayDesc": "Nos dias com menos de 4 mil passos, você travou ou se esgotou em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternMovementHardDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternMovementHardDayWith": "Menos de 4 mil passos",
+  "@patternMovementHardDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternMovementHardDayWithout": "4 mil passos ou mais",
+  "@patternMovementHardDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternMovementHardDayAdvice": "Uma caminhada de 10 minutos já muda a contagem do dia.",
+  "@patternMovementHardDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternDaylightLowMoodTitle": "Pouca luz do dia e humor baixo",
+  "@patternDaylightLowMoodTitle": {
+    "description": "Pattern title"
+  },
+  "patternDaylightLowMoodDesc": "Nos dias com menos de 20 minutos de luz do dia, seu humor ficou baixo em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternDaylightLowMoodDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternDaylightLowMoodWith": "Menos de 20 min de luz",
+  "@patternDaylightLowMoodWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternDaylightLowMoodWithout": "20 min de luz ou mais",
+  "@patternDaylightLowMoodWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternDaylightLowMoodAdvice": "Fique 10 minutos perto de luz natural pela manhã, na rua ou na janela.",
+  "@patternDaylightLowMoodAdvice": {
+    "description": "One concrete action"
+  },
+  "patternNoiseOverloadTitle": "Barulho e sobrecarga sensorial",
+  "@patternNoiseOverloadTitle": {
+    "description": "Pattern title"
+  },
+  "patternNoiseOverloadDesc": "Nos dias de som alto, você marcou sobrecarga sensorial em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternNoiseOverloadDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternNoiseOverloadWith": "Dias de som alto",
+  "@patternNoiseOverloadWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternNoiseOverloadWithout": "Outros dias",
+  "@patternNoiseOverloadWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternNoiseOverloadAdvice": "Abaixe o volume do fone ou passe alguns minutos em um lugar quieto.",
+  "@patternNoiseOverloadAdvice": {
+    "description": "One concrete action"
+  },
+  "patternWorkdayOverloadTitle": "Trabalho ou estudo e sobrecarga sensorial",
+  "@patternWorkdayOverloadTitle": {
+    "description": "Pattern title"
+  },
+  "patternWorkdayOverloadDesc": "Nos dias de trabalho ou estudo, você marcou sobrecarga sensorial em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternWorkdayOverloadDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternWorkdayOverloadWith": "Trabalho ou estudo",
+  "@patternWorkdayOverloadWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternWorkdayOverloadWithout": "Dias livres",
+  "@patternWorkdayOverloadWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternWorkdayOverloadAdvice": "Reserve uma pausa em lugar quieto no meio do dia de trabalho ou de estudo.",
+  "@patternWorkdayOverloadAdvice": {
+    "description": "One concrete action"
+  },
+  "patternGoodSleepGoodDayTitle": "Noites de 7 horas ou mais e dias bons",
+  "@patternGoodSleepGoodDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternGoodSleepGoodDayDesc": "Depois de noites com 7 horas ou mais, você teve foco ou bom humor, sem trava nem esgotamento, em {hits} de {days} dias. Depois das outras, em {otherHits} de {otherDays}.",
+  "@patternGoodSleepGoodDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternGoodSleepGoodDayWith": "7 horas ou mais",
+  "@patternGoodSleepGoodDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternGoodSleepGoodDayWithout": "Menos de 7 horas",
+  "@patternGoodSleepGoodDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternGoodSleepGoodDayAdvice": "Mantenha a mesma hora de dormir nos próximos dias.",
+  "@patternGoodSleepGoodDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternExerciseGoodDayTitle": "Exercício e dias bons",
+  "@patternExerciseGoodDayTitle": {
+    "description": "Pattern title"
+  },
+  "patternExerciseGoodDayDesc": "Nos dias com 20 minutos ou mais de exercício, você teve foco ou bom humor, sem trava nem esgotamento, em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternExerciseGoodDayDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternExerciseGoodDayWith": "20 min ou mais",
+  "@patternExerciseGoodDayWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternExerciseGoodDayWithout": "Menos de 20 min",
+  "@patternExerciseGoodDayWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternExerciseGoodDayAdvice": "Escolha um dia da semana e um horário para a atividade que prefere.",
+  "@patternExerciseGoodDayAdvice": {
+    "description": "One concrete action"
+  },
+  "patternAlcoholRemTitle": "Álcool e sono REM",
+  "@patternAlcoholRemTitle": {
+    "description": "Pattern title"
+  },
+  "patternAlcoholRemDesc": "Nos dias em que você marcou álcool, a noite seguinte teve menos de 1h15 de REM em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternAlcoholRemDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternAlcoholRemWith": "Dias com álcool",
+  "@patternAlcoholRemWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternAlcoholRemWithout": "Dias sem álcool",
+  "@patternAlcoholRemWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternAlcoholRemAdvice": "Marque álcool no check-in sempre que beber. Com mais dias, a comparação fica mais clara.",
+  "@patternAlcoholRemAdvice": {
+    "description": "One concrete action"
+  },
+  "patternCaffeineShortNightTitle": "Cafeína marcada à tarde e noites curtas",
+  "@patternCaffeineShortNightTitle": {
+    "description": "Pattern title"
+  },
+  "patternCaffeineShortNightDesc": "Nos dias em que você marcou cafeína depois das 14h, a noite seguinte teve menos de 6 horas em {hits} de {days}. Nos outros, em {otherHits} de {otherDays}.",
+  "@patternCaffeineShortNightDesc": {
+    "description": "Pattern sentence. {hits} of {days}: days WITH the factor in which the outcome happened. {otherHits} of {otherDays}: the days without it.",
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "otherHits": {
+        "type": "int"
+      },
+      "otherDays": {
+        "type": "int"
+      }
+    }
+  },
+  "patternCaffeineShortNightWith": "Marcada depois das 14h",
+  "@patternCaffeineShortNightWith": {
+    "description": "Short bar label: days with the factor"
+  },
+  "patternCaffeineShortNightWithout": "Não marcada à tarde",
+  "@patternCaffeineShortNightWithout": {
+    "description": "Short bar label: days without the factor"
+  },
+  "patternCaffeineShortNightAdvice": "Conta a hora do check-in. Se o café também foi à tarde, teste tomar o último antes das 14h por uma semana.",
+  "@patternCaffeineShortNightAdvice": {
+    "description": "One concrete action"
+  },
+  "unstuckContextQuestion": "O que está acontecendo agora?",
+  "unstuckContextFromCheckIn": "Escolhido pelo seu último check-in.",
+  "unstuckContextStarting": "Não consigo começar",
+  "@unstuckContextStarting": {
+    "description": "Unstuck situation chip"
+  },
+  "unstuckContextScattered": "Perdi o foco",
+  "@unstuckContextScattered": {
+    "description": "Unstuck situation chip"
+  },
+  "unstuckContextOverload": "Estímulo demais",
+  "@unstuckContextOverload": {
+    "description": "Unstuck situation chip: sensory overload"
+  },
+  "unstuckContextDrained": "Estou sem energia",
+  "@unstuckContextDrained": {
+    "description": "Unstuck situation chip"
+  },
+  "unstuckScatteredStep1Title": "1. Tire uma distração",
+  "unstuckScatteredStep1Instruction": "Feche uma aba ou guarde um objeto que está chamando sua atenção.",
+  "unstuckScatteredStep1Action": "Feito",
+  "unstuckScatteredStep2Title": "2. Escolha uma coisa",
+  "unstuckScatteredStep2Instruction": "Escolha a única coisa que você vai fazer agora e diga qual é, em voz alta ou em pensamento.",
+  "unstuckScatteredStep2Action": "Escolhi",
+  "unstuckScatteredStep3Title": "3. Um minuto",
+  "unstuckScatteredStep3Instruction": "Ligue o timer e fique só nisso por 60 segundos. Se vier outra ideia, anote e volte.",
+  "unstuckScatteredStep3Action": "Ligar o timer",
+  "unstuckOverloadStep1Title": "1. Diminua o estímulo",
+  "unstuckOverloadStep1Instruction": "Faça uma destas coisas: vá para um lugar mais quieto, coloque o fone ou diminua o brilho da tela.",
+  "unstuckOverloadStep1Action": "Feito",
+  "unstuckOverloadStep2Title": "2. Solte o corpo",
+  "unstuckOverloadStep2Instruction": "Apoie os pés no chão e solte o ar devagar, três vezes.",
+  "unstuckOverloadStep2Action": "Feito",
+  "unstuckOverloadStep3Title": "3. Um minuto de pausa",
+  "unstuckOverloadStep3Instruction": "Ligue o timer, desvie os olhos da tela e respire devagar umas dez vezes. É mais ou menos um minuto. Depois, decida se volta à tarefa.",
+  "unstuckOverloadStep3Action": "Ligar o timer",
+  "unstuckDrainedStep1Title": "1. Cuide do básico",
+  "unstuckDrainedStep1Instruction": "Beba água, se tiver por perto. Se faz tempo que você não come, pegue algo simples.",
+  "unstuckDrainedStep1Action": "Feito",
+  "unstuckDrainedStep2Title": "2. Escolha a menor parte",
+  "unstuckDrainedStep2Instruction": "Pense na menor parte da tarefa que ainda conta: uma linha, um prato, um e-mail.",
+  "unstuckDrainedStep2Action": "Escolhi",
+  "unstuckDrainedStep3Title": "3. Um minuto",
+  "unstuckDrainedStep3Instruction": "Ligue o timer e faça só essa parte por 60 segundos. Depois, parar também vale.",
+  "unstuckDrainedStep3Action": "Ligar o timer",
+  "unstuckStepForTask": "Tarefa: {task}",
+  "@unstuckStepForTask": {
+    "description": "Shown on step 2 when there is a task in focus",
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "unstuckStepFirstPart": "Próxima parte: {part}",
+  "@unstuckStepFirstPart": {
+    "description": "First unfinished micro-step of the task in focus",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "unstuckCustomStepTitle": "{number}. Seu passo",
+  "@unstuckCustomStepTitle": {
+    "description": "Title of a step the person wrote",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "unstuckTimerDone": "Minuto concluído.",
+  "@unstuckTimerDone": {
+    "description": "Shown when the 60 seconds end"
+  },
+  "unstuckRepeatButton": "Repetir um passo todo dia",
+  "unstuckRepeatQuestion": "Qual passo você quer nas suas tarefas de todo dia?",
+  "unstuckRepeatSkip": "Agora não",
+  "unstuckRepeatSaved": "Passo adicionado às suas tarefas diárias.",
+  "unstuckRepeatExists": "Esse passo já está nas suas tarefas.",
+  "unstuckStepsSettingsTitle": "Meus passos",
+  "@unstuckStepsSettingsTitle": {
+    "description": "Settings tile and sheet title"
+  },
+  "unstuckStepsSettingsSubtitle": "Escreva os seus passos para cada situação.",
+  "unstuckStepsEditorHint": "Você escreve os dois primeiros passos. O terceiro é sempre o minuto com timer.",
+  "unstuckStepsFirstLabel": "Passo 1",
+  "unstuckStepsSecondLabel": "Passo 2",
+  "unstuckStepsEditorEmptyNote": "Campo vazio usa o passo do Lumen.",
+  "unstuckStepsRestore": "Usar os passos do Lumen",
+  "unstuckStepsSaved": "Passos salvos.",
+  "checkInReminderSkipNote": "Um lembrete que chegaria até 1h30 depois de um check-in não é enviado. O de fechamento do dia continua.",
+  "@checkInReminderSkipNote": {
+    "description": "Settings note under check-in reminders"
+  },
+  "navOpensScreenHint": "Abre {screen}",
+  "@navOpensScreenHint": {
+    "description": "Screen reader hint for a card that opens a pushed screen",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  },
+  "homePatternsNeedData": "Ainda não há dias suficientes para comparar. A maioria das comparações usa sono e passos do app de saúde.",
+  "patternsEmptyLonger": "Você também pode escolher um período maior.",
+  "@homePatternsNeedData": {
+    "description": "Home card: check-ins exist but no comparison has enough days yet"
+  },
+  "exportNoRemData": "Sem leitura de REM",
+  "expenseEditTitle": "Editar gasto impulsivo",
+  "expenseAmountPreview": "Valor a salvar: {amount}",
+  "@expenseAmountPreview": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseAmountTooLarge": "O valor máximo é {amount}.",
+  "@expenseAmountTooLarge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseDayLabel": "Dia da compra",
+  "expenseDayToday": "Hoje",
+  "expenseDayYesterday": "Ontem",
+  "expenseDayOther": "Outro dia",
+  "expenseTimeLabel": "Hora da compra (opcional)",
+  "expenseTimeNone": "Sem hora",
+  "expenseTimePick": "Escolher hora",
+  "expenseTimeFuture": "Essa hora ainda não chegou. Escolha uma hora que já passou.",
+  "expenseNightNote": "Compra na madrugada de {date}. O Lumen conta no dia {day}, antes de você dormir.",
+  "@expenseNightNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseDeleteConfirmTitle": "Apagar este gasto?",
+  "expenseDeleteConfirmBody": "O valor sai do total do mês e da linha do dia. Não é possível desfazer.",
+  "expenseSaveError": "Não foi possível salvar a mudança. Tente de novo.",
+  "expenseSavedOn": "Gasto salvo em {date}.",
+  "@expenseSavedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseSeeAll": "Ver todos",
+  "expenseScreenTitle": "Gastos impulsivos",
+  "expensePreviousMonth": "Mês anterior",
+  "expenseNextMonth": "Próximo mês",
+  "expenseTotalLabel": "Total do mês",
+  "expenseCompareToDate": "Até {date}: {partial}. Mês anterior inteiro: {total}.",
+  "@expenseCompareToDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "partial": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCompareMore": "{diff} a mais que em {month}, que teve {total}.",
+  "@expenseCompareMore": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCompareLess": "{diff} a menos que em {month}, que teve {total}.",
+  "@expenseCompareLess": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCompareSame": "Mesmo total de {month}.",
+  "@expenseCompareSame": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCompareNone": "Nenhum gasto impulsivo anotado em {month}.",
+  "@expenseCompareNone": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseChartTitle": "Total por dias do mês",
+  "expenseChartRange": "Dias {first} a {last}: {amount}",
+  "@expenseChartRange": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseEmptyBody": "Quando notar que uma compra foi por impulso, anote o valor e o dia em que comprou, mesmo que tenha sido há semanas.",
+  "expenseLoadError": "Não foi possível ler os gastos. Tente de novo.",
+  "expenseRetry": "Tentar de novo",
+  "expenseRowHint": "Editar gasto",
+  "timelineExpenseUntimed": "Sem hora · {text}",
+  "@timelineExpenseUntimed": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "medReminderCanceledForDose": "O lembrete das {time} foi cancelado só para esta dose.",
+  "@medReminderCanceledForDose": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusTitle": "Energia e foco",
+  "energyFocusOpen": "Ver gráfico completo",
+  "energyFocusPeriodDay": "Dia",
+  "energyFocusPeriodWeek": "Semana",
+  "energyFocusPeriodMonth": "Mês",
+  "energyFocusPeriodCustom": "Escolher",
+  "energyFocusPrevious": "Período anterior",
+  "energyFocusNext": "Próximo período",
+  "energyFocusCustomHelp": "Escolha até {days} dias",
+  "@energyFocusCustomHelp": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusRange": "{start} a {end}",
+  "@energyFocusRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusToday": "Hoje, {date}",
+  "@energyFocusToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusCount": "{count, plural, =0{Nenhum check-in neste período.} =1{1 check-in neste período.} other{{count} check-ins neste período.}}",
+  "@energyFocusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusCountFiltered": "{shown} de {total} check-ins entraram com os filtros.",
+  "@energyFocusCountFiltered": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusFilters": "Filtros",
+  "energyFocusFiltersActive": "Filtros ({count})",
+  "@energyFocusFiltersActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusClear": "Limpar",
+  "energyFocusFilterSeries": "O que mostrar",
+  "energyFocusFilterPart": "Parte do dia",
+  "energyFocusFilterPartHint": "Sem escolha, entra o dia inteiro.",
+  "energyFocusFilterMedication": "Remédio marcado no check-in",
+  "energyFocusFilterAny": "Todos",
+  "energyFocusFilterWith": "Com",
+  "energyFocusFilterWithout": "Sem",
+  "energyFocusPartMorning": "Manhã",
+  "energyFocusPartAfternoon": "Tarde",
+  "energyFocusPartEvening": "Noite",
+  "energyFocusPartLateNight": "Madrugada",
+  "energyFocusMedicationSeries": "Remédio",
+  "energyFocusApply": "Ver resultado",
+  "energyFocusOrganize": "Organizar tela",
+  "energyFocusOrganizeHint": "Escolha os blocos que aparecem e arraste para mudar a ordem. O gráfico fica sempre no topo. Por hora e por dia da semana aparecem em semana, mês ou intervalo escolhido.",
+  "energyFocusOrganizeReset": "Voltar à ordem inicial",
+  "energyFocusModuleSummary": "Resumo",
+  "energyFocusModuleByHour": "Por hora do dia",
+  "energyFocusModuleByWeekday": "Por dia da semana",
+  "energyFocusModuleFocusStates": "Estados de foco",
+  "energyFocusModuleSleep": "Energia e sono",
+  "energyFocusModuleCheckIns": "Check-ins do período",
+  "energyFocusChartDay": "Ao longo do dia",
+  "energyFocusChartRange": "Média por dia",
+  "energyFocusChartRangeHint": "O ponto é a média do dia e o traço vertical vai do menor ao maior check-in. Dia sem check-in fica vazio.",
+  "energyFocusChartTouch": "Toque no gráfico para ver os valores.",
+  "energyFocusChartNoSeries": "Energia e foco estão ocultos nos filtros. Marque um dos dois para ver o gráfico.",
+  "energyFocusOpenDay": "Abrir este dia",
+  "energyFocusOpenCheckIn": "Ver check-in",
+  "energyFocusSleepHours": "Horas de sono",
+  "energyFocusDoseDays": "Dias com dose tomada",
+  "energyFocusDoseTaken": "Dose tomada",
+  "energyFocusNoCheckIn": "Sem check-in",
+  "energyFocusCheckInCount": "{count, plural, =0{Nenhum check-in} =1{1 check-in} other{{count} check-ins}}",
+  "@energyFocusCheckInCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusBetween": "Entre {low} e {high}",
+  "@energyFocusBetween": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusFromTo": "de {low} a {high}",
+  "@energyFocusFromTo": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusMeanEnergy": "Energia média",
+  "energyFocusMeanFocus": "Foco médio",
+  "energyFocusMeanValue": "{value} na escala de 1 a 5",
+  "@energyFocusMeanValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusCompareUp": "{diff} acima do período anterior",
+  "@energyFocusCompareUp": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusCompareDown": "{diff} abaixo do período anterior",
+  "@energyFocusCompareDown": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusCompareSame": "Igual ao período anterior",
+  "energyFocusCompareFew": "A comparação com o período anterior aparece com pelo menos {min} check-ins em cada um.",
+  "@energyFocusCompareFew": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusBestPart": "Mais energia",
+  "energyFocusWorstPart": "Menos energia",
+  "energyFocusPartsNone": "Nenhuma parte do dia se destaca ainda. Para comparar, são precisos check-ins em pelo menos {min} dias em cada parte.",
+  "@energyFocusPartsNone": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusByHourHint": "Média de cada faixa de 3 horas. Faixa sem check-in não aparece.",
+  "energyFocusStateCount": "{count} ({percent}%)",
+  "@energyFocusStateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusSleepHint": "Cada ponto é um dia: as horas dormidas na noite anterior e a energia média do dia. O gráfico mostra os dois juntos, sem dizer que um causa o outro.",
+  "energyFocusSleepDays": "{count, plural, =0{Nenhum dia com sono lido e check-in.} =1{1 dia com sono lido e check-in.} other{{count} dias com sono lido e check-in.}}",
+  "@energyFocusSleepDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "energyFocusSleepEmpty": "Este bloco precisa de noites lidas do app de saúde e de check-ins nos mesmos dias.",
+  "energyFocusSleepError": "Não foi possível ler o sono deste período. Os check-ins continuam disponíveis.",
+  "energyFocusSleepSlept": "Horas dormidas",
+  "energyFocusHours": "{hours} h",
+  "@energyFocusHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "energyFocusShowMore": "Mostrar mais",
+  "energyFocusEmptyAll": "O gráfico começa com o primeiro check-in, na aba Dia.",
+  "energyFocusEmptyPeriod": "Não há check-in neste período. Use as setas para ver outra data.",
+  "energyFocusEmptyFilter": "Nenhum check-in deste período combina com os filtros.",
+  "energyFocusLoadError": "Não foi possível ler os check-ins. Tente de novo.",
+  "energyFocusMood": "Humor",
+  "energyFocusNote": "Nota",
+  "energyFocusIntake": "Consumo",
+  "energyFocusEdit": "Editar",
+  "energyFocusEditTitle": "Editar check-in",
+  "energyFocusEditHint": "O humor e as palavras ficam como foram registrados.",
+  "energyFocusEditSaved": "Check-in atualizado.",
+  "energyFocusDelete": "Apagar",
+  "energyFocusDeleteTitle": "Apagar este check-in?",
+  "energyFocusDeleteBody": "Ele sai do Lumen, junto com o card que abriu no Dia, e não pode ser recuperado. Água, tarefas e doses continuam. Se houver uma cópia no app de saúde ou no calendário do celular, ela fica lá.",
+  "energyFocusDeleted": "Check-in apagado.",
+  "energyFocusChangeError": "Não foi possível gravar a mudança. O check-in continua como estava.",
+  "exitWidgetTitle": "Widget da tela de início",
+  "exitWidgetSubtitle": "Marque suas coisas direto na tela de início, sem abrir o Lumen. Escolha o que aparece e em que ordem.",
+  "exitWidgetPreviewLabel": "Prévia do widget nos tamanhos pequeno, médio e grande",
+  "exitWidgetSizeSmall": "Pequeno",
+  "exitWidgetSizeMedium": "Médio",
+  "exitWidgetSizeLarge": "Grande",
+  "exitWidgetItemsTitle": "O que aparece",
+  "exitWidgetItemsHint": "Arraste para mudar a ordem. O tamanho pequeno mostra os quatro primeiros.",
+  "exitWidgetMinOne": "O widget precisa de pelo menos um item.",
+  "exitWidgetReorder": "Mudar a posição de {item}",
+  "@exitWidgetReorder": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "exitWidgetItemChecked": "marcado",
+  "exitWidgetItemUnchecked": "não marcado",
+  "exitWidgetHowTitle": "Como adicionar",
+  "exitWidgetHowIos1": "Toque e segure um espaço vazio da tela de início.",
+  "exitWidgetHowIos2": "Toque em Editar e em Adicionar Widget. No iOS 17, toque em +.",
+  "exitWidgetHowIos3": "Procure por Lumen, deslize para escolher o tamanho e toque em Adicionar Widget.",
+  "exitWidgetHowIosResize": "No iOS 18 ou mais novo, toque e segure o widget para trocar de tamanho depois.",
+  "exitWidgetHowAndroid1": "Toque e segure um espaço vazio da tela de início e escolha Widgets.",
+  "exitWidgetHowAndroid2": "Procure por Lumen e arraste o widget para a tela.",
+  "exitWidgetHowAndroidResize": "Para mudar o tamanho, toque e segure o widget e arraste as bordas. O conteúdo se ajusta ao espaço.",
+  "exitWidgetPin": "Adicionar à tela de início",
+  "exitWidgetPinFailed": "A tela de início não abriu o pedido. Siga os passos abaixo para adicionar o widget.",
+  "calmTitle": "Acalmar agora",
+  "calmDayHint": "Para ansiedade forte ou agitação. Começa com a respiração.",
+  "calmFromOverload": "Agitação forte? Abrir Acalmar agora",
+  "calmStart": "Começar",
+  "calmFactPasses": "Uma crise de ansiedade costuma passar. A maioria das crises de pânico dura de 5 a 20 minutos.",
+  "calmOptions": "Outras técnicas e ajustes",
+  "calmTechLongExhale": "Expiração longa",
+  "calmTechLongExhaleDesc": "Inspire por 4 segundos e solte o ar por 6.",
+  "calmTechSigh": "Suspiro duplo",
+  "calmTechSighDesc": "Duas inspirações seguidas pelo nariz e uma expiração longa pela boca.",
+  "calmTechBox": "Respiração quadrada",
+  "calmTechBoxDesc": "Inspire, segure, solte e espere, 4 segundos cada.",
+  "calmTechGrounding": "5-4-3-2-1 com os sentidos",
+  "calmTechGroundingDesc": "Perceba o que está em volta, um sentido de cada vez.",
+  "calmTechMuscles": "Apertar e soltar",
+  "calmTechMusclesDesc": "Aperte uma parte do corpo por 5 segundos e solte.",
+  "calmPhaseInhale": "Inspire pelo nariz",
+  "calmPhaseTopUp": "Inspire mais um pouco",
+  "calmPhaseHold": "Segure, sem forçar",
+  "calmPhaseExhale": "Solte o ar pela boca",
+  "calmPhaseRest": "Espere",
+  "calmPhaseTense": "Aperte, sem usar toda a força",
+  "calmPhaseRelease": "Solte e deixe a parte descansar",
+  "calmSeconds": "{count, plural, =0{{count} segundos} =1{1 segundo} other{{count} segundos}}",
+  "@calmSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calmTimeLeft": "Faltam {time}",
+  "@calmTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "calmDizzy": "Respire sem forçar. Se sentir tontura, pare e volte ao seu ritmo normal.",
+  "calmStop": "Parar",
+  "calmNext": "Próximo",
+  "calmFinish": "Terminar",
+  "calmStepOf": "Etapa {current} de {total}",
+  "@calmStepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "calmGround5": "Olhe em volta e note 5 coisas que você vê.",
+  "calmGround4": "Toque em 4 coisas: a roupa, a cadeira, o chão, o celular.",
+  "calmGround3": "Escute 3 sons, perto ou longe.",
+  "calmGround2": "Note 2 cheiros. Se não houver, lembre de dois que você conhece.",
+  "calmGround1": "Note 1 gosto na boca, ou lembre de um sabor de que você gosta.",
+  "calmMuscleHands": "Mãos e braços",
+  "calmMuscleHandsDesc": "Feche os punhos.",
+  "calmMuscleShoulders": "Ombros",
+  "calmMuscleShouldersDesc": "Suba os ombros em direção às orelhas.",
+  "calmMuscleFace": "Rosto",
+  "calmMuscleFaceDesc": "Feche os olhos com força e franza o rosto.",
+  "calmMuscleLegs": "Pernas",
+  "calmMuscleLegsDesc": "Contraia as coxas e as panturrilhas.",
+  "calmMuscleFeet": "Pés",
+  "calmMuscleFeetDesc": "Dobre os dedos dos pés para baixo.",
+  "calmMusclePain": "Pule a parte que estiver com dor, lesão ou cãibra.",
+  "calmMuscleStart": "Apertar por 5 segundos",
+  "calmMuscleSkip": "Pular esta parte",
+  "calmEndDone": "A técnica terminou.",
+  "calmEndStopped": "Você parou. Pode recomeçar quando precisar.",
+  "calmAsk": "Como você está agora?",
+  "calmBetter": "Melhor",
+  "calmSame": "Igual",
+  "calmWorse": "Pior",
+  "calmReplyBetter": "Resposta anotada. Se quiser, fique mais um pouco onde está.",
+  "calmReplySame": "Pode levar mais alguns minutos. Você pode repetir ou tentar outra técnica.",
+  "calmReplyWorse": "Tente outra técnica ou peça ajuda. Você não precisa esperar para ligar.",
+  "calmTryOther": "Tentar: {technique}",
+  "@calmTryOther": {
+    "placeholders": {
+      "technique": {
+        "type": "String"
+      }
+    }
+  },
+  "calmRepeat": "Repetir",
+  "calmPin": "Abrir sempre com esta técnica",
+  "calmPinned": "Esta técnica abre primeiro.",
+  "calmClose": "Fechar",
+  "calmOptionsDuration": "Duração da respiração",
+  "calmMinutes": "{count} min",
+  "@calmMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calmOptionsHaptic": "Vibração suave na troca de fase",
+  "calmOptionsRecord": "Guardar no resumo do dia",
+  "calmOptionsRecordHint": "Fica só neste aparelho e não vai para o PDF nem para o WhatsApp.",
+  "calmAboutTitle": "Sobre as técnicas",
+  "calmAboutScope": "Estas técnicas podem aliviar o momento. Elas não tratam nem substituem acompanhamento profissional, e o Lumen não diz se o que você sente é uma crise de ansiedade.",
+  "calmAboutPanic": "A crise de pânico assusta, mas em geral não é perigosa. Se você não tem certeza do que é, veja Preciso de ajuda.",
+  "calmAboutLongExhale": "Um estudo com 47 adultos usou 4 segundos para inspirar e 6 para soltar o ar, por 5 minutos. A ansiedade informada caiu depois do exercício, mas não havia grupo de comparação.",
+  "calmAboutSigh": "Em um estudo com 108 adultos, praticar 5 minutos por dia durante 28 dias melhorou o humor mais do que a meditação de atenção plena. A ansiedade caiu de forma parecida nos dois grupos. O estudo não fixa segundos: a contagem é do Lumen.",
+  "calmAboutBox": "Contagem de 4 em cada fase, como em um folheto do NHS, o serviço público de saúde britânico. Quem tem problema respiratório pode preferir o 5-4-3-2-1.",
+  "calmAboutGrounding": "Leva a atenção para o que está em volta. A sequência dos sentidos é a de um folheto do NHS para ansiedade.",
+  "calmAboutMuscles": "Versão curta do relaxamento muscular progressivo, com 5 segundos de tensão. O tempo de descanso é do Lumen.",
+  "calmAboutSources": "Fontes",
+  "calmOpenFailed": "Não foi possível abrir a página.",
+  "calmHelp": "Preciso de ajuda",
+  "calmHelpEmergencyTitle": "Ligue para a emergência agora se houver:",
+  "calmHelpSignChest": "Dor, aperto ou peso no peito que não passa, ou dor que vai para o braço, o pescoço, a mandíbula ou as costas.",
+  "calmHelpSignBreath": "Falta de ar que não passa, ou dificuldade para falar por falta de ar.",
+  "calmHelpSignFaint": "Desmaio, confusão repentina, ou lábios ou pele muito pálidos, azulados ou acinzentados.",
+  "calmHelpFirstTime": "Se é a primeira vez com sintomas fortes, ou se você não sabe se é ansiedade, procure atendimento médico agora.",
+  "calmHelpCvv": "Se você pensa em se machucar ou quer conversar com alguém, o CVV atende no 188, 24 horas, de graça.",
+  "calmHelpOutside": "192 e 188 funcionam só no Brasil. Em outro país, ligue para o número de emergência local.",
+  "calmCallSamu": "Ligar para o SAMU, 192",
+  "calmCallCvv": "Ligar para o CVV, 188",
+  "calmCallFailed": "Este aparelho não conseguiu ligar. Ligue {number} de outro telefone ou peça a alguém por perto.",
+  "@calmCallFailed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineCalm": "Acalmar agora · {technique}",
+  "@timelineCalm": {
+    "placeholders": {
+      "technique": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineCalmAfter": "depois: {answer}",
+  "@timelineCalmAfter": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalDetailHint": "Toque num bloco para ver os detalhes.",
+  "clinicalDetailOpenHint": "abrir os detalhes",
+  "clinicalDetailOpenDayHint": "abrir o resumo do dia",
+  "clinicalDetailSleepTitle": "Sono",
+  "clinicalDetailHrvTitle": "HRV e frequência de repouso",
+  "clinicalDetailAverage": "Média",
+  "clinicalDetailUnder6h": "Abaixo de 6 h",
+  "clinicalDetailNightsRead": "Noites lidas",
+  "clinicalDetailNightsCount": "{count, plural, =0{Nenhuma noite} =1{1 noite} other{{count} noites}}",
+  "@clinicalDetailNightsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicalDetailDaysCount": "{count, plural, =0{Nenhum dia} =1{1 dia} other{{count} dias}}",
+  "@clinicalDetailDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicalDetailRemAverage": "REM médio",
+  "clinicalDetailRemNote": "{count, plural, =0{Nenhuma noite do período tem REM medido.} =1{O REM médio usa a única noite com REM medido.} other{O REM médio usa as {count} noites com REM medido.}}",
+  "@clinicalDetailRemNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicalDetailByNight": "Horas por noite",
+  "clinicalDetailByDay": "Por dia",
+  "clinicalDetailCheckInsByDay": "Check-ins por dia",
+  "clinicalDetailByPart": "Em que parte do dia",
+  "clinicalDetailNights": "Noites",
+  "clinicalDetailDays": "Dias com leitura",
+  "clinicalDetailMoments": "Momentos",
+  "clinicalDetailMood": "Humor",
+  "clinicalDetailColDay": "Dia",
+  "clinicalDetailColBed": "Deitou",
+  "clinicalDetailColWake": "Acordou",
+  "clinicalDetailColTotal": "Total",
+  "clinicalDetailSixHourLine": "Linha de 6 h",
+  "clinicalDetailUnstaged": "Sem estágio",
+  "clinicalDetailTapChart": "Toque num dia do gráfico para ver o valor.",
+  "clinicalDetailNoReading": "Sem leitura",
+  "clinicalDetailNoCheckIn": "Sem check-in",
+  "clinicalDetailNoDose": "Sem dose",
+  "clinicalDetailCheckInsCount": "{count, plural, =0{Nenhum check-in} =1{1 check-in} other{{count} check-ins}}",
+  "@clinicalDetailCheckInsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicalDetailOfCheckIns": "{count} de {total} check-ins",
+  "@clinicalDetailOfCheckIns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicalDetailShareLabel": "Dos check-ins",
+  "clinicalDetailCountLabel": "Registros",
+  "clinicalDetailDaysLabel": "Dias",
+  "clinicalDetailPercent": "{value}%",
+  "@clinicalDetailPercent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicalDetailPartMorning": "Manhã",
+  "clinicalDetailPartAfternoon": "Tarde",
+  "clinicalDetailPartEvening": "Noite",
+  "clinicalDetailPartLateNight": "Madrugada",
+  "clinicalDetailPartWholeDay": "Dia todo",
+  "clinicalDetailPartNote": "\"Dia todo\" é o check-in que fecha o dia.",
+  "clinicalDetailLegendHit": "Com registro",
+  "clinicalDetailLegendOther": "Só outros check-ins",
+  "clinicalDetailLegendBlank": "Dia vazio: sem check-in",
+  "clinicalDetailLegendBlankDose": "Dia vazio: sem dose registrada",
+  "clinicalDetailChartSemantics": "{title}. Gráfico por dia. A lista abaixo traz os mesmos valores.",
+  "@clinicalDetailChartSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalDetailDoseTaken": "Tomada",
+  "clinicalDetailDoseSkipped": "Pulada",
+  "clinicalDetailDoseUnmarked": "Sem registro",
+  "clinicalDetailDoseScheduled": "Marcada para {time}",
+  "@clinicalDetailDoseScheduled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalDetailDoseTakenAt": "Tomada às {time}",
+  "@clinicalDetailDoseTakenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalDetailDoseList": "Horário marcado e horário tomado",
+  "clinicalDetailDosesOfMed": "Doses por dia",
+  "clinicalDetailRestingHr": "Frequência de repouso",
+  "clinicalDetailRestingHrShort": "Repouso",
+  "clinicalDetailBpm": "{value} bpm",
+  "@clinicalDetailBpm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalDetailEmptySleep": "Nenhuma noite lida neste período. O sono vem do app de saúde, depois de uma noite registrada pelo relógio ou pelo celular.",
+  "clinicalDetailEmptyCheckIns": "Nenhum check-in neste período. Você pode registrar um na aba Dia.",
+  "clinicalDetailEmptyMoments": "Nenhum check-in deste período tem este registro.",
+  "clinicalDetailEmptyDoses": "Nenhuma dose registrada neste período.",
+  "clinicalDetailEmptyHrv": "Nenhuma leitura de HRV ou de frequência de repouso neste período. Elas vêm do relógio, pelo app de saúde.",
+  "clinicalDetailEmptyPatterns": "Nenhum padrão encontrado nesta comparação.",
+  "clinicalDetailEmptyRoutine": "Nenhuma rotina salva neste período.",
+  "clinicalDetailNotesHidden": "Pauta, fechamento e notas estão ocultos. Para ver aqui, desligue \"Ocultar notas íntimas\" na Pasta clínica.",
+  "calmOptionsHint": "Toque numa técnica para começar. O alfinete escolhe a que abre primeiro.",
+  "energyFocusWords": "Palavras"
 }

@@ -1,3 +1,4 @@
+import '../../calm/domain/calm_session.dart';
 import '../../hyperfocus_expenses/domain/hyperfocus_expense.dart';
 import '../../unstuck_assistant/domain/unstuck_session.dart';
 import 'day_digest.dart';
@@ -11,6 +12,7 @@ enum TimelineEventType {
   taskCompleted,
   moodCheckin,
   unstuckTriggered,
+  calmSession,
   impulseExpense,
 }
 
@@ -51,6 +53,7 @@ List<DayTimelineEvent> buildDayTimeline({
   List<DeviceCalendarEvent> deviceEvents = const [],
   DateTime? wakeTime,
   List<UnstuckSession> unstuckSessions = const [],
+  List<CalmSession> calmSessions = const [],
   List<HyperfocusExpense> expenses = const [],
 }) {
   final day = digest.day;
@@ -104,12 +107,23 @@ List<DayTimelineEvent> buildDayTimeline({
           timestamp: s.startedAt,
           eventType: TimelineEventType.unstuckTriggered,
           value: s.completed ? 1 : 0,
+          detail: s.context?.name,
         ),
+    for (final s in calmSessions)
+      if (DayDigest.sameCivilDay(s.day, day))
+        DayTimelineEvent(
+          id: 'calm_${s.id}',
+          timestamp: s.startedAt,
+          eventType: TimelineEventType.calmSession,
+          title: s.technique.name,
+          detail: s.answer?.name,
+        ),
+    // Compra sem hora fica fora da linha por hora (untimedExpensesOn).
     for (final e in expenses)
-      if (DayDigest.sameCivilDay(e.day, day))
+      if (e.occurredAt != null && DayDigest.sameCivilDay(e.day, day))
         DayTimelineEvent(
           id: 'expense_${e.id}',
-          timestamp: e.createdAt,
+          timestamp: e.occurredAt!,
           eventType: TimelineEventType.impulseExpense,
           title: e.title,
           value: e.estimatedCost,
@@ -131,3 +145,12 @@ List<DeviceCalendarEvent> allDayEventsOn(
       if (e.allDay && e.start.isBefore(end) && e.end.isAfter(start)) e,
   ];
 }
+
+/// Gastos do dia sem hora da compra, que ficam no topo da linha.
+List<HyperfocusExpense> untimedExpensesOn(
+  List<HyperfocusExpense> expenses,
+  DateTime day,
+) => [
+  for (final e in expenses)
+    if (e.occurredAt == null && DayDigest.sameCivilDay(e.day, day)) e,
+];

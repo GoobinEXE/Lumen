@@ -53,6 +53,8 @@ class TodayMedicationLogsNotifier
   final MedicationReminderService _reminderService;
   final Ref _ref;
 
+  /// Os avisos já foram conferidos nesta abertura: daqui em diante a
+  /// sincronização não pede permissão.
   bool _checkedSchedule = false;
 
   TodayMedicationLogsNotifier(
@@ -93,14 +95,23 @@ class TodayMedicationLogsNotifier
       if (!mounted) return;
       state = AsyncValue.error(e, st);
     }
-    if (!mounted || _checkedSchedule) return;
+    if (!mounted) return;
+    // Toda carga confere os avisos: dose tomada, pulada ou desfeita, dose do
+    // app Saúde, resposta do aviso e volta ao app passam por aqui. Sem
+    // mudança, o serviço não reagenda nada.
+    final prompt = !_checkedSchedule;
     _checkedSchedule = true;
     try {
       final meds = await _repository.getMedications();
+      if (!mounted) return;
       // Não aguardar: fuso/plugin podem nunca completar em teste.
       unawaited(
         _reminderService
-            .syncIfNeeded(meds, _ref.read(appLocalizationsProvider))
+            .syncIfNeeded(
+              meds,
+              _ref.read(appLocalizationsProvider),
+              prompt: prompt,
+            )
             .catchError((Object e) {
               _checkedSchedule = false;
               debugPrint('[Medications] lembretes: $e');
@@ -163,6 +174,7 @@ class TodayMedicationLogsNotifier
   }
 
   Future<void> skip(String logId, String reason) async {
+    await _repository.reload();
     await _repository.skipLog(logId, reason);
     await _reminderService.cancelSnooze(logId);
     await loadTodayLogs();
@@ -184,6 +196,12 @@ class TodayMedicationLogsNotifier
 
   Future<void> _syncReminders() async {
     try {
+      // O horário pode ter mudado depois de a dose ser tomada: o registro vai
+      // para o horário novo antes, e o aviso de hoje continua calado.
+      await _repository.getLogsForPersonDay(
+        _ref.read(lumenTodayProvider),
+        _ref.read(lumenDayClockProvider),
+      );
       final meds = await _repository.getMedications();
       await _reminderService.syncAll(meds, _ref.read(appLocalizationsProvider));
       _checkedSchedule = true;
@@ -322,6 +340,9 @@ class TodayMedicationLogsNotifier
       ],
     );
     await _repository.applyHealthDoses(merge);
+    for (final log in [...merge.added, ...merge.updated]) {
+      if (log.isSettled) await _reminderService.cancelSnooze(log.id);
+    }
   }
 }
 

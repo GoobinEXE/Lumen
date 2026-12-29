@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumen
 
-**Última atualização:** 2026-12-11  
+**Última atualização:** 2026-12-28  
 **App:** Lumen (`dev.prism.lumen`)  
 **URL pública:** https://goobinexe.github.io/lumen-privacy/  
 **Contato:** pelo app, em Configurações → Mandar feedback (e-mail de suporte dedicado entra nesta página quando existir)
@@ -37,11 +37,13 @@ Dependendo do que você usa:
 | Humor e rotina | Check-in (humor, foco, energia), Foco do dia, água, hábitos, reflexão, pauta | Preferências locais do app |
 | Medicação | Nome, posologia, horários, tomadas/puladas, estoque, vínculo com o remédio do app Saúde (iPhone) | Preferências locais do app |
 | Tarefas | Itens, micro-passos, períodos, lembretes, quiet hours, histórico de tarefas feitas (120 dias) | Preferências locais do app |
-| Prótese do dia | Aberturas do Des-Trava, checklist de saída do dia, gastos de hiperfoco (valor e descrição opcional), cafeína e álcool marcados no check-in | Preferências locais do app |
+| Prótese do dia | Aberturas do Primeiro passo com a situação escolhida, passos que você escrever para ele, usos do Acalmar agora (técnica, duração e como você ficou; o registro pode ser desligado), checklist de saída do dia, gastos impulsivos (valor, dia e hora da compra e descrição opcional), cafeína e álcool marcados no check-in | Preferências locais do app |
 | Ciclo menstrual (opcional, desligado por padrão) | Datas de início da menstruação que você marca | Preferências locais do app; não vai ao app de saúde nem ao export |
 | Contatos de cuidado | Nome, papel, telefone e data da próxima consulta (você digita ou escolhe um contato do aparelho) | Preferências locais do app |
 | Preferências | Tema, idioma, sync de saúde/calendário | Preferências locais do app |
 | Export / backup | PDF, texto, JSON compartilhados por você | Só quando você exporta ou compartilha |
+
+O widget "Cadê minhas coisas?" guarda uma cópia dos itens escolhidos e do que está marcado, numa área do aparelho que só o Lumen e o widget dele leem. Quem vê a sua tela de início vê esses itens.
 
 Chaves locais usam o prefixo `noa_*` (ex.: `noa_mood_entries_v2`). Uma atualização da loja **não** apaga esse armazenamento de propósito.
 
@@ -56,6 +58,8 @@ Com o seu consentimento no sistema:
 **Remédios do app Saúde (iPhone com iOS 26 ou mais novo):** o Lumen só lê os remédios que você escolhe na tela do app Saúde, quando toca em Liberar remédios ou em importar. Desses remédios, lê o nome, a forma, o código RxNorm e as doses marcadas como tomadas ou puladas, para mostrar a dose no card certo e contar a adesão no material clínico. A API da Apple não deixa apps gravarem doses no app Saúde; o que você marca no Lumen fica no Lumen.
 
 **Escrita (quando o tipo existe nos dois lados e você autorizou):** o que o Lumen puder espelhar de volta (ex.: hidratação). Tipos só de um SDK ficam no domínio local do app na outra plataforma.
+
+**Seus padrões:** as comparações são calculadas no aparelho com os seus check-ins e com o sono e a atividade dos últimos 14, 30 ou 90 dias, lidos na hora. O resultado não fica salvo. No material para o profissional entram só as comparações que já são padrão; as de álcool e cafeína nunca entram.
 
 Sem permissão, o app continua usável com o que você registrou localmente — ou vazio, se não houver registro. O Lumen **não inventa** dado de saúde.
 

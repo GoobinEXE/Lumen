@@ -123,4 +123,23 @@ void main() {
     expect(stats.avgSteps, closeTo(4000, 0.001));
     expect(stats.avgRestingHeartRate, isNull);
   });
+
+  test('média de REM usa só as noites em que o aparelho mediu REM', () {
+    final some = PeriodExportStats.from(
+      sleepRecords: [
+        _night(1, hours: 7, remMinutes: 90),
+        _night(2, hours: 7, remMinutes: 0),
+      ],
+      moodEntries: [],
+    );
+    expect(some.avgRemHours, closeTo(1.5, 0.001));
+
+    final none = PeriodExportStats.from(
+      sleepRecords: [_night(1, hours: 7, remMinutes: 0)],
+      moodEntries: [],
+    );
+    expect(none.avgRemHours, isNull);
+    expect(_night(1, hours: 7, remMinutes: 0).hasRemDeficit, isFalse);
+    expect(_night(1, hours: 7, remMinutes: 30).hasRemDeficit, isTrue);
+  });
 }

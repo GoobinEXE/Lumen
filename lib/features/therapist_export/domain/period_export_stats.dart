@@ -28,7 +28,9 @@ class PeriodExportStats {
   });
 
   final double avgSleepHours;
-  final double avgRemHours;
+
+  /// Só das noites com REM medido; `null` quando nenhuma tem.
+  final double? avgRemHours;
   final int deficitNights;
   final int sleepNights;
   final int paralyzedCount;
@@ -54,7 +56,10 @@ class PeriodExportStats {
     int appleHealthSomCount = 0,
   }) {
     final sleepHours = sleepRecords.map((s) => s.totalHours).toList();
-    final remHours = sleepRecords.map((s) => s.remHours).toList();
+    final remHours = [
+      for (final s in sleepRecords)
+        if (s.hasRemReading) s.remHours,
+    ];
 
     final labelCounts = <String, int>{};
     for (final mood in moodEntries) {
@@ -84,7 +89,7 @@ class PeriodExportStats {
 
     return PeriodExportStats(
       avgSleepHours: _avg(sleepHours) ?? 0.0,
-      avgRemHours: _avg(remHours) ?? 0.0,
+      avgRemHours: _avg(remHours),
       deficitNights: sleepRecords.where((s) => s.hasSleepDeficit).length,
       sleepNights: sleepRecords.length,
       paralyzedCount: moodEntries

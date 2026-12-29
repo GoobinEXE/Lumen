@@ -30,10 +30,10 @@
     "semantic_hash": "66d03d7647c8e438164feaf5b922d44a"
   },
   "android/app/build.gradle.kts": {
-    "mtime": 1794457814.097063,
-    "seen": 1794543437.600689,
-    "ast_hash": "967b7a46251540651974a6dcb913b36d",
-    "semantic_hash": "967b7a46251540651974a6dcb913b36d"
+    "mtime": 1797017481.3514311,
+    "seen": 1798480465.451216,
+    "ast_hash": "d85f12d6ba25fb8016e63f0bdd569563",
+    "semantic_hash": ""
   },
   "android/app/src/main/kotlin/dev/prism/lumen/CalendarBridge.kt": {
     "mtime": 1795797137.297682,
@@ -42,10 +42,10 @@
     "semantic_hash": "8f110efe310b879c6666134d80a80b9c"
   },
   "android/app/src/main/kotlin/dev/prism/lumen/MainActivity.kt": {
-    "mtime": 1795797054.0637562,
-    "seen": 1796575517.393048,
-    "ast_hash": "d64126ef2378cbd95c1afdd0a0f7d551",
-    "semantic_hash": "d64126ef2378cbd95c1afdd0a0f7d551"
+    "mtime": 1798486313.7851892,
+    "seen": 1798488190.097496,
+    "ast_hash": "8e59ba5cff1de0497233fa2845d7cc4c",
+    "semantic_hash": ""
   },
   "android/app/src/main/kotlin/dev/prism/lumen/SamsungHealthBridge.kt": {
     "mtime": 1795797054.0641463,
@@ -78,10 +78,10 @@
     "semantic_hash": "d1ff5187b1b67653e7357395895e8449"
   },
   "ios/Runner/AppDelegate.swift": {
-    "mtime": 1796574101.5998468,
-    "seen": 1796575517.393051,
-    "ast_hash": "3b159fd26e90ace8f3658c59536cdbb2",
-    "semantic_hash": "3b159fd26e90ace8f3658c59536cdbb2"
+    "mtime": 1798486099.9386244,
+    "seen": 1798488190.097504,
+    "ast_hash": "ad67545a726ef543cda4d7b15dcbc443",
+    "semantic_hash": ""
   },
   "ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json": {
     "mtime": 1777568241.0,
@@ -126,10 +126,10 @@
     "semantic_hash": "e07862ac930ed4d8479185d52c6cc66d"
   },
   "ios/Runner/SceneDelegate.swift": {
-    "mtime": 1777568241.0,
-    "seen": 1793253018.2664819,
-    "ast_hash": "748d701e783e68faf618c00464257a19",
-    "semantic_hash": "748d701e783e68faf618c00464257a19"
+    "mtime": 1798486099.8664203,
+    "seen": 1798488190.097512,
+    "ast_hash": "156e12916b51df7076ae1168b67c52c5",
+    "semantic_hash": ""
   },
   "ios/Runner/SystemSettingsBridge.swift": {
     "mtime": 1793257722.2198966,
@@ -150,16 +150,10 @@
     "semantic_hash": "60ea3598304d7bc0c3ce3f4a33e37dca"
   },
   "lib/core/icons/app_icons.dart": {
-    "mtime": 1796537087.7185826,
-    "seen": 1796575517.3930602,
-    "ast_hash": "97cbe8292509e7d636e82dabc00aa6be",
-    "semantic_hash": "97cbe8292509e7d636e82dabc00aa6be"
-  },
-  "lib/core/localization/correlation_copy.dart": {
-    "mtime": 1790918932.693099,
-    "seen": 1793253018.266484,
-    "ast_hash": "d738f8a59e5315774ee9e22885fa0e33",
-    "semantic_hash": "d738f8a59e5315774ee9e22885fa0e33"
+    "mtime": 1798486124.2272909,
+    "seen": 1798488190.097518,
+    "ast_hash": "b92e48faf2106e1b74c99d2255fcdbc4",
+    "semantic_hash": ""
   },
   "lib/core/localization/l10n_labels.dart": {
     "mtime": 1794368455.4687567,
@@ -180,16 +174,16 @@
     "semantic_hash": "450b5646563791c7405cdd1962c8371f"
   },
   "lib/core/notifications/local_notifications_background.dart": {
-    "mtime": 1791011934.8055017,
-    "seen": 1793253018.266486,
-    "ast_hash": "3c01ad1e381e60c5a909c65a35465760",
-    "semantic_hash": "3c01ad1e381e60c5a909c65a35465760"
+    "mtime": 1798479331.6836853,
+    "seen": 1798480465.451235,
+    "ast_hash": "414111f99d981a676f5381cd8e5ac343",
+    "semantic_hash": ""
   },
   "lib/core/notifications/local_notifications_host.dart": {
-    "mtime": 1796574176.9556909,
-    "seen": 1796575517.3930628,
-    "ast_hash": "d649194c6375d58301815de1bc291383",
-    "semantic_hash": "d649194c6375d58301815de1bc291383"
+    "mtime": 1798480018.1806824,
+    "seen": 1798480465.451236,
+    "ast_hash": "b47598e79e232d588cd9114255fe86c3",
+    "semantic_hash": ""
   },
   "lib/core/persistence/async_mutex.dart": {
     "mtime": 1795797190.3574243,
@@ -210,9 +204,9 @@
     "semantic_hash": "200d0d9ca6ab66137f47701503540d8e"
   },
   "lib/core/providers.dart": {
-    "mtime": 1796667488.2682817,
-    "seen": 1796667594.358169,
-    "ast_hash": "dac7fc652eb9fdc1d7d6c9f87d46d058",
+    "mtime": 1798479327.5431776,
+    "seen": 1798480465.4512389,
+    "ast_hash": "2fb49192cf2d5430b165f097e9371351",
     "semantic_hash": ""
   },
   "lib/core/theme/app_colors.dart": {
@@ -258,10 +252,10 @@
     "semantic_hash": "03b4c914f0b8546e45c49837e5840d3f"
   },
   "lib/core/time/civil_day.dart": {
-    "mtime": 1791512862.6766882,
-    "seen": 1793253018.2664902,
-    "ast_hash": "16ae1dba80fac53d88b4d1cf0b32d197",
-    "semantic_hash": "16ae1dba80fac53d88b4d1cf0b32d197"
+    "mtime": 1797015683.477117,
+    "seen": 1798480465.451243,
+    "ast_hash": "0388bc8b5cadfe5c637732bb53d5dd85",
+    "semantic_hash": ""
   },
   "lib/core/widgets/async_placeholders.dart": {
     "mtime": 1794459113.3339365,
@@ -276,10 +270,10 @@
     "semantic_hash": "affffc68635366d1eb6356f18f3d8a55"
   },
   "lib/core/widgets/glass_chip.dart": {
-    "mtime": 1794508256.8700416,
-    "seen": 1794543437.600714,
-    "ast_hash": "be0b1da5def69ae17db925ae16b1a816",
-    "semantic_hash": "be0b1da5def69ae17db925ae16b1a816"
+    "mtime": 1798480079.3460462,
+    "seen": 1798480465.451246,
+    "ast_hash": "20946703e337a57ab877a2183da9561e",
+    "semantic_hash": ""
   },
   "lib/core/widgets/glass_icon_button.dart": {
     "mtime": 1794409073.7807577,
@@ -312,22 +306,22 @@
     "semantic_hash": "5c8306a0e9610de5b0a87ae4d8295811"
   },
   "lib/features/calendar/presentation/day_digest_providers.dart": {
-    "mtime": 1794459113.3566687,
-    "seen": 1794543437.600718,
-    "ast_hash": "0eab6f709a196170164b978231129804",
-    "semantic_hash": "0eab6f709a196170164b978231129804"
+    "mtime": 1797015640.8326836,
+    "seen": 1798480465.4512582,
+    "ast_hash": "48b076e87db7faf63561cb5329b598e9",
+    "semantic_hash": ""
   },
   "lib/features/calendar/presentation/day_digest_sheet.dart": {
-    "mtime": 1795797770.7418904,
-    "seen": 1796575517.393079,
-    "ast_hash": "9e7dfaffce98877b6154ab05d4bbab07",
-    "semantic_hash": "9e7dfaffce98877b6154ab05d4bbab07"
+    "mtime": 1797016427.0195618,
+    "seen": 1798480465.4512582,
+    "ast_hash": "b2a0b732bed077df783db2e7d2b5b505",
+    "semantic_hash": ""
   },
   "lib/features/calendar/presentation/routine_calendar_screen.dart": {
-    "mtime": 1795797807.072285,
-    "seen": 1796575517.3930812,
-    "ast_hash": "479307d5b02a5d686fc9364162a3e488",
-    "semantic_hash": "479307d5b02a5d686fc9364162a3e488"
+    "mtime": 1797015763.975247,
+    "seen": 1798480465.4512599,
+    "ast_hash": "944fd3d2ae22a3b96c1de06456b84939",
+    "semantic_hash": ""
   },
   "lib/features/health_sync/data/health_sync_prefs.dart": {
     "mtime": 1794459113.3668883,
@@ -342,22 +336,22 @@
     "semantic_hash": "0db58de4d89a0d9fd1d113067cf2e879"
   },
   "lib/features/health_sync/service/routine_health_mirror.dart": {
-    "mtime": 1794459113.3752599,
-    "seen": 1794543437.6007218,
-    "ast_hash": "bfc72c650286fc1322aa7ca90452c68f",
-    "semantic_hash": "bfc72c650286fc1322aa7ca90452c68f"
+    "mtime": 1797016306.4048083,
+    "seen": 1798480465.4512691,
+    "ast_hash": "e90301c2d25974b3f7838ddd0245fd25",
+    "semantic_hash": ""
   },
   "lib/features/home/presentation/home_ficha_screen.dart": {
-    "mtime": 1796537087.7189336,
-    "seen": 1796575517.393089,
-    "ast_hash": "0975c2de11a5df6ed12fc699e5ac2339",
-    "semantic_hash": "0975c2de11a5df6ed12fc699e5ac2339"
+    "mtime": 1798480079.345554,
+    "seen": 1798480465.4512691,
+    "ast_hash": "768e82be95353a6e125d5e46314b175c",
+    "semantic_hash": ""
   },
   "lib/features/medications/data/medication_repository.dart": {
-    "mtime": 1796015826.5310047,
-    "seen": 1796575517.393091,
-    "ast_hash": "38a24961cab4613945847a536de4538a",
-    "semantic_hash": "38a24961cab4613945847a536de4538a"
+    "mtime": 1798485928.067582,
+    "seen": 1798488190.097593,
+    "ast_hash": "2d98afdf310e1e405621a5fda7da541e",
+    "semantic_hash": ""
   },
   "lib/features/medications/domain/efficacy_window.dart": {
     "mtime": 1796403217.0838706,
@@ -366,16 +360,16 @@
     "semantic_hash": "70da5a5ce87af889ca6ebf95d3adc547"
   },
   "lib/features/medications/domain/medication.dart": {
-    "mtime": 1796403217.0841265,
-    "seen": 1796575517.393093,
-    "ast_hash": "983ff1d694f2c52b3b652b7363ad340d",
-    "semantic_hash": "983ff1d694f2c52b3b652b7363ad340d"
+    "mtime": 1797016575.711787,
+    "seen": 1798480465.451274,
+    "ast_hash": "6622165160c560fa02090930ded163c7",
+    "semantic_hash": ""
   },
   "lib/features/medications/domain/medication_log.dart": {
-    "mtime": 1796015826.5886903,
-    "seen": 1796575517.3930938,
-    "ast_hash": "9913313b1def5482d2be3e96520c254b",
-    "semantic_hash": "9913313b1def5482d2be3e96520c254b"
+    "mtime": 1798485927.0426936,
+    "seen": 1798488190.0975978,
+    "ast_hash": "266af18f0340476c3fb16709b6fe02f5",
+    "semantic_hash": ""
   },
   "lib/features/medications/presentation/medications_screen.dart": {
     "mtime": 1796031115.7704883,
@@ -384,16 +378,16 @@
     "semantic_hash": "e9d21a50e93681d339b383902ffa8a15"
   },
   "lib/features/medications/presentation/providers/medication_providers.dart": {
-    "mtime": 1796403217.08611,
-    "seen": 1796575517.393095,
-    "ast_hash": "f49e77b13111916c7c5b6eb60697a560",
-    "semantic_hash": "f49e77b13111916c7c5b6eb60697a560"
+    "mtime": 1798485927.0445096,
+    "seen": 1798488190.097599,
+    "ast_hash": "dcb70104e5f4616c1f6ae7dd6640bcca",
+    "semantic_hash": ""
   },
   "lib/features/medications/presentation/widgets/add_medication_sheet.dart": {
-    "mtime": 1796403217.085787,
-    "seen": 1796575517.393095,
-    "ast_hash": "2c9fe64de9636c957427a0e493a6c5cf",
-    "semantic_hash": "2c9fe64de9636c957427a0e493a6c5cf"
+    "mtime": 1797016791.4390476,
+    "seen": 1798480465.451277,
+    "ast_hash": "1e1263256db14cdcc8c0824243e63900",
+    "semantic_hash": ""
   },
   "lib/features/medications/presentation/widgets/efficacy_window_bar.dart": {
     "mtime": 1796403217.0851843,
@@ -402,10 +396,10 @@
     "semantic_hash": "67e14a0171617a05c78e2a24a0911011"
   },
   "lib/features/medications/presentation/widgets/medication_card.dart": {
-    "mtime": 1796403243.4834795,
-    "seen": 1796575517.3931,
-    "ast_hash": "d6884f8334efe658826a3258bf23e8e9",
-    "semantic_hash": "d6884f8334efe658826a3258bf23e8e9"
+    "mtime": 1798485927.0449772,
+    "seen": 1798488190.097603,
+    "ast_hash": "abb9af223f2e49f68a39f333b22470ba",
+    "semantic_hash": ""
   },
   "lib/features/medications/presentation/widgets/system_time_picker.dart": {
     "mtime": 1794409437.992311,
@@ -420,16 +414,16 @@
     "semantic_hash": "85a81057a3fe78f4445e831bcd3b9651"
   },
   "lib/features/medications/service/medication_reminder_service.dart": {
-    "mtime": 1794459113.442192,
-    "seen": 1794543437.6007302,
-    "ast_hash": "2ffe57124ccc4ad4857f3d1f7b821cf5",
-    "semantic_hash": "2ffe57124ccc4ad4857f3d1f7b821cf5"
+    "mtime": 1798486049.5029585,
+    "seen": 1798488190.0976052,
+    "ast_hash": "e21a64d4424afbba562c9c21a15b2094",
+    "semantic_hash": ""
   },
   "lib/features/medications/service/reminder_schedule.dart": {
-    "mtime": 1794409979.276851,
-    "seen": 1794543437.6007302,
-    "ast_hash": "5150bb38d48ecf0b24582c6c5554a270",
-    "semantic_hash": "5150bb38d48ecf0b24582c6c5554a270"
+    "mtime": 1798485928.061579,
+    "seen": 1798488190.097606,
+    "ast_hash": "c20ab0b7bfafd19239c2f664de6709c9",
+    "semantic_hash": ""
   },
   "lib/features/onboarding/data/onboarding_prefs.dart": {
     "mtime": 1794459113.444919,
@@ -504,16 +498,16 @@
     "semantic_hash": "7e6ee5323afbc08063bda5619ea10de3"
   },
   "lib/features/routine_mood/data/mood_repository.dart": {
-    "mtime": 1794459113.4689233,
-    "seen": 1794543437.6007411,
-    "ast_hash": "0f0aa059aa07de5c2bd81417f1be5e24",
-    "semantic_hash": "0f0aa059aa07de5c2bd81417f1be5e24"
+    "mtime": 1798485878.699865,
+    "seen": 1798488190.097619,
+    "ast_hash": "7325aaf645f9583a30b3d8bbe3efb7af",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/data/routine_repository.dart": {
-    "mtime": 1794459113.4706497,
-    "seen": 1794543437.6007411,
-    "ast_hash": "6bead8981d4acb45bdd5955eb0254bfe",
-    "semantic_hash": "6bead8981d4acb45bdd5955eb0254bfe"
+    "mtime": 1798485878.7002857,
+    "seen": 1798488190.09762,
+    "ast_hash": "0db12528f3287fd00a8cdf3f6d2325e8",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/domain/daily_routine_state.dart": {
     "mtime": 1794459113.472296,
@@ -522,10 +516,10 @@
     "semantic_hash": "ad6ca5b79be73265c15634e526205390"
   },
   "lib/features/routine_mood/domain/mood_entry.dart": {
-    "mtime": 1795797350.0567653,
-    "seen": 1796575517.3931131,
-    "ast_hash": "2dd8d6f844af8486317c5df2aa684b4d",
-    "semantic_hash": "2dd8d6f844af8486317c5df2aa684b4d"
+    "mtime": 1797015067.65352,
+    "seen": 1798480465.451294,
+    "ast_hash": "18cf749891fa8817d5e6b1d6bf06ac64",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/domain/routine_export.dart": {
     "mtime": 1794459113.4743655,
@@ -534,28 +528,28 @@
     "semantic_hash": "da531ee225a228ee05927fecf19f5a8e"
   },
   "lib/features/routine_mood/domain/routine_snapshot.dart": {
-    "mtime": 1794459113.4752758,
-    "seen": 1794543437.6007428,
-    "ast_hash": "cd7463dec81f907c4f29ae6bd711c029",
-    "semantic_hash": "cd7463dec81f907c4f29ae6bd711c029"
+    "mtime": 1797014952.0475075,
+    "seen": 1798480465.451295,
+    "ast_hash": "96521a48b3973bb11bb32790874e001b",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/presentation/check_in_form.dart": {
-    "mtime": 1795797372.07225,
-    "seen": 1796575517.393114,
-    "ast_hash": "e9063e254d1007a142bd57a38092b6cf",
-    "semantic_hash": "e9063e254d1007a142bd57a38092b6cf"
+    "mtime": 1797016382.2576177,
+    "seen": 1798480465.451296,
+    "ast_hash": "f42748ac7874b553f592d4b768b5e69b",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/presentation/daily_routine_screen.dart": {
-    "mtime": 1796667488.2686152,
-    "seen": 1796667594.358222,
-    "ast_hash": "8b3aa5eb0715b996891ddea7dfb821dc",
+    "mtime": 1798486124.2944922,
+    "seen": 1798488190.097625,
+    "ast_hash": "c1091d7af1d0fdfeca17dad3eca6a268",
     "semantic_hash": ""
   },
   "lib/features/routine_mood/presentation/routine_providers.dart": {
-    "mtime": 1794459113.4970007,
-    "seen": 1794543437.600746,
-    "ast_hash": "f322c9f48449eb69995b5c2b3d83be38",
-    "semantic_hash": "f322c9f48449eb69995b5c2b3d83be38"
+    "mtime": 1797015044.404687,
+    "seen": 1798480465.4512992,
+    "ast_hash": "5f8f6baa1b620147303d303b5d544c00",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/presentation/routine_snapshot_card.dart": {
     "mtime": 1794286098.6158774,
@@ -564,10 +558,10 @@
     "semantic_hash": "824f899729a1b4cc851a72d2af80f898"
   },
   "lib/features/settings/presentation/settings_screen.dart": {
-    "mtime": 1796574358.9547534,
-    "seen": 1796575517.393118,
-    "ast_hash": "49d4a9e53bc12725bceb4c9f635ce2f1",
-    "semantic_hash": "49d4a9e53bc12725bceb4c9f635ce2f1"
+    "mtime": 1798478791.1745305,
+    "seen": 1798480465.451301,
+    "ast_hash": "f396f8d7b0eb862b61e33e1ad29a6d50",
+    "semantic_hash": ""
   },
   "lib/features/settings/service/feedback_form_config.dart": {
     "mtime": 1791425576.566007,
@@ -599,12 +593,6 @@
     "ast_hash": "9c99ba36da30a5638a65424623ebb397",
     "semantic_hash": "9c99ba36da30a5638a65424623ebb397"
   },
-  "lib/features/sleep_analytics/domain/correlation_engine.dart": {
-    "mtime": 1794459113.5140202,
-    "seen": 1794543437.6007512,
-    "ast_hash": "e1c9815a5aa9b582af0295bedec629fe",
-    "semantic_hash": "e1c9815a5aa9b582af0295bedec629fe"
-  },
   "lib/features/sleep_analytics/presentation/recovery_dashboard_card.dart": {
     "mtime": 1794285790.1568797,
     "seen": 1794543437.6007512,
@@ -612,10 +600,10 @@
     "semantic_hash": "acd4e5741a67a9bb1431760dc00f4ba0"
   },
   "lib/features/sleep_analytics/presentation/sleep_dashboard_card.dart": {
-    "mtime": 1794285866.448936,
-    "seen": 1794543437.600752,
-    "ast_hash": "e8187ae759e3522510891070a1f91d81",
-    "semantic_hash": "e8187ae759e3522510891070a1f91d81"
+    "mtime": 1797016830.7075312,
+    "seen": 1798480465.451308,
+    "ast_hash": "a482e8fb800954334134621d2b7abed3",
+    "semantic_hash": ""
   },
   "lib/features/state_of_mind/domain/state_of_mind_associations.dart": {
     "mtime": 1794459113.5280333,
@@ -648,10 +636,10 @@
     "semantic_hash": "ae33df2213f3ffbc9f920a5db4ce92bb"
   },
   "lib/features/tasks/data/task_repository.dart": {
-    "mtime": 1795797350.0335965,
-    "seen": 1796575517.393124,
-    "ast_hash": "882aa6ad038691fc1b2247060da1a3ec",
-    "semantic_hash": "882aa6ad038691fc1b2247060da1a3ec"
+    "mtime": 1797015683.477881,
+    "seen": 1798480465.451311,
+    "ast_hash": "11c61b48f9e6c6ac6564326523b79b43",
+    "semantic_hash": ""
   },
   "lib/features/tasks/domain/task_item.dart": {
     "mtime": 1795797328.566616,
@@ -684,16 +672,16 @@
     "semantic_hash": "899aef11da34ba6a1c0b045b05731a3b"
   },
   "lib/features/tasks/presentation/task_providers.dart": {
-    "mtime": 1794459113.5504692,
-    "seen": 1794543437.600757,
-    "ast_hash": "538f86ccba67db4ae2163bee24beb1cf",
-    "semantic_hash": "538f86ccba67db4ae2163bee24beb1cf"
+    "mtime": 1797015688.671197,
+    "seen": 1798480465.451315,
+    "ast_hash": "6aa16c337bc2473b5d0f778190d6c0ec",
+    "semantic_hash": ""
   },
   "lib/features/tasks/presentation/tasks_hub_screen.dart": {
-    "mtime": 1795797701.8600898,
-    "seen": 1796575517.393128,
-    "ast_hash": "823b928be9fb8ebe2e5ff8aa49ddb37b",
-    "semantic_hash": "823b928be9fb8ebe2e5ff8aa49ddb37b"
+    "mtime": 1797015699.1599677,
+    "seen": 1798480465.4513159,
+    "ast_hash": "5737cd9b91b9c638af29bae741c1c93d",
+    "semantic_hash": ""
   },
   "lib/features/tasks/service/task_notification_bus.dart": {
     "mtime": 1793509419.5994635,
@@ -702,10 +690,10 @@
     "semantic_hash": "35989ffc83db005dae8422f52260dd88"
   },
   "lib/features/tasks/service/task_reminder_service.dart": {
-    "mtime": 1794459113.5572343,
-    "seen": 1794543437.600758,
-    "ast_hash": "07b4e43ed251d31192173b7aab5afcd1",
-    "semantic_hash": "07b4e43ed251d31192173b7aab5afcd1"
+    "mtime": 1798480018.1809943,
+    "seen": 1798480465.451317,
+    "ast_hash": "92a9aa1a226ae81653d329cf8031e4e4",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/data/pdf_style_prefs.dart": {
     "mtime": 1794459113.5588927,
@@ -738,10 +726,10 @@
     "semantic_hash": "1549c06e508e9a110bbe928014702335"
   },
   "lib/features/therapist_export/domain/period_export_stats.dart": {
-    "mtime": 1794459113.5649998,
-    "seen": 1794543437.6007621,
-    "ast_hash": "6e776f4db743cd514833d58985934d25",
-    "semantic_hash": "6e776f4db743cd514833d58985934d25"
+    "mtime": 1798480079.3444312,
+    "seen": 1798480465.4513211,
+    "ast_hash": "8ef520689b22d097826907d8b844e5ea",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/presentation/care_contact_editor_sheet.dart": {
     "mtime": 1796574284.4790282,
@@ -756,22 +744,22 @@
     "semantic_hash": "c039c796d42c053a22d219bca46397f3"
   },
   "lib/features/therapist_export/presentation/clinical_folder_screen.dart": {
-    "mtime": 1796574159.3467038,
-    "seen": 1796575517.393135,
-    "ast_hash": "d345d6bf24a0f9c8ad2f169dbbc6b2c0",
-    "semantic_hash": "d345d6bf24a0f9c8ad2f169dbbc6b2c0"
+    "mtime": 1798486086.5706916,
+    "seen": 1798488190.097661,
+    "ast_hash": "ee4cc3b726c6e27858bc2a9956f33de2",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/presentation/therapist_report_screen.dart": {
-    "mtime": 1794501555.6110232,
-    "seen": 1794543437.6007638,
-    "ast_hash": "9b25e391426d17168fdf104307a7d1fb",
-    "semantic_hash": "9b25e391426d17168fdf104307a7d1fb"
+    "mtime": 1798478437.7573571,
+    "seen": 1798480465.451324,
+    "ast_hash": "ef999bcfd4eea620bca7a732850c9c9b",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/presentation/widgets/weekly_summary_card_preview.dart": {
-    "mtime": 1794368521.8628435,
-    "seen": 1794543437.600765,
-    "ast_hash": "63215cdc65d828db290e636c21fc33cc",
-    "semantic_hash": "63215cdc65d828db290e636c21fc33cc"
+    "mtime": 1798486086.531003,
+    "seen": 1798488190.097666,
+    "ast_hash": "a050f1386adad6e77de546d7049acb74",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/service/routine_export_copy.dart": {
     "mtime": 1794459113.6301937,
@@ -786,10 +774,10 @@
     "semantic_hash": "d65aee59fbc8ca935199a4a1cad70b10"
   },
   "lib/features/therapist_export/service/therapist_pdf_generator.dart": {
-    "mtime": 1796019746.4703743,
-    "seen": 1796575517.393139,
-    "ast_hash": "1570cfaf296863b5f05a17973eacef3c",
-    "semantic_hash": "1570cfaf296863b5f05a17973eacef3c"
+    "mtime": 1798480079.344826,
+    "seen": 1798480465.451328,
+    "ast_hash": "e9f7bbefdd446f22f79247e56dca2bba",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/service/therapist_pdf_kpi.dart": {
     "mtime": 1794459113.646691,
@@ -804,20 +792,20 @@
     "semantic_hash": "4d1d75c7540a0d13f8881a30fcaa30d7"
   },
   "lib/features/therapist_export/service/whatsapp_text_formatter.dart": {
-    "mtime": 1796019765.7329543,
-    "seen": 1796575517.39314,
-    "ast_hash": "6593cb7d17bab59dda256952b3ffaae0",
-    "semantic_hash": "6593cb7d17bab59dda256952b3ffaae0"
+    "mtime": 1798480079.3446255,
+    "seen": 1798480465.451329,
+    "ast_hash": "d839c935dbc80dce53dcdc6952df9331",
+    "semantic_hash": ""
   },
   "lib/features/unstuck_assistant/presentation/unstuck_sheet.dart": {
-    "mtime": 1795797490.8430696,
-    "seen": 1796575517.393142,
-    "ast_hash": "7a0b7f9b892dbe1c656ec2dadfd5da5c",
-    "semantic_hash": "7a0b7f9b892dbe1c656ec2dadfd5da5c"
+    "mtime": 1798486165.0540702,
+    "seen": 1798488190.0976782,
+    "ast_hash": "ee587898e4cf9588c8d12d26f505cdd4",
+    "semantic_hash": ""
   },
   "lib/integrations/calendar/device_calendar.dart": {
-    "mtime": 1796574398.8165991,
-    "seen": 1796575517.393143,
+    "mtime": 1798479327.539589,
+    "seen": 1798480465.451335,
     "ast_hash": "888eb9141ebba1a3cbe93100dde26399",
     "semantic_hash": "888eb9141ebba1a3cbe93100dde26399"
   },
@@ -828,33 +816,33 @@
     "semantic_hash": "c037e28b16ae6cc683fdd2250c387b1d"
   },
   "lib/integrations/health/connectors/apple_health_kit_connector.dart": {
-    "mtime": 1796666308.6941447,
-    "seen": 1796667594.3582568,
-    "ast_hash": "caa3dc8cd39cf4b12cfa9b758d8b2236",
+    "mtime": 1798478254.4195719,
+    "seen": 1798480465.451336,
+    "ast_hash": "68b2402559c22549020053a70e029335",
     "semantic_hash": ""
   },
   "lib/integrations/health/connectors/health_connect_connector.dart": {
-    "mtime": 1796666308.6942751,
-    "seen": 1796667594.3582568,
-    "ast_hash": "2a3871532543afe63a21aa1a12b8be9d",
+    "mtime": 1798478254.4204757,
+    "seen": 1798480465.4513369,
+    "ast_hash": "949cd19f7755e323b086552fc7416453",
     "semantic_hash": ""
   },
   "lib/integrations/health/connectors/samsung_health_connector.dart": {
-    "mtime": 1796666308.6944687,
-    "seen": 1796667594.358258,
-    "ast_hash": "f659835e8d2a449362d048b1e87bd0fb",
+    "mtime": 1798478254.3120387,
+    "seen": 1798480465.4513369,
+    "ast_hash": "b9bebd755796d617f1a6b4602f1f27d9",
     "semantic_hash": ""
   },
   "lib/integrations/health/facade_health_service.dart": {
-    "mtime": 1796666308.6947823,
-    "seen": 1796667594.358258,
-    "ast_hash": "ce37790601411853af5a34b8d13aac57",
+    "mtime": 1798478254.4227297,
+    "seen": 1798480465.451338,
+    "ast_hash": "01110db4cd39e47e9ffc00090c452c64",
     "semantic_hash": ""
   },
   "lib/integrations/health/health_app_connector.dart": {
-    "mtime": 1796666308.693882,
-    "seen": 1796667594.358259,
-    "ast_hash": "c6ca5ed3726bdfaa085f0a575e94fb43",
+    "mtime": 1798478245.3719718,
+    "seen": 1798480465.451338,
+    "ast_hash": "12f6cba1212d20b0799c5bc67437bf89",
     "semantic_hash": ""
   },
   "lib/integrations/health/health_app_source.dart": {
@@ -876,9 +864,9 @@
     "semantic_hash": "d951a6f831ab05e51a3de6b4ae95e849"
   },
   "lib/integrations/health/health_service.dart": {
-    "mtime": 1796666308.693592,
-    "seen": 1796667594.358261,
-    "ast_hash": "9ee027b3143b491fbb62693ff2640043",
+    "mtime": 1798478245.3716478,
+    "seen": 1798480465.45134,
+    "ast_hash": "c2d7051d633e9c82910da43699926197",
     "semantic_hash": ""
   },
   "lib/integrations/health/models/daily_environment_snapshot.dart": {
@@ -906,15 +894,15 @@
     "semantic_hash": "dc986d45f5bbaddcb062464fd416a0e6"
   },
   "lib/integrations/health/models/sleep_record.dart": {
-    "mtime": 1790188305.746908,
-    "seen": 1793253018.2665331,
-    "ast_hash": "ed95d4485a3f941617834ed042ea404f",
-    "semantic_hash": "ed95d4485a3f941617834ed042ea404f"
+    "mtime": 1798480079.3440132,
+    "seen": 1798480465.4513438,
+    "ast_hash": "ea447fb8cfffdb8726cfefd0d0967bca",
+    "semantic_hash": ""
   },
   "lib/integrations/health/plugin_health_store.dart": {
-    "mtime": 1796666308.6933022,
-    "seen": 1796667594.358266,
-    "ast_hash": "140329d2dfa86522b23635f6aaeba35e",
+    "mtime": 1798478254.31268,
+    "seen": 1798480465.451345,
+    "ast_hash": "e2274dc07ffc1ec5007b6046ed9c92cb",
     "semantic_hash": ""
   },
   "lib/integrations/healthkit_bridge/healthkit_bridge.dart": {
@@ -972,10 +960,10 @@
     "semantic_hash": "97d3a20fd20a063c192e886d1822b4a8"
   },
   "pubspec.yaml": {
-    "mtime": 1796537179.6303985,
-    "seen": 1796575517.393155,
-    "ast_hash": "153f096d99c8ce61f0e62b947f7af734",
-    "semantic_hash": "153f096d99c8ce61f0e62b947f7af734"
+    "mtime": 1798480418.1080134,
+    "seen": 1798480465.4513521,
+    "ast_hash": "8ce156e576a8ebdacdadc22db4fae57b",
+    "semantic_hash": ""
   },
   "test/add_medication_sheet_keyboard_test.dart": {
     "mtime": 1794459113.7921655,
@@ -990,16 +978,10 @@
     "semantic_hash": "8f0ee11b626d811fb9d0ef591675ad30"
   },
   "test/clinical_folder_screen_test.dart": {
-    "mtime": 1794459113.7985303,
-    "seen": 1794543437.600787,
-    "ast_hash": "37bd63fecfc9ad62f9f4baf03eb864b3",
-    "semantic_hash": "37bd63fecfc9ad62f9f4baf03eb864b3"
-  },
-  "test/correlation_engine_index_test.dart": {
-    "mtime": 1794409127.4773386,
-    "seen": 1794543437.600787,
-    "ast_hash": "a4ee62538fce75c06933018cd96e089f",
-    "semantic_hash": "a4ee62538fce75c06933018cd96e089f"
+    "mtime": 1798478592.260344,
+    "seen": 1798480465.451359,
+    "ast_hash": "a2cfc1acbfc136175c558bfb01c8fe3a",
+    "semantic_hash": ""
   },
   "test/day_digest_test.dart": {
     "mtime": 1794409127.4791603,
@@ -1050,9 +1032,9 @@
     "semantic_hash": "a0a3be4f28336d6f4a87e601575d9c57"
   },
   "test/health_mirror_idempotency_test.dart": {
-    "mtime": 1796667459.6311545,
-    "seen": 1796667594.3582878,
-    "ast_hash": "9ac2c6ba69748c124876a7e7256c46a2",
+    "mtime": 1798478254.312972,
+    "seen": 1798480465.451369,
+    "ast_hash": "4f027cc931f74e504128932b8a4cde40",
     "semantic_hash": ""
   },
   "test/local_data_export_test.dart": {
@@ -1068,16 +1050,16 @@
     "semantic_hash": "1739788828d18d049cbb5fd30d8a8c07"
   },
   "test/lumen_shell_navigation_test.dart": {
-    "mtime": 1794545692.428822,
-    "seen": 1796575517.393172,
-    "ast_hash": "b96b5b237daf315befd1c29135d40257",
-    "semantic_hash": "b96b5b237daf315befd1c29135d40257"
+    "mtime": 1798480224.12897,
+    "seen": 1798480465.451374,
+    "ast_hash": "db31bf5e462bdb78a9aa6f098a17fe94",
+    "semantic_hash": ""
   },
   "test/medication_align_day_logs_test.dart": {
-    "mtime": 1794459113.833691,
-    "seen": 1794543437.600799,
-    "ast_hash": "4cda754573a7c31b886090ba2111fd3b",
-    "semantic_hash": "4cda754573a7c31b886090ba2111fd3b"
+    "mtime": 1798485989.1963143,
+    "seen": 1798488190.097736,
+    "ast_hash": "facca863896703131fbbe23e0955da07",
+    "semantic_hash": ""
   },
   "test/medication_multi_dose_test.dart": {
     "mtime": 1794459113.8359332,
@@ -1092,10 +1074,10 @@
     "semantic_hash": "2db0123a4bd46c7514cdd15232b12af8"
   },
   "test/next_dose_occurrence_test.dart": {
-    "mtime": 1794459113.837703,
-    "seen": 1794543437.6008,
-    "ast_hash": "51ce3b1fc440010eb367439dff5dc233",
-    "semantic_hash": "51ce3b1fc440010eb367439dff5dc233"
+    "mtime": 1798480297.2550461,
+    "seen": 1798480465.4513779,
+    "ast_hash": "950a52dd3c096cf056fe3f0266f7442f",
+    "semantic_hash": ""
   },
   "test/pdf_report_style_test.dart": {
     "mtime": 1794409127.4978728,
@@ -1188,10 +1170,10 @@
     "semantic_hash": "ea0dc624fe170e29ef352a0b70b99502"
   },
   "test/widget_test.dart": {
-    "mtime": 1794459113.8628178,
-    "seen": 1794543437.6008298,
-    "ast_hash": "447b7ec763ca648ceeb13d7e31ba39d6",
-    "semantic_hash": "447b7ec763ca648ceeb13d7e31ba39d6"
+    "mtime": 1798478574.6486528,
+    "seen": 1798480465.451395,
+    "ast_hash": "82135ae6f467379fa7a7c1a27a036d86",
+    "semantic_hash": ""
   },
   "tool/doloc.dart": {
     "mtime": 1790918932.7741609,
@@ -1224,9 +1206,9 @@
     "semantic_hash": "68f81d2c311ad675a46311a07e8476c7"
   },
   "AGENTS.md": {
-    "mtime": 1796667849.4143102,
-    "seen": 1796668037.520747,
-    "ast_hash": "38dd44e3316c5cae518b11f5ab91367c",
+    "mtime": 1798487425.1259522,
+    "seen": 1798488190.097769,
+    "ast_hash": "764388e4d9f84b9a31c9f9c66ab17756",
     "semantic_hash": ""
   },
   "Design/Stitch/lumen_check_in_r_pido/code.html": {
@@ -1350,9 +1332,9 @@
     "semantic_hash": "b19a1c0b883905139922b6a7838b292a"
   },
   "docs/PRIVACY.md": {
-    "mtime": 1796667558.4572127,
-    "seen": 1796667594.35833,
-    "ast_hash": "79963efaadce08089187bc0a50a2ab8c",
+    "mtime": 1798487425.1251013,
+    "seen": 1798488190.0977879,
+    "ast_hash": "2c0b670108fe3eddb788e8e7d7bba0df",
     "semantic_hash": ""
   },
   "docs/i18n.md": {
@@ -1374,9 +1356,9 @@
     "semantic_hash": "67e14bc0f1430e26f81a563e4e72b612"
   },
   "site/index.html": {
-    "mtime": 1796667569.0667956,
-    "seen": 1796667594.358332,
-    "ast_hash": "311188a819308fff3fdc75b5a35dfdb4",
+    "mtime": 1798487543.8335838,
+    "seen": 1798488190.097791,
+    "ast_hash": "c16eac6e5113b4d4c4a6be7010368c15",
     "semantic_hash": ""
   },
   "web/index.html": {
@@ -1524,16 +1506,16 @@
     "semantic_hash": "d1939e076f5724f47f7a4494083a0a11"
   },
   "lib/features/routine_mood/presentation/check_in_sheet.dart": {
-    "mtime": 1793663764.2735434,
-    "seen": 1794543437.600744,
-    "ast_hash": "5d4eb175699e740579e94a9e02b03cc1",
-    "semantic_hash": "5d4eb175699e740579e94a9e02b03cc1"
+    "mtime": 1797016351.6712892,
+    "seen": 1798480465.451296,
+    "ast_hash": "e5fa93779d4b32b99065107282459a56",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/presentation/day_cards.dart": {
-    "mtime": 1795797379.1407912,
-    "seen": 1796575517.3931148,
-    "ast_hash": "56268d42cb7c7a91ffb509a55aad7126",
-    "semantic_hash": "56268d42cb7c7a91ffb509a55aad7126"
+    "mtime": 1798480018.2866642,
+    "seen": 1798480465.451297,
+    "ast_hash": "bab346195bb41b6058b88da9986ec7bc",
+    "semantic_hash": ""
   },
   "lib/features/routine_mood/presentation/routine_notes_sheet.dart": {
     "mtime": 1793663764.2738812,
@@ -1542,10 +1524,10 @@
     "semantic_hash": "a79a6e826298e7f2b2592876b09986fe"
   },
   "lib/features/settings/domain/app_version.dart": {
-    "mtime": 1796537179.6307895,
-    "seen": 1796575517.393117,
-    "ast_hash": "fe48fae9be80bad380a5118ad09ff2d0",
-    "semantic_hash": "fe48fae9be80bad380a5118ad09ff2d0"
+    "mtime": 1798480418.1083074,
+    "seen": 1798480465.4513001,
+    "ast_hash": "79b860a0e3e0117904bdcd3f0220f259",
+    "semantic_hash": ""
   },
   "lib/features/settings/presentation/about_screen.dart": {
     "mtime": 1794508429.4109218,
@@ -1560,16 +1542,16 @@
     "semantic_hash": "d864fdc7229450e7dbb1f202e9ddda5a"
   },
   "lib/features/therapist_export/domain/export_adherence.dart": {
-    "mtime": 1793420241.4966133,
-    "seen": 1794543437.60076,
-    "ast_hash": "c7b376b05c1e413ad55b76bf21f8b5ba",
-    "semantic_hash": "c7b376b05c1e413ad55b76bf21f8b5ba"
+    "mtime": 1798485866.770957,
+    "seen": 1798488190.097655,
+    "ast_hash": "a776d7c7f65e51be9e93072374279b8f",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/domain/export_period.dart": {
-    "mtime": 1793420434.6362715,
-    "seen": 1794543437.60076,
-    "ast_hash": "fb6a7b00cb3672ea5d91d60d6e154578",
-    "semantic_hash": "fb6a7b00cb3672ea5d91d60d6e154578"
+    "mtime": 1797015946.2260377,
+    "seen": 1798480465.4513202,
+    "ast_hash": "d5f10264cfa2a2f8bd0d1c126b4432ce",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/presentation/care_contact_picker.dart": {
     "mtime": 1794368530.4034991,
@@ -1656,10 +1638,10 @@
     "semantic_hash": "be1b4c15903bfdf3b05e5badd94593b6"
   },
   "test/daily_routine_screen_test.dart": {
-    "mtime": 1795798157.6970909,
-    "seen": 1796575517.393161,
-    "ast_hash": "9b768fdd391ebc5af8c4b28a3ac48c94",
-    "semantic_hash": "9b768fdd391ebc5af8c4b28a3ac48c94"
+    "mtime": 1798479124.8452349,
+    "seen": 1798480465.45136,
+    "ast_hash": "f5e8e66010a5a707ca746160ec801821",
+    "semantic_hash": ""
   },
   "test/day_state_test.dart": {
     "mtime": 1794409127.4798794,
@@ -1692,10 +1674,10 @@
     "semantic_hash": "b8e14273443a34f70cafc253b1eb93c9"
   },
   "test/export_finish_test.dart": {
-    "mtime": 1794409127.4823153,
-    "seen": 1794543437.60079,
-    "ast_hash": "96a241425fe10940ff53aeb090f85b72",
-    "semantic_hash": "96a241425fe10940ff53aeb090f85b72"
+    "mtime": 1798478592.2546341,
+    "seen": 1798480465.451364,
+    "ast_hash": "fd9463cf4dbb049b50763d85a1949fa6",
+    "semantic_hash": ""
   },
   "test/glass_chip_android_test.dart": {
     "mtime": 1794508256.8766742,
@@ -1794,10 +1776,10 @@
     "semantic_hash": "db03082c6381beedeade2136706ba7d9"
   },
   "tool/release.sh": {
-    "mtime": 1796537179.6311173,
-    "seen": 1796575517.393188,
-    "ast_hash": "32264c2dbc59a845dd2e62df27da376e",
-    "semantic_hash": "32264c2dbc59a845dd2e62df27da376e"
+    "mtime": 1798487901.0010207,
+    "seen": 1798488190.0977652,
+    "ast_hash": "0e3d3700d74c25cf5cf9a16cbbf840c8",
+    "semantic_hash": ""
   },
   "tool/upload_play_internal.py": {
     "mtime": 1794512521.6770418,
@@ -1812,9 +1794,9 @@
     "semantic_hash": "e34b42b51321a960c2f3c66d6d58317d"
   },
   "docs/CHANGELOG.md": {
-    "mtime": 1796668035.8301187,
-    "seen": 1796668037.520757,
-    "ast_hash": "933d92b200d27cc98eb997ae6862c241",
+    "mtime": 1798488185.4248364,
+    "seen": 1798488190.09778,
+    "ast_hash": "65a1ff7b09eb7b3925ab5cca3f7e4d48",
     "semantic_hash": ""
   },
   "docs/FASE_1.md": {
@@ -1842,16 +1824,16 @@
     "semantic_hash": "0acd1e71475c7e51e6fb7ed34f503503"
   },
   "lib/app/lumen_shell.dart": {
-    "mtime": 1796667497.2234948,
-    "seen": 1796667594.3581598,
-    "ast_hash": "2ea9a9c059c6b1fd8c8f5ef7cb1c3ae6",
+    "mtime": 1798486141.3109052,
+    "seen": 1798488190.097516,
+    "ast_hash": "8bfbae989c3dd4d13b00d5d01f71bb02",
     "semantic_hash": ""
   },
   "lib/app/passive_reminders.dart": {
-    "mtime": 1796574336.3855834,
-    "seen": 1796575517.393059,
-    "ast_hash": "5b8f81a9c19f56a11550a0c7233ffc5c",
-    "semantic_hash": "5b8f81a9c19f56a11550a0c7233ffc5c"
+    "mtime": 1797017263.334792,
+    "seen": 1798480465.451232,
+    "ast_hash": "f97b6a79ef581d061c77af1f263e147b",
+    "semantic_hash": ""
   },
   "lib/app/shell_notification_router.dart": {
     "mtime": 1796574196.8975828,
@@ -1860,16 +1842,16 @@
     "semantic_hash": "d4223be001f15f5aaf36147e8ea3d772"
   },
   "lib/core/notifications/passive_reminder_scheduler.dart": {
-    "mtime": 1796574387.0689762,
-    "seen": 1796575517.3930628,
-    "ast_hash": "ef6402e02a6a6645ea151f8860a0e275",
-    "semantic_hash": "ef6402e02a6a6645ea151f8860a0e275"
+    "mtime": 1798480018.181267,
+    "seen": 1798480465.451236,
+    "ast_hash": "2ed512ac5e66318b9658d59d785f6af2",
+    "semantic_hash": ""
   },
   "lib/core/notifications/reminder_notification_bus.dart": {
-    "mtime": 1796574176.9393966,
-    "seen": 1796575517.393064,
-    "ast_hash": "abf4d869e4fde7bb5198a6262afdf3d1",
-    "semantic_hash": "abf4d869e4fde7bb5198a6262afdf3d1"
+    "mtime": 1797710282.6247804,
+    "seen": 1798480465.4512372,
+    "ast_hash": "b46388109f330d212898e748f193504f",
+    "semantic_hash": ""
   },
   "lib/core/persistence/local_list_store.dart": {
     "mtime": 1795797190.3657472,
@@ -1896,10 +1878,10 @@
     "semantic_hash": "e9b75295c75dfc579d8be94075cde6f7"
   },
   "lib/features/app_update/presentation/app_update_providers.dart": {
-    "mtime": 1796537059.0796864,
-    "seen": 1796575517.393077,
-    "ast_hash": "471e7fae60e72bc36ae905cea3f35aeb",
-    "semantic_hash": "471e7fae60e72bc36ae905cea3f35aeb"
+    "mtime": 1797710290.917744,
+    "seen": 1798480465.451251,
+    "ast_hash": "816a7720fd848f3e8267ce55362c1cbb",
+    "semantic_hash": ""
   },
   "lib/features/app_update/service/app_distribution.dart": {
     "mtime": 1796537059.0777493,
@@ -1908,10 +1890,10 @@
     "semantic_hash": "f1eda98bcb6c612db007a52399e5c3c9"
   },
   "lib/features/calendar/domain/day_timeline.dart": {
-    "mtime": 1796575090.6448693,
-    "seen": 1796575517.393078,
-    "ast_hash": "946545b92006b578a2bfa6642f8ff1e9",
-    "semantic_hash": "946545b92006b578a2bfa6642f8ff1e9"
+    "mtime": 1798486124.294799,
+    "seen": 1798488190.097551,
+    "ast_hash": "e11eaa5e4f5e62102b25909526adc169",
+    "semantic_hash": ""
   },
   "lib/features/calendar/domain/device_calendar_event.dart": {
     "mtime": 1795797190.3680508,
@@ -1920,40 +1902,40 @@
     "semantic_hash": "19a1204f8e2ee83937b17283c921423b"
   },
   "lib/features/calendar/presentation/day_timeline_providers.dart": {
-    "mtime": 1795797462.1187222,
-    "seen": 1796575517.39308,
-    "ast_hash": "5bb8b489e5fa447258443b05a206d518",
-    "semantic_hash": "5bb8b489e5fa447258443b05a206d518"
+    "mtime": 1798486124.2952454,
+    "seen": 1798488190.097553,
+    "ast_hash": "86955100331d89e7c4028b1e237a8b39",
+    "semantic_hash": ""
   },
   "lib/features/calendar/presentation/day_timeline_view.dart": {
-    "mtime": 1796034127.158399,
-    "seen": 1796575517.39308,
-    "ast_hash": "a4a0e0601daa45dc8837285439ccbb3f",
-    "semantic_hash": "a4a0e0601daa45dc8837285439ccbb3f"
+    "mtime": 1798486165.1534927,
+    "seen": 1798488190.097554,
+    "ast_hash": "be0de26473c24d1bca1fee473121730f",
+    "semantic_hash": ""
   },
   "lib/features/check_in_reminders/data/check_in_reminder_prefs.dart": {
-    "mtime": 1796574327.7602885,
-    "seen": 1796575517.3930812,
-    "ast_hash": "50725d4e9d1a6ee03ac849aaf5e3ad31",
-    "semantic_hash": "50725d4e9d1a6ee03ac849aaf5e3ad31"
+    "mtime": 1798478699.9469328,
+    "seen": 1798480465.4512599,
+    "ast_hash": "5293e55da3648523bdf2621ad91e01a1",
+    "semantic_hash": ""
   },
   "lib/features/check_in_reminders/domain/check_in_reminder_settings.dart": {
-    "mtime": 1796574327.8928368,
-    "seen": 1796575517.3930812,
-    "ast_hash": "818589420dba76d9d093852943ebab41",
-    "semantic_hash": "818589420dba76d9d093852943ebab41"
+    "mtime": 1797016382.0938718,
+    "seen": 1798480465.4512599,
+    "ast_hash": "b4063c367b0b3ebef0b3fae3520605fc",
+    "semantic_hash": ""
   },
   "lib/features/check_in_reminders/presentation/check_in_reminders_section.dart": {
-    "mtime": 1796574377.4695086,
-    "seen": 1796575517.3930821,
-    "ast_hash": "ecccb4ff1fda8f0ae26148c8405104f8",
-    "semantic_hash": "ecccb4ff1fda8f0ae26148c8405104f8"
+    "mtime": 1798478699.947242,
+    "seen": 1798480465.451261,
+    "ast_hash": "ae5c16d918987cf8f84c40aff5731acd",
+    "semantic_hash": ""
   },
   "lib/features/check_in_reminders/service/check_in_reminder_service.dart": {
-    "mtime": 1796574327.7617538,
-    "seen": 1796575517.3930821,
-    "ast_hash": "6d63da4b2c7ea9555c62defd3b490072",
-    "semantic_hash": "6d63da4b2c7ea9555c62defd3b490072"
+    "mtime": 1798478699.946599,
+    "seen": 1798480465.451261,
+    "ast_hash": "c1e8c940a89bea6df1878df298f0f0bc",
+    "semantic_hash": ""
   },
   "lib/features/cycle/data/cycle_repository.dart": {
     "mtime": 1796665866.727429,
@@ -1974,16 +1956,16 @@
     "semantic_hash": ""
   },
   "lib/features/energy_curve/domain/energy_curve.dart": {
-    "mtime": 1795797290.6146476,
-    "seen": 1796575517.3930838,
-    "ast_hash": "2b71edcad6ff2e0904d6e728f06be1c3",
-    "semantic_hash": "2b71edcad6ff2e0904d6e728f06be1c3"
+    "mtime": 1797015748.9116664,
+    "seen": 1798480465.451264,
+    "ast_hash": "52e0909f4766973c1a3457587ee3b2a1",
+    "semantic_hash": ""
   },
   "lib/features/energy_curve/presentation/energy_curve_card.dart": {
-    "mtime": 1796403217.0845916,
-    "seen": 1796575517.3930838,
-    "ast_hash": "c9c3d319a745ba98126ef8aaf55eb731",
-    "semantic_hash": "c9c3d319a745ba98126ef8aaf55eb731"
+    "mtime": 1798486040.8146284,
+    "seen": 1798488190.097574,
+    "ast_hash": "26432248563f2cf96b314e6809e636d8",
+    "semantic_hash": ""
   },
   "lib/features/exit_checklist/data/exit_checklist_repository.dart": {
     "mtime": 1795797267.4323387,
@@ -1992,28 +1974,28 @@
     "semantic_hash": "c3a1972b63d1e9f8c6ffcae3d7ed644c"
   },
   "lib/features/exit_checklist/domain/exit_checklist.dart": {
-    "mtime": 1795797267.4293685,
-    "seen": 1796575517.393085,
-    "ast_hash": "34a1aa88e0f0efbe0b3099eddd3fe2cb",
-    "semantic_hash": "34a1aa88e0f0efbe0b3099eddd3fe2cb"
+    "mtime": 1798485900.6365387,
+    "seen": 1798488190.09758,
+    "ast_hash": "fe9ff361e20bdf1a2b859d89c9592aeb",
+    "semantic_hash": ""
   },
   "lib/features/exit_checklist/presentation/exit_checklist_card.dart": {
-    "mtime": 1796034127.2554362,
-    "seen": 1796575517.393085,
-    "ast_hash": "274f81a6d2f021c0d0502d953b2fcb98",
-    "semantic_hash": "274f81a6d2f021c0d0502d953b2fcb98"
+    "mtime": 1798485900.637144,
+    "seen": 1798488190.0975811,
+    "ast_hash": "4c60bcf96f4b4acee990b1560d4d0260",
+    "semantic_hash": ""
   },
   "lib/features/hyperfocus_expenses/data/expense_repository.dart": {
-    "mtime": 1795797190.37768,
-    "seen": 1796575517.393089,
-    "ast_hash": "93dfeddc8f885cab12eaaf9ebd271455",
-    "semantic_hash": "93dfeddc8f885cab12eaaf9ebd271455"
+    "mtime": 1798485982.6508644,
+    "seen": 1798488190.0975869,
+    "ast_hash": "551747c41377e2e0bd6bffa2d65a8834",
+    "semantic_hash": ""
   },
   "lib/features/hyperfocus_expenses/domain/hyperfocus_expense.dart": {
-    "mtime": 1796575090.6478631,
-    "seen": 1796575517.393089,
-    "ast_hash": "59bdb0244a22baeacda84a5165530147",
-    "semantic_hash": "59bdb0244a22baeacda84a5165530147"
+    "mtime": 1798485982.580992,
+    "seen": 1798488190.097589,
+    "ast_hash": "2a46b73ba3bce981bfe2d6ab0ad2d85e",
+    "semantic_hash": ""
   },
   "lib/features/hyperfocus_expenses/presentation/expense_providers.dart": {
     "mtime": 1795797462.1154249,
@@ -2022,10 +2004,10 @@
     "semantic_hash": "59a0ac0feda539f5aef4896e357fadc1"
   },
   "lib/features/hyperfocus_expenses/presentation/expense_sheet.dart": {
-    "mtime": 1796034127.356635,
-    "seen": 1796575517.39309,
-    "ast_hash": "e7109750b2fac92ae6584a72c517d498",
-    "semantic_hash": "e7109750b2fac92ae6584a72c517d498"
+    "mtime": 1798486098.3162339,
+    "seen": 1798488190.097592,
+    "ast_hash": "5a979059b9f9b2412fdbcaf97d384cbb",
+    "semantic_hash": ""
   },
   "lib/features/medications/domain/continuous_use.dart": {
     "mtime": 1796031666.0197544,
@@ -2064,10 +2046,10 @@
     "semantic_hash": "a63de9838612d94dd28abd475bab51b7"
   },
   "lib/features/mental_battery/presentation/mental_battery_card.dart": {
-    "mtime": 1795797585.7420259,
-    "seen": 1796575517.3931031,
-    "ast_hash": "22d48e74948114f38669da5166e7f3f8",
-    "semantic_hash": "22d48e74948114f38669da5166e7f3f8"
+    "mtime": 1798480079.3442137,
+    "seen": 1798480465.451282,
+    "ast_hash": "4aae459e9837dc5c2586b405d4a19bbe",
+    "semantic_hash": ""
   },
   "lib/features/profile/domain/neurodivergence.dart": {
     "mtime": 1796530760.8170903,
@@ -2082,28 +2064,28 @@
     "semantic_hash": "ff5b8db889cd2aef67c60f6ec8834f3d"
   },
   "lib/features/tasks/data/task_completion_log.dart": {
-    "mtime": 1795797328.573267,
-    "seen": 1796575517.3931231,
-    "ast_hash": "9feaebed28b225f2f05bfb8b64f9a757",
-    "semantic_hash": "9feaebed28b225f2f05bfb8b64f9a757"
+    "mtime": 1797015683.477412,
+    "seen": 1798480465.4513102,
+    "ast_hash": "57afde3f294eeff0a171502100798e8e",
+    "semantic_hash": ""
   },
   "lib/features/tasks/domain/task_completion.dart": {
-    "mtime": 1795797328.5707057,
-    "seen": 1796575517.393124,
-    "ast_hash": "12766dbc8097e2a4091e747279e0aaa7",
-    "semantic_hash": "12766dbc8097e2a4091e747279e0aaa7"
+    "mtime": 1797015683.47687,
+    "seen": 1798480465.451312,
+    "ast_hash": "16419d9da63cab6c446cdacdb10af1bd",
+    "semantic_hash": ""
   },
   "lib/features/tasks/presentation/task_focus_screen.dart": {
-    "mtime": 1795797701.8443491,
-    "seen": 1796575517.393127,
-    "ast_hash": "c369b39928b2de60ad6180f7911dee0a",
-    "semantic_hash": "c369b39928b2de60ad6180f7911dee0a"
+    "mtime": 1798478791.174856,
+    "seen": 1798480465.451314,
+    "ast_hash": "75690daeeacd29d0f4f8e86fc4905cc7",
+    "semantic_hash": ""
   },
   "lib/features/tasks/presentation/task_week_chart.dart": {
-    "mtime": 1795797721.430307,
-    "seen": 1796575517.393128,
-    "ast_hash": "b6c3135244511749a16924703999955b",
-    "semantic_hash": "b6c3135244511749a16924703999955b"
+    "mtime": 1797015699.1605494,
+    "seen": 1798480465.451315,
+    "ast_hash": "549712ea0b5a3e10cd32afc9ed5adb09",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/domain/appointment_schedule.dart": {
     "mtime": 1796574377.7260592,
@@ -2112,10 +2094,10 @@
     "semantic_hash": "3a2aff1ea006a2586cf97ae482a33227"
   },
   "lib/features/therapist_export/domain/atypical_days.dart": {
-    "mtime": 1796015906.7687187,
-    "seen": 1796575517.393131,
-    "ast_hash": "7dac834506ae7c1b0117465387cd4ae7",
-    "semantic_hash": "7dac834506ae7c1b0117465387cd4ae7"
+    "mtime": 1798485873.920985,
+    "seen": 1798488190.097654,
+    "ast_hash": "47f7d07c269c30a1afa400cc2188b96e",
+    "semantic_hash": ""
   },
   "lib/features/therapist_export/presentation/atypical_days_section.dart": {
     "mtime": 1795797829.2322972,
@@ -2130,10 +2112,10 @@
     "semantic_hash": "98106198a27298688e9865464502ec2f"
   },
   "lib/features/unstuck_assistant/data/unstuck_repository.dart": {
-    "mtime": 1795797190.3727677,
-    "seen": 1796575517.393141,
-    "ast_hash": "90a02c5d04e10329d2e6784a13626fc6",
-    "semantic_hash": "90a02c5d04e10329d2e6784a13626fc6"
+    "mtime": 1798478744.264032,
+    "seen": 1798480465.45133,
+    "ast_hash": "6f191c0329e5d86be9318f8520c6ca86",
+    "semantic_hash": ""
   },
   "lib/features/unstuck_assistant/domain/inertia.dart": {
     "mtime": 1796575090.638971,
@@ -2142,16 +2124,16 @@
     "semantic_hash": "17f378e41658b62757ad6fa44a7e1b50"
   },
   "lib/features/unstuck_assistant/domain/unstuck_session.dart": {
-    "mtime": 1795797190.3704183,
-    "seen": 1796575517.393142,
-    "ast_hash": "108146fc00d7205fcef9abf0e2c0ef1f",
-    "semantic_hash": "108146fc00d7205fcef9abf0e2c0ef1f"
+    "mtime": 1798478660.1540904,
+    "seen": 1798480465.451332,
+    "ast_hash": "7c71625dc043c838eb18dc0c6a8402cb",
+    "semantic_hash": ""
   },
   "lib/features/unstuck_assistant/presentation/unstuck_providers.dart": {
-    "mtime": 1795797462.1121535,
-    "seen": 1796575517.393142,
-    "ast_hash": "fbf0a37b8a1f198d7e9aad4363cf80b5",
-    "semantic_hash": "fbf0a37b8a1f198d7e9aad4363cf80b5"
+    "mtime": 1798478660.1581786,
+    "seen": 1798480465.451333,
+    "ast_hash": "bf3871890b82b9c5c41d57fede8638c3",
+    "semantic_hash": ""
   },
   "lib/integrations/health/models/heart_rate_sample.dart": {
     "mtime": 1795797350.0403562,
@@ -2178,10 +2160,10 @@
     "semantic_hash": "516b1bf67b6f80579f527b82639805b8"
   },
   "test/check_in_reminder_settings_test.dart": {
-    "mtime": 1796574428.8051095,
-    "seen": 1796575517.3931599,
-    "ast_hash": "fa97fbe1c78f39f552c224993fac22a4",
-    "semantic_hash": "fa97fbe1c78f39f552c224993fac22a4"
+    "mtime": 1798478751.5590162,
+    "seen": 1798480465.4513578,
+    "ast_hash": "586403c6261536ca9f022c0c1b73b026",
+    "semantic_hash": ""
   },
   "test/dose_undo_test.dart": {
     "mtime": 1796015906.903426,
@@ -2202,10 +2184,10 @@
     "semantic_hash": "6507cdb873e8fbf28ee50fb1ab019e21"
   },
   "test/phase15_domain_test.dart": {
-    "mtime": 1796034128.618904,
-    "seen": 1796575517.393176,
-    "ast_hash": "6ca267d73f778f56acbba9616774946d",
-    "semantic_hash": "6ca267d73f778f56acbba9616774946d"
+    "mtime": 1798486049.5250738,
+    "seen": 1798488190.097745,
+    "ast_hash": "ca483c255dfe276116ebf2eadf61a2ff",
+    "semantic_hash": ""
   },
   "test/phase15_storage_test.dart": {
     "mtime": 1796034128.6252272,
@@ -2238,9 +2220,9 @@
     "semantic_hash": "a82302ca22c9f6b9e4cd8f42719e8825"
   },
   "docs/DD.md": {
-    "mtime": 1796667849.4141824,
-    "seen": 1796668037.520758,
-    "ast_hash": "22fc20bd6f5b765b79d023cff442f0f7",
+    "mtime": 1798487634.53506,
+    "seen": 1798488190.097781,
+    "ast_hash": "c307d3ef990be1a75beecc72268fe21d",
     "semantic_hash": ""
   },
   "docs/FASE_1_5.md": {
@@ -2268,9 +2250,9 @@
     "semantic_hash": "2b0f1d63352be7fa50b858ba2312bd4f"
   },
   "lib/features/cycle/presentation/cycle_day_tool.dart": {
-    "mtime": 1796665894.2378104,
-    "seen": 1796666063.5407848,
-    "ast_hash": "a819389f70d539e4e010582a7f0c03c8",
+    "mtime": 1797015730.7360344,
+    "seen": 1798480465.451263,
+    "ast_hash": "fed4fd674b32aa945becf679033e27e7",
     "semantic_hash": ""
   },
   "test/cycle_day_tool_test.dart": {
@@ -2280,15 +2262,15 @@
     "semantic_hash": ""
   },
   "test/passive_reminder_plans_test.dart": {
-    "mtime": 1796668002.211638,
-    "seen": 1796668037.520726,
-    "ast_hash": "ee510a5544bf34858e9d637102af920a",
+    "mtime": 1798478721.2551477,
+    "seen": 1798480465.4513779,
+    "ast_hash": "3d0117f760cbbf171e726c3f312e5ade",
     "semantic_hash": ""
   },
   "test/period_export_stats_test.dart": {
-    "mtime": 1796666125.9881933,
-    "seen": 1796666204.208263,
-    "ast_hash": "0cfc8d3a58cf99764fe5818e46cacb8b",
+    "mtime": 1798480297.1159215,
+    "seen": 1798480465.45138,
+    "ast_hash": "6e199556becf78c77d3770001648584e",
     "semantic_hash": ""
   },
   "lib/integrations/health/models/external_day_intake.dart": {
@@ -2301,6 +2283,756 @@
     "mtime": 1796667510.5778322,
     "seen": 1796667594.358284,
     "ast_hash": "a089b518a41d1303a833cda3300b09fb",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/BedtimeMode.kt": {
+    "mtime": 1797017481.3357413,
+    "seen": 1798480465.451217,
+    "ast_hash": "28249bfccb141add7a38bc42e930d58b",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/SleepDetection.kt": {
+    "mtime": 1797017424.974904,
+    "seen": 1798480465.4512188,
+    "ast_hash": "e415f02e00210a588953109df38a3394",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/SleepSegmentReceiver.kt": {
+    "mtime": 1797017424.981696,
+    "seen": 1798480465.45122,
+    "ast_hash": "bcf016d616f2fa165923e8726d330ad1",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/SleepSignalStore.kt": {
+    "mtime": 1797017424.9697905,
+    "seen": 1798480465.45122,
+    "ast_hash": "e74f703348dca3fb39882df193c65a20",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/SleepSignalsBridge.kt": {
+    "mtime": 1797017481.3390446,
+    "seen": 1798480465.451221,
+    "ast_hash": "abb65bb34d5b77470e27e8f1b03462cf",
+    "semantic_hash": ""
+  },
+  "ios/Runner/SleepSignalsBridge.swift": {
+    "mtime": 1797017341.3241916,
+    "seen": 1798480465.4512289,
+    "ast_hash": "09d5b7b32326991b298ea5667f246023",
+    "semantic_hash": ""
+  },
+  "lib/core/localization/pattern_labels.dart": {
+    "mtime": 1798478254.4142077,
+    "seen": 1798480465.451234,
+    "ast_hash": "a7e80102bf95a02e2d8b682208f3e6ba",
+    "semantic_hash": ""
+  },
+  "lib/core/time/lumen_day.dart": {
+    "mtime": 1798485928.0840197,
+    "seen": 1798488190.097533,
+    "ast_hash": "818f6a742f56aea5907721ed4dc0b633",
+    "semantic_hash": ""
+  },
+  "lib/core/time/lumen_day_store.dart": {
+    "mtime": 1797014906.5564768,
+    "seen": 1798480465.451244,
+    "ast_hash": "471731bbd8abca6814420d179b775368",
+    "semantic_hash": ""
+  },
+  "lib/core/widgets/glass_choice_chip.dart": {
+    "mtime": 1798480079.3457928,
+    "seen": 1798480465.451246,
+    "ast_hash": "cedda4a1770745d5bea0ca14dfb95f2a",
+    "semantic_hash": ""
+  },
+  "lib/features/app_update/domain/app_update_notifications.dart": {
+    "mtime": 1797710334.7968116,
+    "seen": 1798480465.4512498,
+    "ast_hash": "190bad812b6e0fe80a015b97ae2dbd52",
+    "semantic_hash": ""
+  },
+  "lib/features/app_update/service/app_update_notification_service.dart": {
+    "mtime": 1797710282.5436347,
+    "seen": 1798480465.451252,
+    "ast_hash": "4cc7fae8e86d9c680230dd142b9e486d",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/data/bedtime_prefs.dart": {
+    "mtime": 1797016643.441219,
+    "seen": 1798480465.451253,
+    "ast_hash": "7e5bf93f27ca2d3626fc666123b37e37",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/data/sleep_signals_sync.dart": {
+    "mtime": 1797017255.529164,
+    "seen": 1798480465.451253,
+    "ast_hash": "4b2b49710d076dac835ffa5f8c68f3bd",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/domain/bedtime.dart": {
+    "mtime": 1797016818.4753015,
+    "seen": 1798480465.4512541,
+    "ast_hash": "990a0927431ee7814b9df17d068941e0",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/presentation/bedtime_plan_summary.dart": {
+    "mtime": 1797016830.7878122,
+    "seen": 1798480465.4512541,
+    "ast_hash": "e7e37d5184cc67609882a9ca15817daa",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/presentation/bedtime_section.dart": {
+    "mtime": 1797016718.3093204,
+    "seen": 1798480465.4512541,
+    "ast_hash": "0bf056919263545a6f4cb469881c7218",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/presentation/sleep_signals_section.dart": {
+    "mtime": 1797017313.637502,
+    "seen": 1798480465.451255,
+    "ast_hash": "12900689b4a23224b764eb8c3f751f92",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/presentation/wind_down_card.dart": {
+    "mtime": 1797016699.2213616,
+    "seen": 1798480465.451255,
+    "ast_hash": "8091ea80fa4ff372a8ba4dfeb234f317",
+    "semantic_hash": ""
+  },
+  "lib/features/bedtime/service/bedtime_reminder_service.dart": {
+    "mtime": 1797016629.336961,
+    "seen": 1798480465.451256,
+    "ast_hash": "3d3f50a1bf6e682da95b6ece4a147dae",
+    "semantic_hash": ""
+  },
+  "lib/features/routine_mood/domain/day_closing.dart": {
+    "mtime": 1797016382.2482529,
+    "seen": 1798480465.451293,
+    "ast_hash": "c4361395c0529308cd23621023dea1e0",
+    "semantic_hash": ""
+  },
+  "lib/features/routine_mood/presentation/day_closing_line.dart": {
+    "mtime": 1797016376.9724953,
+    "seen": 1798480465.451298,
+    "ast_hash": "ae0a2ca48f147716273713ddf705670e",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/data/pattern_period_prefs.dart": {
+    "mtime": 1798478245.3428075,
+    "seen": 1798480465.451304,
+    "ast_hash": "55712a664dd1047be0e950e43ff59717",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/domain/pattern_engine.dart": {
+    "mtime": 1798480079.3451927,
+    "seen": 1798480465.451304,
+    "ast_hash": "b56a74e31343fce8b39859ef67a7b799",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/domain/pattern_finding.dart": {
+    "mtime": 1798480114.1611838,
+    "seen": 1798480465.451305,
+    "ast_hash": "16a785f2b4d7b73a82502bdfbfc3b816",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/presentation/pattern_providers.dart": {
+    "mtime": 1798480224.1280694,
+    "seen": 1798480465.451305,
+    "ast_hash": "a866014235d6f8f6231f3ee89b1fe8c6",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/presentation/patterns_finding_card.dart": {
+    "mtime": 1798478727.0783246,
+    "seen": 1798480465.4513059,
+    "ast_hash": "d048df7a0d5d35077d14b2d55b68016c",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/presentation/patterns_last_report.dart": {
+    "mtime": 1798478779.398324,
+    "seen": 1798480465.4513059,
+    "ast_hash": "7eb43b42cb1cb565c9ad758a98b5120c",
+    "semantic_hash": ""
+  },
+  "lib/features/sleep_analytics/presentation/patterns_screen.dart": {
+    "mtime": 1798480112.8326323,
+    "seen": 1798480465.451307,
+    "ast_hash": "cfc5599d9b4608623604560ea6fc9521",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/data/unstuck_steps_repository.dart": {
+    "mtime": 1798478660.137682,
+    "seen": 1798480465.45133,
+    "ast_hash": "710920c5d23c012ec02fd93a169a0a93",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/domain/unstuck_context.dart": {
+    "mtime": 1798478660.1337519,
+    "seen": 1798480465.4513311,
+    "ast_hash": "39837e14e5957661293348e0b789cf30",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/domain/unstuck_own_steps.dart": {
+    "mtime": 1798478660.1357598,
+    "seen": 1798480465.451332,
+    "ast_hash": "806adf7d339619cbacfd2035639102d8",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/presentation/unstuck_copy.dart": {
+    "mtime": 1798480112.8334463,
+    "seen": 1798480465.451333,
+    "ast_hash": "d470e35953ec54f590aeb230e4c6b9b7",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/presentation/unstuck_steps_sheet.dart": {
+    "mtime": 1798480112.8336685,
+    "seen": 1798480465.451334,
+    "ast_hash": "7f94e3e683c7c0354a6eae8b2465f9dc",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/presentation/widgets/unstuck_minute.dart": {
+    "mtime": 1798479018.9887774,
+    "seen": 1798480465.451335,
+    "ast_hash": "2ff35efa53257714182c88819130ce53",
+    "semantic_hash": ""
+  },
+  "lib/features/unstuck_assistant/presentation/widgets/unstuck_swap.dart": {
+    "mtime": 1798480112.833233,
+    "seen": 1798480465.451335,
+    "ast_hash": "3c29827d91faf12923f4b8a1a3c70b7d",
+    "semantic_hash": ""
+  },
+  "lib/integrations/health/models/in_bed_interval.dart": {
+    "mtime": 1797017200.2546916,
+    "seen": 1798480465.451343,
+    "ast_hash": "57dcad09617e91eb265af081a96df7a0",
+    "semantic_hash": ""
+  },
+  "lib/integrations/sleep_signals/sleep_signal.dart": {
+    "mtime": 1797017157.3968873,
+    "seen": 1798480465.4513469,
+    "ast_hash": "39cc7007f7d592474d634ae3abf6948b",
+    "semantic_hash": ""
+  },
+  "lib/integrations/sleep_signals/sleep_signal_store.dart": {
+    "mtime": 1797017313.643839,
+    "seen": 1798480465.4513469,
+    "ast_hash": "52ee39450bdd6ea9a09de53497f3f6fd",
+    "semantic_hash": ""
+  },
+  "lib/integrations/sleep_signals/sleep_signals_platform.dart": {
+    "mtime": 1797017313.64467,
+    "seen": 1798480465.4513469,
+    "ast_hash": "2a98a6dc3f5e80b74ceadaaecb1a0a3a",
+    "semantic_hash": ""
+  },
+  "test/app_update_notifications_test.dart": {
+    "mtime": 1797710334.7025228,
+    "seen": 1798480465.451354,
+    "ast_hash": "5cb6476f27801ccf00a8780a168239fe",
+    "semantic_hash": ""
+  },
+  "test/bedtime_test.dart": {
+    "mtime": 1797016865.4916677,
+    "seen": 1798480465.451355,
+    "ast_hash": "eaa8c69c95b7e01e835f8d51b6efc014",
+    "semantic_hash": ""
+  },
+  "test/day_closing_test.dart": {
+    "mtime": 1797016475.9255445,
+    "seen": 1798480465.45136,
+    "ast_hash": "5f71a8d629f33bb785cf18e6999428ed",
+    "semantic_hash": ""
+  },
+  "test/export_patterns_test.dart": {
+    "mtime": 1798480297.1161895,
+    "seen": 1798480465.451364,
+    "ast_hash": "72b45bdac64bbc1acd9a692aa8d84766",
+    "semantic_hash": ""
+  },
+  "test/lumen_day_records_test.dart": {
+    "mtime": 1797015998.5867052,
+    "seen": 1798480465.4513721,
+    "ast_hash": "0ffc2f9788c5029414005b8c6e0627f9",
+    "semantic_hash": ""
+  },
+  "test/lumen_day_test.dart": {
+    "mtime": 1797015998.5878615,
+    "seen": 1798480465.4513721,
+    "ast_hash": "72b8ba9245909d82d1df53341a302418",
+    "semantic_hash": ""
+  },
+  "test/medication_reminder_service_test.dart": {
+    "mtime": 1798486016.332424,
+    "seen": 1798488190.097739,
+    "ast_hash": "1387492b4ae5c204292234d069e2f3cf",
+    "semantic_hash": ""
+  },
+  "test/pattern_engine_test.dart": {
+    "mtime": 1798480264.71987,
+    "seen": 1798480465.451379,
+    "ast_hash": "651856b313d6e9d3b4d3c3766f74a303",
+    "semantic_hash": ""
+  },
+  "test/patterns_screen_test.dart": {
+    "mtime": 1798480224.1287398,
+    "seen": 1798480465.451379,
+    "ast_hash": "8098ad6a8e9442193130d14b846c48e9",
+    "semantic_hash": ""
+  },
+  "test/sleep_signals_test.dart": {
+    "mtime": 1797017508.2790825,
+    "seen": 1798480465.4513888,
+    "ast_hash": "65a06ad725d21a0a4013f6940f096bb4",
+    "semantic_hash": ""
+  },
+  "test/task_reminder_service_test.dart": {
+    "mtime": 1798480297.3017006,
+    "seen": 1798480465.451391,
+    "ast_hash": "df132b83ce5ef2e01ddca51fae6bd9a6",
+    "semantic_hash": ""
+  },
+  "test/unstuck_context_test.dart": {
+    "mtime": 1798480224.129086,
+    "seen": 1798480465.4513931,
+    "ast_hash": "810383282cb7c8e1e863e208fd2cd1a2",
+    "semantic_hash": ""
+  },
+  "test/unstuck_sheet_test.dart": {
+    "mtime": 1798480224.1293557,
+    "seen": 1798480465.4513931,
+    "ast_hash": "218c070bba3c6d2778cc4ac96833106d",
+    "semantic_hash": ""
+  },
+  "docs/DIA_E_SONO.md": {
+    "mtime": 1797017604.666924,
+    "seen": 1798480465.451411,
+    "ast_hash": "94858f9df58c7bba8a3b090221642b70",
+    "semantic_hash": ""
+  },
+  "docs/FASE_3.md": {
+    "mtime": 1798480428.5046215,
+    "seen": 1798480465.451413,
+    "ast_hash": "771c95b5b5ac54872e17da8ecbc0712d",
+    "semantic_hash": ""
+  },
+  "docs/prompts/video-lancamento-lumen.md": {
+    "mtime": 1796703687.2471042,
+    "seen": 1798480465.451417,
+    "ast_hash": "e092d01368109fcc96a16980c3082585",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/ExitWidgetBridge.kt": {
+    "mtime": 1798486313.7644649,
+    "seen": 1798488190.097493,
+    "ast_hash": "380138153c7fc93f64b78e90b27b2d15",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/ExitWidgetProvider.kt": {
+    "mtime": 1798486330.1182048,
+    "seen": 1798488190.0974941,
+    "ast_hash": "b07125feb0bcdddb35d3878efde9f636",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/prism/lumen/ExitWidgetStore.kt": {
+    "mtime": 1798486313.7605112,
+    "seen": 1798488190.097495,
+    "ast_hash": "ef50f4d16761add750b08a63ee9449fe",
+    "semantic_hash": ""
+  },
+  "ios/LumenWidgets/ExitWidget.swift": {
+    "mtime": 1798487634.534088,
+    "seen": 1798488190.097503,
+    "ast_hash": "cb418c96401e93ae3007239dcbf8b2dd",
+    "semantic_hash": ""
+  },
+  "ios/LumenWidgets/ExitWidgetStore.swift": {
+    "mtime": 1798487634.5338447,
+    "seen": 1798488190.097503,
+    "ast_hash": "3c50f9b85d739a51bf807c48421aafe6",
+    "semantic_hash": ""
+  },
+  "ios/LumenWidgets/ExitWidgetViews.swift": {
+    "mtime": 1798486187.1439695,
+    "seen": 1798488190.097504,
+    "ast_hash": "4828db22c7f4c74b875b5e579f939d00",
+    "semantic_hash": ""
+  },
+  "ios/Runner/ExitWidgetBridge.swift": {
+    "mtime": 1798487634.5343096,
+    "seen": 1798488190.0975091,
+    "ast_hash": "a6ac26d884f950ab3ad148cc3ea3d786",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/data/calm_repository.dart": {
+    "mtime": 1798485977.529308,
+    "seen": 1798488190.097555,
+    "ast_hash": "9be92df783657a25317de52d6b1937ad",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/domain/calm_session.dart": {
+    "mtime": 1798485977.5253413,
+    "seen": 1798488190.0975559,
+    "ast_hash": "75d3c6be4c45122a0b437c4e225bef56",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/domain/calm_settings.dart": {
+    "mtime": 1798485977.5273046,
+    "seen": 1798488190.0975559,
+    "ast_hash": "771ae79a78f2f2e56b2692688eedb314",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/domain/calm_technique.dart": {
+    "mtime": 1798486124.2271528,
+    "seen": 1798488190.097557,
+    "ast_hash": "be5c80c7373dff53c50661cef526f0a7",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_about_sheet.dart": {
+    "mtime": 1798486124.2657304,
+    "seen": 1798488190.097557,
+    "ast_hash": "be29b925b397219af4735321e0a98312",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_copy.dart": {
+    "mtime": 1798485977.534836,
+    "seen": 1798488190.097558,
+    "ast_hash": "ea7bcdcc45707f557ed32bd1e5637c82",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_day_line.dart": {
+    "mtime": 1798486124.2697423,
+    "seen": 1798488190.097558,
+    "ast_hash": "be901b0ef10160e91647a4d9d480e48d",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_help_sheet.dart": {
+    "mtime": 1798486287.1506526,
+    "seen": 1798488190.097559,
+    "ast_hash": "c67232764695accd388edbfd06c5ee08",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_options_sheet.dart": {
+    "mtime": 1798486124.440117,
+    "seen": 1798488190.097559,
+    "ast_hash": "4143a8347635681cbb132baffa5c1089",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_providers.dart": {
+    "mtime": 1798485977.53299,
+    "seen": 1798488190.0975602,
+    "ast_hash": "f74a9edf584f537641f5085f5a82a067",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/calm_screen.dart": {
+    "mtime": 1798486287.0589416,
+    "seen": 1798488190.0975602,
+    "ast_hash": "503aba00ef0eea13ac616836d4689291",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/widgets/calm_breathing.dart": {
+    "mtime": 1798486124.4489138,
+    "seen": 1798488190.0975611,
+    "ast_hash": "244bf830a47555f02f92056032209751",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/widgets/calm_circle.dart": {
+    "mtime": 1798486124.2049906,
+    "seen": 1798488190.0975611,
+    "ast_hash": "1331cd5936d4157a78848fbfda3cd5bc",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/widgets/calm_countdown.dart": {
+    "mtime": 1798486124.2028773,
+    "seen": 1798488190.097562,
+    "ast_hash": "52a29292a8bc36055869dd469cf061ae",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/widgets/calm_grounding.dart": {
+    "mtime": 1798486124.2107491,
+    "seen": 1798488190.097562,
+    "ast_hash": "f97e4ac63d688d36a8e9f368d7b5d542",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/widgets/calm_muscles.dart": {
+    "mtime": 1798486124.2268245,
+    "seen": 1798488190.0975628,
+    "ast_hash": "b987e34542b6d64e6ac9dee22100a831",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/presentation/widgets/calm_stage.dart": {
+    "mtime": 1798486287.164111,
+    "seen": 1798488190.0975628,
+    "ast_hash": "6e1af231b45db3411147159ba5ff8cea",
+    "semantic_hash": ""
+  },
+  "lib/features/calm/service/calm_launcher.dart": {
+    "mtime": 1798485977.531222,
+    "seen": 1798488190.097564,
+    "ast_hash": "df83057e36456f7955dde96926efcb3b",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/data/energy_view_prefs.dart": {
+    "mtime": 1798485863.8328118,
+    "seen": 1798488190.09757,
+    "ast_hash": "f0a539b43510b176498b3bc83eb3987c",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/domain/energy_filter.dart": {
+    "mtime": 1798485863.8245027,
+    "seen": 1798488190.0975711,
+    "ast_hash": "45b2ad320bff5eb9365d5aeb6a170dc7",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/domain/energy_period.dart": {
+    "mtime": 1798486238.6899977,
+    "seen": 1798488190.097572,
+    "ast_hash": "843daa6beea60461c169a7110a305ed5",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/domain/energy_report.dart": {
+    "mtime": 1798486238.691537,
+    "seen": 1798488190.097572,
+    "ast_hash": "c6014d1f4c017194f810a0edf681c180",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/domain/energy_view.dart": {
+    "mtime": 1798486238.6926649,
+    "seen": 1798488190.097573,
+    "ast_hash": "ddbb6b3feb9f4feefd38deb1a8fc0d67",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_check_in_sheet.dart": {
+    "mtime": 1798486306.554511,
+    "seen": 1798488190.097574,
+    "ast_hash": "0a7481312c0fe6132cf9e06996c03fdb",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_focus_screen.dart": {
+    "mtime": 1798486237.6484761,
+    "seen": 1798488190.097575,
+    "ast_hash": "76c6ca8f3019f8d17f157d7744622625",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_level_panel.dart": {
+    "mtime": 1798486238.7026498,
+    "seen": 1798488190.097575,
+    "ast_hash": "586530a5da55c6f294b290de9f55b39e",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_main_chart.dart": {
+    "mtime": 1798486238.7089882,
+    "seen": 1798488190.097576,
+    "ast_hash": "f3a7c4403cdea7d8ea8b8f86de261690",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_modules.dart": {
+    "mtime": 1798486600.6133838,
+    "seen": 1798488190.097576,
+    "ast_hash": "c23df1bbb00c968b2ae39c18b17dcc5e",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_providers.dart": {
+    "mtime": 1798486040.8123467,
+    "seen": 1798488190.0975769,
+    "ast_hash": "f47be3305d2477d6e3a9798c4a8826c8",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_sheets.dart": {
+    "mtime": 1798486238.722222,
+    "seen": 1798488190.0975769,
+    "ast_hash": "012fefb2a8e1e252fe5cf34de6736b9c",
+    "semantic_hash": ""
+  },
+  "lib/features/energy_curve/presentation/energy_style.dart": {
+    "mtime": 1798486238.7244763,
+    "seen": 1798488190.097578,
+    "ast_hash": "deac3496737615c38b43a6da04db4e37",
+    "semantic_hash": ""
+  },
+  "lib/features/exit_checklist/data/exit_widget_repository.dart": {
+    "mtime": 1798485900.6443887,
+    "seen": 1798488190.097579,
+    "ast_hash": "7bbe1535834a5c46db0b36a0cb200296",
+    "semantic_hash": ""
+  },
+  "lib/features/exit_checklist/domain/exit_widget.dart": {
+    "mtime": 1798486187.14424,
+    "seen": 1798488190.09758,
+    "ast_hash": "d9019d8e8d2f6594c2bb46e9ac478669",
+    "semantic_hash": ""
+  },
+  "lib/features/exit_checklist/presentation/exit_widget_preview.dart": {
+    "mtime": 1798486531.7656677,
+    "seen": 1798488190.0975811,
+    "ast_hash": "54e6585931758f1c4498561d4604774e",
+    "semantic_hash": ""
+  },
+  "lib/features/exit_checklist/presentation/exit_widget_providers.dart": {
+    "mtime": 1798485900.6490312,
+    "seen": 1798488190.097582,
+    "ast_hash": "526d76a2d41ec3251f1542d66257f08b",
+    "semantic_hash": ""
+  },
+  "lib/features/exit_checklist/presentation/exit_widget_sheet.dart": {
+    "mtime": 1798485968.4765356,
+    "seen": 1798488190.097582,
+    "ast_hash": "983e99ae67a0248d65f8e6cc059461ef",
+    "semantic_hash": ""
+  },
+  "lib/features/hyperfocus_expenses/domain/expense_moment.dart": {
+    "mtime": 1798485873.912454,
+    "seen": 1798488190.097588,
+    "ast_hash": "1c9dea2e62fe0a20295ff630660d5d7a",
+    "semantic_hash": ""
+  },
+  "lib/features/hyperfocus_expenses/domain/expense_month.dart": {
+    "mtime": 1798485982.5807974,
+    "seen": 1798488190.097588,
+    "ast_hash": "ae865d22dbce7813977c399811e686f4",
+    "semantic_hash": ""
+  },
+  "lib/features/hyperfocus_expenses/presentation/expense_format.dart": {
+    "mtime": 1798485982.5811193,
+    "seen": 1798488190.09759,
+    "ast_hash": "2d0af94c9ee38b4b4ae79e9bfd1885ce",
+    "semantic_hash": ""
+  },
+  "lib/features/hyperfocus_expenses/presentation/expense_month_chart.dart": {
+    "mtime": 1798486098.3160355,
+    "seen": 1798488190.09759,
+    "ast_hash": "530f2595c15e303b64530cb396d386bc",
+    "semantic_hash": ""
+  },
+  "lib/features/hyperfocus_expenses/presentation/expense_row.dart": {
+    "mtime": 1798485982.581188,
+    "seen": 1798488190.097591,
+    "ast_hash": "7e513bede6303c0631a1b99db9e605c3",
+    "semantic_hash": ""
+  },
+  "lib/features/hyperfocus_expenses/presentation/expenses_screen.dart": {
+    "mtime": 1798485982.581753,
+    "seen": 1798488190.097592,
+    "ast_hash": "7e3952bac4f954bfa968c0b43a155316",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/domain/period_detail.dart": {
+    "mtime": 1798485866.774953,
+    "seen": 1798488190.0976572,
+    "ast_hash": "45b9b39db87854495ed688b8fdf0bbcb",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/clinical_period_providers.dart": {
+    "mtime": 1798485866.7770607,
+    "seen": 1798488190.097662,
+    "ast_hash": "759a2c6671fde23a078e364da8441fba",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/detail/check_in_details.dart": {
+    "mtime": 1798486086.466794,
+    "seen": 1798488190.097662,
+    "ast_hash": "0fbb559d76d6aba2b656494236ec9b76",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/detail/clinical_detail_screen.dart": {
+    "mtime": 1798486086.4762006,
+    "seen": 1798488190.097663,
+    "ast_hash": "db3902aaeb0eeb7a03187ded26854f1c",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/detail/day_charts.dart": {
+    "mtime": 1798487011.0213053,
+    "seen": 1798488190.097663,
+    "ast_hash": "8fa44483a13bd206a19df05505ab6aa3",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/detail/detail_parts.dart": {
+    "mtime": 1798487037.51579,
+    "seen": 1798488190.097664,
+    "ast_hash": "21596e60d4863c4b6817696c7036f424",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/detail/health_details.dart": {
+    "mtime": 1798486086.3114963,
+    "seen": 1798488190.097664,
+    "ast_hash": "11336e86296963e0b1474b8d0fe209fa",
+    "semantic_hash": ""
+  },
+  "lib/features/therapist_export/presentation/detail/record_details.dart": {
+    "mtime": 1798486086.5005744,
+    "seen": 1798488190.097665,
+    "ast_hash": "7a5e0a75ddf79344209f30d32a71cde9",
+    "semantic_hash": ""
+  },
+  "lib/integrations/system/exit_widget_bridge.dart": {
+    "mtime": 1798485968.4784105,
+    "seen": 1798488190.097696,
+    "ast_hash": "9a39cae0f27332aa6361f95a6fe717a5",
+    "semantic_hash": ""
+  },
+  "test/calm_domain_test.dart": {
+    "mtime": 1798486215.1355975,
+    "seen": 1798488190.097706,
+    "ast_hash": "d357088f131d26c9be2563ce3c7cdc2d",
+    "semantic_hash": ""
+  },
+  "test/calm_screen_test.dart": {
+    "mtime": 1798486345.6534684,
+    "seen": 1798488190.097707,
+    "ast_hash": "f0314dcae70061b27c5be68b546074ae",
+    "semantic_hash": ""
+  },
+  "test/clinical_detail_screen_test.dart": {
+    "mtime": 1798487268.1109114,
+    "seen": 1798488190.097711,
+    "ast_hash": "2910d9fb330c3dc27a5f1572da086e72",
+    "semantic_hash": ""
+  },
+  "test/clinical_period_detail_test.dart": {
+    "mtime": 1798486159.8684313,
+    "seen": 1798488190.097712,
+    "ast_hash": "13d75890c11755749431ae3ff75450fb",
+    "semantic_hash": ""
+  },
+  "test/energy_focus_domain_test.dart": {
+    "mtime": 1798486383.9732654,
+    "seen": 1798488190.097717,
+    "ast_hash": "8f7ebf226e4ecf00d9748ec6656fb428",
+    "semantic_hash": ""
+  },
+  "test/energy_focus_screen_test.dart": {
+    "mtime": 1798486553.9672887,
+    "seen": 1798488190.097718,
+    "ast_hash": "80595fc6f1ed77835dcc7906cba7ddd7",
+    "semantic_hash": ""
+  },
+  "test/exit_widget_sheet_test.dart": {
+    "mtime": 1798486487.3878322,
+    "seen": 1798488190.097719,
+    "ast_hash": "b7ceb548450a64306a4b389fa43df09a",
+    "semantic_hash": ""
+  },
+  "test/exit_widget_test.dart": {
+    "mtime": 1798486515.6366005,
+    "seen": 1798488190.097719,
+    "ast_hash": "e39882b5776b2d0750127cdb185603db",
+    "semantic_hash": ""
+  },
+  "test/impulse_expense_screen_test.dart": {
+    "mtime": 1798486098.3164127,
+    "seen": 1798488190.097731,
+    "ast_hash": "731f082e5b9cb23b57c7b90da84bb017",
+    "semantic_hash": ""
+  },
+  "test/impulse_expense_test.dart": {
+    "mtime": 1798486076.8805964,
+    "seen": 1798488190.097732,
+    "ast_hash": "c0580965e1f6d264accc010d2a90df9a",
+    "semantic_hash": ""
+  },
+  "test/medication_card_reminder_note_test.dart": {
+    "mtime": 1798486034.4012096,
+    "seen": 1798488190.097737,
+    "ast_hash": "87d8c75ccf1a68a8a0b5d95be262df21",
     "semantic_hash": ""
   }
 }

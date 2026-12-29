@@ -15,6 +15,10 @@ import '../domain/check_in_reminder_settings.dart';
 /// nove lembretes cabem no limite de 64 avisos do iOS junto com o resto.
 const checkInReminderDaysAhead = 3;
 
+/// Quem fez um check-in há menos que isto não recebe o lembrete comum
+/// seguinte (docs/FASE_3.md, D10).
+const checkInReminderQuietAfterCheckIn = Duration(minutes: 90);
+
 /// Lembretes de check-in: o toque abre o Dia, onde fica a linha de humor.
 class CheckInReminderService {
   CheckInReminderService(SharedPreferences prefs)
@@ -27,7 +31,8 @@ class CheckInReminderService {
   Future<void> _queue = Future<void>.value();
 
   /// [closedDays]: dias do Lumen que já têm o check-in de fechamento; nenhum
-  /// aviso desses dias fica agendado.
+  /// aviso desses dias fica agendado. [lastCheckIn]: hora do último check-in,
+  /// que pula o lembrete comum logo depois dele.
   Future<void> sync(
     CheckInReminderSettings settings,
     AppLocalizations l10n, {
@@ -35,6 +40,7 @@ class CheckInReminderService {
     String? sleepTime,
     LumenDayClock clock = const LumenDayClock(),
     Set<DateTime> closedDays = const {},
+    DateTime? lastCheckIn,
   }) {
     final next = _queue.then(
       (_) => _sync(
@@ -44,6 +50,7 @@ class CheckInReminderService {
         sleepTime: sleepTime,
         clock: clock,
         closedDays: closedDays,
+        lastCheckIn: lastCheckIn,
       ),
     );
     _queue = next.then((_) {}, onError: (_, _) {});
@@ -57,6 +64,7 @@ class CheckInReminderService {
     String? sleepTime,
     required LumenDayClock clock,
     required Set<DateTime> closedDays,
+    required DateTime? lastCheckIn,
   }) async {
     try {
       await LocalNotificationsHost.ensureInitialized(l10n);
@@ -69,6 +77,7 @@ class CheckInReminderService {
           sleepTime: sleepTime,
           clock: clock,
           closedDays: closedDays,
+          lastCheckIn: lastCheckIn,
         ),
         channels: PassiveReminderChannels(
           quietId: 'checkin_reminders',
@@ -91,6 +100,11 @@ class CheckInReminderService {
 /// horário fixo ou sorteado depois dele fica de fora. Dia já fechado
 /// ([closedDays]) não recebe aviso nenhum. Nada é agendado depois da hora de
 /// dormir, salvo o fechamento da manhã seguinte (docs/DIA_E_SONO.md, D5).
+///
+/// Lembrete comum a menos de [checkInReminderQuietAfterCheckIn] depois de
+/// [lastCheckIn] fica de fora. O fechamento nunca é pulado por isso: ele
+/// pergunta sobre o dia inteiro. Check-in no futuro (relógio do aparelho
+/// mudado) não conta.
 @visibleForTesting
 List<PassiveReminder> planCheckInReminders(
   CheckInReminderSettings settings,
@@ -100,8 +114,12 @@ List<PassiveReminder> planCheckInReminders(
   String? sleepTime,
   LumenDayClock clock = const LumenDayClock(),
   Set<DateTime> closedDays = const {},
+  DateTime? lastCheckIn,
 }) {
   if (!settings.enabled) return const [];
+  final quietUntil = lastCheckIn == null || lastCheckIn.isAfter(now)
+      ? null
+      : lastCheckIn.add(checkInReminderQuietAfterCheckIn);
   final copies = [
     (l10n.checkInReminderTitle1, l10n.checkInReminderBody1),
     (l10n.checkInReminderTitle2, l10n.checkInReminderBody2),
@@ -131,6 +149,7 @@ List<PassiveReminder> planCheckInReminders(
       for (var i = 0; i < times.length; i++) {
         final at = times[i];
         if (!at.isAfter(now)) continue;
+        if (quietUntil != null && at.isBefore(quietUntil)) continue;
         if (!morning && !at.isBefore(closingAt)) continue;
         final copy = copies[(day.day + i) % copies.length];
         result.add(

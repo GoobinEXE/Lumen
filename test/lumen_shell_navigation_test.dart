@@ -16,6 +16,9 @@ import 'package:noa/features/medications/presentation/medications_screen.dart';
 import 'package:noa/features/profile/presentation/profile_screen.dart';
 import 'package:noa/features/settings/presentation/settings_screen.dart';
 import 'package:noa/features/routine_mood/presentation/daily_routine_screen.dart';
+import 'package:noa/features/sleep_analytics/domain/pattern_finding.dart';
+import 'package:noa/features/sleep_analytics/presentation/pattern_providers.dart';
+import 'package:noa/features/sleep_analytics/presentation/patterns_screen.dart';
 import 'package:noa/features/tasks/service/task_notification_bus.dart';
 import 'package:noa/features/tasks/presentation/tasks_hub_screen.dart';
 import 'package:noa/features/therapist_export/presentation/clinical_folder_screen.dart';
@@ -50,7 +53,10 @@ void main() {
         );
   });
 
-  Future<void> pumpShell(WidgetTester tester) async {
+  Future<void> pumpShell(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -64,6 +70,7 @@ void main() {
           activeLocaleProvider.overrideWithValue(const Locale('pt', 'BR')),
           sleepHistoryProvider.overrideWith((ref) async => const []),
           recoveryHistoryProvider.overrideWith((ref) async => const []),
+          ...overrides,
         ],
         child: MaterialApp(
           locale: const Locale('pt', 'BR'),
@@ -555,5 +562,144 @@ void main() {
       Navigator.of(tester.element(find.byType(TasksHubScreen))).canPop(),
       isTrue,
     );
+  });
+
+  group('card Seus padrões', () {
+    const finding = PatternFinding(
+      rule: PatternRule.remHardDay,
+      outcome: PatternOutcome.hardDay,
+      withFactor: PatternGroup(hits: 7, days: 10),
+      withoutFactor: PatternGroup(hits: 2, days: 14),
+      status: PatternStatus.consistent,
+    );
+
+    /// Mostra o Início com [value] no card e devolve o título dele.
+    Future<Finder> pumpCard(
+      WidgetTester tester,
+      AsyncValue<PatternReport> value,
+    ) async {
+      await pumpShell(
+        tester,
+        overrides: [patternReportProvider(30).overrideWithValue(value)],
+      );
+      final title = find.descendant(
+        of: find.byType(HomeFichaScreen),
+        matching: find.text(l10n.homeBrainPatternsTitle),
+      );
+      await revealForTap(
+        tester,
+        title,
+        scrollable: find.descendant(
+          of: find.byType(HomeFichaScreen),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      return title;
+    }
+
+    testWidgets('mostra o padrão mais forte, e o toque abre a tela na pilha '
+        'do Início', (tester) async {
+      final title = await pumpCard(
+        tester,
+        const AsyncData(
+          PatternReport(periodDays: 30, checkInDays: 24, findings: [finding]),
+        ),
+      );
+      expect(find.text(l10n.patternRemHardDayTitle), findsOneWidget);
+      expect(
+        find.text(l10n.patternRemHardDayDesc(7, 10, 2, 14)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.patternsBasedOn(24)), findsOneWidget);
+      expect(find.text(l10n.patternConfidenceConsistent), findsOneWidget);
+
+      await tester.tap(title);
+      await settleRoute(tester);
+
+      final screenTitle = appBarTitle(l10n.patternsScreenTitle);
+      expect(onScreen(tester, screenTitle), isTrue);
+      final navigator = Navigator.of(tester.element(screenTitle));
+      expect(navigator.canPop(), isTrue);
+      expect(
+        identical(navigator, navigatorOf(tester, HomeFichaScreen)),
+        isTrue,
+      );
+
+      navigator.pop();
+      await settleRoute(tester);
+      expect(find.byType(PatternsScreen), findsNothing);
+      expect(onScreen(tester, find.byType(HomeFichaScreen)), isTrue);
+    });
+
+    testWidgets('com menos de 10 dias de check-in diz quantos faltam ler', (
+      tester,
+    ) async {
+      final title = await pumpCard(
+        tester,
+        const AsyncData(PatternReport(periodDays: 30, checkInDays: 9)),
+      );
+      expect(find.text(l10n.homePatternsCollecting(9)), findsOneWidget);
+
+      await tester.tap(title);
+      await settleRoute(tester);
+      expect(find.byType(PatternsScreen), findsOneWidget);
+    });
+
+    testWidgets('com 10 dias e sem padrão diz que segue comparando', (
+      tester,
+    ) async {
+      final title = await pumpCard(
+        tester,
+        const AsyncData(
+          PatternReport(
+            periodDays: 30,
+            checkInDays: 10,
+            findings: [
+              PatternFinding(
+                rule: PatternRule.workdayOverload,
+                outcome: PatternOutcome.overload,
+                withFactor: PatternGroup(hits: 2, days: 6),
+                withoutFactor: PatternGroup(hits: 1, days: 4),
+                status: PatternStatus.noDifference,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text(l10n.homePatternsNoneYet(30)), findsOneWidget);
+
+      await tester.tap(title);
+      await settleRoute(tester);
+      expect(find.byType(PatternsScreen), findsOneWidget);
+    });
+
+    testWidgets('com 10 dias e nada comparado não diz que faltou diferença', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        const AsyncData(PatternReport(periodDays: 30, checkInDays: 12)),
+      );
+      expect(find.text(l10n.homePatternsNoneYet(30)), findsNothing);
+      expect(find.text(l10n.homePatternsNeedData), findsOneWidget);
+    });
+
+    testWidgets('carregando guarda o lugar, e com erro o toque leva à tela', (
+      tester,
+    ) async {
+      final loading = await pumpCard(tester, const AsyncLoading());
+      expect(loading, findsOneWidget);
+      expect(find.text(l10n.homePatternsCollecting(0)), findsNothing);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      final title = await pumpCard(
+        tester,
+        const AsyncError('sem leitura', StackTrace.empty),
+      );
+      expect(find.text(l10n.patternsLoadError), findsOneWidget);
+      await tester.tap(title);
+      await settleRoute(tester);
+      expect(find.text(l10n.patternsRetry), findsOneWidget);
+    });
   });
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_widget_title">Got everything?</string>
+    <string name="exit_widget_description">Check off what you already have before heading out, without opening Lumen.</string>
+    <string name="exit_widget_keys">Keys</string>
+    <string name="exit_widget_wallet">Wallet</string>
+    <string name="exit_widget_phone">Phone</string>
+    <string name="exit_widget_headphones">Headphones</string>
+    <string name="exit_widget_medication">Medication</string>
+    <string name="exit_widget_glasses">Glasses</string>
+    <string name="exit_widget_count">%1$d of %2$d with you</string>
+    <string name="exit_widget_all_set">All set. Off you go.</string>
+    <string name="exit_widget_checked">checked</string>
+    <string name="exit_widget_unchecked">not checked</string>
+</resources>

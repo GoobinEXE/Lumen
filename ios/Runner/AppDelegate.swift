@@ -10,6 +10,11 @@ import flutter_local_notifications
   ) -> Bool {
     FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
+      // Resposta do aviso com o app fechado: a dose marcada ali também cala o
+      // alarme do sistema.
+      if let registrar = registry.registrar(forPlugin: "SystemAlarmBridge") {
+        SystemAlarmBridge.register(with: registrar.messenger())
+      }
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -33,6 +38,9 @@ import flutter_local_notifications
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SleepSignalsBridge") {
       SleepSignalsBridge.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ExitWidgetBridge") {
+      ExitWidgetBridge.register(with: registrar.messenger())
     }
   }
 }

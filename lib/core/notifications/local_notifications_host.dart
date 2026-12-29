@@ -100,7 +100,17 @@ class LocalNotificationsHost {
           NotificationResponseType.selectedNotificationAction,
       actionId: actionId,
       payload: tap.payload,
+      data: {_tappedAtKey: tap.at},
     );
+  }
+
+  static const _tappedAtKey = 'tappedAt';
+
+  /// Hora do toque. O alarme do sistema guarda a dele até o app abrir; a ação
+  /// da notificação chega na hora.
+  static DateTime tappedAt(NotificationResponse response) {
+    final at = response.data[_tappedAtKey];
+    return at is DateTime ? at : DateTime.now();
   }
 
   static Future<void> dispatch(

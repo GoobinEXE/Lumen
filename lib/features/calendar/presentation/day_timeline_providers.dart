@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import '../../calm/presentation/calm_providers.dart';
 import '../../hyperfocus_expenses/presentation/expense_providers.dart';
 import '../../routine_mood/presentation/routine_providers.dart';
 import '../../unstuck_assistant/presentation/unstuck_providers.dart';
@@ -43,6 +44,7 @@ final dayTimelineProvider =
         deviceEvents: events,
         wakeTime: wake,
         unstuckSessions: ref.watch(unstuckSessionsProvider),
+        calmSessions: ref.watch(calmSessionsProvider),
         expenses: expenses,
       );
     });

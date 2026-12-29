@@ -6,10 +6,12 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:noa/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:uuid/uuid.dart';
 
 import '../../../core/notifications/local_notification_scheduler.dart';
 import '../../../core/notifications/local_notifications_host.dart';
 import '../../../core/notifications/reminder_level.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../integrations/system/system_alarm.dart';
 import '../data/medication_repository.dart';
 import '../domain/medication.dart';
@@ -37,7 +39,10 @@ class MedicationReminderService {
   FlutterLocalNotificationsPlugin get _plugin => LocalNotificationsHost.plugin;
 
   AppLocalizations? _l10n;
-  Future<void> _queue = Future<void>.value();
+
+  /// Fila única por armazenamento: a tela e a resposta do aviso usam serviços
+  /// diferentes e mexem na mesma agenda.
+  static final Expando<Future<void>> _queues = Expando();
   static bool _handlerBound = false;
 
   static Future<void> handleResponse(
@@ -86,14 +91,24 @@ class MedicationReminderService {
     await LocalNotificationsHost.ensureInitialized(l10n);
   }
 
-  Future<void> syncIfNeeded(List<Medication> meds, AppLocalizations l10n) {
-    return _locked(() => _sync(meds, l10n, force: false));
+  /// Reagenda só o que mudou: remédio, horário, idioma, fuso ou dose
+  /// resolvida antes da hora. Com [prompt] falso, nunca pede permissão.
+  Future<void> syncIfNeeded(
+    List<Medication> meds,
+    AppLocalizations l10n, {
+    bool prompt = true,
+  }) {
+    return _locked(() => _sync(meds, l10n, force: false, prompt: prompt));
   }
 
   Future<void> syncAll(List<Medication> meds, AppLocalizations l10n) {
-    return _locked(() => _sync(meds, l10n, force: true));
+    return _locked(() => _sync(meds, l10n, force: true, prompt: true));
   }
 
+  /// Avisa de novo em [minutes]. Com [fromSystemAlarm], o adiamento veio do
+  /// botão do alarme do iPhone, que já se reagendou: a notificação vai sem
+  /// som. Adiado no app ou no aviso, nenhum alarme volta a tocar, então quem
+  /// toca é a notificação.
   Future<void> scheduleSnooze({
     required AppLocalizations l10n,
     required String logId,
@@ -103,6 +118,7 @@ class MedicationReminderService {
     int minutes = 15,
     ReminderLevel level = ReminderLevel.alarm,
     bool confirm = false,
+    bool fromSystemAlarm = false,
   }) {
     return _locked(() async {
       await initialize(l10n);
@@ -130,6 +146,7 @@ class MedicationReminderService {
           l10n,
           level,
           systemAlarmOn:
+              fromSystemAlarm &&
               level == ReminderLevel.alarm &&
               await _systemAlarm.status() == SystemAlarmStatus.authorized,
           confirm: confirm,
@@ -143,6 +160,9 @@ class MedicationReminderService {
     });
   }
 
+  /// A dose não pede mais aviso: sai o adiamento, a pergunta "Já tomou?" e o
+  /// aviso que já chegou na Central. Chame [syncIfNeeded] em seguida, que
+  /// também cala o horário de hoje quando ele ainda não tocou.
   Future<void> cancelSnooze(String logId) {
     return _locked(() async {
       final stored = _read();
@@ -151,8 +171,21 @@ class MedicationReminderService {
         await _plugin.cancel(id: item.id);
       }
       await _cancelChecks(logId);
+      var signature = stored.signature;
       final log = await MedicationRepository(_prefs).logById(logId);
       if (log != null) {
+        final delivered = await _deliveredIds();
+        final slotIds = _slotIds(
+          log.medicationId,
+          _hhmm(log.scheduledTime),
+          log.scheduledTime.weekday,
+        );
+        for (final id in slotIds.where(delivered.contains)) {
+          // Tirar da Central apaga também o agendamento com o mesmo id: a
+          // assinatura marcada faz a próxima sincronização repor a semana.
+          signature = '${_baseOf(stored.signature)}#?';
+          await _plugin.cancel(id: id);
+        }
         await _systemAlarm.cancelSnoozes(
           group: medicationSystemAlarmGroup,
           ref: medicationSystemAlarmRef(
@@ -163,11 +196,41 @@ class MedicationReminderService {
       }
       await _write(
         stored.copyWith(
+          signature: signature,
           snoozes: stored.snoozes.where((item) => item.logId != logId).toList(),
         ),
       );
     });
   }
+
+  /// Avisos que estão na Central agora.
+  Future<Set<int>> _deliveredIds() async {
+    try {
+      final active = await _plugin.getActiveNotifications();
+      return {
+        for (final item in active)
+          if (item.id != null) item.id!,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Todos os ids que um horário pode usar: o semanal e os avisos únicos.
+  static List<int> _slotIds(String medicationId, String time, int weekday) => [
+    doseNotificationId(
+      medicationId: medicationId,
+      time: time,
+      weekday: weekday,
+    ),
+    for (var week = 1; week <= maxSettledSlotWeeks; week++)
+      doseWeekNotificationId(
+        medicationId: medicationId,
+        time: time,
+        weekday: weekday,
+        week: week,
+      ),
+  ];
 
   /// Agenda as perguntas "Tomou?" a partir de agora, trocando as anteriores.
   Future<void> scheduleDoseChecks({
@@ -248,33 +311,43 @@ class MedicationReminderService {
 
     final repo = MedicationRepository(_prefs);
     await repo.reload();
-    final log = await _logFor(repo, payload);
-    if (log == null) return;
-
     final med = (await repo.getMedications())
         .where((item) => item.id == payload.medicationId)
         .firstOrNull;
+    // O toque no alarme do iPhone só chega aqui na próxima abertura do app.
+    final at = LocalNotificationsHost.tappedAt(response);
+    final log = await _logFor(repo, payload, med, at);
+    if (log == null) return;
+
     final level = med?.reminderLevel ?? ReminderLevel.alarm;
 
     switch (intent) {
       case ReminderLaunchIntent.taken:
-        await repo.markAsTaken(log.id, DateTime.now());
+        // Toque repetido num aviso velho não muda a hora já gravada.
+        if (!log.isTaken) await repo.markAsTaken(log.id, at);
         await cancelSnooze(log.id);
       case ReminderLaunchIntent.snooze:
-        await repo.snoozeLog(log.id, 15);
+        // Aviso velho na Central: dose já tomada não volta a tocar.
+        if (log.isTaken) break;
+        final minutes = 15 - DateTime.now().difference(at).inMinutes;
+        // O alarme adiado já voltou a tocar antes de o app abrir.
+        if (minutes < 1) break;
+        await repo.snoozeLog(log.id, minutes);
         await scheduleSnooze(
           l10n: l10n,
           logId: log.id,
           medicationId: payload.medicationId,
           medicationName: payload.name,
           time: payload.time,
-          minutes: 15,
+          minutes: minutes,
           level: level,
           confirm: med?.confirmsDose ?? payload.confirm,
+          // Só o toque no alarme chega sem id de notificação.
+          fromSystemAlarm: response.id == null,
         );
       case ReminderLaunchIntent.acknowledge:
         // "Vou tomar": o aviso para, a dose espera a confirmação.
-        await repo.acknowledgeLog(log.id, DateTime.now());
+        await repo.acknowledgeLog(log.id, at);
         await cancelSnooze(log.id);
         final acknowledged = await repo.logById(log.id) ?? log;
         if (!acknowledged.isTaken && !acknowledged.skipped) {
@@ -300,6 +373,18 @@ class MedicationReminderService {
         break;
     }
 
+    if (intent == ReminderLaunchIntent.taken ||
+        intent == ReminderLaunchIntent.acknowledge) {
+      await _locked(
+        () async => _sync(
+          await repo.getMedications(),
+          l10n,
+          force: false,
+          prompt: false,
+        ),
+      );
+    }
+
     if (notifyUi) MedicationNotificationBus.notifyDoseChanged();
   }
 
@@ -307,22 +392,25 @@ class MedicationReminderService {
     List<Medication> meds,
     AppLocalizations l10n, {
     required bool force,
+    required bool prompt,
   }) async {
     await initialize(l10n);
     await _ensureTimeZone();
 
+    final logs = await MedicationRepository(_prefs).getAllLogs();
     final wantsSystemAlarm = meds.any(
       (med) => med.active && med.reminderLevel == ReminderLevel.alarm,
     );
     var alarmStatus = await _systemAlarm.status();
-    final expected = _occurrences(
+    var slots = _weekSlots(
       meds,
+      logs,
       l10n,
       systemAlarmOn: alarmStatus == SystemAlarmStatus.authorized,
     );
     final peeked = await _androidMode(prompt: false);
     final peekedSignature = _signature(
-      expected,
+      slots,
       peeked,
       l10n.localeName,
       alarmStatus,
@@ -330,46 +418,62 @@ class MedicationReminderService {
     final stored = _read();
     if (!force && stored.signature == peekedSignature) return;
 
-    if (expected.isNotEmpty) {
-      await _requestPermissions();
+    // Tomar, pular ou desfazer muda só a dose de hoje: nada de pedido de
+    // permissão por causa disso.
+    final ask =
+        prompt &&
+        (force || _baseOf(stored.signature) != _baseOf(peekedSignature));
+    if (ask && slots.isNotEmpty) {
+      try {
+        await _requestPermissions();
+      } catch (e) {
+        // Outro pedido já na tela (Android): a dose é agendada mesmo assim.
+        debugPrint('[MedicationReminder] permissão: $e');
+      }
     }
-    if (wantsSystemAlarm && alarmStatus == SystemAlarmStatus.notDetermined) {
+    if (ask &&
+        wantsSystemAlarm &&
+        alarmStatus == SystemAlarmStatus.notDetermined) {
       alarmStatus = await _systemAlarm.requestAuthorization();
+      if (alarmStatus == SystemAlarmStatus.authorized) {
+        slots = _weekSlots(meds, logs, l10n, systemAlarmOn: true);
+      }
     }
-    final planned = alarmStatus == SystemAlarmStatus.authorized
-        ? _occurrences(meds, l10n, systemAlarmOn: true)
-        : expected;
-    final mode = await _androidMode(prompt: expected.isNotEmpty);
+    final mode = await _androidMode(prompt: ask && slots.isNotEmpty);
     await _apply(
-      expected: planned,
+      slots: slots,
       meds: meds,
       l10n: l10n,
       mode: mode,
       stored: stored,
       alarmStatus: alarmStatus,
     );
-    await _syncSystemAlarms(meds, l10n);
+    await _syncSystemAlarms(slots, logs, l10n);
   }
 
   /// Nível Alarme no iOS 26+: um alarme do sistema por remédio e horário,
-  /// repetindo nos dias da semana do remédio.
+  /// repetindo nos dias da semana do remédio. O dia de uma dose já resolvida
+  /// sai da repetição e volta como alarmes únicos nas semanas seguintes.
   Future<void> _syncSystemAlarms(
-    List<Medication> meds,
+    List<_DoseSlot> slots,
+    List<MedicationLog> logs,
     AppLocalizations l10n,
   ) async {
+    final weeks = _settledWeeks(slots);
+    final byRef = <String, List<_DoseSlot>>{};
+    for (final slot in slots) {
+      if (slot.medication.reminderLevel != ReminderLevel.alarm) continue;
+      final ref = medicationSystemAlarmRef(slot.medication.id, slot.time);
+      (byRef[ref] ??= []).add(slot);
+    }
+
     final specs = <SystemAlarmSpec>[];
-    for (final med in meds) {
-      if (!med.active || med.reminderLevel != ReminderLevel.alarm) continue;
-      for (final raw in med.scheduledTimes) {
-        final parts = raw.split(':');
-        final hour = int.tryParse(parts.isEmpty ? '' : parts[0]);
-        final minute = int.tryParse(parts.length > 1 ? parts[1] : '');
-        if (hour == null || minute == null) continue;
-        final time =
-            '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
-        specs.add(
+    byRef.forEach((ref, days) {
+      final med = days.first.medication;
+      final time = days.first.time;
+      SystemAlarmSpec spec({List<int> weekdays = const [], DateTime? at}) =>
           SystemAlarmSpec(
-            ref: medicationSystemAlarmRef(med.id, time),
+            ref: ref,
             title: l10n.medDoseReminderTitle(med.name),
             stopLabel: med.confirmsDose
                 ? l10n.notificationActionWillTake
@@ -382,28 +486,40 @@ class MedicationReminderService {
               time: time,
               confirm: med.confirmsDose,
             ).encode(),
-            hour: hour,
-            minute: minute,
-            weekdays: med.daysOfWeek,
-          ),
-        );
-      }
-    }
+            hour: at == null ? days.first.when.hour : null,
+            minute: at == null ? days.first.when.minute : null,
+            weekdays: weekdays,
+            at: at,
+          );
 
+      final weekly = [
+        for (final slot in days)
+          if (!slot.settled) slot.weekday,
+      ];
+      // Sem dia nenhum, o iOS leria a hora como um alarme único para hoje.
+      if (weekly.isNotEmpty) specs.add(spec(weekdays: weekly));
+      for (final slot in days.where((slot) => slot.settled)) {
+        for (var week = 1; week <= weeks; week++) {
+          specs.add(spec(at: slot.weeksLater(week)));
+        }
+      }
+    });
+
+    // O alarme adiado no botão só chega aos registros quando o app aplica o
+    // toque. Até lá ele fica; sai quando a dose que tocou já foi resolvida.
     final now = DateTime.now();
-    final logs = await MedicationRepository(_prefs).getLogsForDateReadOnly(now);
-    final snoozedRefs = {
+    final lastDay = now.subtract(const Duration(hours: 24));
+    final settledRefs = {
       for (final log in logs)
-        if (log.takenAt == null &&
-            !log.skipped &&
-            log.snoozedUntil != null &&
-            log.snoozedUntil!.isAfter(now))
+        if (log.isSettled &&
+            !log.scheduledTime.isAfter(now) &&
+            log.scheduledTime.isAfter(lastDay))
           medicationSystemAlarmRef(log.medicationId, _hhmm(log.scheduledTime)),
     };
     await _systemAlarm.replace(
       group: medicationSystemAlarmGroup,
       alarms: specs,
-      activeRefs: snoozedRefs,
+      activeRefs: byRef.keys.toSet().difference(settledRefs),
     );
   }
 
@@ -411,16 +527,25 @@ class MedicationReminderService {
       '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
 
   Future<void> _apply({
-    required List<_PlannedDose> expected,
+    required List<_DoseSlot> slots,
     required List<Medication> meds,
     required AppLocalizations l10n,
     required AndroidScheduleMode mode,
     required _StoredSchedule stored,
     required SystemAlarmStatus alarmStatus,
   }) async {
+    final expected = _notifications(slots, l10n);
     final nextIds = expected.map((item) => item.id).toSet();
-    for (final id in stored.ids) {
-      if (!nextIds.contains(id)) {
+    final stale = stored.ids.where((id) => !nextIds.contains(id)).toList();
+    if (stale.isNotEmpty) {
+      // Aviso único que já tocou e espera resposta na Central continua lá.
+      final delivered = await _deliveredIds();
+      final weekIds = {
+        for (final slot in slots)
+          ..._slotIds(slot.medication.id, slot.time, slot.weekday).skip(1),
+      };
+      for (final id in stale) {
+        if (delivered.contains(id) && weekIds.contains(id)) continue;
         await _plugin.cancel(id: id);
       }
     }
@@ -435,6 +560,17 @@ class MedicationReminderService {
       }
     }
 
+    // A pergunta "Já tomou?" do remédio apagado sai junto. Ela dura 30 min,
+    // então bastam as doses recentes.
+    final recent = DateTime.now().subtract(const Duration(days: 2));
+    for (final log in await MedicationRepository(_prefs).getAllLogs()) {
+      if (log.awaitsConfirmation &&
+          !activeIds.contains(log.medicationId) &&
+          log.scheduledTime.isAfter(recent)) {
+        await _cancelChecks(log.id);
+      }
+    }
+
     for (final dose in expected) {
       await _zoned(
         id: dose.id,
@@ -443,7 +579,7 @@ class MedicationReminderService {
         when: dose.when,
         payload: dose.payload,
         mode: mode,
-        repeating: true,
+        repeating: dose.weekly,
         details: dose.details,
       );
     }
@@ -451,19 +587,23 @@ class MedicationReminderService {
     await _write(
       _StoredSchedule(
         ids: nextIds.toList(),
-        signature: _signature(expected, mode, l10n.localeName, alarmStatus),
+        signature: _signature(slots, mode, l10n.localeName, alarmStatus),
         snoozes: kept,
       ),
     );
   }
 
-  List<_PlannedDose> _occurrences(
+  /// Cada horário e dia da semana dos remédios ativos, com o próximo toque e
+  /// se a dose desse toque já foi tomada ou pulada.
+  List<_DoseSlot> _weekSlots(
     List<Medication> meds,
+    List<MedicationLog> logs,
     AppLocalizations l10n, {
     required bool systemAlarmOn,
   }) {
     final now = tz.TZDateTime.now(tz.local);
-    final planned = <_PlannedDose>[];
+    final clock = readLumenDayClock(_prefs);
+    final slots = <_DoseSlot>[];
     for (final med in meds) {
       if (!med.active) continue;
       final details = _details(
@@ -472,27 +612,62 @@ class MedicationReminderService {
         systemAlarmOn: systemAlarmOn,
         confirm: med.confirmsDose,
       );
+      final seen = <int>{};
       final upcoming = upcomingDoseOccurrences(
         now: now,
         scheduledTimes: med.scheduledTimes,
         daysOfWeek: med.daysOfWeek,
       );
-      for (final slot in upcoming) {
-        planned.add(
+      for (final next in upcoming) {
+        final slot = _DoseSlot(
+          medication: med,
+          time: next.time,
+          weekday: next.weekday,
+          when: tz.TZDateTime(
+            tz.local,
+            next.at.year,
+            next.at.month,
+            next.at.day,
+            next.at.hour,
+            next.at.minute,
+          ),
+          settled: isDoseSettled(
+            medication: med,
+            at: next.at,
+            logs: logs,
+            clock: clock,
+          ),
+          details: details,
+        );
+        if (seen.add(slot.id)) slots.add(slot);
+      }
+    }
+    return slots;
+  }
+
+  static int _settledWeeks(List<_DoseSlot> slots) => settledSlotWeeks(
+    slots: slots.length,
+    settled: slots.where((slot) => slot.settled).length,
+  );
+
+  /// Avisos que o aparelho deve guardar. O normal é um semanal por horário e
+  /// dia. iOS e Android leem no aviso semanal só o dia e a hora e ignoram a
+  /// data do primeiro toque, então a dose já resolvida troca o semanal por
+  /// avisos únicos a partir da semana que vem. Depois do horário, a próxima
+  /// sincronização volta ao semanal.
+  List<_PlannedDose> _notifications(
+    List<_DoseSlot> slots,
+    AppLocalizations l10n,
+  ) {
+    final weeks = _settledWeeks(slots);
+    final planned = <_PlannedDose>[];
+    for (final slot in slots) {
+      final med = slot.medication;
+      _PlannedDose dose(int id, tz.TZDateTime when, {required bool weekly}) =>
           _PlannedDose(
-            id: doseNotificationId(
-              medicationId: med.id,
-              time: slot.time,
-              weekday: slot.weekday,
-            ),
-            when: tz.TZDateTime(
-              tz.local,
-              slot.at.year,
-              slot.at.month,
-              slot.at.day,
-              slot.at.hour,
-              slot.at.minute,
-            ),
+            id: id,
+            when: when,
+            weekly: weekly,
             title: l10n.medDoseReminderTitle(med.name),
             body: l10n.medDoseReminderBody,
             payload: ReminderPayload(
@@ -500,11 +675,26 @@ class MedicationReminderService {
               medicationId: med.id,
               name: med.name,
               time: slot.time,
+              weekday: slot.weekday,
               confirm: med.confirmsDose,
             ).encode(),
-            level: med.reminderLevel,
-            confirm: med.confirmsDose,
-            details: details,
+            details: slot.details,
+          );
+      if (!slot.settled) {
+        planned.add(dose(slot.id, slot.when, weekly: true));
+        continue;
+      }
+      for (var week = 1; week <= weeks; week++) {
+        planned.add(
+          dose(
+            doseWeekNotificationId(
+              medicationId: med.id,
+              time: slot.time,
+              weekday: slot.weekday,
+              week: week,
+            ),
+            slot.weeksLater(week),
+            weekly: false,
           ),
         );
       }
@@ -687,8 +877,14 @@ class MedicationReminderService {
     }
 
     await _prefs.setBool(_exactPromptedKey, true);
-    final granted = await android.requestExactAlarmsPermission();
-    if (granted == true) return AndroidScheduleMode.alarmClock;
+    try {
+      final granted = await android.requestExactAlarmsPermission();
+      if (granted == true) return AndroidScheduleMode.alarmClock;
+    } catch (e) {
+      // O pedido não chegou a abrir: fica para a próxima vez.
+      await _prefs.remove(_exactPromptedKey);
+      debugPrint('[MedicationReminder] alarme exato: $e');
+    }
     return AndroidScheduleMode.inexactAllowWhileIdle;
   }
 
@@ -731,43 +927,73 @@ class MedicationReminderService {
   Future<MedicationLog?> _logFor(
     MedicationRepository repo,
     ReminderPayload payload,
+    Medication? med,
+    DateTime at,
   ) async {
     final logId = payload.logId;
     if (logId != null) {
       final existing = await repo.logById(logId);
       if (existing != null) return existing;
     }
+    final scheduled = doseSlotFor(
+      time: payload.time,
+      at: at,
+      weekday: payload.weekday,
+      daysOfWeek: med?.daysOfWeek ?? const [],
+    );
+    if (med != null && med.scheduledTimes.contains(payload.time)) {
+      // Sem abrir o app no dia, a dose ainda não tem registro. Cria antes de
+      // procurar: `ensureDoseLog` devolveria a outra dose do mesmo dia.
+      await repo.addExternalLog(
+        MedicationLog(
+          id: const Uuid().v4(),
+          medicationId: med.id,
+          medicationName: '${med.name} ${med.dosage}',
+          scheduledTime: scheduled,
+        ),
+      );
+    }
     return repo.ensureDoseLog(
       medicationId: payload.medicationId,
       medicationName: payload.name,
-      scheduled: scheduledOnToday(payload.time),
+      scheduled: scheduled,
     );
   }
 
   Future<void> _ensureTimeZone() => LocalNotificationScheduler.ensureTimeZone();
 
   Future<void> _locked(Future<void> Function() action) {
-    final next = _queue.then((_) => action());
-    _queue = next.then((_) {}, onError: (_, _) {});
+    final previous = _queues[_prefs] ?? Future<void>.value();
+    final next = previous.then((_) => action());
+    _queues[_prefs] = next.then((_) {}, onError: (_, _) {});
     return next;
   }
 
+  /// Agenda da semana e, depois do `#`, as doses de hoje já resolvidas.
   String _signature(
-    List<_PlannedDose> doses,
+    List<_DoseSlot> slots,
     AndroidScheduleMode mode,
     String locale,
     SystemAlarmStatus alarmStatus,
   ) {
-    final ids =
-        doses
-            .map(
-              (dose) =>
-                  '${dose.id}:${dose.level.storageKey}${dose.confirm ? ':c' : ''}',
-            )
-            .toList()
-          ..sort();
-    return '${mode.name}|$locale|${alarmStatus.name}|${ids.join(',')}';
+    final ids = [
+      for (final slot in slots)
+        '${slot.id}:${slot.medication.reminderLevel.storageKey}'
+            '${slot.medication.confirmsDose ? ':c' : ''}',
+    ]..sort();
+    final settled = [
+      for (final slot in slots)
+        if (slot.settled)
+          '${slot.id}@${slot.when.year}-${slot.when.month}-${slot.when.day}',
+    ]..sort();
+    // O aviso semanal fica preso ao fuso em que foi agendado: em outro fuso,
+    // reagenda para a dose seguir a hora do aparelho.
+    final base =
+        '${mode.name}|$locale|${alarmStatus.name}|${tz.local.name}|${ids.join(',')}';
+    return settled.isEmpty ? base : '$base#${settled.join(',')}';
   }
+
+  static String _baseOf(String signature) => signature.split('#').first;
 
   _StoredSchedule _read() {
     final raw = _prefs.getString(_scheduleKey);
@@ -831,25 +1057,62 @@ Locale localeFromSystem() {
   }
 }
 
+/// Um horário de remédio num dia da semana.
+class _DoseSlot {
+  const _DoseSlot({
+    required this.medication,
+    required this.time,
+    required this.weekday,
+    required this.when,
+    required this.settled,
+    required this.details,
+  });
+
+  final Medication medication;
+  final String time;
+  final int weekday;
+
+  /// Próximo toque.
+  final tz.TZDateTime when;
+
+  /// A dose de [when] já foi tomada ou pulada.
+  final bool settled;
+  final NotificationDetails details;
+
+  int get id => doseNotificationId(
+    medicationId: medication.id,
+    time: time,
+    weekday: weekday,
+  );
+
+  /// O mesmo horário de relógio, [weeks] semanas depois.
+  tz.TZDateTime weeksLater(int weeks) => tz.TZDateTime(
+    when.location,
+    when.year,
+    when.month,
+    when.day + 7 * weeks,
+    when.hour,
+    when.minute,
+  );
+}
+
 class _PlannedDose {
   const _PlannedDose({
     required this.id,
     required this.when,
+    required this.weekly,
     required this.title,
     required this.body,
     required this.payload,
-    required this.level,
-    required this.confirm,
     required this.details,
   });
 
   final int id;
   final tz.TZDateTime when;
+  final bool weekly;
   final String title;
   final String body;
   final String payload;
-  final ReminderLevel level;
-  final bool confirm;
   final NotificationDetails details;
 }
 

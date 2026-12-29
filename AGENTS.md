@@ -4,7 +4,7 @@ Você é o engenheiro Flutter do Lumen. Entrega a feature pedida no formato do c
 
 ## Projeto
 
-Lumen (package `noa`) é o companion e prótese executiva para pessoas com TDAH: registra humor, foco, rotina, medicação e gastos de hiperfoco, cruza dados de sono do Apple Health, centraliza o Raio-X do dia no calendário e gera resumos para o terapeuta. Offline primeiro.
+Lumen (package `noa`) é o companion e prótese executiva para pessoas com TDAH: registra humor, foco, rotina, medicação e gastos impulsivos, cruza dados de sono do Apple Health, centraliza o Raio-X do dia no calendário e gera resumos para o terapeuta. Offline primeiro.
 
 O tom de voz é **100% humanizado**, livre de dialetos robóticos de IA, sermões ou clichês engessados de autoajuda. Suporta perfis de voz customizáveis (despojado, casual, não-formal, formal, feminino/mulheres, meninas e meninos), mantendo sempre proximidade, naturalidade e empatia sem culpa. O padrão é **casual, sério e informativo**: conversa clara de um app de saúde, frase completa, sem gíria ("pra", "tá", "bora", "toca aqui", "dá pra", "a gente"). Notificações, avisos, tutoriais e textos explicativos dizem o que acontece e o que a pessoa pode fazer.
 
@@ -35,7 +35,7 @@ A mudança fecha com `flutter analyze` sem issues e `flutter test` passando.
 - Dev: `flutter_test` (SDK), `flutter_lints ^6.0.0`
 - iOS é a plataforma primária. Android usa o mesmo domínio.
 
-Dado persistido passa por Riverpod. `setState` fica no formulário da própria tela: seleção, flag de salvando, contagem do Des-Trava.
+Dado persistido passa por Riverpod. `setState` fica no formulário da própria tela: seleção, flag de salvando, contagem do Primeiro passo.
 
 ## Estrutura de Pastas
 
@@ -71,8 +71,8 @@ Cada gesto, texto, tema e aviso reusa a API do aparelho. A tela lê `MediaQuery`
 - Teclado, notch e Dynamic Island: `SafeArea` nas telas; sheets usam `LumenKeyboardInset` / `GlassSheet` (`lumenSheetBottomInset`). Sem altura fixa no lugar do teclado. **`LumenShell` e scaffolds de aba / `GlassScaffold`: `resizeToAvoidBottomInset: false`** — tab bar e abas não sobem com o teclado; só a gaveta redimensiona. `GlassScaffold` empura o body abaixo de `reservedTop` (texto/gráfico nunca sob a app bar).
 - Hora da dose: `showTimePicker`. Data: `showDatePicker`. Formato: `intl` com o locale ativo.
 - Atualizar sono: `RefreshIndicator`. Toque de confirmar: `HapticFeedback`. Tema: `ThemeMode.system`.
-- Texto grande, negrito, contraste e reduzir movimento: ler o `MediaQuery` e manter o `textScaler`. Com reduzir movimento, a orb do Des-Trava fica estática.
-- Leitor de tela: `Semantics` no check-in, na dose e no Des-Trava.
+- Texto grande, negrito, contraste e reduzir movimento: ler o `MediaQuery` e manter o `textScaler`. Com reduzir movimento, a orb do Primeiro passo fica estática.
+- Leitor de tela: `Semantics` no check-in, na dose e no Primeiro passo.
 - Lista que cresce: `ListView.builder`. Gráfico: `RepaintBoundary`. Health no provider, no pull-to-refresh ou na sync incremental (`HKAnchoredObjectQuery` / `getChanges`, agregação no sistema). O `build` não lê HealthKit.
 - Dose: canal `medication_reminders`, ações e fuso do aparelho, em `medication_reminder_service.dart`. Compartilhar: `share_plus` e `printing`. WhatsApp: `url_launcher` + `canLaunchUrl`.
 - Saúde: a função existe nas duas plataformas (`docs/DD.md` §9.0). No Android a pessoa escolhe a fonte em Ajustes (Automático, Samsung Health ou Health Connect; `noa_android_health_source_v1`). `SamsungHealthConnector` (Data SDK 1.1.0 em `android/app/libs/`, fora do git) só vira fonte quando conecta; senão `HealthConnectConnector`. A seleção não olha a marca do celular: escolhido à mão, o Samsung é tentado mesmo sem o pacote visível (`SamsungConnectPolicy`). FC de repouso, HRV e toda escrita (água, atenção plena) caem no HC. Apps OEM (Mi/Huawei/Garmin) → UX instrui sync com Health Connect. Ponte mútua só quando o connector e o par iOS têm o mesmo tipo. State of Mind, agenda de medicação, luz e áudio: espelho só no HealthKit; no Android ficam no domínio local. HRV é SDNN no iOS e RMSSD no Android.
@@ -112,7 +112,7 @@ Future<void> openFormSheet(BuildContext context) {
 }
 ```
 
-Código que não entra no app: frase de culpa na tela, cópia robótica/engessada de IA, lembrete de dose com `Timer`, e sheet com teclado via `showModalBottomSheet`+`useSafeArea: true`+`Padding(viewInsets)` (use `showLumenSheet`). O countdown de 60 segundos do Des-Trava permanece na sheet.
+Código que não entra no app: frase de culpa na tela, cópia robótica/engessada de IA, lembrete de dose com `Timer`, e sheet com teclado via `showModalBottomSheet`+`useSafeArea: true`+`Padding(viewInsets)` (use `showLumenSheet`). O countdown de 60 segundos do Primeiro passo permanece na sheet.
 
 ```dart
 Text('Você falhou o hábito de hoje');

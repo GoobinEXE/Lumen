@@ -3,15 +3,15 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
-import 'package:noa/core/localization/correlation_copy.dart';
 import 'package:noa/core/localization/l10n_labels.dart';
+import 'package:noa/core/localization/pattern_labels.dart';
 import 'package:noa/features/routine_mood/domain/mood_entry.dart';
 import 'package:noa/features/routine_mood/domain/routine_export.dart';
 import 'package:noa/features/therapist_export/domain/export_adherence.dart';
 import 'package:noa/features/therapist_export/domain/export_tasks.dart';
 import 'package:noa/features/therapist_export/domain/period_export_stats.dart';
 import 'package:noa/features/therapist_export/domain/pdf_report_style.dart';
-import 'package:noa/features/sleep_analytics/domain/correlation_engine.dart';
+import 'package:noa/features/sleep_analytics/domain/pattern_finding.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_labels.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
@@ -118,6 +118,7 @@ class TherapistPdfGenerator {
     List<TaskExportLine> taskLines = const [],
     List<DoseAdherence> doseAdherence = const [],
     List<String> careLines = const [],
+    PatternReport patterns = PatternReport.empty,
     String? tasksHeading,
     String? tasksNone,
     String? tasksCompletedMarker,
@@ -164,28 +165,25 @@ class TherapistPdfGenerator {
     final avgNoise = stats.avgNoiseDb;
     final somFromApple = stats.somFromAppleCount;
 
-    final insights = CorrelationEngine.analyze(
-      sleepRecords: sleepRecords,
-      moodEntries: moodEntries,
-      recoverySnapshots: recoverySnapshots,
-      copy: L10nCorrelationCopy(l10n),
-    );
+    final exportable = patterns.exportable;
 
     // Sem noite lida do app de saúde, média e alerta de REM seriam um zero
     // inventado: o relatório diz que não há dado.
     final hasSleep = sleepRecords.isNotEmpty;
-    final remDeficit = hasSleep && avgRemHours < 1.25;
+    final remDeficit = avgRemHours != null && avgRemHours < 1.25;
     final sleepValue = hasSleep
         ? l10n.pdfAvgSleepValue(formatExportHours(avgSleepHours, locale))
         : l10n.exportNoValue;
     final sleepSubtitle = hasSleep
         ? l10n.pdfDeficitNights(deficitNightsCount, sleepRecords.length)
         : l10n.exportNoSleepData;
-    final remValue = hasSleep
+    final remValue = avgRemHours != null
         ? '${formatExportHours(avgRemHours, locale)}h'
         : l10n.exportNoValue;
     final remSubtitle = !hasSleep
         ? l10n.exportNoSleepData
+        : avgRemHours == null
+        ? l10n.exportNoRemData
         : (remDeficit ? l10n.pdfRemDeficitAlert : l10n.pdfRemWithinExpected);
 
     final List<List<dynamic>> tableData = sleepRecords.map((s) {
@@ -194,7 +192,9 @@ class TherapistPdfGenerator {
         timeFormat.format(s.bedtime),
         timeFormat.format(s.wakeTime),
         '${formatExportHours(s.totalHours, locale)}h',
-        '${formatExportHours(s.remHours, locale)}h',
+        s.hasRemReading
+            ? '${formatExportHours(s.remHours, locale)}h'
+            : l10n.exportNoValue,
         '${formatExportHours(s.deepHours, locale)}h',
         '${s.qualityScore}/100',
       ];
@@ -497,59 +497,45 @@ class TherapistPdfGenerator {
                 ),
               ),
             ],
-            if (insights.isNotEmpty) ...[
-              pw.SizedBox(height: 18),
-              _sectionTitle(l10n.pdfSection3Correlations, palette),
-              pw.SizedBox(height: 6),
-              ...insights.map((insight) {
-                return pw.Container(
-                  margin: const pw.EdgeInsets.only(bottom: 8),
-                  padding: const pw.EdgeInsets.all(10),
-                  decoration: pw.BoxDecoration(
-                    color: PdfColors.white,
-                    border: pw.Border.all(
-                      color: palette.cardBorder,
-                      width: 0.5,
+            if (exportable.isNotEmpty) ...[
+              // Título, período e primeiro cartão juntos: o título não fica
+              // sozinho no pé da página.
+              pw.Inseparable(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.SizedBox(height: 18),
+                    _sectionTitle(l10n.pdfSection3Correlations, palette),
+                    pw.SizedBox(height: 4),
+                    // A comparação pode cobrir mais dias que o relatório
+                    // (docs/FASE_3.md, D4).
+                    pw.Text(
+                      l10n.patternsExportPeriod(patterns.periodDays),
+                      style: pw.TextStyle(
+                        font: base,
+                        fontSize: 9,
+                        color: palette.muted,
+                      ),
                     ),
-                    borderRadius: pw.BorderRadius.circular(palette.kpiRadius),
-                  ),
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      pw.Text(
-                        insight.title,
-                        style: pw.TextStyle(
-                          font: bold,
-                          fontSize: 10.5,
-                          color: palette.accent,
-                        ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      l10n.patternsHowConfidence,
+                      style: pw.TextStyle(
+                        font: base,
+                        fontSize: 8.5,
+                        color: palette.muted,
                       ),
-                      pw.SizedBox(height: 3),
-                      pw.Text(
-                        insight.description,
-                        style: pw.TextStyle(
-                          font: base,
-                          fontSize: 9.5,
-                          color: palette.ink,
-                        ),
-                      ),
-                      pw.SizedBox(height: 2),
-                      pw.Text(
-                        l10n.pdfClinicalSuggestion(insight.actionableAdvice),
-                        style: pw.TextStyle(
-                          font: base,
-                          fontSize: 8.5,
-                          color: palette.muted,
-                          fontStyle: pw.FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
+                    ),
+                    pw.SizedBox(height: 8),
+                    _patternCard(palette, l10n, exportable.first),
+                  ],
+                ),
+              ),
+              for (final finding in exportable.skip(1))
+                pw.Inseparable(child: _patternCard(palette, l10n, finding)),
             ],
             if (notedEntries.isNotEmpty) ...[
-              pw.SizedBox(height: 14),
+              pw.SizedBox(height: 18),
               _sectionTitle(l10n.pdfSection4Triggers, palette),
               pw.SizedBox(height: 6),
             ],
@@ -850,6 +836,45 @@ class TherapistPdfGenerator {
 
   static pw.Widget _statBox(_PdfPalette palette, String title, String value) {
     return _kpi(palette).statBox(title, value);
+  }
+
+  static pw.Widget _patternCard(
+    _PdfPalette palette,
+    AppLocalizations l10n,
+    PatternFinding finding,
+  ) {
+    return pw.Container(
+      width: double.infinity,
+      margin: const pw.EdgeInsets.only(bottom: 8),
+      padding: const pw.EdgeInsets.all(10),
+      decoration: pw.BoxDecoration(
+        color: PdfColors.white,
+        border: pw.Border.all(color: palette.cardBorder, width: 0.5),
+        borderRadius: pw.BorderRadius.circular(palette.kpiRadius),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            patternTitle(l10n, finding.rule),
+            style: pw.TextStyle(
+              font: _fontBold,
+              fontSize: 10.5,
+              color: palette.accent,
+            ),
+          ),
+          pw.SizedBox(height: 3),
+          pw.Text(
+            patternExportText(l10n, finding),
+            style: pw.TextStyle(
+              font: _fontRegular,
+              fontSize: 9.5,
+              color: palette.ink,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   static List<pw.Widget> _chunkRows(

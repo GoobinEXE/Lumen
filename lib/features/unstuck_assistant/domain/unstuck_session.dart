@@ -1,4 +1,5 @@
 import '../../../core/time/civil_day.dart';
+import 'unstuck_context.dart';
 
 /// Uma vez em que a pessoa abriu o Des-Trava. `completed` marca quando os 60 s
 /// chegaram a zero; abrir e fechar também conta, sem cobrança.
@@ -8,6 +9,7 @@ class UnstuckSession {
     required this.startedAt,
     this.completed = false,
     this.assignedDay,
+    this.context,
   });
 
   final String id;
@@ -17,20 +19,27 @@ class UnstuckSession {
   /// Dia do Lumen da abertura. Registro antigo usa o dia civil de [startedAt].
   final DateTime? assignedDay;
 
+  /// Situação dos passos usados. Registro antigo e gaveta fechada sem escolha
+  /// ficam sem ela.
+  final UnstuckContext? context;
+
   DateTime get day => civilDay(assignedDay ?? startedAt);
 
-  UnstuckSession copyWith({bool? completed}) => UnstuckSession(
-    id: id,
-    startedAt: startedAt,
-    completed: completed ?? this.completed,
-    assignedDay: assignedDay,
-  );
+  UnstuckSession copyWith({bool? completed, UnstuckContext? context}) =>
+      UnstuckSession(
+        id: id,
+        startedAt: startedAt,
+        completed: completed ?? this.completed,
+        assignedDay: assignedDay,
+        context: context ?? this.context,
+      );
 
   Map<String, dynamic> toMap() => {
     'id': id,
     'startedAt': startedAt.toIso8601String(),
     'completed': completed,
     if (assignedDay != null) 'day': civilDayKey(assignedDay!),
+    if (context != null) 'context': context!.name,
   };
 
   static UnstuckSession? fromMap(Map<String, dynamic> map) {
@@ -42,6 +51,7 @@ class UnstuckSession {
       startedAt: at,
       completed: map['completed'] == true,
       assignedDay: DateTime.tryParse('${map['day'] ?? ''}'),
+      context: UnstuckContext.fromName(map['context']),
     );
   }
 }

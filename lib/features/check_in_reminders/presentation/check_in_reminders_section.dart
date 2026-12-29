@@ -255,6 +255,11 @@ class CheckInRemindersSection extends ConsumerWidget {
                   ),
               ],
             ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.checkInReminderSkipNote,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
           ],
           if (settings.enabled) ...[
             const SizedBox(height: 16),

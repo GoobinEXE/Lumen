@@ -27,6 +27,20 @@ extension DoseAdherenceTotals on List<DoseAdherence> {
   int get totalDoses => fold(0, (sum, dose) => sum + dose.total);
 }
 
+/// Doses que contam no período: com horário entre o começo dele e [now].
+List<MedicationLog> doseLogsInPeriod({
+  required List<MedicationLog> logs,
+  required DateTime now,
+  required int periodDays,
+}) {
+  final start = now.subtract(Duration(days: periodDays));
+  return [
+    for (final log in logs)
+      if (!log.scheduledTime.isBefore(start) && !log.scheduledTime.isAfter(now))
+        log,
+  ];
+}
+
 /// Agrupa os logs dos últimos [periodDays] por remédio, em ordem de nome.
 ///
 /// Dose com horário depois de [now] não conta. Dia sem log não vira dose
@@ -37,11 +51,13 @@ List<DoseAdherence> doseAdherenceForPeriod({
   required DateTime now,
   required int periodDays,
 }) {
-  final start = now.subtract(Duration(days: periodDays));
   final byMedication = <String, _DoseCounter>{};
-  for (final log in logs) {
+  for (final log in doseLogsInPeriod(
+    logs: logs,
+    now: now,
+    periodDays: periodDays,
+  )) {
     final scheduled = log.scheduledTime;
-    if (scheduled.isBefore(start) || scheduled.isAfter(now)) continue;
     final counter = byMedication.putIfAbsent(
       log.medicationId,
       () => _DoseCounter(log.medicationName, scheduled),

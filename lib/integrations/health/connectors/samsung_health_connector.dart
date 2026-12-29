@@ -101,7 +101,10 @@ class SamsungHealthConnector implements HealthAppConnector {
   }
 
   @override
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) async {
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) async {
     if (!_sdkReady) return const [];
     return _bridge.readSleep(days: days);
   }

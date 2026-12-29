@@ -1,6 +1,7 @@
 package dev.prism.lumen
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
@@ -75,5 +76,12 @@ class MainActivity : FlutterFragmentActivity() {
         SystemSettingsBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
         SamsungHealthBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
         SleepSignalsBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
+        ExitWidgetBridge(this).register(flutterEngine.dartExecutor.binaryMessenger)
+        ExitWidgetBridge.handle(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        ExitWidgetBridge.handle(intent)
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos do widget antes de o app abrir; depois vêm do ARB pela ponte. -->
+    <string name="exit_widget_title">Cadê minhas coisas?</string>
+    <string name="exit_widget_description">Marque o que já está com você antes de sair, sem abrir o Lumen.</string>
+    <string name="exit_widget_keys">Chave</string>
+    <string name="exit_widget_wallet">Carteira</string>
+    <string name="exit_widget_phone">Celular</string>
+    <string name="exit_widget_headphones">Fone</string>
+    <string name="exit_widget_medication">Remédio</string>
+    <string name="exit_widget_glasses">Óculos</string>
+    <string name="exit_widget_count">%1$d de %2$d com você</string>
+    <string name="exit_widget_all_set">Tudo com você. Pode ir.</string>
+    <string name="exit_widget_checked">marcado</string>
+    <string name="exit_widget_unchecked">não marcado</string>
+</resources>

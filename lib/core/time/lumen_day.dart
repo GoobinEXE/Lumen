@@ -90,6 +90,15 @@ class LumenDayClock {
   /// dia anterior. Vale para agenda de relógio, como horário de remédio.
   bool isNightClock(int minutesOfDay) => minutesOfDay < cutoffMinutes;
 
+  /// Dia da pessoa de um horário de agenda, só pelo corte do relógio: a dose
+  /// das 00:30 é da noite anterior.
+  DateTime scheduleDayOf(DateTime slot) {
+    final civil = civilDay(slot);
+    return isNightClock(slot.hour * 60 + slot.minute)
+        ? _previous(civil)
+        : civil;
+  }
+
   /// Início da janela de relógio do dia [day]: o corte daquele dia civil.
   DateTime windowStart(DateTime day) =>
       civilDay(day).add(Duration(minutes: cutoffMinutes));

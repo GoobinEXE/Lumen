@@ -19,7 +19,7 @@ class AtypicalDay {
 }
 
 /// Dias do período com humor 1–2, foco paralisado, sobrecarga sensorial,
-/// Des-Trava aberto duas vezes ou mais, ou gasto de hiperfoco. Mais recente
+/// Des-Trava aberto duas vezes ou mais, ou gasto impulsivo. Mais recente
 /// primeiro.
 List<AtypicalDay> findAtypicalDays({
   required DateTime start,

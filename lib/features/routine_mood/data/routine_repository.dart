@@ -137,6 +137,58 @@ class RoutineRepository {
     });
   }
 
+  /// Tira de [day] o card aberto pelo check-in das [timestamp], quando a
+  /// pessoa apaga o check-in. Card que também tem nota fica, sem o humor. A
+  /// água e o Foco que só esse card guardava passam para o registro do dia.
+  /// Humor lido do app Saúde não é tocado.
+  Future<void> removeCheckInCard({
+    required DateTime day,
+    required DateTime timestamp,
+  }) {
+    return _synchronized(() async {
+      final existing = getSnapshotsForDate(day);
+      final card = existing.where((snapshot) {
+        final som = snapshot.stateOfMind;
+        return som != null &&
+            som.source == StateOfMindSource.lumen &&
+            som.timestamp == timestamp;
+      }).firstOrNull;
+      if (card == null) return;
+
+      final hasNote =
+          card.eveningReflection.trim().isNotEmpty ||
+          (card.therapistNotes?.trim().isNotEmpty ?? false);
+      if (hasNote) {
+        await _write(day, [
+          for (final snapshot in existing)
+            if (snapshot.id == card.id)
+              card.copyWith(clearStateOfMind: true)
+            else
+              snapshot,
+        ]);
+        return;
+      }
+
+      final kept = dayStateFrom(existing);
+      final next = [
+        for (final snapshot in existing)
+          if (snapshot.id != card.id) snapshot,
+      ];
+      if (dayStateFrom(next) != kept) {
+        next.add(
+          RoutineSnapshot(
+            id: const Uuid().v4(),
+            savedAt: card.savedAt,
+            waterGlasses: kept.waterGlasses,
+            mainFocusAnchor: kept.mainFocusAnchor,
+            assignedDay: card.assignedDay,
+          ),
+        );
+      }
+      await _write(day, next);
+    });
+  }
+
   Future<void> setCalendarEventId({
     required DateTime savedAt,
     required String snapshotId,

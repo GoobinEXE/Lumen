@@ -55,8 +55,10 @@ class HealthConnectConnector implements HealthAppConnector {
   Future<bool> hasPermissions() => _store.hasPermissions(ios: false);
 
   @override
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) =>
-      _store.getSleepHistory(days: days);
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) => _store.getSleepHistory(days: days, withHeartRate: withHeartRate);
 
   @override
   Future<List<InBedInterval>> getInBedIntervals({int days = 3}) =>

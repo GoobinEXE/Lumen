@@ -1,15 +1,18 @@
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:noa/core/localization/correlation_copy.dart';
 import 'package:noa/core/localization/l10n_labels.dart';
+import 'package:noa/core/localization/pattern_labels.dart';
 import 'package:noa/features/routine_mood/domain/mood_entry.dart';
-import 'package:noa/features/sleep_analytics/domain/correlation_engine.dart';
+import 'package:noa/features/sleep_analytics/domain/pattern_finding.dart';
 import 'package:noa/features/state_of_mind/domain/state_of_mind_labels.dart';
 import 'package:noa/features/routine_mood/domain/routine_export.dart';
+import 'package:noa/features/therapist_export/domain/export_adherence.dart';
 import 'package:noa/features/therapist_export/domain/export_tasks.dart';
 import 'package:noa/features/therapist_export/domain/period_export_stats.dart';
 import 'package:noa/integrations/health/models/daily_recovery_snapshot.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
+import 'package:noa/features/therapist_export/service/dose_adherence_copy.dart';
+import 'package:noa/features/therapist_export/service/export_number_format.dart';
 import 'package:noa/features/therapist_export/service/routine_export_copy.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
@@ -28,6 +31,9 @@ class WhatsappTextFormatter {
     int appleHealthSomCount = 0,
     List<RoutineExportLine> routineLines = const [],
     List<TaskExportLine> taskLines = const [],
+    List<DoseAdherence> doseAdherence = const [],
+    List<String> careLines = const [],
+    PatternReport patterns = PatternReport.empty,
     String? tasksHeading,
     String? tasksNone,
     String? tasksCompletedMarker,
@@ -62,13 +68,6 @@ class WhatsappTextFormatter {
     final avgExercise = stats.avgExerciseMinutes;
     final avgDaylight = stats.avgDaylightMinutes;
 
-    final insights = CorrelationEngine.analyze(
-      sleepRecords: sleepRecords,
-      moodEntries: moodEntries,
-      recoverySnapshots: recoverySnapshots,
-      copy: L10nCorrelationCopy(l10n),
-    );
-
     final avgNoise = stats.avgNoiseDb;
     final somFromApple = stats.somFromAppleCount;
 
@@ -80,15 +79,27 @@ class WhatsappTextFormatter {
     );
     buffer.writeln(l10n.waGeneratedBy);
     buffer.writeln();
+    if (careLines.isNotEmpty) {
+      careLines.forEach(buffer.writeln);
+      buffer.writeln();
+    }
 
     buffer.writeln(l10n.waSectionSleep);
-    buffer.writeln(l10n.waAvgSleep(avgSleep.toStringAsFixed(1)));
-    buffer.writeln(l10n.waDeficitNights(deficitNights, sleepRecords.length));
-    buffer.writeln(
-      avgRem < 1.25
-          ? l10n.waAvgRemAlert(avgRem.toStringAsFixed(1))
-          : l10n.waAvgRemOk(avgRem.toStringAsFixed(1)),
-    );
+    if (sleepRecords.isEmpty) {
+      // Sem noite lida do app de saúde, a média seria um zero inventado.
+      buffer.writeln(l10n.waNoSleepData);
+    } else {
+      buffer.writeln(l10n.waAvgSleep(formatExportHours(avgSleep, locale)));
+      buffer.writeln(l10n.waDeficitNights(deficitNights, sleepRecords.length));
+      if (avgRem != null) {
+        final remHours = formatExportHours(avgRem, locale);
+        buffer.writeln(
+          avgRem < 1.25
+              ? l10n.waAvgRemAlert(remHours)
+              : l10n.waAvgRemOk(remHours),
+        );
+      }
+    }
     buffer.writeln();
 
     if (recoverySnapshots.isNotEmpty) {
@@ -114,6 +125,19 @@ class WhatsappTextFormatter {
       buffer.writeln();
     }
 
+    if (doseAdherence.isNotEmpty) {
+      buffer.writeln(l10n.waSectionDoses);
+      for (final dose in doseAdherence) {
+        buffer.writeln(
+          l10n.waDoseLine(
+            dose.medicationName,
+            describeDoseAdherence(l10n, dose),
+          ),
+        );
+      }
+      buffer.writeln();
+    }
+
     buffer.writeln(l10n.waSectionExecutive);
     buffer.writeln(l10n.waParalysisCount(paralyzedCount));
     buffer.writeln(l10n.waScatteredCount(scatteredCount));
@@ -122,7 +146,10 @@ class WhatsappTextFormatter {
     if (sensoryCount > 0) {
       buffer.writeln(l10n.waSensoryCount(sensoryCount));
     }
-    buffer.writeln(l10n.waMedTaken(medCount, moodEntries.length));
+    // Com dose registrada, a seção Doses substitui a contagem do Check-in.
+    if (doseAdherence.isEmpty) {
+      buffer.writeln(l10n.waMedTaken(medCount, moodEntries.length));
+    }
     if (topLabels.isNotEmpty) {
       buffer.writeln(l10n.waTopWordsHeader);
       for (final e in topLabels.take(5)) {
@@ -139,10 +166,18 @@ class WhatsappTextFormatter {
     }
     buffer.writeln();
 
-    if (insights.isNotEmpty) {
+    final exportable = patterns.exportable;
+    if (exportable.isNotEmpty) {
       buffer.writeln(l10n.waSectionPatterns);
-      for (final insight in insights) {
-        buffer.writeln(l10n.waInsightLine(insight.title, insight.description));
+      // A comparação pode cobrir mais dias que o resumo (docs/FASE_3.md, D4).
+      buffer.writeln(l10n.patternsExportPeriod(patterns.periodDays));
+      for (final finding in exportable) {
+        buffer.writeln(
+          l10n.waInsightLine(
+            patternTitle(l10n, finding.rule),
+            patternExportText(l10n, finding),
+          ),
+        );
       }
       buffer.writeln();
     }
@@ -184,13 +219,15 @@ class WhatsappTextFormatter {
     }
 
     if (tasksHeading != null) {
+      // Título em negrito, como os outros blocos do texto.
+      buffer.writeln('*$tasksHeading*');
       for (final row in describeTaskExportLines(
         lines: taskLines,
         heading: tasksHeading,
         none: tasksNone ?? '',
         completedMarker: tasksCompletedMarker ?? '☑',
         openMarker: tasksOpenMarker ?? '☐',
-      )) {
+      ).skip(1)) {
         buffer.writeln(row);
       }
       buffer.writeln();

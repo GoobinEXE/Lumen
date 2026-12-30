@@ -22,9 +22,7 @@ void main() {
   });
 
   test('upsert concorrente serializa e não perde o segundo write', () async {
-    SharedPreferences.setMockInitialValues({
-      tasksMigratedKey: true,
-    });
+    SharedPreferences.setMockInitialValues({tasksMigratedKey: true});
     final prefs = await SharedPreferences.getInstance();
     final repo = TaskRepository(prefs);
 

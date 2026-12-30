@@ -1,5 +1,6 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -13,20 +14,31 @@ class GlassNavDestination {
     required this.selectedIcon,
     required this.label,
     this.hint,
+    this.symbol,
+    this.selectedSymbol,
   });
 
   final IconData icon;
   final IconData selectedIcon;
   final String label;
 
+  /// SF Symbol da barra nativa do iOS 26+ (ex.: `clock`). Sem ele, a barra
+  /// nativa desenha o [icon] do Material.
+  final String? symbol;
+
+  /// SF Symbol da aba ativa (ex.: `clock.fill`).
+  final String? selectedSymbol;
+
   /// Hint de acessibilidade (ex.: "Abre a aba Dia").
   final String? hint;
 }
 
-/// Dock do shell — Liquid Glass no iOS; [NavigationBar] Material 3 no Android.
+/// Dock do shell — no iOS 26+ a barra de abas do sistema ([CNTabBar], Liquid
+/// Glass nativo); no iOS < 26 ou no nível Sólido, cápsula opaca desenhada
+/// pelo Flutter; [NavigationBar] Material 3 no Android.
 ///
 /// Contrato com o shell:
-/// - iOS: [PageView] full-bleed atrás da cápsula; inset via [reservedBottom].
+/// - iOS: [PageView] full-bleed atrás da barra; inset via [reservedBottom].
 /// - Android: barra Material na borda inferior (sem cápsula flutuante).
 /// - [position] fracionário (0..n−1) acompanha o swipe.
 ///
@@ -37,23 +49,54 @@ class GlassNavBar extends StatelessWidget {
     required this.destinations,
     required this.position,
     required this.onSelected,
+    this.selectedIndex,
   });
 
   final List<GlassNavDestination> destinations;
   final double position;
   final ValueChanged<int> onSelected;
 
+  /// Aba de destino do shell. A barra nativa usa este valor, e não o
+  /// [position] da animação: assim a pílula vai direto ao toque, sem passar
+  /// pelas abas do meio.
+  final int? selectedIndex;
+
   static const double horizontalInset = 20;
   static const double bottomGap = 10;
   static const double contentGap = 10;
   static const double barHeight = AppSpacing.navBar;
   static const double materialBarHeight = 72;
+
+  /// Barra do sistema sem a faixa do indicador de início: 49 pt + 14 pt de
+  /// folga que o pacote deixa acima para a pílula de vidro.
+  static const double nativeBarHeight = 63;
+
+  /// Folga acima da `UITabBar` dentro da view nativa (pílula ao trocar de
+  /// aba). Conteúdo pode passar por ela.
+  static const double nativePillRoom = 14;
+
+  /// Altura medida da barra nativa, já com a faixa do indicador de início
+  /// que a `UITabBar` inclui. `null` até o primeiro layout.
+  static final ValueNotifier<double?> nativeExtent = ValueNotifier<double?>(
+    null,
+  );
+
+  static double _nativeExtentOf(BuildContext context) {
+    return nativeExtent.value ??
+        MediaQuery.viewPaddingOf(context).bottom + nativeBarHeight;
+  }
+
   static const Key lensKey = Key('nav-lens');
+  static const Key nativeBarKey = Key('nav-native');
 
   static double heightFor(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
     if (lumenUsesMaterialChrome()) {
       return materialBarHeight * scale;
+    }
+    if (lumenUsesNativeGlass(context)) {
+      // A barra do sistema segue o Dynamic Type sozinha.
+      return nativeBarHeight;
     }
     return barHeight * scale;
   }
@@ -67,6 +110,10 @@ class GlassNavBar extends StatelessWidget {
     if (lumenUsesMaterialChrome()) {
       return contentGap;
     }
+    if (lumenUsesNativeGlass(context)) {
+      // A barra do sistema encosta na borda e já cobre o indicador.
+      return _nativeExtentOf(context) - nativePillRoom + contentGap;
+    }
     final indicator = MediaQuery.viewPaddingOf(context).bottom;
     return indicator + bottomGap + heightFor(context) + contentGap;
   }
@@ -79,7 +126,7 @@ class GlassNavBar extends StatelessWidget {
     if (lumenUsesMaterialChrome()) {
       return 0;
     }
-    return bottomGap + heightFor(context) + contentGap;
+    return reservedBottom(context) - MediaQuery.viewPaddingOf(context).bottom;
   }
 
   /// Inset horizontal da dock no shell (0 no Material edge-to-edge).
@@ -87,9 +134,13 @@ class GlassNavBar extends StatelessWidget {
     return lumenUsesMaterialChrome() ? 0 : horizontalInset;
   }
 
-  /// Gap sob a dock até o home indicator (0 no Material).
-  static double shellBottomGap() {
-    return lumenUsesMaterialChrome() ? 0 : bottomGap;
+  /// Distância da dock até a borda de baixo da tela.
+  ///
+  /// Material e barra nativa: 0 (a `UITabBar` já guarda o indicador de
+  /// início). Cápsula do Flutter: indicador + [bottomGap].
+  static double shellBottomOffset(BuildContext context) {
+    if (lumenUsesMaterialChrome() || lumenUsesNativeGlass(context)) return 0;
+    return MediaQuery.viewPaddingOf(context).bottom + bottomGap;
   }
 
   @override
@@ -115,17 +166,21 @@ class GlassNavBar extends StatelessWidget {
       );
     }
 
+    if (lumenUsesNativeGlass(context)) {
+      return _NativeTabBar(
+        destinations: destinations,
+        selected: (selectedIndex ?? selected).clamp(0, count - 1),
+        onSelected: onSelected,
+      );
+    }
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final height = heightFor(context);
     final level = LumenGlassScope.levelOf(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final useFake = lumenGlassUseFake(
-      context: context,
-      role: LumenGlassRole.navBar,
-      level: level,
-    );
-    final duration =
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     return SizedBox(
       height: height,
@@ -146,8 +201,9 @@ class GlassNavBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(height / 2),
               boxShadow: [
                 BoxShadow(
-                  color: (isDark ? Colors.black : AppColors.shadow)
-                      .withValues(alpha: isDark ? 0.22 : 0.08),
+                  color: (isDark ? Colors.black : AppColors.shadow).withValues(
+                    alpha: isDark ? 0.22 : 0.08,
+                  ),
                   blurRadius: 28,
                   offset: const Offset(0, 10),
                   spreadRadius: -4,
@@ -155,7 +211,6 @@ class GlassNavBar extends StatelessWidget {
               ],
             ),
             child: _NavDockChrome(
-              useFake: useFake,
               level: level,
               isDark: isDark,
               height: height,
@@ -181,10 +236,100 @@ class GlassNavBar extends StatelessWidget {
   }
 }
 
-/// Cápsula + indicador. O chrome de vidro fica atrás; a [child] (itens) por cima.
+/// Barra de abas do sistema (iOS 26+): `UITabBar` com Liquid Glass.
+///
+/// A seleção acompanha a aba do shell; o arrasto do [PageView] só troca a
+/// seleção quando a página assenta. Toques e VoiceOver são do UIKit.
+class _NativeTabBar extends StatelessWidget {
+  const _NativeTabBar({
+    required this.destinations,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<GlassNavDestination> destinations;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  /// Ponto do SF Symbol, no tamanho dos ícones das barras do sistema.
+  static const double symbolSize = 18;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      key: GlassNavBar.nativeBarKey,
+      alignment: Alignment.bottomCenter,
+      child: _SizeReporter(
+        onSize: (size) {
+          if (size.width > 0) GlassNavBar.nativeExtent.value = size.height;
+        },
+        child: CNTabBar(
+          items: [
+            for (final destination in destinations)
+              CNTabBarItem(
+                label: destination.label,
+                icon: destination.symbol == null
+                    ? null
+                    : CNSymbol(destination.symbol!, size: symbolSize),
+                activeIcon: destination.selectedSymbol == null
+                    ? null
+                    : CNSymbol(destination.selectedSymbol!, size: symbolSize),
+                customIcon: destination.symbol == null
+                    ? destination.icon
+                    : null,
+                activeCustomIcon: destination.selectedSymbol == null
+                    ? destination.selectedIcon
+                    : null,
+              ),
+          ],
+          currentIndex: selected,
+          onTap: onSelected,
+          tint: AppColors.primary,
+        ),
+      ),
+    );
+  }
+}
+
+/// Avisa o tamanho do filho depois do layout (a barra nativa mede a si
+/// própria e o shell reserva exatamente esse espaço).
+class _SizeReporter extends SingleChildRenderObjectWidget {
+  const _SizeReporter({required this.onSize, required super.child});
+
+  final ValueChanged<Size> onSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSizeReporter(onSize);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSizeReporter renderObject,
+  ) {
+    renderObject.onSize = onSize;
+  }
+}
+
+class _RenderSizeReporter extends RenderProxyBox {
+  _RenderSizeReporter(this.onSize);
+
+  ValueChanged<Size> onSize;
+  Size? _last;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final current = size;
+    if (current == _last) return;
+    _last = current;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onSize(current));
+  }
+}
+
+/// Cápsula opaca + indicador (iOS < 26 ou nível Sólido). Os itens por cima.
 class _NavDockChrome extends StatelessWidget {
   const _NavDockChrome({
-    required this.useFake,
     required this.level,
     required this.isDark,
     required this.height,
@@ -194,7 +339,6 @@ class _NavDockChrome extends StatelessWidget {
     required this.child,
   });
 
-  final bool useFake;
   final LumenGlassLevel level;
   final bool isDark;
   final double height;
@@ -207,105 +351,44 @@ class _NavDockChrome extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = height / 2;
     final lensRadius = lensHeight / 2;
-    final settings = lumenGlassSettings(
-      context: context,
-      role: LumenGlassRole.navBar,
-      level: level,
-    );
     final contrast = lumenGlassNeedsContrastBorder(level);
-    final rimAlpha = contrast
-        ? (isDark ? 0.28 : 0.55)
-        : (isDark ? 0.10 : 0.42);
+    final rimAlpha = contrast ? (isDark ? 0.28 : 0.55) : (isDark ? 0.10 : 0.42);
     final rimWidth = contrast ? 1.0 : 0.75;
-
-    final indicator = Positioned(
-      key: GlassNavBar.lensKey,
-      left: lensLeft,
-      top: (height - lensHeight) / 2,
-      width: lensWidth,
-      height: lensHeight,
-      child: useFake
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(lensRadius),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: isDark ? 0.14 : 0.38),
-                    Colors.white.withValues(alpha: isDark ? 0.06 : 0.16),
-                  ],
-                ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.55),
-                ),
-              ),
-            )
-          : LiquidGlass.grouped(
-              shape: LiquidRoundedSuperellipse(borderRadius: lensRadius),
-              child: const SizedBox.expand(),
-            ),
-    );
-
-    final rim = Positioned.fill(
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: rimAlpha),
-              width: rimWidth,
-            ),
-          ),
-          child: const SizedBox.expand(),
-        ),
-      ),
-    );
-
-    final items = Positioned.fill(child: child);
-    final shape = LiquidRoundedSuperellipse(borderRadius: radius);
-    final stack = Stack(
-      clipBehavior: Clip.none,
-      children: [indicator, rim, items],
-    );
-
-    if (useFake) {
-      // FakeGlass com blur moderado (1 cápsula). Chips/surfaces densos
-      // ficam em LumenGlassLite — ver lumenGlassPreferLitePaint.
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: FakeGlass(
-          settings: settings,
-          shape: shape,
-          child: stack,
-        ),
-      );
-    }
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: LiquidGlassLayer(
-        settings: settings,
-        child: LiquidGlassBlendGroup(
-          blend: 18,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: GlassGlow(
-                  glowColor: Colors.white.withValues(alpha: 0.16),
-                  glowRadius: 0.65,
-                  child: LiquidGlass.grouped(
-                    shape: LiquidRoundedSuperellipse(borderRadius: radius),
-                    child: const SizedBox.expand(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: lumenGlassFallbackFill(
+            context: context,
+            role: LumenGlassRole.navBar,
+          ),
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: rimAlpha),
+            width: rimWidth,
+          ),
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              key: GlassNavBar.lensKey,
+              left: lensLeft,
+              top: (height - lensHeight) / 2,
+              width: lensWidth,
+              height: lensHeight,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(lensRadius),
+                  color: AppColors.primary.withValues(
+                    alpha: isDark ? 0.18 : 0.12,
                   ),
                 ),
               ),
-              indicator,
-              rim,
-              items,
-            ],
-          ),
+            ),
+            Positioned.fill(child: child),
+          ],
         ),
       ),
     );

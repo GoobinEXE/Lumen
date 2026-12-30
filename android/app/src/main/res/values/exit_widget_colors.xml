@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tokens de AppColors para o widget. -->
+    <color name="exit_widget_background">#FFFFFF</color>
+    <color name="exit_widget_text">#1A1F1C</color>
+    <color name="exit_widget_muted">#5C635E</color>
+    <color name="exit_widget_accent">#2E856E</color>
+    <color name="exit_widget_tile">#E8EEEA</color>
+    <color name="exit_widget_tile_on">#D7F0E9</color>
+</resources>

@@ -32,9 +32,10 @@ class _PulseSkeletonBarState extends State<PulseSkeletonBar>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
-    _opacity = Tween<double>(begin: 0.35, end: 0.7).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _opacity = Tween<double>(
+      begin: 0.35,
+      end: 0.7,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
     // Não inicia repeat aqui — [didChangeDependencies] respeita reduce motion.
   }
 
@@ -66,10 +67,7 @@ class _PulseSkeletonBarState extends State<PulseSkeletonBar>
     return AnimatedBuilder(
       animation: _opacity,
       builder: (context, child) {
-        return Opacity(
-          opacity: _opacity.value,
-          child: child,
-        );
+        return Opacity(opacity: _opacity.value, child: child);
       },
       child: Container(
         width: widget.width,
@@ -200,10 +198,7 @@ class BusyButtonChild extends StatelessWidget {
     return SizedBox(
       height: spinnerSize,
       width: spinnerSize,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: spinnerColor,
-      ),
+      child: CircularProgressIndicator(strokeWidth: 2, color: spinnerColor),
     );
   }
 }

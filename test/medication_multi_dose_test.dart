@@ -15,28 +15,28 @@ void main() {
       repo = MedicationRepository(prefs);
     });
 
-    test('gera dois DoseLogs com o mesmo medicationId e scheduledTime distinto', () async {
-      final day = DateTime(2026, 10, 1, 15);
-      await repo.saveMedication(
-        const Medication(
-          id: 'a',
-          name: 'Venvanse',
-          dosage: '30mg',
-          scheduledTimes: ['08:00', '14:00'],
-        ),
-      );
+    test(
+      'gera dois DoseLogs com o mesmo medicationId e scheduledTime distinto',
+      () async {
+        final day = DateTime(2026, 10, 1, 15);
+        await repo.saveMedication(
+          const Medication(
+            id: 'a',
+            name: 'Venvanse',
+            dosage: '30mg',
+            scheduledTimes: ['08:00', '14:00'],
+          ),
+        );
 
-      final logs = await repo.getLogsForDate(day);
+        final logs = await repo.getLogsForDate(day);
 
-      expect(logs, hasLength(2));
-      expect(logs.every((log) => log.medicationId == 'a'), isTrue);
-      expect(
-        logs.map((log) => log.scheduledTime.hour).toSet(),
-        {8, 14},
-      );
-      // ids distintos: não é o mesmo log duplicado.
-      expect(logs.map((log) => log.id).toSet(), hasLength(2));
-    });
+        expect(logs, hasLength(2));
+        expect(logs.every((log) => log.medicationId == 'a'), isTrue);
+        expect(logs.map((log) => log.scheduledTime.hour).toSet(), {8, 14});
+        // ids distintos: não é o mesmo log duplicado.
+        expect(logs.map((log) => log.id).toSet(), hasLength(2));
+      },
+    );
 
     test(
       'tomar uma dose e pular a outra não clobbera o status uma da outra',

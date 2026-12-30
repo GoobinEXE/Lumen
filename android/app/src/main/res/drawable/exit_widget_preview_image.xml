@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="130dp"
+    android:viewportWidth="250"
+    android:viewportHeight="130">
+    <path android:fillColor="@color/exit_widget_background" android:pathData="M22,0h206a22,22 0 0 1 22,22v86a22,22 0 0 1 -22,22h-206a22,22 0 0 1 -22,-22v-86a22,22 0 0 1 22,-22z" />
+    <path android:fillColor="@color/exit_widget_text" android:pathData="M20,18h112a4,4 0 0 1 4,4v0a4,4 0 0 1 -4,4h-112a4,4 0 0 1 -4,-4v-0a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="@color/exit_widget_tile_on" android:pathData="M24,38h48a12,12 0 0 1 12,12v13a12,12 0 0 1 -12,12h-48a12,12 0 0 1 -12,-12v-13a12,12 0 0 1 12,-12z" />
+    <group android:translateX="36" android:translateY="44.5">
+        <path android:fillColor="@color/exit_widget_accent" android:pathData="M9 16.17 5.53 12.7C5.16 12.33 4.5 12.33 4.12 12.7C3.75 13.08 3.75 13.73 4.12 14.11L8.3 18.28C8.67 18.7 9.33 18.7 9.7 18.28L20.3 7.69C20.67 7.31 20.67 6.7 20.3 6.28C19.92 5.91 19.27 5.91 18.89 6.28L9 16.17Z" />
+    </group>
+    <path android:fillColor="@color/exit_widget_tile" android:pathData="M101,38h48a12,12 0 0 1 12,12v13a12,12 0 0 1 -12,12h-48a12,12 0 0 1 -12,-12v-13a12,12 0 0 1 12,-12z" />
+    <group android:translateX="113" android:translateY="44.5">
+        <path android:fillColor="@color/exit_widget_text" android:pathData="M21 7.27V5.02C21 3.89 20.11 3 18.98 3H5.02C3.89 3 3 3.89 3 5.02V18.98C3 20.11 3.89 21 5.02 21H18.98C20.11 21 21 20.11 21 18.98V16.73C21.61 16.36 21.98 15.75 21.98 15V9C21.98 8.25 21.61 7.64 21 7.27ZM20.02 9V15H12.98V9H20.02ZM5.02 18.98V5.02H18.98V6.98H12.98C11.91 6.98 11.02 7.92 11.02 9V15C11.02 16.08 11.91 17.02 12.98 17.02H18.98V18.98H5.02ZM14.48 12C14.48 11.16 15.19 10.5 15.98 10.5C16.83 10.5 17.48 11.16 17.48 12C17.48 12.84 16.83 13.5 15.98 13.5C15.19 13.5 14.48 12.84 14.48 12Z" />
+    </group>
+    <path android:fillColor="@color/exit_widget_tile_on" android:pathData="M178,38h48a12,12 0 0 1 12,12v13a12,12 0 0 1 -12,12h-48a12,12 0 0 1 -12,-12v-13a12,12 0 0 1 12,-12z" />
+    <group android:translateX="190" android:translateY="44.5">
+        <path android:fillColor="@color/exit_widget_accent" android:pathData="M9 16.17 5.53 12.7C5.16 12.33 4.5 12.33 4.12 12.7C3.75 13.08 3.75 13.73 4.12 14.11L8.3 18.28C8.67 18.7 9.33 18.7 9.7 18.28L20.3 7.69C20.67 7.31 20.67 6.7 20.3 6.28C19.92 5.91 19.27 5.91 18.89 6.28L9 16.17Z" />
+    </group>
+    <path android:fillColor="@color/exit_widget_tile" android:pathData="M24,80h48a12,12 0 0 1 12,12v13a12,12 0 0 1 -12,12h-48a12,12 0 0 1 -12,-12v-13a12,12 0 0 1 12,-12z" />
+    <group android:translateX="36" android:translateY="86.5">
+        <path android:fillColor="@color/exit_widget_text" android:pathData="M3 12V18.98C3 20.11 3.89 21 5.02 21H6.98C8.11 21 9 20.11 9 18.98V15C9 13.92 8.11 12.98 6.98 12.98H5.02V12C5.02 8.11 8.11 5.02 12 5.02C15.89 5.02 18.98 8.11 18.98 12V12.98H17.02C15.89 12.98 15 13.92 15 15V18.98C15 20.11 15.89 21 17.02 21H18.98C20.11 21 21 20.11 21 18.98V12C21 7.03 16.97 3 12 3C7.03 3 3 7.03 3 12Z" />
+    </group>
+    <path android:fillColor="@color/exit_widget_tile" android:pathData="M101,80h48a12,12 0 0 1 12,12v13a12,12 0 0 1 -12,12h-48a12,12 0 0 1 -12,-12v-13a12,12 0 0 1 12,-12z" />
+    <group android:translateX="113" android:translateY="86.5">
+        <path android:fillColor="@color/exit_widget_text" android:pathData="M10.5 15H8.02V12H10.5V9.52H13.5V12H15.98V15H13.5V17.48H10.5V15ZM18.98 8.02V18.98C18.98 20.11 18.09 21 17.02 21H6.98C5.91 21 5.02 20.11 5.02 18.98V8.02C5.02 6.89 5.91 6 6.98 6H17.02C18.09 6 18.98 6.89 18.98 8.02ZM17.02 8.02H6.98V18.98H17.02V8.02ZM18 3H6V5.02H18V3Z" />
+    </group>
+    <path android:fillColor="@color/exit_widget_tile" android:pathData="M178,80h48a12,12 0 0 1 12,12v13a12,12 0 0 1 -12,12h-48a12,12 0 0 1 -12,-12v-13a12,12 0 0 1 12,-12z" />
+    <group android:translateX="190" android:translateY="86.5">
+        <path android:fillColor="@color/exit_widget_text" android:pathData="M12 6C15.8 6 19.17 8.11 20.81 11.48C19.17 14.86 15.8 17.02 12 17.02C8.2 17.02 4.83 14.86 3.19 11.48C4.83 8.11 8.2 6 12 6ZM12 3.98C6.98 3.98 2.72 7.12 0.98 11.48C2.72 15.89 6.98 18.98 12 18.98C17.02 18.98 21.28 15.89 23.02 11.48C21.28 7.12 17.02 3.98 12 3.98ZM12 9C13.36 9 14.48 10.12 14.48 11.48C14.48 12.89 13.36 14.02 12 14.02C10.64 14.02 9.52 12.89 9.52 11.48C9.52 10.12 10.64 9 12 9ZM12 6.98C9.52 6.98 7.5 9 7.5 11.48C7.5 13.97 9.52 15.98 12 15.98C14.48 15.98 16.5 13.97 16.5 11.48C16.5 9 14.48 6.98 12 6.98Z" />
+    </group>
+</vector>

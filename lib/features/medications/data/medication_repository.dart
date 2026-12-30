@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/stored_json.dart';
 import '../../../core/time/civil_day.dart';
+import '../../../core/time/lumen_day.dart';
+import '../domain/dose_event_merge.dart';
 import '../domain/medication.dart';
 import '../domain/medication_log.dart';
 
@@ -28,7 +30,10 @@ class MedicationRepository {
       PersistenceLocks.medications.synchronized(action);
 
   bool _hasStatus(MedicationLog log) =>
-      log.isTaken || log.skipped || log.snoozedUntil != null;
+      log.isTaken ||
+      log.skipped ||
+      log.snoozedUntil != null ||
+      log.acknowledgedAt != null;
 
   Future<List<Medication>> getMedications() async => _readMeds();
 
@@ -59,6 +64,106 @@ class MedicationRepository {
     return _synchronized(() => _getLogsForDate(date));
   }
 
+  /// Doses do dia [day] da pessoa. A agenda de remédio é de relógio, então
+  /// o dia vai do corte de [clock] ao corte do dia seguinte: a dose das 00:30
+  /// é da noite de [day], e a do dia civil antes do corte é da noite
+  /// anterior. Reconcilia e grava os dois dias civis.
+  Future<List<MedicationLog>> getLogsForPersonDay(
+    DateTime day,
+    LumenDayClock clock,
+  ) {
+    return _synchronized(() async {
+      final civil = civilDay(day);
+      final next = DateTime(civil.year, civil.month, civil.day + 1);
+      await _moveSettledAcrossMidnight(civil, clock);
+      final own = await _getLogsForDate(civil, clock);
+      final night = await _getLogsForDate(next, clock);
+      return _personDayLogs(own, night, clock);
+    });
+  }
+
+  /// O horário do remédio mudou para o outro lado da meia-noite (23:30 para
+  /// 00:15) depois de a dose da noite ser tomada ou pulada: o registro vai
+  /// junto, para a mesma dose não voltar como pendente.
+  Future<void> _moveSettledAcrossMidnight(
+    DateTime day,
+    LumenDayClock clock,
+  ) async {
+    final meds = await _readMeds();
+    final logs = List<MedicationLog>.from(_readLogs());
+    if (_preserveUnreadableLogs || _preserveUnreadableMeds) return;
+    var changed = false;
+    for (final med in meds) {
+      if (!med.active || med.scheduledTimes.length != 1) continue;
+      var slot = _timeOnDay(day, med.scheduledTimes.single);
+      if (clock.isNightClock(slot.hour * 60 + slot.minute)) {
+        slot = DateTime(
+          day.year,
+          day.month,
+          day.day + 1,
+          slot.hour,
+          slot.minute,
+        );
+      }
+      if (!med.daysOfWeek.contains(slot.weekday)) continue;
+      final settled = logs
+          .where(
+            (log) =>
+                log.medicationId == med.id &&
+                log.isSettled &&
+                clock.scheduleDayOf(log.scheduledTime) == day,
+          )
+          .toList();
+      if (settled.any((log) => _sameMinute(log.scheduledTime, slot))) continue;
+      final moved = settled
+          .where(
+            (log) =>
+                log.source == MedicationLogSource.lumen &&
+                !isSameCivilDay(log.scheduledTime, slot),
+          )
+          .lastOrNull;
+      if (moved == null) continue;
+      logs.removeWhere(
+        (log) =>
+            log.medicationId == med.id && _sameMinute(log.scheduledTime, slot),
+      );
+      logs[logs.indexWhere((log) => log.id == moved.id)] = moved.copyWith(
+        scheduledTime: slot,
+      );
+      changed = true;
+    }
+    if (changed) await _saveLogs(logs);
+  }
+
+  /// [getLogsForPersonDay] sem reconciliar nem gravar (digest / feed).
+  Future<List<MedicationLog>> getLogsForPersonDayReadOnly(
+    DateTime day,
+    LumenDayClock clock,
+  ) async {
+    final civil = civilDay(day);
+    final next = DateTime(civil.year, civil.month, civil.day + 1);
+    return _personDayLogs(
+      await getLogsForDateReadOnly(civil),
+      await getLogsForDateReadOnly(next),
+      clock,
+    );
+  }
+
+  static List<MedicationLog> _personDayLogs(
+    List<MedicationLog> own,
+    List<MedicationLog> nextDay,
+    LumenDayClock clock,
+  ) {
+    int minutes(MedicationLog log) =>
+        log.scheduledTime.hour * 60 + log.scheduledTime.minute;
+    return [
+      for (final log in own)
+        if (!clock.isNightClock(minutes(log))) log,
+      for (final log in nextDay)
+        if (clock.isNightClock(minutes(log))) log,
+    ]..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
+  }
+
   /// Leitura do dia sem reconciliar nem gravar (digest / feed).
   Future<List<MedicationLog>> getLogsForDateReadOnly(DateTime date) async {
     final day = civilDay(date);
@@ -68,12 +173,17 @@ class MedicationRepository {
       ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
   }
 
-  Future<List<MedicationLog>> _getLogsForDate(DateTime date) async {
+  Future<List<MedicationLog>> _getLogsForDate(
+    DateTime date, [
+    LumenDayClock clock = const LumenDayClock(),
+  ]) async {
     final allLogs = _readLogs();
     final meds = await _readMeds();
     if (_preserveUnreadableLogs || _preserveUnreadableMeds) {
       final day = civilDay(date);
-      return allLogs.where((log) => isSameCivilDay(log.scheduledTime, day)).toList();
+      return allLogs
+          .where((log) => isSameCivilDay(log.scheduledTime, day))
+          .toList();
     }
     final day = civilDay(date);
     final medsById = {for (final med in meds) med.id: med};
@@ -90,9 +200,10 @@ class MedicationRepository {
       }
     }
 
-    final reconciled = alignDayLogs(day, meds, dayLogs);
+    final reconciled = alignDayLogs(day, meds, dayLogs, clock);
     final changed =
-        reconciled.length != dayLogs.length || !_sameLogList(reconciled, dayLogs);
+        reconciled.length != dayLogs.length ||
+        !_sameLogList(reconciled, dayLogs);
     final droppedOrphans = allLogs.length != otherDays.length + dayLogs.length;
     if (changed || droppedOrphans) {
       await _saveLogs([...otherDays, ...reconciled]);
@@ -102,11 +213,20 @@ class MedicationRepository {
   }
 
   /// Reconcilição pura do dia — testável sem SharedPreferences.
+  ///
+  /// Dose já resolvida só acompanha a mudança de horário dentro da mesma noite
+  /// ou do mesmo dia da pessoa ([clock]): a das 00:15, de ontem à noite, não
+  /// vira a das 23:30 de hoje.
   static List<MedicationLog> alignDayLogs(
     DateTime day,
     List<Medication> meds,
-    List<MedicationLog> dayLogs,
-  ) {
+    List<MedicationLog> dayLogs, [
+    LumenDayClock clock = const LumenDayClock(),
+  ]) {
+    bool sameNight(MedicationLog log, DateTime slot) =>
+        !log.isSettled ||
+        clock.scheduleDayOf(log.scheduledTime) == clock.scheduleDayOf(slot);
+
     final result = <MedicationLog>[];
     final used = <String>{};
 
@@ -150,12 +270,18 @@ class MedicationRepository {
             ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
 
       final relocated = <MedicationLog>[];
-      final pairCount =
-          openSlots.length < movable.length ? openSlots.length : movable.length;
-      for (var i = 0; i < pairCount; i++) {
-        final log = movable[i];
+      final leftover = <MedicationLog>[];
+      for (final log in movable) {
+        final index = openSlots.indexWhere((slot) => sameNight(log, slot));
+        if (index < 0) {
+          leftover.add(log);
+          continue;
+        }
         relocated.add(
-          log.copyWith(medicationName: display, scheduledTime: openSlots[i]),
+          log.copyWith(
+            medicationName: display,
+            scheduledTime: openSlots.removeAt(index),
+          ),
         );
       }
 
@@ -183,7 +309,7 @@ class MedicationRepository {
       used.addAll(own.map((log) => log.id));
 
       final resultIds = coveredById.keys.toSet();
-      for (final log in movable.skip(pairCount)) {
+      for (final log in leftover) {
         if (_staticHasStatus(log)) {
           result.add(
             log.medicationName == display
@@ -311,12 +437,58 @@ class MedicationRepository {
       if (medIndex >= 0) {
         final med = meds[medIndex];
         if (med.remainingStock > 0) {
-          meds[medIndex] = med.copyWith(
-            remainingStock: med.remainingStock - 1,
-          );
+          meds[medIndex] = med.copyWith(remainingStock: med.remainingStock - 1);
           await _saveMedications(meds);
         }
       }
+    });
+  }
+
+  /// Volta a dose tomada ou pulada por engano para pendente. Dose tomada
+  /// devolve 1 ao estoque (até o total). Dose vinda do app Saúde fica como
+  /// está: o Lumen não apaga registro de lá. Devolve `true` quando desfez.
+  Future<bool> undoDose(String logId) {
+    return _synchronized(() async {
+      final allLogs = List<MedicationLog>.from(_readLogs());
+      final index = allLogs.indexWhere((l) => l.id == logId);
+      if (index < 0) return false;
+      final log = allLogs[index];
+      if (!log.canUndo) return false;
+      allLogs[index] = log.resetToPending();
+      await _saveLogs(allLogs);
+
+      if (!log.isTaken) return true;
+      final meds = List<Medication>.from(await _readMeds());
+      final medIndex = meds.indexWhere((m) => m.id == log.medicationId);
+      if (medIndex >= 0) {
+        final med = meds[medIndex];
+        final restored = med.remainingStock + 1;
+        if (med.totalStock <= 0 || restored <= med.totalStock) {
+          meds[medIndex] = med.copyWith(remainingStock: restored);
+          await _saveMedications(meds);
+        }
+      }
+      return true;
+    });
+  }
+
+  /// "Vou tomar": guarda a hora do toque sem marcar a dose.
+  Future<void> acknowledgeLog(String logId, DateTime at) {
+    return _synchronized(() async {
+      final allLogs = List<MedicationLog>.from(_readLogs());
+      final index = allLogs.indexWhere((l) => l.id == logId);
+      if (index < 0) return;
+      final log = allLogs[index];
+      if (log.isTaken || log.skipped) return;
+      allLogs[index] = MedicationLog(
+        id: log.id,
+        medicationId: log.medicationId,
+        medicationName: log.medicationName,
+        scheduledTime: log.scheduledTime,
+        source: log.source,
+        acknowledgedAt: log.acknowledgedAt ?? at,
+      );
+      await _saveLogs(allLogs);
     });
   }
 
@@ -365,6 +537,55 @@ class MedicationRepository {
     });
   }
 
+  /// Grava o merge das doses do app Saúde: troca os logs atualizados,
+  /// acrescenta os novos e acerta o estoque pela diferença de doses tomadas.
+  Future<void> applyHealthDoses(HealthDoseMerge merge) {
+    if (merge.isEmpty) return Future<void>.value();
+    return _synchronized(() async {
+      final allLogs = List<MedicationLog>.from(_readLogs());
+      final stockDelta = <String, int>{};
+      void countTaken(String medicationId, bool wasTaken, bool isTaken) {
+        final delta = (isTaken ? 1 : 0) - (wasTaken ? 1 : 0);
+        if (delta == 0) return;
+        stockDelta[medicationId] = (stockDelta[medicationId] ?? 0) + delta;
+      }
+
+      for (final log in merge.updated) {
+        final index = allLogs.indexWhere((l) => l.id == log.id);
+        if (index < 0) continue;
+        countTaken(log.medicationId, allLogs[index].isTaken, log.isTaken);
+        allLogs[index] = log;
+      }
+      for (final log in merge.added) {
+        final exists = allLogs.any(
+          (l) =>
+              l.id == log.id ||
+              (l.medicationId == log.medicationId &&
+                  _sameMinute(l.scheduledTime, log.scheduledTime)),
+        );
+        if (exists) continue;
+        countTaken(log.medicationId, false, log.isTaken);
+        allLogs.add(log);
+      }
+      await _saveLogs(allLogs);
+      if (stockDelta.isEmpty) return;
+
+      final meds = List<Medication>.from(await _readMeds());
+      for (final entry in stockDelta.entries) {
+        final index = meds.indexWhere((m) => m.id == entry.key);
+        if (index < 0) continue;
+        final med = meds[index];
+        final ceiling = med.totalStock > med.remainingStock
+            ? med.totalStock
+            : med.remainingStock;
+        meds[index] = med.copyWith(
+          remainingStock: (med.remainingStock - entry.value).clamp(0, ceiling),
+        );
+      }
+      await _saveMedications(meds);
+    });
+  }
+
   bool _sameMinute(DateTime a, DateTime b) {
     return a.year == b.year &&
         a.month == b.month &&
@@ -379,16 +600,13 @@ class MedicationRepository {
     final cached = _medsCache;
     if (cached != null && _medsRawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<Medication>(
-      raw,
-      (map) {
-        try {
-          return Medication.fromMap(map);
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<Medication>(raw, (map) {
+      try {
+        return Medication.fromMap(map);
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadableMeds = true;
       _medsCache = const [];
@@ -407,16 +625,13 @@ class MedicationRepository {
     final cached = _logsCache;
     if (cached != null && _logsRawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<MedicationLog>(
-      raw,
-      (map) {
-        try {
-          return MedicationLog.fromMap(map);
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<MedicationLog>(raw, (map) {
+      try {
+        return MedicationLog.fromMap(map);
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadableLogs = true;
       _logsCache = const [];

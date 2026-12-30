@@ -22,9 +22,9 @@ class HealthSyncEnabledNotifier extends StateNotifier<bool> {
 
 final healthSyncEnabledProvider =
     StateNotifierProvider<HealthSyncEnabledNotifier, bool>((ref) {
-  final prefs = ref.watch(sharedPreferencesProvider);
-  return HealthSyncEnabledNotifier(prefs);
-});
+      final prefs = ref.watch(sharedPreferencesProvider);
+      return HealthSyncEnabledNotifier(prefs);
+    });
 
 String _dayKey(DateTime date) => '${date.year}_${date.month}_${date.day}';
 
@@ -72,7 +72,9 @@ bool isBreathingMindfulnessHabit(String habit) {
 const String _somSyncedPrefix = 'noa_health_som_synced_';
 
 int? getSyncedStateOfMindMs(SharedPreferences prefs, DateTime date) {
-  return prefs.getInt('$_somSyncedPrefix${date.year}_${date.month}_${date.day}');
+  return prefs.getInt(
+    '$_somSyncedPrefix${date.year}_${date.month}_${date.day}',
+  );
 }
 
 Future<void> setSyncedStateOfMindMs(

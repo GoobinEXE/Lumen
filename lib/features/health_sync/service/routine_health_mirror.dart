@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/sync_ledger.dart';
 import '../../../integrations/health/health_service.dart';
 import '../../routine_mood/domain/daily_routine_state.dart';
@@ -47,6 +48,30 @@ class RoutineHealthMirror {
     }
   }
 
+  /// Água do registro do dia (toque no + do Dia) → app de saúde. Escreve só
+  /// os copos acima do que já foi enviado nesse dia; o app de saúde não
+  /// apaga copo, então um − não desfaz nada lá.
+  static Future<void> mirrorWaterTotalIfEnabled({
+    required SharedPreferences prefs,
+    required HealthService healthService,
+    required DateTime date,
+    required int glasses,
+    required bool syncEnabled,
+  }) async {
+    if (!syncEnabled) return;
+    try {
+      await healthService.initialize();
+      await _writeWaterUpTo(
+        prefs: prefs,
+        healthService: healthService,
+        date: date,
+        glasses: glasses,
+      );
+    } catch (e) {
+      debugPrint('[RoutineHealthMirror] Falha ao espelhar água: $e');
+    }
+  }
+
   static Future<void> _mirrorWater({
     required SharedPreferences prefs,
     required HealthService healthService,
@@ -56,32 +81,49 @@ class RoutineHealthMirror {
     if (SyncLedger.contains(prefs, SyncLedger.waterSnapshots, snapshotId)) {
       return;
     }
-
-    final alreadySynced = getSyncedWaterGlasses(prefs, current.date);
-    final pending = current.waterGlasses - alreadySynced;
-    final delta = pending > 0 ? pending : 0;
-    if (delta <= 0) return;
-
-    final now = DateTime.now();
-    var written = 0;
-    for (var i = 0; i < delta; i++) {
-      final ok = await healthService.writeWaterIntake(
-        when: now.add(Duration(milliseconds: i * 50)),
-        liters: litersPerGlass,
-      );
-      if (ok) {
-        written++;
-      } else {
-        break;
-      }
-    }
-    if (written != delta) return;
-    await SyncLedger.remember(prefs, SyncLedger.waterSnapshots, snapshotId);
-    await setSyncedWaterGlasses(
-      prefs,
-      current.date,
-      alreadySynced + written,
+    final complete = await _writeWaterUpTo(
+      prefs: prefs,
+      healthService: healthService,
+      date: current.date,
+      glasses: current.waterGlasses,
     );
+    if (complete) {
+      await SyncLedger.remember(prefs, SyncLedger.waterSnapshots, snapshotId);
+    }
+  }
+
+  /// Escreve os copos que faltam até [glasses] no dia [date]. Devolve se
+  /// chegou ao total. Cada copo escrito entra no contador do dia, inclusive
+  /// numa escrita parcial, para a próxima chamada não repetir copo.
+  static Future<bool> _writeWaterUpTo({
+    required SharedPreferences prefs,
+    required HealthService healthService,
+    required DateTime date,
+    required int glasses,
+  }) {
+    return PersistenceLocks.healthWater.synchronized(() async {
+      final alreadySynced = getSyncedWaterGlasses(prefs, date);
+      final delta = glasses - alreadySynced;
+      if (delta <= 0) return true;
+
+      final now = DateTime.now();
+      var written = 0;
+      for (var i = 0; i < delta; i++) {
+        final ok = await healthService.writeWaterIntake(
+          when: now.add(Duration(milliseconds: i * 50)),
+          liters: litersPerGlass,
+        );
+        if (ok) {
+          written++;
+        } else {
+          break;
+        }
+      }
+      if (written > 0) {
+        await setSyncedWaterGlasses(prefs, date, alreadySynced + written);
+      }
+      return written == delta;
+    });
   }
 
   static Future<void> _mirrorMindfulness({
@@ -92,8 +134,9 @@ class RoutineHealthMirror {
   }) async {
     if (wasMindfulnessSyncedToday(prefs, current.date)) return;
 
-    final newlyCompleted =
-        current.completedHabits.difference(previous.completedHabits);
+    final newlyCompleted = current.completedHabits.difference(
+      previous.completedHabits,
+    );
     final hasBreathing = newlyCompleted.any(isBreathingMindfulnessHabit);
     if (!hasBreathing) return;
 
@@ -157,12 +200,13 @@ class RoutineHealthMirror {
     required int valence,
     required Set<String> emotionLabels,
     required DateTime timestamp,
+    StateOfMindKind kind = StateOfMindKind.momentary,
   }) async {
     if (!syncEnabled) return;
     try {
       await healthService.initialize();
       final entry = StateOfMindEntry(
-        kind: StateOfMindKind.momentary,
+        kind: kind,
         valence: StateOfMindEntry.checkinScaleToValence(valence),
         labels: emotionLabels,
         timestamp: timestamp,
@@ -187,8 +231,11 @@ class RoutineHealthMirror {
   }) async {
     if (!syncEnabled) return local;
 
-    final end = DateTime(local.date.year, local.date.month, local.date.day)
-        .add(const Duration(days: 1));
+    final end = DateTime(
+      local.date.year,
+      local.date.month,
+      local.date.day,
+    ).add(const Duration(days: 1));
     final start = DateTime(local.date.year, local.date.month, local.date.day);
     final all = await healthService.getStateOfMindHistory(days: 14);
     final remote = all
@@ -196,10 +243,13 @@ class RoutineHealthMirror {
         .toList();
     if (remote.isEmpty) return local;
 
-    final fromApple =
-        remote.first.copyWith(source: StateOfMindSource.appleHealth);
-    final merged =
-        StateOfMindEntry.mergePreferNewest(local.stateOfMind, fromApple);
+    final fromApple = remote.first.copyWith(
+      source: StateOfMindSource.appleHealth,
+    );
+    final merged = StateOfMindEntry.mergePreferNewest(
+      local.stateOfMind,
+      fromApple,
+    );
     if (merged == null || identical(merged, local.stateOfMind)) return local;
     return local.copyWith(stateOfMind: merged);
   }

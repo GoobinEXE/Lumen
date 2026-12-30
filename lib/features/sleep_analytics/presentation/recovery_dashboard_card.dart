@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
+import 'sleep_dashboard_card.dart';
 
 class RecoveryDashboardCard extends ConsumerWidget {
   const RecoveryDashboardCard({super.key});
@@ -26,39 +27,11 @@ class RecoveryDashboardCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(
-                    alpha: isDark ? 0.25 : 0.12,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadii.input),
-                ),
-                child: Icon(
-                  AppIcons.favoriteOutline,
-                  color: isDark ? AppColors.primaryLight : AppColors.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.recoveryCardTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.recoveryCardSubtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: kMinBodySecondary,
-            ),
+          HealthCardHeader(
+            icon: AppIcons.favoriteOutline,
+            accent: isDark ? AppColors.primaryLight : AppColors.primary,
+            title: l10n.recoveryCardTitle,
+            subtitle: l10n.recoveryCardSubtitle,
           ),
           const SizedBox(height: 16),
           FadeSwap(
@@ -71,22 +44,28 @@ class RecoveryDashboardCard extends ConsumerWidget {
               error: (_, _) => Text(
                 key: const ValueKey('recovery-error'),
                 l10n.recoveryReadError,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isDark ? AppColors.textMutedDark : AppColors.textMuted,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.mutedText(isDark),
                 ),
               ),
               data: (snap) {
                 if (snap == null) {
-                  return Text(
+                  return Column(
                     key: const ValueKey('recovery-empty'),
-                    l10n.recoveryNoData,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isDark
-                          ? AppColors.textMutedDark
-                          : AppColors.textMuted,
-                    ),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.recoveryNoDataTitle,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.recoveryNoDataHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.mutedText(isDark),
+                        ),
+                      ),
+                    ],
                   );
                 }
                 final primaryMetrics = [

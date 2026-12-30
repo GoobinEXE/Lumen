@@ -16,14 +16,14 @@ void main() {
   late AppLocalizations l10n;
 
   setUp(() async {
-    debugLumenForceFakeGlass = true;
+    debugLumenForceFlutterGlass = true;
     SharedPreferences.setMockInitialValues(const {});
     await initializeDateFormatting('pt');
     l10n = lookupAppLocalizations(const Locale('pt'));
   });
 
   tearDown(() {
-    debugLumenForceFakeGlass = false;
+    debugLumenForceFlutterGlass = false;
   });
 
   Future<void> openSheet(WidgetTester tester) async {
@@ -77,8 +77,9 @@ void main() {
       await openSheet(tester);
 
       expect(find.text(l10n.newMedicationSheetTitle), findsOneWidget);
-      final heightBefore =
-          tester.getSize(find.byType(AddMedicationSheet)).height;
+      final heightBefore = tester
+          .getSize(find.byType(AddMedicationSheet))
+          .height;
 
       const keyboard = 320.0;
       tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);

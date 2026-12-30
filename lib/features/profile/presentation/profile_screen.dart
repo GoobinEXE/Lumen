@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:noa/l10n/app_localizations.dart';
 
 import '../../../core/icons/app_icons.dart';
@@ -10,130 +9,67 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/async_placeholders.dart';
-import '../../../core/widgets/lumen_shell.dart';
-import '../../calendar/presentation/day_digest_sheet.dart';
 import '../../onboarding/domain/onboarding_profile_draft.dart';
 import '../../onboarding/presentation/onboarding_profile_form.dart';
 import '../data/user_profile_repository.dart';
-import '../domain/profile_feed_item.dart';
 import '../domain/user_profile.dart';
-import 'profile_feed_providers.dart';
 import 'profile_labels.dart';
+import 'profile_photo.dart';
+import '../../cycle/domain/cycle.dart';
+import '../../cycle/presentation/cycle_section.dart';
+import 'profile_sections.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../../../core/widgets/glass_app_bar.dart';
-import '../../../core/widgets/glass_nav_bar.dart';
+import '../../../core/widgets/glass_icon_button.dart';
 
+/// Perfil: identidade, acompanhamento, ritmo e, por último, o tempo com o
+/// Lumen. Cada card abre a própria gaveta; a engrenagem abre os Ajustes.
+/// Abre por cima das abas, sem a barra de navegação.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = ref.watch(appLocalizationsProvider);
-    final theme = Theme.of(context);
     final profile = ref.watch(userProfileProvider);
-    final feedAsync = ref.watch(profileFeedProvider);
 
     return GlassScaffold(
       appBar: GlassAppBar(
+        title: Text(l10n.profileTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.settingsOpenTooltip,
-            icon: const Icon(AppIcons.settings),
+          GlassIconButton(
+            tooltip: l10n.settingsScreenTitle,
+            icon: AppIcons.settings,
             onPressed: () => openSettingsScreen(context),
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        child: feedAsync.when(
-          loading: () => ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.screenV,
-              AppSpacing.screenH,
-              GlassNavBar.reservedBottom(context),
-            ),
-            children: [
-              _ProfileHeaderCard(profile: profile),
-              const SizedBox(height: AppSpacing.section),
-              const SlotSkeleton(height: 72, bars: 2),
-              const SizedBox(height: 16),
-              const SlotSkeleton(height: 72, bars: 2),
-            ],
-          ),
-          error: (err, _) => ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.screenV,
-              AppSpacing.screenH,
-              GlassNavBar.reservedBottom(context),
-            ),
-            children: [
-              _ProfileHeaderCard(profile: profile),
-              const SizedBox(height: AppSpacing.section),
-              Text(l10n.errorWithDetails('$err')),
-            ],
-          ),
-          data: (items) {
-            return ListView.builder(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.screenH,
-                AppSpacing.screenV,
-                AppSpacing.screenH,
-                GlassNavBar.reservedBottom(context),
-              ),
-              itemCount: items.isEmpty ? 3 : items.length + 2,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return _ProfileHeaderCard(profile: profile);
-                }
-                if (index == 1) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      0,
-                      AppSpacing.section,
-                      0,
-                      12,
-                    ),
-                    child: Text(
-                      l10n.profileFeedTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  );
-                }
-                if (items.isEmpty) {
-                  final isDark = theme.brightness == Brightness.dark;
-                  return GlassSurface(
-                    padding: const EdgeInsets.all(AppSpacing.card),
-                    child: Row(
-                      children: [
-                        Icon(
-                          AppIcons.person,
-                          color: AppColors.mutedText(isDark),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            l10n.profileFeedEmpty,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                final item = items[index - 2];
-                return _FeedTile(
-                  item: item,
-                  l10n: l10n,
-                  onTap: () => showDayDigestSheet(context, item.civilDay),
-                );
-              },
-            );
-          },
+      // Rola até a borda; o fim da lista fica acima do indicador de início.
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.screenV,
+          AppSpacing.screenH,
+          AppSpacing.screenV + MediaQuery.paddingOf(context).bottom,
         ),
+        children: [
+          _ProfileHeaderCard(profile: profile),
+          const SizedBox(height: AppSpacing.section),
+          ProfileCareSection(profile: profile),
+          const SizedBox(height: AppSpacing.section),
+          ProfileRhythmSection(profile: profile),
+          // Ciclo: oferecido a quem não marcou sexo masculino, ou já ligado.
+          if (cycleSectionOffered(
+            biologicalSex: profile.biologicalSex,
+            enabled: ref.watch(cycleProvider).enabled,
+          )) ...[
+            const SizedBox(height: AppSpacing.section),
+            const ProfileCycleSection(),
+          ],
+          // O menos relevante: discreto, no fim da tela.
+          const SizedBox(height: AppSpacing.section * 1.5),
+          const ProfileUsageLine(),
+        ],
       ),
     );
   }
@@ -151,88 +87,139 @@ class _ProfileHeaderCard extends ConsumerWidget {
     final l10n = ref.watch(appLocalizationsProvider);
     final ink = isDark ? AppColors.textLight : AppColors.textDark;
     final muted = AppColors.mutedText(isDark);
-    final displayName = profileDisplayName(profile, l10n.greetingName);
+    final displayName = profileDisplayName(profile, l10n.profileUnnamedTitle);
 
     final chips = <Widget>[];
     final age = profile.ageYears;
     if (age != null) {
-      chips.add(_InfoChip(icon: AppIcons.person, label: l10n.profileAgeYears(age)));
+      chips.add(
+        _InfoChip(icon: AppIcons.person, label: l10n.profileAgeYears(age)),
+      );
     }
     final height = profile.heightCm;
     if (height != null) {
-      chips.add(_InfoChip(
-        icon: AppIcons.favoriteOutline,
-        label: l10n.profileHeightChip(_metricText(height)),
-      ));
+      chips.add(
+        _InfoChip(
+          icon: AppIcons.height,
+          label: l10n.profileHeightChip(_metricText(height)),
+        ),
+      );
     }
     final weight = profile.weightKg;
     if (weight != null) {
-      chips.add(_InfoChip(
-        icon: AppIcons.favoriteOutline,
-        label: l10n.profileWeightChip(_metricText(weight)),
-      ));
+      chips.add(
+        _InfoChip(
+          icon: AppIcons.weight,
+          label: l10n.profileWeightChip(_metricText(weight)),
+        ),
+      );
     }
     final sex = profile.biologicalSex;
     if (sex != null && sex.isNotEmpty) {
-      chips.add(_InfoChip(
-        icon: AppIcons.person,
-        label: biologicalSexLabel(l10n, sex),
-      ));
+      chips.add(
+        _InfoChip(icon: AppIcons.person, label: biologicalSexLabel(l10n, sex)),
+      );
     }
-    chips.add(_InfoChip(
-      icon: AppIcons.chat,
-      label: voiceToneLabel(l10n, profile.voiceToneProfile),
-    ));
+    chips.add(
+      _InfoChip(
+        icon: AppIcons.chat,
+        label: voiceToneLabel(l10n, profile.voiceToneProfile),
+      ),
+    );
+
+    final savedName = profile.trimmedName;
 
     return GlassSurface(
-      padding: const EdgeInsets.all(AppSpacing.card),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                AppIcons.personFilled,
-                color: isDark ? AppColors.primaryLight : AppColors.primary,
-                size: 24,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  displayName,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: ink,
-                    letterSpacing: -0.4,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.card,
+        AppSpacing.section,
+        AppSpacing.card,
+        AppSpacing.card,
+      ),
+      onTap: () => _openEditSheet(context, profile),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            // A foto tem porta própria; o resto do cartão edita o perfil.
+            Semantics(
+              button: true,
+              label: l10n.profilePhotoChange,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  openProfilePhotoSheet(context, ref);
+                },
+                child: ExcludeSemantics(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ProfilePhotoCircle(size: 72, name: savedName),
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.primary,
+                            border: Border.all(
+                              color: isDark
+                                  ? AppColors.cardDark
+                                  : AppColors.cardLight,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Icon(
+                            AppIcons.camera,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: l10n.profileEditButton,
-                icon: Icon(AppIcons.edit, color: muted),
-                onPressed: () => _openEditSheet(context, profile),
-              ),
-            ],
-          ),
-          if (profile.trimmedName == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
+            ),
+            const SizedBox(height: 12),
+            Semantics(
+              button: true,
+              hint: l10n.profileEditButton,
               child: Text(
-                l10n.profileNameEmpty,
-                style: TextStyle(color: muted, fontSize: 13),
+                displayName,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                  letterSpacing: -0.4,
+                ),
               ),
             ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: chips,
-          ),
-          if (profile.importedFromHealth) ...[
-            const SizedBox(height: 14),
-            _HealthBadge(l10n: l10n),
+            if (profile.trimmedName == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  l10n.profileNameEmpty,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 13),
+                ),
+              ),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: chips,
+            ),
+            if (profile.importedFromHealth) ...[
+              const SizedBox(height: 14),
+              _HealthBadge(l10n: l10n),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -360,9 +347,7 @@ class _InfoChip extends StatelessWidget {
         color: isDark ? AppColors.cardDark : AppColors.cardLight,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         border: Border.all(
-          color: isDark
-              ? AppColors.cardBorderDark
-              : AppColors.cardBorderLight,
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight,
         ),
       ),
       child: Row(
@@ -410,120 +395,5 @@ class _HealthBadge extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _FeedTile extends StatelessWidget {
-  const _FeedTile({
-    required this.item,
-    required this.l10n,
-    required this.onTap,
-  });
-
-  final ProfileFeedItem item;
-  final AppLocalizations l10n;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final muted = AppColors.mutedText(isDark);
-    final when = DateFormat.MMMd(l10n.localeName).add_Hm().format(item.timestamp);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(_iconFor(item.kind), size: 20, color: AppColors.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (item.isFromHealth) ...[
-                          const SizedBox(width: 8),
-                          Icon(
-                            AppIcons.favorite,
-                            size: 13,
-                            color: isDark
-                                ? AppColors.primaryLight
-                                : AppColors.primary,
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (item.detail != null && item.detail!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        item.detail!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                      ),
-                    ],
-                    if (item.isFromHealth) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.onboardingFromHealthTag,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppColors.primaryLight
-                              : AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                when,
-                style: theme.textTheme.bodySmall?.copyWith(color: muted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static IconData _iconFor(ProfileFeedKind kind) {
-    switch (kind) {
-      case ProfileFeedKind.checkIn:
-        return AppIcons.checkin;
-      case ProfileFeedKind.routine:
-        return AppIcons.routine;
-      case ProfileFeedKind.sleep:
-        return AppIcons.sleep;
-      case ProfileFeedKind.recovery:
-        return AppIcons.favorite;
-      case ProfileFeedKind.dose:
-        return AppIcons.medication;
-      case ProfileFeedKind.task:
-        return AppIcons.tasks;
-      case ProfileFeedKind.stateOfMind:
-        return AppIcons.brain;
-    }
   }
 }

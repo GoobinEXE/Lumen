@@ -5,8 +5,8 @@ import 'package:noa/l10n/app_localizations.dart';
 
 /// Mapeia o locale do aparelho para um dos suportados pelo Lumen.
 Locale resolveSupportedLocale([Locale? locale]) {
-  final code =
-      (locale ?? PlatformDispatcher.instance.locale).languageCode.toLowerCase();
+  final code = (locale ?? PlatformDispatcher.instance.locale).languageCode
+      .toLowerCase();
   switch (code) {
     case 'en':
       return const Locale('en', 'US');

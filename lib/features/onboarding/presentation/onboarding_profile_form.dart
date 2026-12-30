@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../profile/domain/voice_tone_profile.dart';
+import '../../profile/presentation/neurodivergence_picker.dart';
 import '../../profile/presentation/profile_labels.dart';
 import '../domain/onboarding_profile_draft.dart';
 
@@ -20,8 +21,12 @@ class OnboardingProfileForm extends StatefulWidget {
     required this.draft,
     required this.onChanged,
     required this.l10n,
+    this.askNeurodivergence = false,
   });
 
+  /// Só a primeira abertura pergunta; no Perfil a resposta mora em
+  /// "Seu acompanhamento".
+  final bool askNeurodivergence;
   final OnboardingProfileDraft draft;
   final ValueChanged<OnboardingProfileDraft> onChanged;
   final AppLocalizations l10n;
@@ -67,6 +72,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
   }
 
   Future<void> _pickBirthDate() async {
+    // Sem isso o campo de nome retoma o foco quando o seletor fecha e o
+    // teclado sobe por cima do resto do formulário.
+    FocusManager.instance.primaryFocus?.unfocus();
     final now = DateTime.now();
     final initial = _draft.birthDate ?? DateTime(now.year - 25, now.month, 1);
     final picked = await showDatePicker(
@@ -91,9 +99,11 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
     final missing = _draft.missingFields;
     final heightText = _height.text.trim();
     final weightText = _weight.text.trim();
-    final heightInvalid = heightText.isNotEmpty &&
+    final heightInvalid =
+        heightText.isNotEmpty &&
         !OnboardingProfileDraft.isValidHeight(_draft.heightCm);
-    final weightInvalid = weightText.isNotEmpty &&
+    final weightInvalid =
+        weightText.isNotEmpty &&
         !OnboardingProfileDraft.isValidWeight(_draft.weightKg);
     final dateFormat = DateFormat.yMMMMd(l10n.localeName);
 
@@ -125,8 +135,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
         const SizedBox(height: AppSpacing.section),
         _FieldLabel(
           text: l10n.onboardingBirthDateLabel,
-          fromHealth:
-              _draft.healthFilled.contains(OnboardingProfileField.birthDate),
+          fromHealth: _draft.healthFilled.contains(
+            OnboardingProfileField.birthDate,
+          ),
           l10n: l10n,
         ),
         const SizedBox(height: 8),
@@ -164,10 +175,10 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final tone in VoiceToneProfile.values)
+            for (final tone in VoiceToneProfile.selectable)
               GlassChip(
                 label: voiceToneLabel(l10n, tone),
-                selected: _draft.voiceToneProfile == tone,
+                selected: _draft.voiceToneProfile?.register == tone,
                 onTap: () {
                   HapticFeedback.selectionClick();
                   _update(_draft.copyWith(voiceToneProfile: tone));
@@ -189,9 +200,14 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.next,
+                    // O teclado numérico do iPhone não tem tecla de fechar.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: decoration(
                       l10n.onboardingHeightLabel,
-                      error: heightInvalid ? l10n.onboardingInvalidNumber : null,
+                      error: heightInvalid
+                          ? l10n.onboardingInvalidNumber
+                          : null,
                     ),
                     onChanged: (value) {
                       final parsed = OnboardingProfileDraft.parseMetric(value);
@@ -203,8 +219,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       );
                     },
                   ),
-                  if (_draft.healthFilled
-                      .contains(OnboardingProfileField.heightCm))
+                  if (_draft.healthFilled.contains(
+                    OnboardingProfileField.heightCm,
+                  ))
                     _HealthTag(l10n: l10n),
                 ],
               ),
@@ -220,9 +237,14 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.done,
+                    // O teclado numérico do iPhone não tem tecla de fechar.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: decoration(
                       l10n.onboardingWeightLabel,
-                      error: weightInvalid ? l10n.onboardingInvalidNumber : null,
+                      error: weightInvalid
+                          ? l10n.onboardingInvalidNumber
+                          : null,
                     ),
                     onChanged: (value) {
                       final parsed = OnboardingProfileDraft.parseMetric(value);
@@ -234,8 +256,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
                       );
                     },
                   ),
-                  if (_draft.healthFilled
-                      .contains(OnboardingProfileField.weightKg))
+                  if (_draft.healthFilled.contains(
+                    OnboardingProfileField.weightKg,
+                  ))
                     _HealthTag(l10n: l10n),
                 ],
               ),
@@ -245,8 +268,9 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
         const SizedBox(height: AppSpacing.section),
         _FieldLabel(
           text: l10n.onboardingBiologicalSexLabel,
-          fromHealth: _draft.healthFilled
-              .contains(OnboardingProfileField.biologicalSex),
+          fromHealth: _draft.healthFilled.contains(
+            OnboardingProfileField.biologicalSex,
+          ),
           l10n: l10n,
         ),
         const SizedBox(height: 8),
@@ -265,6 +289,18 @@ class _OnboardingProfileFormState extends State<OnboardingProfileForm> {
               ),
           ],
         ),
+        if (widget.askNeurodivergence) ...[
+          const SizedBox(height: AppSpacing.section),
+          NeurodivergencePicker(
+            l10n: l10n,
+            answer: _draft.neurodivergenceAnswer,
+            selected: _draft.neurodivergences,
+            onAnswer: (value) =>
+                _update(_draft.copyWith(neurodivergenceAnswer: value)),
+            onSelected: (value) =>
+                _update(_draft.copyWith(neurodivergences: value)),
+          ),
+        ],
         if (missing.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.section),
           Semantics(

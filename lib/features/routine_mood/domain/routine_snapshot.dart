@@ -1,7 +1,9 @@
-import 'daily_routine_state.dart';
+import '../../../core/time/civil_day.dart';
 import '../../state_of_mind/domain/state_of_mind_entry.dart';
+import 'daily_routine_state.dart';
 
-/// Um clique em Salvar. O dia pode ter vários, cada um com a hora.
+/// Um card do dia (check-in ou nota salva), cada um com a hora. Um registro
+/// por dia guarda o que muda no toque (água, Foco do dia): ver [isDayState].
 class RoutineSnapshot {
   const RoutineSnapshot({
     required this.id,
@@ -15,6 +17,7 @@ class RoutineSnapshot {
     this.tookPrescribedMedication = false,
     this.therapistNotes,
     this.calendarEventId,
+    this.assignedDay,
   });
 
   final String id;
@@ -29,26 +32,43 @@ class RoutineSnapshot {
   final String? therapistNotes;
   final String? calendarEventId;
 
-  DateTime get day => DateTime(savedAt.year, savedAt.month, savedAt.day);
+  /// Dia da pessoa em que o card foi salvo (o dia vira no sono, não à
+  /// meia-noite). Card de antes do campo usa o dia do relógio de [savedAt].
+  final DateTime? assignedDay;
+
+  DateTime get day => civilDay(assignedDay ?? savedAt);
+
+  /// Registro do dia: guarda água e Foco do dia entre um card e outro. Não
+  /// tem SoM, nota nem evento de calendário, então não vira card. Todo save
+  /// antigo do Dia tinha SoM e os legados têm id `legacy_`, então nenhum
+  /// registro de antes cai aqui.
+  bool get isDayState =>
+      stateOfMind == null &&
+      eveningReflection.trim().isEmpty &&
+      (therapistNotes?.trim().isEmpty ?? true) &&
+      calendarEventId == null &&
+      !id.startsWith('legacy_');
 
   RoutineSnapshot copyWith({
     String? calendarEventId,
     StateOfMindEntry? stateOfMind,
     bool clearStateOfMind = false,
+    int? waterGlasses,
+    String? mainFocusAnchor,
   }) {
     return RoutineSnapshot(
       id: id,
       savedAt: savedAt,
-      mainFocusAnchor: mainFocusAnchor,
-      stateOfMind:
-          clearStateOfMind ? null : (stateOfMind ?? this.stateOfMind),
+      mainFocusAnchor: mainFocusAnchor ?? this.mainFocusAnchor,
+      stateOfMind: clearStateOfMind ? null : (stateOfMind ?? this.stateOfMind),
       eveningReflection: eveningReflection,
       microHabits: microHabits,
       completedHabits: completedHabits,
-      waterGlasses: waterGlasses,
+      waterGlasses: waterGlasses ?? this.waterGlasses,
       tookPrescribedMedication: tookPrescribedMedication,
       therapistNotes: therapistNotes,
       calendarEventId: calendarEventId ?? this.calendarEventId,
+      assignedDay: assignedDay,
     );
   }
 
@@ -56,6 +76,7 @@ class RoutineSnapshot {
     required String id,
     required DateTime savedAt,
     required DailyRoutineState draft,
+    DateTime? day,
   }) {
     final notes = draft.therapistNotes?.trim();
     return RoutineSnapshot(
@@ -69,6 +90,7 @@ class RoutineSnapshot {
       waterGlasses: draft.waterGlasses,
       tookPrescribedMedication: draft.tookPrescribedMedication,
       therapistNotes: (notes == null || notes.isEmpty) ? null : notes,
+      assignedDay: day,
     );
   }
 
@@ -115,6 +137,7 @@ class RoutineSnapshot {
       'tookPrescribedMedication': tookPrescribedMedication,
       'therapistNotes': therapistNotes,
       if (calendarEventId != null) 'calendarEventId': calendarEventId,
+      if (assignedDay != null) 'day': civilDayKey(assignedDay!),
     };
   }
 
@@ -132,11 +155,13 @@ class RoutineSnapshot {
       mainFocusAnchor: map['mainFocusAnchor'] as String? ?? '',
       stateOfMind: som,
       eveningReflection: map['eveningReflection'] as String? ?? '',
-      microHabits: (map['microHabits'] as List<dynamic>?)
+      microHabits:
+          (map['microHabits'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      completedHabits: (map['completedHabits'] as List<dynamic>?)
+      completedHabits:
+          (map['completedHabits'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toSet() ??
           const {},
@@ -145,6 +170,7 @@ class RoutineSnapshot {
           map['tookPrescribedMedication'] as bool? ?? false,
       therapistNotes: map['therapistNotes'] as String?,
       calendarEventId: map['calendarEventId'] as String?,
+      assignedDay: DateTime.tryParse(map['day'] as String? ?? ''),
     );
   }
 }

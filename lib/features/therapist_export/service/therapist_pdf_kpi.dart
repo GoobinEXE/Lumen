@@ -98,11 +98,7 @@ class TherapistPdfKpi {
             pw.Text(
               value,
               textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(
-                font: fontRegular,
-                fontSize: 9,
-                color: ink,
-              ),
+              style: pw.TextStyle(font: fontRegular, fontSize: 9, color: ink),
             ),
           ],
         ),

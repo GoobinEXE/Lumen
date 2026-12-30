@@ -37,7 +37,10 @@ class SleepRecord {
 
   /// Indica se houve déficit de sono REM (< 1h15m / 75 min).
   /// O sono REM é fundamental para regulação emocional e dopamina no TDAH.
-  bool get hasRemDeficit => remSleep.inMinutes < 75;
+  bool get hasRemDeficit => hasRemReading && remSleep.inMinutes < 75;
+
+  /// Aparelho que não mede REM grava zero: a noite não conta como déficit.
+  bool get hasRemReading => remSleep > Duration.zero;
 
   /// Calcula uma pontuação de qualidade de sono baseada em duração e estágios (0 a 100)
   int get qualityScore {

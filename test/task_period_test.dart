@@ -121,11 +121,7 @@ void main() {
         completedPeriodKey: period.periodKey,
       );
       expect(
-        TaskPeriod.upcomingFires(
-          task: task,
-          now: now,
-          quietHours: quiet,
-        ),
+        TaskPeriod.upcomingFires(task: task, now: now, quietHours: quiet),
         isEmpty,
       );
     });
@@ -207,7 +203,11 @@ void main() {
 
   group('TaskPeriod.appliesOn', () {
     test('daily vale todo dia', () {
-      final task = TaskItem(id: 'd', title: 'Água', recurrence: TaskRecurrence.daily);
+      final task = TaskItem(
+        id: 'd',
+        title: 'Água',
+        recurrence: TaskRecurrence.daily,
+      );
       expect(TaskPeriod.appliesOn(task, DateTime(2026, 10, 6)), isTrue);
     });
 

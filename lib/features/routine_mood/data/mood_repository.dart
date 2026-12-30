@@ -28,6 +28,28 @@ class MoodRepository {
     });
   }
 
+  /// Apaga o check-in [id]. Devolve `false` quando ele não está na lista ou
+  /// quando o texto salvo não pode ser lido, e aí nada muda.
+  Future<bool> deleteEntry(String id) => _replaceEntry(id, null);
+
+  /// Troca o check-in de mesmo id por [entry], no mesmo lugar da lista.
+  Future<bool> updateEntry(MoodEntry entry) => _replaceEntry(entry.id, entry);
+
+  Future<bool> _replaceEntry(String id, MoodEntry? next) {
+    return _synchronized(() async {
+      final list = List<MoodEntry>.from(_readAll());
+      final index = list.indexWhere((e) => e.id == id);
+      if (index < 0 || _preserveUnreadablePayload) return false;
+      if (next == null) {
+        list.removeAt(index);
+      } else {
+        list[index] = next;
+      }
+      await _saveList(list);
+      return true;
+    });
+  }
+
   Future<List<MoodEntry>> getAllEntries() =>
       _synchronized(() async => _readAll());
 
@@ -46,18 +68,18 @@ class MoodRepository {
     });
   }
 
-  Future<List<MoodEntry>> getEntriesForCivilDay(DateTime day) {
+  /// Check-ins do dia [day] da pessoa ([MoodEntry.day]).
+  Future<List<MoodEntry>> getEntriesForDay(DateTime day) {
     return _synchronized(() async {
       final key = civilDayKey(day);
       return List<MoodEntry>.from(_indexByDay()[key] ?? const []);
     });
   }
 
-  Future<Set<DateTime>> markedCivilDays() {
+  Future<Set<DateTime>> markedDays() {
     return _synchronized(() async {
       return {
-        for (final key in _indexByDay().keys)
-          DateTime.parse('${key}T00:00:00'),
+        for (final key in _indexByDay().keys) DateTime.parse('${key}T00:00:00'),
       };
     });
   }
@@ -68,16 +90,13 @@ class MoodRepository {
     final cached = _cache;
     if (cached != null && _rawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<MoodEntry>(
-      raw,
-      (map) {
-        try {
-          return MoodEntry.fromMap(map);
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<MoodEntry>(raw, (map) {
+      try {
+        return MoodEntry.fromMap(map);
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadablePayload = true;
       _cache = const [];
@@ -97,7 +116,7 @@ class MoodRepository {
     if (cached != null) return cached;
     final index = <String, List<MoodEntry>>{};
     for (final entry in _readAll()) {
-      final key = civilDayKey(entry.timestamp);
+      final key = civilDayKey(entry.day);
       (index[key] ??= []).add(entry);
     }
     for (final list in index.values) {

@@ -13,7 +13,10 @@ void main() {
     const exporter = LocalDataExport();
 
     final keys = exporter.collectKeys(prefs);
-    expect(keys.keys, unorderedEquals(['noa_theme_mode', 'noa_user_profile_v1']));
+    expect(
+      keys.keys,
+      unorderedEquals(['noa_theme_mode', 'noa_user_profile_v1']),
+    );
     expect(keys['noa_theme_mode'], 'dark');
     expect(keys.containsKey('flutter.something_else'), isFalse);
 

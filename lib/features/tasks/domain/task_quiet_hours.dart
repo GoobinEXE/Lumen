@@ -9,10 +9,10 @@ class TaskQuietHours {
 
   /// Padrão 22:00–07:00.
   const TaskQuietHours.defaults()
-      : startHour = 22,
-        startMinute = 0,
-        endHour = 7,
-        endMinute = 0;
+    : startHour = 22,
+      startMinute = 0,
+      endHour = 7,
+      endMinute = 0;
 
   final int startHour;
   final int startMinute;
@@ -59,23 +59,17 @@ class TaskQuietHours {
       endMinute,
     );
     if (!when.isBefore(endToday)) {
-      return DateTime(
-        when.year,
-        when.month,
-        when.day + 1,
-        endHour,
-        endMinute,
-      );
+      return DateTime(when.year, when.month, when.day + 1, endHour, endMinute);
     }
     return endToday;
   }
 
   Map<String, dynamic> toMap() => {
-        'startHour': startHour,
-        'startMinute': startMinute,
-        'endHour': endHour,
-        'endMinute': endMinute,
-      };
+    'startHour': startHour,
+    'startMinute': startMinute,
+    'endHour': endHour,
+    'endMinute': endMinute,
+  };
 
   factory TaskQuietHours.fromMap(Map<String, dynamic> map) {
     return TaskQuietHours(

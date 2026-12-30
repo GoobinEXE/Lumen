@@ -1,3 +1,4 @@
+import '../../profile/domain/neurodivergence.dart';
 import '../../profile/domain/profile_demographics.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../profile/domain/voice_tone_profile.dart';
@@ -23,6 +24,8 @@ class OnboardingProfileDraft {
     this.weightKg,
     this.biologicalSex,
     this.healthFilled = const {},
+    this.neurodivergenceAnswer,
+    this.neurodivergences = const {},
   });
 
   /// Limites de sanidade para evitar digitação trocada (m x cm, g x kg).
@@ -46,6 +49,10 @@ class OnboardingProfileDraft {
 
   /// Campos que vieram preenchidos do app de saúde.
   final Set<OnboardingProfileField> healthFilled;
+
+  /// Pergunta opcional da primeira abertura; não entra em [missingFields].
+  final NeurodivergenceAnswer? neurodivergenceAnswer;
+  final Set<Neurodivergence> neurodivergences;
 
   /// Rascunho a partir do perfil atual (normalmente vazio na 1ª abertura),
   /// com as lacunas cobertas pelos dados do app de saúde quando houver.
@@ -152,6 +159,8 @@ class OnboardingProfileDraft {
     double? weightKg,
     String? biologicalSex,
     Set<OnboardingProfileField>? healthFilled,
+    NeurodivergenceAnswer? neurodivergenceAnswer,
+    Set<Neurodivergence>? neurodivergences,
     bool clearHeightCm = false,
     bool clearWeightKg = false,
   }) {
@@ -163,13 +172,23 @@ class OnboardingProfileDraft {
       weightKg: clearWeightKg ? null : (weightKg ?? this.weightKg),
       biologicalSex: biologicalSex ?? this.biologicalSex,
       healthFilled: healthFilled ?? this.healthFilled,
+      neurodivergenceAnswer:
+          neurodivergenceAnswer ?? this.neurodivergenceAnswer,
+      neurodivergences: neurodivergences ?? this.neurodivergences,
     );
   }
 
   /// Aplica o rascunho sobre [base], mantendo id e o que o wizard não toca.
   /// Só chame com [isComplete] verdadeiro.
   UserProfile applyTo(UserProfile base) {
+    final answer = neurodivergenceAnswer;
     return base.copyWith(
+      careContext: answer == null
+          ? null
+          : base.careContext.copyWith(
+              neurodivergenceAnswer: answer,
+              neurodivergences: answer.opensList ? neurodivergences : const {},
+            ),
       name: trimmedName,
       birthDate: birthDate,
       heightCm: heightCm,

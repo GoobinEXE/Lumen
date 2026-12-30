@@ -31,10 +31,9 @@ List<RoutineExportLine> routineExportLines({
   required bool hideIntimateNotes,
 }) {
   final start = now.subtract(Duration(days: periodDays));
-  final filtered = snapshots
-      .where((snapshot) => !snapshot.savedAt.isBefore(start))
-      .toList()
-    ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
+  final filtered =
+      snapshots.where((snapshot) => !snapshot.savedAt.isBefore(start)).toList()
+        ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
 
   return [
     for (final snapshot in filtered)

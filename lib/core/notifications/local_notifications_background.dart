@@ -21,7 +21,9 @@ Future<void> _handle(NotificationResponse response) async {
       await TaskReminderService.handleBackgroundResponse(response);
       return;
     }
-    if (kind == medicationDoseKind || kind == medicationSnoozeKind) {
+    if (kind == medicationDoseKind ||
+        kind == medicationSnoozeKind ||
+        kind == medicationCheckKind) {
       await MedicationReminderService.handleBackgroundResponse(response);
     }
   } catch (e) {

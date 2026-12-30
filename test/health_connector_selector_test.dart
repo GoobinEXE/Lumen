@@ -17,9 +17,9 @@ void main() {
       const channel = MethodChannel('dev.prism.lumen/samsung_health_bridge');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
-        if (call.method == 'isAvailable') return false;
-        return null;
-      });
+            if (call.method == 'isAvailable') return false;
+            return null;
+          });
 
       final selected = await HealthConnectorSelector(
         samsung: SamsungHealthConnector(bridge: SamsungHealthBridge()),

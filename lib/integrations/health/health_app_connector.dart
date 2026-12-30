@@ -6,6 +6,9 @@ import 'health_app_source.dart';
 import 'health_capability.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
+import 'models/external_day_intake.dart';
+import 'models/in_bed_interval.dart';
+import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
 
@@ -26,13 +29,31 @@ abstract class HealthAppConnector {
 
   Future<bool> hasPermissions();
 
-  Future<List<SleepRecord>> getSleepHistory({int days = 7});
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  });
+
+  /// Tempo "Na cama" do iPhone, só para o dia do Lumen saber quando a
+  /// pessoa foi dormir e acordou. Sem leitura: lista vazia.
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3});
+
+  /// Amostras de FC no intervalo (J3, picos depois da dose). Sem permissão
+  /// ou sem leitura: lista vazia, nunca valor inventado.
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  });
 
   Future<List<DailyRecoverySnapshot>> getRecoveryHistory({int days = 14});
 
   Future<List<DailyEnvironmentSnapshot>> getEnvironmentHistory({int days = 14});
 
   Future<HealthDemographics> readDemographics();
+
+  /// Água e atenção plena que outros apps gravaram no app de saúde no dia
+  /// de [day]. O que o Lumen gravou fica de fora. Sem permissão: vazio.
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day);
 
   Future<bool> writeWaterIntake({
     required DateTime when,
@@ -51,6 +72,8 @@ abstract class HealthAppConnector {
   Future<bool> isMedicationsApiAvailable();
 
   Future<List<HealthKitMedicationInfo>> readMedications();
+
+  Future<bool> requestMedicationsAccess();
 
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,

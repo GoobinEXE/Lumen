@@ -3,10 +3,11 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="?android:colorBackground" />
 
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+    <!-- Assinatura "from Prism" no rodapé (Android 8 a 11). No 12+ o mesmo
+         drawable entra como windowSplashScreenBrandingImage em values-v31. -->
+    <item android:bottom="24dp">
         <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:gravity="bottom|center_horizontal"
+            android:src="@drawable/prism_signature" />
+    </item>
 </layer-list>

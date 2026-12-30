@@ -46,7 +46,8 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
-                onPressed: () => TaskEditorSheet.show(context, existing: existing),
+                onPressed: () =>
+                    TaskEditorSheet.show(context, existing: existing),
                 child: const Text('abrir'),
               ),
             ),

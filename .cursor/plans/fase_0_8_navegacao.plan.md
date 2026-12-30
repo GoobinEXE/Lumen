@@ -21,7 +21,7 @@ todos:
     content: "Testes: lumen_shell_navigation_test + destino canônico de tarefas (Sonnet 5 Thinking High)"
     status: completed
   - id: docs-gate
-    content: GDD P11 + flutter analyze + flutter test -j 1 + fechar MD (Grok 4.6 High — Cursor Models)
+    content: DD P11 + flutter analyze + flutter test -j 1 + fechar MD (Grok 4.6 High — Cursor Models)
     status: completed
 isProject: false
 ---
@@ -43,7 +43,7 @@ Segue o princípio da Fase Feedback: ferramentas de funcionamento pessoal, sem p
 ## Dependências
 
 - Fases 0.2–0.7 não bloqueiam código, mas **justificam a ordem**: mexer na IA cedo demais redesenha em cima de bugs de confiança. Esta fase é a última da Feedback.
-- P11 já está ✅ no GDD (shell 4 abas + Stitch). A 0.8 refina a hierarquia e as portas, não inventa uma quinta aba.
+- P11 já está ✅ no DD (shell 4 abas + Stitch). A 0.8 refina a hierarquia e as portas, não inventa uma quinta aba.
 
 ## Passos
 
@@ -53,7 +53,7 @@ Segue o princípio da Fase Feedback: ferramentas de funcionamento pessoal, sem p
 4. **i18n** — chaves só em `lib/l10n/app_pt.arb`; `dart run tool/doloc.dart && flutter gen-l10n` (`API_TOKEN` só no ambiente) ou sincronizar EN/ES/JA à mão se faltar token.
 5. **Flutter** — destino canônico de Tarefas e Pasta; podar ou alinhar atalhos duplicados (mesmo destino, mesma pilha); remover ou redirecionar `HomeScreen` / hub órfão; `Semantics` nos controles novos; respeitar `textScaler`. Sem `go_router`.
 6. **Testes** — `test/lumen_shell_navigation_test.dart` (abas, double-tap limpa pilha, back); widget do destino canônico de tarefas. A home não consome o back.
-7. **Docs gate** — GDD P11 (e §10 navegação se a IA mudar), `flutter analyze` sem issues, `flutter test -j 1` verde, fechar MD.
+7. **Docs gate** — DD P11 (e §10 navegação se a IA mudar), `flutter analyze` sem issues, `flutter test -j 1` verde, fechar MD.
 
 ## Arquivos prováveis
 
@@ -64,7 +64,7 @@ Segue o princípio da Fase Feedback: ferramentas de funcionamento pessoal, sem p
 - `lib/features/therapist_export/presentation/therapist_export_hub_screen.dart`
 - `lib/features/tasks/presentation/tasks_hub_screen.dart`
 - `lib/l10n/app_pt.arb`
-- `docs/GDD.md` — P11 / § navegação
+- `docs/DD.md` — P11 / § navegação
 - `Design/Stitch/new/` — referência visual, não ditadura de IA copy
 
 ## Critério de pronto

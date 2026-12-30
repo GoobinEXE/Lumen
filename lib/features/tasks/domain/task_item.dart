@@ -1,8 +1,7 @@
+import '../../../core/notifications/reminder_level.dart';
+
 /// Recorrência da tarefa. A obrigação vive só na janela vigente — sem empilhar períodos.
 enum TaskRecurrence { once, daily, weekly, biweekly, monthly }
-
-/// Intensidade do aviso no aparelho.
-enum TaskAlertStyle { notification, alarm, insistent }
 
 /// Item da lista única de Tarefas (rotina).
 class TaskItem {
@@ -12,13 +11,14 @@ class TaskItem {
     this.timeOfDay,
     this.recurrence = TaskRecurrence.daily,
     this.naggingIntervalMinutes = 5,
-    this.alertStyle = TaskAlertStyle.notification,
+    this.alertStyle = ReminderLevel.notification,
     this.weekdays = const [1, 2, 3, 4, 5, 6, 7],
     this.dayOfMonth = 1,
     this.onceDate,
     this.completedPeriodKey,
     this.snoozedUntil,
     this.active = true,
+    this.microSteps = const [],
   });
 
   final String id;
@@ -28,7 +28,7 @@ class TaskItem {
   final String? timeOfDay;
   final TaskRecurrence recurrence;
   final int naggingIntervalMinutes;
-  final TaskAlertStyle alertStyle;
+  final ReminderLevel alertStyle;
 
   /// Dias da semana (1=seg … 7=dom) para weekly/biweekly.
   final List<int> weekdays;
@@ -42,6 +42,11 @@ class TaskItem {
   /// Chave da janela em que foi concluída (ex. `2026-10-03`, `2026-W40`).
   final String? completedPeriodKey;
   final DateTime? snoozedUntil;
+
+  /// Até 3 micro-passos de 2 minutos (TSK05). Lista vazia = tarefa inteira.
+  final List<String> microSteps;
+
+  static const maxMicroSteps = 3;
   final bool active;
 
   bool get hasReminder =>
@@ -54,7 +59,7 @@ class TaskItem {
     bool clearTimeOfDay = false,
     TaskRecurrence? recurrence,
     int? naggingIntervalMinutes,
-    TaskAlertStyle? alertStyle,
+    ReminderLevel? alertStyle,
     List<int>? weekdays,
     int? dayOfMonth,
     DateTime? onceDate,
@@ -64,6 +69,7 @@ class TaskItem {
     DateTime? snoozedUntil,
     bool clearSnoozedUntil = false,
     bool? active,
+    List<String>? microSteps,
   }) {
     return TaskItem(
       id: id ?? this.id,
@@ -79,28 +85,29 @@ class TaskItem {
       completedPeriodKey: clearCompletedPeriodKey
           ? null
           : (completedPeriodKey ?? this.completedPeriodKey),
-      snoozedUntil:
-          clearSnoozedUntil ? null : (snoozedUntil ?? this.snoozedUntil),
+      snoozedUntil: clearSnoozedUntil
+          ? null
+          : (snoozedUntil ?? this.snoozedUntil),
       active: active ?? this.active,
+      microSteps: microSteps ?? this.microSteps,
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        if (timeOfDay != null) 'timeOfDay': timeOfDay,
-        'recurrence': recurrence.name,
-        'naggingIntervalMinutes': naggingIntervalMinutes,
-        'alertStyle': alertStyle.name,
-        'weekdays': weekdays,
-        'dayOfMonth': dayOfMonth,
-        if (onceDate != null) 'onceDate': _dateOnly(onceDate!).toIso8601String(),
-        if (completedPeriodKey != null)
-          'completedPeriodKey': completedPeriodKey,
-        if (snoozedUntil != null)
-          'snoozedUntil': snoozedUntil!.toIso8601String(),
-        'active': active,
-      };
+    'id': id,
+    'title': title,
+    if (timeOfDay != null) 'timeOfDay': timeOfDay,
+    'recurrence': recurrence.name,
+    'naggingIntervalMinutes': naggingIntervalMinutes,
+    'alertStyle': alertStyle.storageKey,
+    'weekdays': weekdays,
+    'dayOfMonth': dayOfMonth,
+    if (onceDate != null) 'onceDate': _dateOnly(onceDate!).toIso8601String(),
+    if (completedPeriodKey != null) 'completedPeriodKey': completedPeriodKey,
+    if (snoozedUntil != null) 'snoozedUntil': snoozedUntil!.toIso8601String(),
+    'active': active,
+    if (microSteps.isNotEmpty) 'microSteps': microSteps,
+  };
 
   factory TaskItem.fromMap(Map<String, dynamic> map) {
     final onceRaw = map['onceDate'] as String?;
@@ -110,10 +117,11 @@ class TaskItem {
       title: map['title'] as String? ?? '',
       timeOfDay: map['timeOfDay'] as String?,
       recurrence: _recurrenceFrom(map['recurrence'] as String?),
-      naggingIntervalMinutes: (map['naggingIntervalMinutes'] as num?)?.toInt() ??
-          5,
-      alertStyle: alertStyleFrom(map['alertStyle'] as String?),
-      weekdays: (map['weekdays'] as List<dynamic>?)
+      naggingIntervalMinutes:
+          (map['naggingIntervalMinutes'] as num?)?.toInt() ?? 5,
+      alertStyle: ReminderLevel.fromStorage(map['alertStyle'] as String?),
+      weekdays:
+          (map['weekdays'] as List<dynamic>?)
               ?.map((e) => (e as num).toInt())
               .toList() ??
           const [1, 2, 3, 4, 5, 6, 7],
@@ -122,8 +130,17 @@ class TaskItem {
       completedPeriodKey: map['completedPeriodKey'] as String?,
       snoozedUntil: snoozeRaw == null ? null : DateTime.tryParse(snoozeRaw),
       active: map['active'] as bool? ?? true,
+      microSteps: cleanMicroSteps(
+        (map['microSteps'] as List<dynamic>?)?.map((e) => '$e') ?? const [],
+      ),
     );
   }
+
+  /// Tira linhas vazias e corta em [maxMicroSteps].
+  static List<String> cleanMicroSteps(Iterable<String> steps) => [
+    for (final step in steps)
+      if (step.trim().isNotEmpty) step.trim(),
+  ].take(maxMicroSteps).toList();
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -132,12 +149,5 @@ class TaskItem {
       if (value.name == raw) return value;
     }
     return TaskRecurrence.daily;
-  }
-
-  static TaskAlertStyle alertStyleFrom(String? raw) {
-    for (final value in TaskAlertStyle.values) {
-      if (value.name == raw) return value;
-    }
-    return TaskAlertStyle.notification;
   }
 }

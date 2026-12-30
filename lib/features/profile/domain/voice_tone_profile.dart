@@ -1,6 +1,6 @@
-/// Perfis de tom de voz humanizado (GDD §7).
+/// Perfis de tom de voz humanizado (DD §7).
 ///
-/// As chaves de serialização são estáveis e seguem o GDD, para que o valor
+/// As chaves de serialização são estáveis e seguem o DD, para que o valor
 /// persistido em `noa_user_profile_v1` continue legível entre atualizações.
 enum VoiceToneProfile {
   relaxed,
@@ -12,6 +12,19 @@ enum VoiceToneProfile {
   boyYouth;
 
   static const VoiceToneProfile fallback = VoiceToneProfile.casual;
+
+  /// Opções da tela: só o registro da escrita. Gênero não é tom; quem a
+  /// pessoa é fica no sexo do perfil.
+  static const List<VoiceToneProfile> selectable = [
+    relaxed,
+    casual,
+    neutral,
+    formal,
+  ];
+
+  /// Tom efetivo. Os valores antigos por gênero continuam legíveis no JSON e
+  /// valem como [casual], sem migrar o que já foi salvo.
+  VoiceToneProfile get register => selectable.contains(this) ? this : fallback;
 
   String toMap() {
     switch (this) {

@@ -5,17 +5,20 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/persistence/async_mutex.dart';
 import '../../../core/persistence/stored_json.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../routine_mood/data/micro_habits_prefs.dart';
 import '../domain/task_item.dart';
+import 'task_completion_log.dart';
 import '../domain/task_period.dart';
 
 const tasksStorageKey = 'noa_tasks_v1';
 const tasksMigratedKey = 'noa_tasks_migrated_from_habits_v1';
 
 class TaskRepository {
-  TaskRepository(this._prefs);
+  TaskRepository(this._prefs) : _completions = TaskCompletionLog(_prefs);
 
   final SharedPreferences _prefs;
+  final TaskCompletionLog _completions;
   static const _uuid = Uuid();
 
   /// Blob inteiro ilegível: nunca gravar `[]` por cima.
@@ -93,6 +96,8 @@ class TaskRepository {
     });
   }
 
+  /// Marca feita em [now]. O período é o do dia da pessoa: feita à 01:00,
+  /// antes de dormir, conta no dia anterior.
   Future<TaskItem> markComplete(String id, DateTime now) {
     return _synchronized(() async {
       final all = List<TaskItem>.from(_read());
@@ -101,9 +106,10 @@ class TaskRepository {
         throw StateError('task missing: $id');
       }
       final task = all[index];
+      final day = lumenToday(_prefs, now: now);
       final period = TaskPeriod.window(
         recurrence: task.recurrence,
-        now: now,
+        now: day,
         onceDate: task.onceDate,
       );
       final updated = task.copyWith(
@@ -112,6 +118,7 @@ class TaskRepository {
       );
       all[index] = updated;
       await _saveAll(all);
+      await _completions.record(task, now, day: day);
       return updated;
     });
   }
@@ -126,6 +133,7 @@ class TaskRepository {
       final updated = all[index].copyWith(clearCompletedPeriodKey: true);
       all[index] = updated;
       await _saveAll(all);
+      await _completions.undoToday(id, lumenToday(_prefs));
       return updated;
     });
   }
@@ -172,18 +180,15 @@ class TaskRepository {
     final cached = _cache;
     if (cached != null && _rawFingerprint == fingerprint) return cached;
 
-    final read = decodeStoredJsonList<TaskItem>(
-      raw,
-      (map) {
-        try {
-          final task = TaskItem.fromMap(map);
-          if (task.id.isEmpty || task.title.isEmpty) return null;
-          return task;
-        } catch (_) {
-          return null;
-        }
-      },
-    );
+    final read = decodeStoredJsonList<TaskItem>(raw, (map) {
+      try {
+        final task = TaskItem.fromMap(map);
+        if (task.id.isEmpty || task.title.isEmpty) return null;
+        return task;
+      } catch (_) {
+        return null;
+      }
+    });
     if (read.unreadable) {
       _preserveUnreadablePayload = true;
       _cache = const [];

@@ -71,7 +71,10 @@ class _GlassToastHostState extends State<_GlassToastHost>
   void initState() {
     super.initState();
     final reduce = WidgetsBinding
-        .instance.platformDispatcher.accessibilityFeatures.reduceMotion;
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .reduceMotion;
     _controller = AnimationController(
       vsync: this,
       duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
@@ -127,9 +130,9 @@ class _GlassToastHostState extends State<_GlassToastHost>
                     widget.message,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: scheme.onInverseSurface,
-                          fontWeight: FontWeight.w500,
-                        ),
+                      color: scheme.onInverseSurface,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -159,7 +162,7 @@ class _GlassToastHostState extends State<_GlassToastHost>
               child: LumenGlass(
                 role: LumenGlassRole.surface,
                 cornerRadius: AppRadii.button,
-                forceLite: true,
+                forceSolid: true,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -169,8 +172,8 @@ class _GlassToastHostState extends State<_GlassToastHost>
                     widget.message,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_widget_title">¿Tengo todo?</string>
+    <string name="exit_widget_description">Marca lo que ya llevas antes de salir, sin abrir Lumen.</string>
+    <string name="exit_widget_keys">Llaves</string>
+    <string name="exit_widget_wallet">Cartera</string>
+    <string name="exit_widget_phone">Celular</string>
+    <string name="exit_widget_headphones">Audífonos</string>
+    <string name="exit_widget_medication">Medicamento</string>
+    <string name="exit_widget_glasses">Lentes</string>
+    <string name="exit_widget_count">%1$d de %2$d contigo</string>
+    <string name="exit_widget_all_set">Todo listo. Puedes salir.</string>
+    <string name="exit_widget_checked">marcado</string>
+    <string name="exit_widget_unchecked">sin marcar</string>
+</resources>

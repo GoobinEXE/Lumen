@@ -1,3 +1,6 @@
+import '../../../core/notifications/reminder_level.dart';
+import 'medication_catalog.dart';
+
 /// Origem do cadastro do medicamento no Lumen.
 enum MedicationSource { local, appleHealth, linked }
 
@@ -25,6 +28,58 @@ class Medication {
   final String? rxNormCode;
   final MedicationSource source;
 
+  /// Nível do aviso de cada dose. Remédio salvo antes do campo lê [ReminderLevel.alarm].
+  final ReminderLevel reminderLevel;
+
+  /// Escolha da pessoa sobre confirmar a dose depois do aviso. `null` (remédio
+  /// salvo antes do campo ou nunca alterado) segue o nível: ligado no Alarme.
+  final bool? confirmDose;
+
+  /// Remédio do catálogo escolhido no cadastro. `null` (salvo antes do campo)
+  /// liga pelo nome; vazio é remédio livre escolhido pela pessoa.
+  final String? catalogId;
+
+  /// Grupo escolhido para remédio livre. Remédio do catálogo usa o dele.
+  final MedicationCategory? category;
+
+  /// Remédio de dormir que segue a hora de dormir do Perfil: a dose fica
+  /// estes minutos antes dela, e [scheduledTimes] acompanha quando a hora
+  /// muda. `null` é horário fixo, como antes do campo.
+  final int? bedtimeOffsetMinutes;
+
+  bool get followsBedtime => bedtimeOffsetMinutes != null;
+
+  /// Entrada do catálogo deste remédio, ou `null` para remédio livre.
+  CatalogMedication? get catalogEntry {
+    if (catalogId == null) return matchCatalogByName(name);
+    return catalogById(catalogId);
+  }
+
+  /// Grupo para mostrar: o do catálogo, o escolhido, ou outro.
+  MedicationCategory get effectiveCategory =>
+      catalogEntry?.category ?? category ?? MedicationCategory.other;
+
+  EffectModel get effectModel => catalogEntry?.effectModel ?? EffectModel.none;
+
+  /// Duração que vale para a janela. Remédio salvo antes do catálogo com a
+  /// duração que o app preenchia sozinho (10 ou 12 h) usa a da fonte: não foi
+  /// escolha da pessoa.
+  int get effectDurationHours {
+    final base = catalogEntry?.defaultDurationHours;
+    if (base == null || catalogId != null) return durationHours;
+    return durationHours == 10 || durationHours == 12 ? base : durationHours;
+  }
+
+  /// A pessoa mudou a duração da fonte.
+  bool get durationAdjusted {
+    final base = catalogEntry?.defaultDurationHours;
+    return base != null && base != effectDurationHours;
+  }
+
+  /// O aviso oferece "Vou tomar" em vez de "Tomar" e, depois, pergunta se a
+  /// dose foi tomada. A dose só conta como tomada na confirmação.
+  bool get confirmsDose => confirmDose ?? reminderLevel == ReminderLevel.alarm;
+
   const Medication({
     required this.id,
     required this.name,
@@ -41,6 +96,11 @@ class Medication {
     this.appleConceptId,
     this.rxNormCode,
     this.source = MedicationSource.local,
+    this.reminderLevel = ReminderLevel.alarm,
+    this.confirmDose,
+    this.catalogId,
+    this.category,
+    this.bedtimeOffsetMinutes,
   });
 
   bool get needsRefillWarning => remainingStock <= refillWarningThreshold;
@@ -66,6 +126,14 @@ class Medication {
     String? appleConceptId,
     String? rxNormCode,
     MedicationSource? source,
+    ReminderLevel? reminderLevel,
+    bool? confirmDose,
+    String? catalogId,
+    MedicationCategory? category,
+    bool clearCategory = false,
+    bool clearAppleLink = false,
+    int? bedtimeOffsetMinutes,
+    bool clearBedtimeOffset = false,
   }) {
     return Medication(
       id: id ?? this.id,
@@ -81,9 +149,18 @@ class Medication {
       instructions: instructions ?? this.instructions,
       active: active ?? this.active,
       daysOfWeek: daysOfWeek ?? this.daysOfWeek,
-      appleConceptId: appleConceptId ?? this.appleConceptId,
-      rxNormCode: rxNormCode ?? this.rxNormCode,
+      appleConceptId: clearAppleLink
+          ? null
+          : appleConceptId ?? this.appleConceptId,
+      rxNormCode: clearAppleLink ? null : rxNormCode ?? this.rxNormCode,
       source: source ?? this.source,
+      reminderLevel: reminderLevel ?? this.reminderLevel,
+      confirmDose: confirmDose ?? this.confirmDose,
+      catalogId: catalogId ?? this.catalogId,
+      category: clearCategory ? null : category ?? this.category,
+      bedtimeOffsetMinutes: clearBedtimeOffset
+          ? null
+          : bedtimeOffsetMinutes ?? this.bedtimeOffsetMinutes,
     );
   }
 
@@ -106,6 +183,12 @@ class Medication {
       if (appleConceptId != null) 'healthKitMedicationId': appleConceptId,
       if (rxNormCode != null) 'rxNormCode': rxNormCode,
       'source': source.name,
+      'reminderLevel': reminderLevel.storageKey,
+      if (confirmDose != null) 'confirmDose': confirmDose,
+      if (catalogId != null) 'catalogId': catalogId,
+      if (category != null) 'category': category!.name,
+      if (bedtimeOffsetMinutes != null)
+        'bedtimeOffsetMinutes': bedtimeOffsetMinutes,
     };
   }
 
@@ -155,6 +238,48 @@ class Medication {
             ? MedicationSource.appleHealth
             : MedicationSource.local,
       ),
+      reminderLevel: ReminderLevel.fromStorage(
+        map['reminderLevel'] as String?,
+        fallback: ReminderLevel.alarm,
+      ),
+      confirmDose: map['confirmDose'] as bool?,
+      catalogId: map['catalogId'] as String?,
+      category: MedicationCategory.values
+          .where((c) => c.name == map['category'])
+          .firstOrNull,
+      bedtimeOffsetMinutes: (map['bedtimeOffsetMinutes'] as num?)?.toInt(),
     );
   }
+}
+
+/// Minutos antes da hora de dormir que o editor oferece para o remédio de
+/// dormir.
+const bedtimeOffsetChoices = <int>[0, 15, 30, 60, 90, 120];
+
+/// HH:mm da dose [offsetMinutes] antes de [sleepTime] (HH:mm), ou `null`
+/// sem hora de dormir.
+String? bedtimeDoseTime(String? sleepTime, int offsetMinutes) {
+  final match = RegExp(
+    r'^([01]\d|2[0-3]):([0-5]\d)$',
+  ).firstMatch(sleepTime ?? '');
+  if (match == null) return null;
+  final sleep = int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
+  final minutes = (sleep - offsetMinutes) % (24 * 60);
+  final h = (minutes ~/ 60).toString().padLeft(2, '0');
+  final m = (minutes % 60).toString().padLeft(2, '0');
+  return '$h:$m';
+}
+
+/// Remédios que seguem a hora de dormir com o horário de [sleepTime]. Volta
+/// só os que mudaram, para gravar e replanejar os avisos.
+List<Medication> realignToBedtime(List<Medication> meds, String? sleepTime) {
+  return [
+    for (final med in meds)
+      if (med.bedtimeOffsetMinutes != null)
+        if (bedtimeDoseTime(sleepTime, med.bedtimeOffsetMinutes!)
+            case final time?)
+          if (med.scheduledTimes.length != 1 ||
+              med.scheduledTimes.single != time)
+            med.copyWith(scheduledTimes: [time]),
+  ];
 }

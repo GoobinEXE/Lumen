@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../core/widgets/prism_signature.dart';
 import '../../../integrations/calendar/device_calendar.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 import '../../medications/presentation/providers/medication_providers.dart';
@@ -98,8 +99,9 @@ class _FirstLaunchOnboardingState extends ConsumerState<FirstLaunchOnboarding> {
       }
       ProfileDemographics demographics = const ProfileDemographics();
       try {
-        final fromHealth =
-            await ref.read(healthServiceProvider).readDemographics();
+        final fromHealth = await ref
+            .read(healthServiceProvider)
+            .readDemographics();
         demographics = fromHealth.toProfileDemographics();
       } catch (_) {
         // Sem dado demográfico, o formulário pede tudo à pessoa.
@@ -200,21 +202,21 @@ class _FirstLaunchOnboardingState extends ConsumerState<FirstLaunchOnboarding> {
     final body = switch (_step) {
       0 => _WelcomeStep(l10n: l10n),
       1 => _HealthStep(
-          l10n: l10n,
-          choice: _health,
-          importedCount: _importedCount,
-        ),
+        l10n: l10n,
+        choice: _health,
+        importedCount: _importedCount,
+      ),
       2 => _PermissionsStep(
-          l10n: l10n,
-          health: _health,
-          notifications: _notifications,
-          calendar: _calendar,
-        ),
+        l10n: l10n,
+        health: _health,
+        notifications: _notifications,
+        calendar: _calendar,
+      ),
       _ => _ProfileStep(
-          l10n: l10n,
-          draft: _draft!,
-          onChanged: (next) => setState(() => _draft = next),
-        ),
+        l10n: l10n,
+        draft: _draft!,
+        onChanged: (next) => setState(() => _draft = next),
+      ),
     };
 
     return PopScope(
@@ -295,10 +297,8 @@ class _FirstLaunchOnboardingState extends ConsumerState<FirstLaunchOnboarding> {
                       : const Duration(milliseconds: 220),
                   switchInCurve: Curves.easeOut,
                   switchOutCurve: Curves.easeIn,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: child,
-                  ),
+                  transitionBuilder: (child, animation) =>
+                      FadeTransition(opacity: animation, child: child),
                   child: KeyedSubtree(
                     key: ValueKey<int>(_step),
                     child: SingleChildScrollView(
@@ -440,10 +440,7 @@ class _Footer extends StatelessWidget {
           ),
           if (secondaryLabel != null) ...[
             const SizedBox(height: 4),
-            TextButton(
-              onPressed: onSecondary,
-              child: Text(secondaryLabel!),
-            ),
+            TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
           ],
         ],
       ),
@@ -494,10 +491,7 @@ class _StepHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Text(
-          body,
-          style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
-        ),
+        Text(body, style: theme.textTheme.bodyLarge?.copyWith(height: 1.45)),
       ],
     );
   }
@@ -575,6 +569,8 @@ class _WelcomeStep extends StatelessWidget {
           title: l10n.onboardingPrivacyTitle,
           text: l10n.onboardingPrivacyBody,
         ),
+        const SizedBox(height: AppSpacing.section * 2),
+        const Center(child: PrismSignature()),
       ],
     );
   }
@@ -603,10 +599,7 @@ class _HealthStep extends StatelessWidget {
           body: l10n.onboardingHealthBody,
         ),
         const SizedBox(height: AppSpacing.section + 8),
-        _NoteCard(
-          icon: AppIcons.phone,
-          text: l10n.onboardingHealthNote,
-        ),
+        _NoteCard(icon: AppIcons.phone, text: l10n.onboardingHealthNote),
         if (choice == _HealthChoice.granted) ...[
           const SizedBox(height: 12),
           _NoteCard(
@@ -732,21 +725,12 @@ class _StatusRow extends StatelessWidget {
     final muted = AppColors.mutedText(isDark);
     final (String text, Color color) = switch (state) {
       _PermissionState.on => (
-          l10n.onboardingStatusOn,
-          isDark ? AppColors.primaryLight : AppColors.success,
-        ),
-      _PermissionState.off => (
-          l10n.onboardingStatusOff,
-          AppColors.warning,
-        ),
-      _PermissionState.requested => (
-          l10n.onboardingStatusRequested,
-          muted,
-        ),
-      _PermissionState.notAsked => (
-          l10n.onboardingStatusSkipped,
-          muted,
-        ),
+        l10n.onboardingStatusOn,
+        isDark ? AppColors.primaryLight : AppColors.success,
+      ),
+      _PermissionState.off => (l10n.onboardingStatusOff, AppColors.warning),
+      _PermissionState.requested => (l10n.onboardingStatusRequested, muted),
+      _PermissionState.notAsked => (l10n.onboardingStatusSkipped, muted),
     };
     return Semantics(
       label: '$label: $text',
@@ -804,6 +788,7 @@ class _ProfileStep extends StatelessWidget {
           draft: draft,
           onChanged: onChanged,
           l10n: l10n,
+          askNeurodivergence: true,
         ),
       ],
     );

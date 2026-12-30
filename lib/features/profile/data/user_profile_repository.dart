@@ -89,9 +89,7 @@ class UserProfileRepository {
   }
 
   /// Preenche só as lacunas (campos nulos) com dados externos.
-  Future<UserProfile> applyDemographicsGaps(
-    ProfileDemographics demographics,
-  ) {
+  Future<UserProfile> applyDemographicsGaps(ProfileDemographics demographics) {
     final current = read();
     final filled = current.applyDemographicsGaps(demographics);
     if (identical(filled, current)) return Future.value(current);
@@ -105,8 +103,8 @@ final userProfileRepositoryProvider = Provider<UserProfileRepository>((ref) {
 
 final userProfileProvider =
     StateNotifierProvider<UserProfileNotifier, UserProfile>((ref) {
-  return UserProfileNotifier(ref.watch(userProfileRepositoryProvider));
-});
+      return UserProfileNotifier(ref.watch(userProfileRepositoryProvider));
+    });
 
 class UserProfileNotifier extends StateNotifier<UserProfile> {
   UserProfileNotifier(this._repository) : super(_repository.read());

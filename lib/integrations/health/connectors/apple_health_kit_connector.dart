@@ -10,6 +10,9 @@ import '../health_app_source.dart';
 import '../health_capability.dart';
 import '../models/daily_environment_snapshot.dart';
 import '../models/daily_recovery_snapshot.dart';
+import '../models/external_day_intake.dart';
+import '../models/in_bed_interval.dart';
+import '../models/heart_rate_sample.dart';
 import '../models/health_demographics.dart';
 import '../models/sleep_record.dart';
 import '../plugin_health_store.dart';
@@ -17,7 +20,7 @@ import '../plugin_health_store.dart';
 /// Connector iOS via HealthKit (`package:health` + HealthKitBridge).
 class AppleHealthKitConnector implements HealthAppConnector {
   AppleHealthKitConnector({PluginHealthStore? store})
-      : _store = store ?? PluginHealthStore();
+    : _store = store ?? PluginHealthStore();
 
   final PluginHealthStore _store;
 
@@ -48,21 +51,35 @@ class AppleHealthKitConnector implements HealthAppConnector {
   @override
   Future<void> initialize() => _store.configure();
 
+  /// Um pedido só ao HealthKit, pela ponte, com os tipos do plugin e os extras
+  /// (estado emocional, luz do dia, som). Dois pedidos seguidos abriam duas
+  /// folhas do Saúde e a segunda não respondia numa instalação nova.
   @override
   Future<bool> requestPermissions() async {
-    final granted = await _store.requestAuthorization(ios: true);
-    if (granted) {
-      await HealthKitBridge.requestAuthorization();
+    if (HealthKitBridge.isSupported) {
+      return HealthKitBridge.requestAuthorization();
     }
-    return granted;
+    return _store.requestAuthorization(ios: true);
   }
 
   @override
   Future<bool> hasPermissions() => _store.hasPermissions(ios: true);
 
   @override
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) =>
-      _store.getSleepHistory(days: days);
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) => _store.getSleepHistory(days: days, withHeartRate: withHeartRate);
+
+  @override
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3}) =>
+      _store.getInBedIntervals(days: days);
+
+  @override
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) => _store.getHeartRateSamples(start: start, end: end);
 
   @override
   Future<List<DailyRecoverySnapshot>> getRecoveryHistory({
@@ -127,18 +144,20 @@ class AppleHealthKitConnector implements HealthAppConnector {
       _store.readDemographics(ios: true);
 
   @override
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day) =>
+      _store.getExternalDayIntake(day, ios: true);
+
+  @override
   Future<bool> writeWaterIntake({
     required DateTime when,
     required double liters,
-  }) =>
-      _store.writeWaterIntake(when: when, liters: liters);
+  }) => _store.writeWaterIntake(when: when, liters: liters);
 
   @override
   Future<bool> writeMindfulnessSession({
     required DateTime start,
     required DateTime end,
-  }) =>
-      _store.writeMindfulnessIos(start: start, end: end);
+  }) => _store.writeMindfulnessIos(start: start, end: end);
 
   @override
   Future<bool> writeStateOfMind(StateOfMindEntry entry) =>
@@ -168,16 +187,19 @@ class AppleHealthKitConnector implements HealthAppConnector {
       HealthKitBridge.readMedications();
 
   @override
+  Future<bool> requestMedicationsAccess() =>
+      HealthKitBridge.requestMedicationsAccess();
+
+  @override
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,
     required DateTime end,
-  }) =>
-      HealthKitBridge.readDoseEvents(
-        appleConceptId: appleConceptId,
-        start: start,
-        end: end,
-      );
+  }) => HealthKitBridge.readDoseEvents(
+    appleConceptId: appleConceptId,
+    start: start,
+    end: end,
+  );
 
   @override
   String sourceName(AppLocalizations l10n) => l10n.healthSourceApple;

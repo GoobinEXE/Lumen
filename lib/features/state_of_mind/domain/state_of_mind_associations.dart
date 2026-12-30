@@ -36,12 +36,7 @@ class StateOfMindAssociations {
       'es': 'Actualidad',
       'ja': '時事',
     },
-    'dating': {
-      'pt': 'Encontros',
-      'en': 'Dating',
-      'es': 'Citas',
-      'ja': 'デート',
-    },
+    'dating': {'pt': 'Encontros', 'en': 'Dating', 'es': 'Citas', 'ja': 'デート'},
     'education': {
       'pt': 'Educação',
       'en': 'Education',
@@ -57,7 +52,12 @@ class StateOfMindAssociations {
     },
     'friends': {'pt': 'Amigos', 'en': 'Friends', 'es': 'Amigos', 'ja': '友人'},
     'health': {'pt': 'Saúde', 'en': 'Health', 'es': 'Salud', 'ja': '健康'},
-    'hobbies': {'pt': 'Hobbies', 'en': 'Hobbies', 'es': 'Pasatiempos', 'ja': '趣味'},
+    'hobbies': {
+      'pt': 'Hobbies',
+      'en': 'Hobbies',
+      'es': 'Pasatiempos',
+      'ja': '趣味',
+    },
     'identity': {
       'pt': 'Identidade',
       'en': 'Identity',

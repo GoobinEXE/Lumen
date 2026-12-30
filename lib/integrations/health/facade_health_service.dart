@@ -7,20 +7,42 @@ import 'health_app_source.dart';
 import 'health_capability.dart';
 import 'health_connector_selector.dart';
 import 'health_service.dart';
+import 'health_source_preference.dart';
 import 'models/daily_environment_snapshot.dart';
 import 'models/daily_recovery_snapshot.dart';
+import 'models/external_day_intake.dart';
+import 'models/in_bed_interval.dart';
+import 'models/heart_rate_sample.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_record.dart';
 
 /// Facade de produto: escolhe connectors e faz fallback por capability.
 class FacadeHealthService implements HealthService {
-  FacadeHealthService({HealthConnectorSelector? selector})
-      : _selector = selector ?? HealthConnectorSelector();
+  FacadeHealthService({
+    HealthConnectorSelector? selector,
+    this.preference = HealthSourcePreference.automatic,
+    this.samsungRetryAfter = const Duration(minutes: 1),
+    DateTime Function()? clock,
+  }) : _selector = selector ?? HealthConnectorSelector(),
+       _clock = clock ?? DateTime.now;
 
   final HealthConnectorSelector _selector;
 
+  /// Fonte escolhida em Ajustes (só conta no Android).
+  final HealthSourcePreference preference;
+
+  /// Com o Samsung Health escolhido e sem conexão, a próxima leitura depois
+  /// deste intervalo tenta de novo (abrir o app, puxar para atualizar).
+  final Duration samsungRetryAfter;
+  final DateTime Function() _clock;
+  DateTime? _resolvedAt;
+  bool _samsungReady = false;
+  Future<void>? _resolving;
+
   HealthAppConnector? _primary;
   HealthAppConnector? _fallback;
+  bool _samsungInstalled = false;
+  String? _samsungStatus;
   bool _resolved = false;
 
   @override
@@ -31,12 +53,65 @@ class FacadeHealthService implements HealthService {
   bool get shouldGuideToHealthConnect =>
       activeSource == HealthAppSource.healthConnect;
 
+  @override
+  bool get samsungHealthInstalled => _samsungInstalled;
+
+  @override
+  bool get offersSourceChoice => _selector.offersSourceChoice;
+
+  @override
+  String? get samsungStatus => _samsungStatus;
+
+  @override
+  Future<bool> openSamsungHealth() async {
+    if (!offersSourceChoice) return false;
+    return _selector.openSamsungHealth();
+  }
+
   Future<void> _ensureResolved() async {
-    if (_resolved) return;
-    final selected = await _selector.resolve();
-    _primary = selected.primary;
-    _fallback = selected.fallback;
-    _resolved = true;
+    if (_resolved && !_samsungRetryDue()) return;
+    await _resolve();
+  }
+
+  /// A pessoa escolheu o Samsung Health, ele ainda não conectou e já passou
+  /// [samsungRetryAfter] desde a última tentativa.
+  bool _samsungRetryDue() {
+    if (preference != HealthSourcePreference.samsungHealth) return false;
+    if (_samsungReady || !offersSourceChoice) return false;
+    final at = _resolvedAt;
+    return at != null && _clock().difference(at) >= samsungRetryAfter;
+  }
+
+  /// Uma resolução por vez: chamadas paralelas (sono, recuperação, status)
+  /// esperam a mesma tentativa em vez de abrir outras.
+  Future<void> _resolve() {
+    return _resolving ??= () async {
+      try {
+        final selected = await _selector.resolve(preference: preference);
+        _primary = selected.primary;
+        _fallback = selected.fallback;
+        _samsungInstalled = selected.samsungInstalled;
+        _samsungStatus = selected.samsungStatus;
+        _samsungReady = selected.samsungReady;
+        _resolvedAt = _clock();
+        _resolved = true;
+      } finally {
+        _resolving = null;
+      }
+    }();
+  }
+
+  @override
+  Future<void> retrySource() async {
+    if (!offersSourceChoice) return;
+    await _resolve();
+    await _primary?.initialize();
+  }
+
+  @override
+  Future<Map<String, Object?>> sourceDiagnostics() async {
+    if (!offersSourceChoice) return const {};
+    return _selector.samsungDiagnostics();
   }
 
   HealthAppConnector? _forCapability(HealthCapability capability) {
@@ -96,15 +171,48 @@ class FacadeHealthService implements HealthService {
   }
 
   @override
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) async {
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) async {
     await _ensureResolved();
     final connector = _forCapability(HealthCapability.sleep);
-    final result = await connector?.getSleepHistory(days: days) ?? const [];
+    final result =
+        await connector?.getSleepHistory(
+          days: days,
+          withHeartRate: withHeartRate,
+        ) ??
+        const [];
     if (result.isNotEmpty) return result;
     if (connector != _fallback && _fallback != null) {
-      return _fallback!.getSleepHistory(days: days);
+      return _fallback!.getSleepHistory(
+        days: days,
+        withHeartRate: withHeartRate,
+      );
     }
     return result;
+  }
+
+  @override
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3}) async {
+    await _ensureResolved();
+    return await _primary?.getInBedIntervals(days: days) ??
+        const <InBedInterval>[];
+  }
+
+  @override
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    await _ensureResolved();
+    final primary =
+        await _primary?.getHeartRateSamples(start: start, end: end) ??
+        const <HeartRateSample>[];
+    if (primary.isNotEmpty || _fallback == null || _fallback == _primary) {
+      return primary;
+    }
+    return _fallback!.getHeartRateSamples(start: start, end: end);
   }
 
   @override
@@ -170,14 +278,27 @@ class FacadeHealthService implements HealthService {
   }
 
   @override
+  Future<ExternalDayIntake> getExternalDayIntake(DateTime day) async {
+    await _ensureResolved();
+    // Lê de onde a água é gravada; o Samsung cai no Health Connect.
+    final connector = _forCapability(HealthCapability.waterWrite);
+    final primary =
+        await connector?.getExternalDayIntake(day) ?? ExternalDayIntake.empty;
+    if (!primary.isEmpty || _fallback == null || _fallback == connector) {
+      return primary;
+    }
+    return _fallback!.getExternalDayIntake(day);
+  }
+
+  @override
   Future<bool> writeWaterIntake({
     required DateTime when,
     required double liters,
   }) async {
     await _ensureResolved();
     final connector = _forCapability(HealthCapability.waterWrite);
-    final ok = await connector?.writeWaterIntake(when: when, liters: liters) ??
-        false;
+    final ok =
+        await connector?.writeWaterIntake(when: when, liters: liters) ?? false;
     if (ok) return true;
     if (connector != _fallback &&
         _fallback != null &&
@@ -194,10 +315,8 @@ class FacadeHealthService implements HealthService {
   }) async {
     await _ensureResolved();
     final connector = _forCapability(HealthCapability.mindfulnessWrite);
-    final ok = await connector?.writeMindfulnessSession(
-          start: start,
-          end: end,
-        ) ??
+    final ok =
+        await connector?.writeMindfulnessSession(start: start, end: end) ??
         false;
     if (ok) return true;
     if (connector != _fallback &&
@@ -237,6 +356,13 @@ class FacadeHealthService implements HealthService {
   }
 
   @override
+  Future<bool> requestMedicationsAccess() async {
+    await _ensureResolved();
+    final connector = _forCapability(HealthCapability.medications);
+    return connector?.requestMedicationsAccess() ?? false;
+  }
+
+  @override
   Future<List<HealthKitDoseEvent>> readDoseEvents({
     required String appleConceptId,
     required DateTime start,
@@ -254,14 +380,8 @@ class FacadeHealthService implements HealthService {
 
   @override
   String sourceName(AppLocalizations l10n) {
-    final primary = _primary;
-    if (primary == null) return l10n.healthSourceUnavailable;
-    // Samsung detectado mas sem SDK: rótulo Samsung + dados via HC.
-    if (primary.source == HealthAppSource.samsungHealth &&
-        !primary.supports(HealthCapability.sleep) &&
-        _fallback != null) {
-      return l10n.healthSourceSamsung;
-    }
+    // Antes de resolver, o rótulo é o da plataforma, não "indisponível".
+    final primary = _primary ?? _selector.platformDefault;
     return primary.sourceName(l10n);
   }
 }

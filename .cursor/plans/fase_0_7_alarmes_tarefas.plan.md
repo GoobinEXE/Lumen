@@ -24,7 +24,7 @@ todos:
     content: "Testes: regressão quiet hours / schedule se tocar domínio; widget do editor com texto de ajuda (Sonnet 5 Thinking High)"
     status: completed
   - id: docs-gate
-    content: GDD (TSK + notificações) + flutter analyze + flutter test -j 1 + fechar MD (Grok 4.6 High — Cursor Models)
+    content: DD (TSK + notificações) + flutter analyze + flutter test -j 1 + fechar MD (Grok 4.6 High — Cursor Models)
     status: completed
 isProject: false
 ---
@@ -57,7 +57,7 @@ Segue o princípio da Fase Feedback: ferramentas de funcionamento pessoal, sem p
 5. **i18n** — chaves só em `lib/l10n/app_pt.arb`; `dart run tool/doloc.dart && flutter gen-l10n` (`API_TOKEN` só no ambiente) ou sincronizar EN/ES/JA à mão se faltar token.
 6. **Flutter** — ajuda curta no editor de tarefa (subtítulo ou sheet de ajuda, `showModalBottomSheet` com `useSafeArea: true`); revisar labels de `TaskAlertStyle`; texto de quiet hours onde elas são editadas; estado de permissão negada / exact alarm ausente com CTA que chama `SystemSettings.open(...)`. `Semantics` nos controles novos; respeitar `textScaler`.
 7. **Testes** — regressão de quiet hours / schedule se o domínio mudar; widget do editor mostrando o texto de ajuda; widget do estado de permissão negada com CTA (ação do sistema fakeada, sem abrir ajustes reais). Permissão negada deixa tarefa, check-in, medicação e export usáveis.
-8. **Docs gate** — GDD (TSK e linha de notificações, §sistema), `flutter analyze` sem issues, `flutter test -j 1` verde, fechar MD.
+8. **Docs gate** — DD (TSK e linha de notificações, §sistema), `flutter analyze` sem issues, `flutter test -j 1` verde, fechar MD.
 
 ## Arquivos prováveis
 

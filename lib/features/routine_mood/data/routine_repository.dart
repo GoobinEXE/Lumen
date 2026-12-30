@@ -7,6 +7,7 @@ import '../../../core/persistence/async_mutex.dart';
 import '../../../core/time/civil_day.dart';
 import '../../state_of_mind/domain/state_of_mind_entry.dart';
 import '../domain/daily_routine_state.dart';
+import '../domain/day_state.dart';
 import '../domain/routine_snapshot.dart';
 import 'micro_habits_prefs.dart';
 
@@ -53,36 +54,138 @@ class RoutineRepository {
     return decoded.snapshots;
   }
 
+  /// Grava o card no dia dele ([RoutineSnapshot.day], o dia da pessoa).
   Future<void> appendSnapshot(RoutineSnapshot snapshot) {
     return _synchronized(() async {
-      final existing = getSnapshotsForDate(snapshot.savedAt);
+      final existing = getSnapshotsForDate(snapshot.day);
       final next = [...existing, snapshot]
         ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
-      await _write(snapshot.savedAt, next);
+      await _write(snapshot.day, next);
       await setMicroHabitsTemplate(_prefs, snapshot.microHabits);
     });
   }
 
-  Future<RoutineSnapshot> mergeTodayStateOfMind(StateOfMindEntry entry) {
+  /// Funde o SoM no último card de [day] (o dia da pessoa; sem ele, o dia
+  /// do relógio de [StateOfMindEntry.timestamp]).
+  Future<RoutineSnapshot> mergeTodayStateOfMind(
+    StateOfMindEntry entry, {
+    DateTime? day,
+  }) {
+    final target = day ?? entry.timestamp;
     return _synchronized(() async {
-      final existing = getSnapshotsForDate(entry.timestamp);
-      if (existing.isEmpty) {
+      final existing = getSnapshotsForDate(target);
+      // O registro do dia não vira card: o SoM vai para o último card.
+      final cards = routineCards(existing);
+      if (cards.isEmpty) {
         final snapshot = RoutineSnapshot(
           id: const Uuid().v4(),
           savedAt: entry.timestamp,
           stateOfMind: entry,
+          assignedDay: day == null ? null : civilDay(day),
         );
-        await _write(entry.timestamp, [snapshot]);
+        await _write(target, [...existing, snapshot]);
         return snapshot;
       }
-      final latest = existing.last;
+      final latest = cards.last;
       final merged = latest.copyWith(stateOfMind: entry);
       final next = [
         for (final snapshot in existing)
           if (snapshot.id == latest.id) merged else snapshot,
       ];
-      await _write(entry.timestamp, next);
+      await _write(target, next);
       return merged;
+    });
+  }
+
+  /// Grava o que o Dia muda no toque no registro de [day] (o dia da pessoa;
+  /// sem ele, o dia do relógio de [now]): soma [waterDelta] aos copos e troca
+  /// o Foco do dia quando [mainFocusAnchor] vem. Os cards de check-in e nota
+  /// não mudam. Sem registro do dia, cria um com a água e o Foco que o dia já
+  /// tinha.
+  Future<RoutineSnapshot> mergeTodayDayState({
+    required DateTime now,
+    DateTime? day,
+    int waterDelta = 0,
+    String? mainFocusAnchor,
+  }) {
+    final target = day ?? now;
+    return _synchronized(() async {
+      final existing = getSnapshotsForDate(target);
+      final current = existing.where((s) => s.isDayState).firstOrNull;
+      final base = dayStateFrom(existing);
+      final carrier =
+          current ??
+          RoutineSnapshot(
+            id: const Uuid().v4(),
+            savedAt: now,
+            waterGlasses: base.waterGlasses,
+            mainFocusAnchor: base.mainFocusAnchor,
+            assignedDay: day == null ? null : civilDay(day),
+          );
+      final water = carrier.waterGlasses + waterDelta;
+      final merged = carrier.copyWith(
+        waterGlasses: water < 0 ? 0 : water,
+        mainFocusAnchor: mainFocusAnchor?.trim(),
+      );
+      final next = [
+        for (final snapshot in existing)
+          if (snapshot.id != merged.id) snapshot,
+        merged,
+      ];
+      await _write(target, next);
+      return merged;
+    });
+  }
+
+  /// Tira de [day] o card aberto pelo check-in das [timestamp], quando a
+  /// pessoa apaga o check-in. Card que também tem nota fica, sem o humor. A
+  /// água e o Foco que só esse card guardava passam para o registro do dia.
+  /// Humor lido do app Saúde não é tocado.
+  Future<void> removeCheckInCard({
+    required DateTime day,
+    required DateTime timestamp,
+  }) {
+    return _synchronized(() async {
+      final existing = getSnapshotsForDate(day);
+      final card = existing.where((snapshot) {
+        final som = snapshot.stateOfMind;
+        return som != null &&
+            som.source == StateOfMindSource.lumen &&
+            som.timestamp == timestamp;
+      }).firstOrNull;
+      if (card == null) return;
+
+      final hasNote =
+          card.eveningReflection.trim().isNotEmpty ||
+          (card.therapistNotes?.trim().isNotEmpty ?? false);
+      if (hasNote) {
+        await _write(day, [
+          for (final snapshot in existing)
+            if (snapshot.id == card.id)
+              card.copyWith(clearStateOfMind: true)
+            else
+              snapshot,
+        ]);
+        return;
+      }
+
+      final kept = dayStateFrom(existing);
+      final next = [
+        for (final snapshot in existing)
+          if (snapshot.id != card.id) snapshot,
+      ];
+      if (dayStateFrom(next) != kept) {
+        next.add(
+          RoutineSnapshot(
+            id: const Uuid().v4(),
+            savedAt: card.savedAt,
+            waterGlasses: kept.waterGlasses,
+            mainFocusAnchor: kept.mainFocusAnchor,
+            assignedDay: card.assignedDay,
+          ),
+        );
+      }
+      await _write(day, next);
     });
   }
 
@@ -90,16 +193,18 @@ class RoutineRepository {
     required DateTime savedAt,
     required String snapshotId,
     required String eventId,
+    DateTime? day,
   }) {
+    final target = day ?? savedAt;
     return _synchronized(() async {
       final next = [
-        for (final snapshot in getSnapshotsForDate(savedAt))
+        for (final snapshot in getSnapshotsForDate(target))
           if (snapshot.id == snapshotId)
             snapshot.copyWith(calendarEventId: eventId)
           else
             snapshot,
       ];
-      await _write(savedAt, next);
+      await _write(target, next);
     });
   }
 
@@ -128,7 +233,8 @@ class RoutineRepository {
         int.parse(match.group(2)!),
         int.parse(match.group(3)!),
       );
-      if (getSnapshotsForDate(day).isEmpty) continue;
+      // Dia só com água ou Foco não tem card para mostrar no calendário.
+      if (routineCards(getSnapshotsForDate(day)).isEmpty) continue;
       days.add(day);
     }
     _markedDaysCache = days;
@@ -153,14 +259,15 @@ class RoutineRepository {
   Future<void> _write(DateTime date, List<RoutineSnapshot> snapshots) async {
     final key = _getKey(date);
     if (_blockedKeys.contains(key)) return;
-    final raw =
-        jsonEncode(snapshots.map((snapshot) => snapshot.toMap()).toList());
+    final raw = jsonEncode(
+      snapshots.map((snapshot) => snapshot.toMap()).toList(),
+    );
     await _prefs.setString(key, raw);
     _snapshotCache[key] = List<RoutineSnapshot>.from(snapshots)
       ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
     final day = civilDay(date);
     final marked = _markedDaysCache ?? <DateTime>{};
-    if (snapshots.isEmpty) {
+    if (routineCards(snapshots).isEmpty) {
       marked.remove(day);
     } else {
       marked.add(day);

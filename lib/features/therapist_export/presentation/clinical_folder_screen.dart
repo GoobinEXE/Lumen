@@ -14,6 +14,8 @@ import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/domain/routine_export.dart';
 import '../../routine_mood/presentation/routine_providers.dart';
+import '../../sleep_analytics/domain/pattern_finding.dart';
+import '../../sleep_analytics/presentation/pattern_providers.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../../../integrations/health/models/daily_recovery_snapshot.dart';
@@ -21,15 +23,22 @@ import '../../../integrations/health/models/sleep_record.dart';
 import '../data/pdf_style_prefs.dart';
 import '../data/therapist_contact_repository.dart';
 import '../domain/care_contact.dart';
+import '../domain/export_adherence.dart';
 import '../domain/export_tasks.dart';
 import '../domain/pdf_report_style.dart';
+import '../service/care_context_export.dart';
 import '../service/share_card_exporter.dart';
 import '../service/therapist_pdf_generator.dart';
 import '../service/therapist_pdf_share.dart';
 import '../service/whatsapp_text_formatter.dart';
+import 'care_contact_labels.dart';
+import 'care_contact_picker.dart';
+import 'atypical_days_section.dart';
+import 'care_contacts_section.dart';
+import 'clinical_period_providers.dart';
+import 'detail/clinical_detail_screen.dart';
 import 'therapist_report_screen.dart';
 import 'widgets/weekly_summary_card_preview.dart';
-import '../../../core/theme/glass_surface.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/glass_toast.dart';
@@ -50,11 +59,9 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
   bool _busyWhatsApp = false;
   bool _busyShareCard = false;
   bool _busySharePdf = false;
-  int _periodDays = 7;
 
-  /// Padrão seguro: notas íntimas (pauta/fechamento) ocultas até a pessoa optar.
-  /// O toggle de UI entra numa etapa seguinte; aqui fica só o fio de domínio.
-  bool _hideIntimateNotes = true;
+  int get _periodDays => ref.read(clinicalPeriodDaysProvider);
+  bool get _hideIntimateNotes => ref.read(hideIntimateNotesProvider);
 
   Future<void> _sendWhatsApp(
     AppLocalizations l10n,
@@ -74,7 +81,7 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
         showGlassToast(context, l10n.textCopiedWhatsAppHint);
         return;
       }
-      final selected = await _pickContact(contacts);
+      final selected = await pickCareContact(context, l10n, contacts);
       if (!mounted || selected == null) return;
 
       final success = await WhatsappTextFormatter.sendToWhatsApp(
@@ -89,40 +96,6 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     } finally {
       if (mounted) setState(() => _busyWhatsApp = false);
     }
-  }
-
-  Future<CareContact?> _pickContact(List<CareContact> contacts) async {
-    if (contacts.isEmpty) return null;
-    if (contacts.length == 1) return contacts.single;
-
-    return showLumenSheet<CareContact>(
-      context: context,
-      builder: (context) => LumenKeyboardInset(
-        child: Material(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadii.sheet),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final contact in contacts)
-                ListTile(
-                  leading: const Icon(AppIcons.chat),
-                  title: Text(
-                    contact.displayName?.trim().isNotEmpty == true
-                        ? contact.displayName!
-                        : contact.phone,
-                  ),
-                  subtitle: Text(contact.phone),
-                  onTap: () => Navigator.pop(context, contact),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Future<void> _shareCard(AppLocalizations l10n, String patientName) async {
@@ -150,6 +123,9 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     required List<DailyRecoverySnapshot> recoverySnapshots,
     required List<RoutineExportLine> routineLines,
     required List<TaskExportLine> taskLines,
+    required List<DoseAdherence> doseAdherence,
+    required List<String> careLines,
+    required PatternReport patterns,
     required int appleSomCount,
   }) async {
     if (_busySharePdf) return;
@@ -164,6 +140,9 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
         appleHealthSomCount: appleSomCount,
         routineLines: routineLines,
         taskLines: taskLines,
+        doseAdherence: doseAdherence,
+        careLines: careLines,
+        patterns: patterns,
         tasksHeading: l10n.exportTasksHeading,
         tasksNone: l10n.exportTasksNone,
         tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -187,25 +166,41 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
     }
   }
 
-  List<T> _datedInPeriod<T>(List<T> items, DateTime Function(T item) dateOf) {
-    final start = DateTime.now().subtract(Duration(days: _periodDays));
-    return items.where((item) => !dateOf(item).isBefore(start)).toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = ref.watch(appLocalizationsProvider);
+    ref.watch(clinicalPeriodDaysProvider);
+    ref.watch(hideIntimateNotesProvider);
     final profile = ref.watch(userProfileProvider);
     final patientName = profileDisplayName(profile, l10n.patientDisplayName);
     final sleepAsync = ref.watch(sleepHistoryProvider);
     final moodAsync = ref.watch(moodEntriesProvider);
-    final recoveryAsync = ref.watch(recoveryHistoryProvider);
+    // O período de 30 dias lê de novo do app de saúde; até chegar, a tela
+    // mostra o histórico da Início e os botões de envio esperam.
+    final periodSleepAsync = ref.watch(exportSleepHistoryProvider(_periodDays));
+    final periodRecoveryAsync = ref.watch(
+      exportRecoveryHistoryProvider(_periodDays),
+    );
+    // Com 7 ou 14 dias a comparação usa 30 (docs/FASE_3.md, D4), então ela lê
+    // o app de saúde mesmo no período curto. Se falhar, o export segue sem a
+    // seção de padrões.
+    final patternsAsync = ref.watch(exportPatternReportProvider(_periodDays));
+    final patterns = patternsAsync.valueOrNull ?? PatternReport.empty;
+    final periodLoading =
+        periodSleepAsync.isLoading ||
+        periodRecoveryAsync.isLoading ||
+        patternsAsync.isLoading;
     final routineAsync = ref.watch(recentRoutineSnapshotsProvider);
     final tasksAsync = ref.watch(tasksListProvider);
+    final period = ref.watch(clinicalPeriodDataProvider(_periodDays));
     final appleSomCount =
         ref.watch(appleHealthStateOfMindCountProvider).value ?? 0;
     final pdfStyle = ref.watch(pdfReportStyleProvider);
+    final nextVisit = nearestUpcomingAppointment(
+      ref.watch(careContactsProvider).valueOrNull ?? const [],
+      DateTime.now(),
+    );
 
     final isLoading =
         sleepAsync.isLoading || moodAsync.isLoading || routineAsync.isLoading;
@@ -216,307 +211,337 @@ class _ClinicalFolderScreenState extends ConsumerState<ClinicalFolderScreen> {
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         bottom: false,
-        child: FadeSwap(
-        child: isLoading
-            ? const Padding(
-                key: ValueKey('export-loading'),
-                padding: EdgeInsets.all(20),
-                child: FormSkeleton(),
-              )
-            : hasError
-            ? Center(
-                key: const ValueKey('export-error'),
-                child: Text(
-                  l10n.errorLoadingData(
-                    '${sleepAsync.error ?? moodAsync.error}',
-                  ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            12,
+            AppSpacing.screenH,
+            GlassNavBar.reservedBottom(context),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.navClinicalFolder,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-              )
-            : Builder(
-                key: const ValueKey('export-data'),
-                builder: (context) {
-                  final List<SleepRecord> allSleep =
-                      sleepAsync.value ?? const [];
-                  final List<MoodEntry> allMood = moodAsync.value ?? const [];
-                  final List<DailyRecoverySnapshot> allRecovery =
-                      recoveryAsync.asData?.value ?? const [];
-                  final sleepRecords = _datedInPeriod(
-                    allSleep,
-                    (record) => record.date,
-                  );
-                  final moodEntries = _datedInPeriod(
-                    allMood,
-                    (entry) => entry.timestamp,
-                  ).map(_withoutIntimateNotes).toList();
-                  final recoverySnapshots = _datedInPeriod(
-                    allRecovery,
-                    (record) => record.date,
-                  );
-                  final allSnapshots = routineAsync.value ?? const [];
-                  // Linhas de WhatsApp/PDF respeitam o controle de notas íntimas.
-                  final routineLines = routineExportLines(
-                    snapshots: allSnapshots,
-                    now: DateTime.now(),
-                    periodDays: _periodDays,
-                    hideIntimateNotes: _hideIntimateNotes,
-                  );
-                  // O card visual nunca leva pauta/fechamento, mesmo com as
-                  // notas íntimas liberadas para o texto/PDF.
-                  final cardRoutineLines = routineExportLines(
-                    snapshots: allSnapshots,
-                    now: DateTime.now(),
-                    periodDays: _periodDays,
-                    hideIntimateNotes: true,
-                  );
-                  // Pauta/fechamento só aparecem na pré-visualização quando
-                  // as notas íntimas estão liberadas pelo toggle.
-                  final intimateLines = _hideIntimateNotes
-                      ? const <RoutineExportLine>[]
-                      : routineLines
-                            .where(
-                              (line) =>
-                                  (line.eveningReflection ?? '').isNotEmpty ||
-                                  (line.therapistNotes ?? '').isNotEmpty,
-                            )
-                            .toList();
-                  final tasks = tasksAsync.value ?? const <TaskItem>[];
-                  final taskLines = taskExportLines(
-                    tasks: tasks,
-                    now: DateTime.now(),
-                    periodDays: _periodDays,
-                  );
-                  final formattedText = WhatsappTextFormatter.formatSummary(
-                    patientName: patientName,
-                    sleepRecords: sleepRecords,
-                    moodEntries: moodEntries,
-                    recoverySnapshots: recoverySnapshots,
-                    appleHealthSomCount: appleSomCount,
-                    periodDays: _periodDays,
-                    routineLines: routineLines,
-                    taskLines: taskLines,
-                    tasksHeading: l10n.exportTasksHeading,
-                    tasksNone: l10n.exportTasksNone,
-                    tasksCompletedMarker: l10n.exportTasksCompletedMarker,
-                    tasksOpenMarker: l10n.exportTasksOpenMarker,
-                    l10n: l10n,
-                  );
-
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.screenH,
-                      12,
-                      AppSpacing.screenH,
-                      GlassNavBar.reservedBottom(context),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.profileClinicalSectionTitle,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.profileClinicalSectionSubtitle,
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.section),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final days in [7, 14, 30])
-                              GlassChip(
-                                label: '$days',
-                                selected: _periodDays == days,
-                                onTap: () =>
-                                    setState(() => _periodDays = days),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.pdfStyleSectionLabel,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            GlassChip(
-                              label: l10n.pdfStyleClinicalLabel,
-                              selected:
-                                  pdfStyle == PdfReportStyle.clinicalCalm,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref
-                                    .read(pdfReportStyleProvider.notifier)
-                                    .setStyle(PdfReportStyle.clinicalCalm);
-                              },
-                            ),
-                            GlassChip(
-                              label: l10n.pdfStyleLumenLabel,
-                              selected: pdfStyle == PdfReportStyle.lumenSoft,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref
-                                    .read(pdfReportStyleProvider.notifier)
-                                    .setStyle(PdfReportStyle.lumenSoft);
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Semantics(
-                          toggled: _hideIntimateNotes,
-                          label: _hideIntimateNotes
-                              ? '${l10n.hideIntimateNotes}, ativado'
-                              : '${l10n.hideIntimateNotes}, desativado',
-                          child: SwitchListTile.adaptive(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l10n.hideIntimateNotes),
-                            subtitle: Text(l10n.hideIntimateNotesHelp),
-                            value: _hideIntimateNotes,
-                            onChanged: (value) {
-                              HapticFeedback.selectionClick();
-                              setState(() => _hideIntimateNotes = value);
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _ActionCard(
-                          icon: AppIcons.chat,
-                          tone: _ClinicalFolderActionTone.primary,
-                          title: l10n.sendWhatsAppTitle,
-                          subtitle: l10n.sendWhatsAppSubtitle,
-                          buttonLabel: l10n.sendWhatsAppButton,
-                          busy: _busyWhatsApp,
-                          onPressed: () => _sendWhatsApp(l10n, formattedText),
-                          secondaryAction: TextButton.icon(
-                            onPressed: _busyWhatsApp
-                                ? null
-                                : () async {
-                                    await Clipboard.setData(
-                                      ClipboardData(text: formattedText),
-                                    );
-                                    if (context.mounted) {
-                                      showGlassToast(context, 
-                                            l10n.textCopiedSuccessShort,
-                                          );
-                                    }
-                                  },
-                            icon: const Icon(AppIcons.copy, size: 18),
-                            label: Text(l10n.copyTextButton),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.section),
-                        _ActionCard(
-                          icon: AppIcons.image,
-                          tone: _ClinicalFolderActionTone.outlined,
-                          title: l10n.visualCardTitle,
-                          subtitle: l10n.visualCardSubtitle,
-                          buttonLabel: l10n.shareCardButton,
-                          busy: _busyShareCard,
-                          onPressed: () => _shareCard(l10n, patientName),
-                        ),
-                        const SizedBox(height: AppSpacing.section),
-                        _ActionCard(
-                          icon: AppIcons.pdf,
-                          tone: _ClinicalFolderActionTone.outlined,
-                          title: l10n.pdfReportTitle,
-                          subtitle: l10n.pdfReportSubtitle,
-                          buttonLabel: l10n.sharePdfButton,
-                          busy: _busySharePdf,
-                          onPressed: () => _sharePdf(
-                            l10n: l10n,
-                            patientName: patientName,
-                            sleepRecords: sleepRecords,
-                            moodEntries: moodEntries,
-                            recoverySnapshots: recoverySnapshots,
-                            routineLines: routineLines,
-                            taskLines: taskLines,
-                            appleSomCount: appleSomCount,
-                          ),
-                          secondaryAction: TextButton.icon(
-                            onPressed: _busySharePdf
-                                ? null
-                                : () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => TherapistReportScreen(
-                                          periodDays: _periodDays,
-                                          hideIntimateNotes:
-                                              _hideIntimateNotes,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                            icon: const Icon(AppIcons.pdf, size: 18),
-                            label: Text(l10n.viewPdfButton),
-                          ),
-                        ),
-                        if (!_hideIntimateNotes) ...[
-                          const SizedBox(height: 28),
-                          Text(
-                            l10n.therapyNotesSectionTitle,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.therapyNotesSectionSubtitle,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 12),
-                          _IntimateNotesPreview(
-                            lines: intimateLines,
-                            localeName: l10n.localeName,
-                          ),
-                        ],
-                        const SizedBox(height: 28),
-                        Text(
-                          l10n.cardPreviewTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        WeeklySummaryCardPreview(
-                          repaintKey: _cardKey,
-                          patientName: patientName,
-                          sleepRecords: sleepRecords,
-                          moodEntries: moodEntries,
-                          recoverySnapshots: recoverySnapshots,
-                          routineLines: cardRoutineLines,
-                          periodDays: _periodDays,
-                        ),
-                        const SizedBox(height: 32),
-                      ],
-                    ),
-                  );
-                },
               ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.profileClinicalSectionSubtitle,
+                style: theme.textTheme.bodyMedium,
+              ),
+              if (nextVisit != null) ...[
+                const SizedBox(height: 12),
+                _NextAppointmentLine(l10n: l10n, contact: nextVisit),
+              ],
+              const SizedBox(height: AppSpacing.section),
+              // Fora do FadeSwap: contatos não somem enquanto o Saúde carrega
+              // nem quando ele falha.
+              const CareContactsSection(),
+              const SizedBox(height: AppSpacing.section),
+              FadeSwap(
+                child: isLoading
+                    ? const FormSkeleton(key: ValueKey('export-loading'))
+                    : hasError
+                    ? Padding(
+                        key: const ValueKey('export-error'),
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: Text(
+                          l10n.errorLoadingData(
+                            '${sleepAsync.error ?? moodAsync.error}',
+                          ),
+                        ),
+                      )
+                    : Builder(
+                        key: const ValueKey('export-data'),
+                        builder: (context) {
+                          final sleepRecords = period.sleep;
+                          final moodEntries = period.exportCheckIns;
+                          final recoverySnapshots = period.recovery;
+                          // Linhas de WhatsApp/PDF respeitam o controle de notas íntimas.
+                          final routineLines = period.routineLines(
+                            hideIntimateNotes: _hideIntimateNotes,
+                          );
+                          // O card visual nunca leva pauta/fechamento, mesmo com as
+                          // notas íntimas liberadas para o texto/PDF.
+                          final cardRoutineLines = period.routineLines(
+                            hideIntimateNotes: true,
+                          );
+                          // Pauta/fechamento só aparecem na pré-visualização quando
+                          // as notas íntimas estão liberadas pelo toggle.
+                          final intimateLines = _hideIntimateNotes
+                              ? const <RoutineExportLine>[]
+                              : routineLines
+                                    .where(
+                                      (line) =>
+                                          (line.eveningReflection ?? '')
+                                              .isNotEmpty ||
+                                          (line.therapistNotes ?? '')
+                                              .isNotEmpty,
+                                    )
+                                    .toList();
+                          final tasks = tasksAsync.value ?? const <TaskItem>[];
+                          final taskLines = taskExportLines(
+                            tasks: tasks,
+                            now: DateTime.now(),
+                            periodDays: _periodDays,
+                          );
+                          final doseAdherence = period.doseAdherence;
+                          final careLines = careContextExportLines(
+                            profile.careContext,
+                            l10n,
+                            hideIntimateNotes: _hideIntimateNotes,
+                          );
+                          final formattedText =
+                              WhatsappTextFormatter.formatSummary(
+                                patientName: patientName,
+                                sleepRecords: sleepRecords,
+                                moodEntries: moodEntries,
+                                recoverySnapshots: recoverySnapshots,
+                                appleHealthSomCount: appleSomCount,
+                                periodDays: _periodDays,
+                                routineLines: routineLines,
+                                taskLines: taskLines,
+                                doseAdherence: doseAdherence,
+                                careLines: careLines,
+                                patterns: patterns,
+                                tasksHeading: l10n.exportTasksHeading,
+                                tasksNone: l10n.exportTasksNone,
+                                tasksCompletedMarker:
+                                    l10n.exportTasksCompletedMarker,
+                                tasksOpenMarker: l10n.exportTasksOpenMarker,
+                                l10n: l10n,
+                              );
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.clinicalPeriodLabel,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                children: [
+                                  for (final days in clinicalPeriodChoices)
+                                    GlassChip(
+                                      label: l10n.clinicalPeriodDays(days),
+                                      selected: _periodDays == days,
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        ref
+                                                .read(
+                                                  clinicalPeriodDaysProvider
+                                                      .notifier,
+                                                )
+                                                .state =
+                                            days;
+                                      },
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                l10n.pdfStyleSectionLabel,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                children: [
+                                  GlassChip(
+                                    label: l10n.pdfStyleClinicalLabel,
+                                    selected:
+                                        pdfStyle == PdfReportStyle.clinicalCalm,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      ref
+                                          .read(pdfReportStyleProvider.notifier)
+                                          .setStyle(
+                                            PdfReportStyle.clinicalCalm,
+                                          );
+                                    },
+                                  ),
+                                  GlassChip(
+                                    label: l10n.pdfStyleLumenLabel,
+                                    selected:
+                                        pdfStyle == PdfReportStyle.lumenSoft,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      ref
+                                          .read(pdfReportStyleProvider.notifier)
+                                          .setStyle(PdfReportStyle.lumenSoft);
+                                    },
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Semantics(
+                                toggled: _hideIntimateNotes,
+                                label: l10n.hideIntimateNotes,
+                                child: SwitchListTile.adaptive(
+                                  applyCupertinoTheme: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(l10n.hideIntimateNotes),
+                                  subtitle: Text(l10n.hideIntimateNotesHelp),
+                                  value: _hideIntimateNotes,
+                                  onChanged: (value) {
+                                    HapticFeedback.selectionClick();
+                                    ref
+                                            .read(
+                                              hideIntimateNotesProvider
+                                                  .notifier,
+                                            )
+                                            .state =
+                                        value;
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              _ActionCard(
+                                icon: AppIcons.chat,
+                                tone: _ClinicalFolderActionTone.primary,
+                                title: l10n.sendWhatsAppTitle,
+                                subtitle: l10n.sendWhatsAppSubtitle,
+                                buttonLabel: l10n.sendWhatsAppButton,
+                                busy: _busyWhatsApp || periodLoading,
+                                onPressed: () =>
+                                    _sendWhatsApp(l10n, formattedText),
+                                secondaryAction: TextButton.icon(
+                                  onPressed: _busyWhatsApp || periodLoading
+                                      ? null
+                                      : () async {
+                                          await Clipboard.setData(
+                                            ClipboardData(text: formattedText),
+                                          );
+                                          if (context.mounted) {
+                                            showGlassToast(
+                                              context,
+                                              l10n.textCopiedSuccessShort,
+                                            );
+                                          }
+                                        },
+                                  icon: const Icon(AppIcons.copy, size: 18),
+                                  label: Text(l10n.copyTextButton),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.section),
+                              _ActionCard(
+                                icon: AppIcons.image,
+                                tone: _ClinicalFolderActionTone.outlined,
+                                title: l10n.visualCardTitle,
+                                subtitle: l10n.visualCardSubtitle,
+                                buttonLabel: l10n.shareCardButton,
+                                busy: _busyShareCard || periodLoading,
+                                onPressed: () => _shareCard(l10n, patientName),
+                              ),
+                              const SizedBox(height: AppSpacing.section),
+                              _ActionCard(
+                                icon: AppIcons.pdf,
+                                tone: _ClinicalFolderActionTone.outlined,
+                                title: l10n.pdfReportTitle,
+                                subtitle: l10n.pdfReportSubtitle,
+                                buttonLabel: l10n.sharePdfButton,
+                                busy: _busySharePdf || periodLoading,
+                                onPressed: () => _sharePdf(
+                                  l10n: l10n,
+                                  patientName: patientName,
+                                  sleepRecords: sleepRecords,
+                                  moodEntries: moodEntries,
+                                  recoverySnapshots: recoverySnapshots,
+                                  routineLines: routineLines,
+                                  taskLines: taskLines,
+                                  doseAdherence: doseAdherence,
+                                  careLines: careLines,
+                                  patterns: patterns,
+                                  appleSomCount: appleSomCount,
+                                ),
+                                secondaryAction: TextButton.icon(
+                                  onPressed: _busySharePdf || periodLoading
+                                      ? null
+                                      : () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  TherapistReportScreen(
+                                                    periodDays: _periodDays,
+                                                    hideIntimateNotes:
+                                                        _hideIntimateNotes,
+                                                  ),
+                                            ),
+                                          );
+                                        },
+                                  icon: const Icon(AppIcons.pdf, size: 18),
+                                  label: Text(l10n.viewPdfButton),
+                                ),
+                              ),
+                              if (!_hideIntimateNotes) ...[
+                                const SizedBox(height: 28),
+                                Text(
+                                  l10n.therapyNotesSectionTitle,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n.therapyNotesSectionSubtitle,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                                const SizedBox(height: 12),
+                                _IntimateNotesPreview(
+                                  lines: intimateLines,
+                                  localeName: l10n.localeName,
+                                ),
+                              ],
+                              const SizedBox(height: 28),
+                              Text(
+                                l10n.cardPreviewTitle,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              // Fora do card: a imagem compartilhada não leva
+                              // a dica.
+                              Text(
+                                l10n.clinicalDetailHint,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              WeeklySummaryCardPreview(
+                                onOpen: (detail) =>
+                                    openClinicalDetail(context, detail),
+                                repaintKey: _cardKey,
+                                patientName: patientName,
+                                sleepRecords: sleepRecords,
+                                moodEntries: moodEntries,
+                                recoverySnapshots: recoverySnapshots,
+                                routineLines: cardRoutineLines,
+                                doseAdherence: doseAdherence,
+                                patterns: patterns,
+                                periodDays: _periodDays,
+                              ),
+                              const SizedBox(height: 32),
+                            ],
+                          );
+                        },
+                      ),
+              ),
+              AtypicalDaysSection(periodDays: _periodDays),
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
-    );
-  }
-
-  MoodEntry _withoutIntimateNotes(MoodEntry entry) {
-    return MoodEntry(
-      id: entry.id,
-      timestamp: entry.timestamp,
-      valence: entry.valence,
-      energy: entry.energy,
-      focus: entry.focus,
-      tookMedication: entry.tookMedication,
-      sensoryOverload: entry.sensoryOverload,
-      emotionLabels: entry.emotionLabels,
-      emotionSource: entry.emotionSource,
     );
   }
 }
@@ -704,6 +729,42 @@ class _ActionCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Próxima consulta marcada entre os contatos, acima do período do export.
+class _NextAppointmentLine extends StatelessWidget {
+  const _NextAppointmentLine({required this.l10n, required this.contact});
+
+  final AppLocalizations l10n;
+  final CareContact contact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
+    return Row(
+      children: [
+        Icon(AppIcons.calendar, size: 18, color: accent),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            l10n.clinicalFolderNextAppointment(
+              careContactAppointmentText(
+                l10n,
+                contact.upcomingAppointment(DateTime.now()) ??
+                    contact.nextAppointment!,
+              ),
+              careContactDisplayName(l10n, contact),
+            ),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -25,6 +25,8 @@ final class CalendarBridge: NSObject {
       requestAccess(result: result)
     case "createEvent":
       createEvent(args: call.arguments as? [String: Any], result: result)
+    case "listEvents":
+      listEvents(args: call.arguments as? [String: Any], result: result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -79,5 +81,32 @@ final class CalendarBridge: NSObject {
     } catch {
       result(nil)
     }
+  }
+
+  /// Compromissos do aparelho no intervalo, só leitura. Sem acesso: lista vazia.
+  private func listEvents(args: [String: Any]?, result: @escaping FlutterResult) {
+    guard currentAccess(),
+          let args,
+          let startMs = args["startMs"] as? NSNumber,
+          let endMs = args["endMs"] as? NSNumber
+    else {
+      result([])
+      return
+    }
+    let start = Date(timeIntervalSince1970: startMs.doubleValue / 1000)
+    let end = Date(timeIntervalSince1970: endMs.doubleValue / 1000)
+    let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
+    let events = store.events(matching: predicate)
+    let rows: [[String: Any]] = events.prefix(200).map { event in
+      [
+        "id": event.eventIdentifier ?? "",
+        "title": event.title ?? "",
+        "startMs": Int64(event.startDate.timeIntervalSince1970 * 1000),
+        "endMs": Int64(event.endDate.timeIntervalSince1970 * 1000),
+        "allDay": event.isAllDay,
+        "calendar": event.calendar?.title ?? "",
+      ]
+    }
+    result(rows)
   }
 }

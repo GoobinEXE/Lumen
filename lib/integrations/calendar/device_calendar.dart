@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:noa/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/calendar/domain/device_calendar_event.dart';
 import '../../features/routine_mood/domain/routine_snapshot.dart';
 
 const String calendarAccessPromptedKey = 'noa_calendar_access_prompted';
@@ -55,6 +56,38 @@ class DeviceCalendar {
     }
   }
 
+  /// Compromissos do aparelho entre [start] e [end]. Só lê com acesso já dado;
+  /// nunca abre o pedido de permissão. Sem acesso ou erro: lista vazia.
+  Future<List<DeviceCalendarEvent>> eventsBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
+    try {
+      if (await _channel<bool>('hasAccess') != true) return const [];
+      final raw = await _calendarChannel.invokeListMethod<Object?>(
+        'listEvents',
+        {
+          'startMs': start.millisecondsSinceEpoch,
+          'endMs': end.millisecondsSinceEpoch,
+        },
+      );
+      return [
+        for (final row in raw ?? const <Object?>[])
+          if (row is Map) ?DeviceCalendarEvent.fromMap(row),
+      ]..sort((a, b) => a.start.compareTo(b.start));
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<bool> hasAccess() async {
+    try {
+      return await _channel<bool>('hasAccess') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<T?> _channel<T>(String method, [Object? arguments]) {
     return _calendarChannel.invokeMethod<T>(method, arguments);
   }
@@ -75,9 +108,6 @@ String routineCalendarNotes(AppLocalizations l10n, RoutineSnapshot snapshot) {
       l10n.exportRoutineHabitsNone
     else
       l10n.exportRoutineHabits(snapshot.completedHabits.join(', ')),
-    snapshot.tookPrescribedMedication
-        ? l10n.exportRoutineMedYes
-        : l10n.exportRoutineMedNo,
   ];
   return lines.join('\n');
 }

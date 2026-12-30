@@ -12,6 +12,8 @@ import '../../../core/theme/glass_surface.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/glass_chip.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../../core/widgets/reminder_level_picker.dart';
+import '../../../core/notifications/reminder_level.dart';
 import '../../../integrations/system/system_settings.dart';
 import '../../medications/presentation/widgets/system_time_picker.dart';
 import '../domain/task_item.dart';
@@ -41,11 +43,14 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
   TimeOfDay? _time;
   TaskRecurrence _recurrence = TaskRecurrence.daily;
   int _nagMinutes = 5;
-  TaskAlertStyle _alertStyle = TaskAlertStyle.notification;
+  ReminderLevel _alertStyle = ReminderLevel.notification;
   List<int> _weekdays = const [1, 2, 3, 4, 5, 6, 7];
   int _dayOfMonth = 1;
   DateTime? _onceDate;
   bool _saving = false;
+  final List<TextEditingController> _steps = [
+    for (var i = 0; i < TaskItem.maxMicroSteps; i++) TextEditingController(),
+  ];
 
   bool get _editing => widget.existing != null;
 
@@ -60,6 +65,9 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
     });
     final existing = widget.existing;
     _titleController = TextEditingController(text: existing?.title ?? '');
+    for (var i = 0; i < (existing?.microSteps.length ?? 0); i++) {
+      _steps[i].text = existing!.microSteps[i];
+    }
     if (existing != null) {
       _recurrence = existing.recurrence;
       _nagMinutes = existing.naggingIntervalMinutes;
@@ -80,6 +88,9 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
   void dispose() {
     _titleFocus.dispose();
     _titleController.dispose();
+    for (final c in _steps) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -130,6 +141,7 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
       completedPeriodKey: existing?.completedPeriodKey,
       snoozedUntil: existing?.snoozedUntil,
       active: existing?.active ?? true,
+      microSteps: TaskItem.cleanMicroSteps(_steps.map((c) => c.text)),
     );
     await ref.read(tasksListProvider.notifier).upsert(task);
     if (!mounted) return;
@@ -151,259 +163,248 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
         AppSpacing.sheetBottom,
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _editing ? l10n.taskEditorTitleEdit : l10n.taskEditorTitleNew,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _editing ? l10n.taskEditorTitleEdit : l10n.taskEditorTitleNew,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.taskTitleLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _titleController,
+            focusNode: _titleFocus,
+            scrollPadding: lumenSheetFieldScrollPadding,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              hintText: l10n.taskTitleHint,
+              filled: true,
+              fillColor: isDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.04),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadii.input),
+                borderSide: BorderSide.none,
               ),
             ),
-            const SizedBox(height: 16),
-            Text(l10n.taskTitleLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _titleController,
-              focusNode: _titleFocus,
-              scrollPadding: lumenSheetFieldScrollPadding,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                hintText: l10n.taskTitleHint,
-                filled: true,
-                fillColor: isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : Colors.black.withValues(alpha: 0.04),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.input),
-                  borderSide: BorderSide.none,
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.taskMicroStepsLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 2),
+          Text(l10n.taskMicroStepsHint, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          for (var i = 0; i < _steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: TextField(
+                controller: _steps[i],
+                scrollPadding: lumenSheetFieldScrollPadding,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixText: '${i + 1}. ',
+                  hintText: l10n.taskMicroStepPlaceholder(i + 1),
+                  filled: true,
+                  fillColor: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.black.withValues(alpha: 0.04),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.input),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            Text(l10n.taskTimeLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+          const SizedBox(height: 16),
+          Text(l10n.taskTimeLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GlassChip(
+                label: l10n.taskTimeNone,
+                selected: _time == null,
+                onTap: () => setState(() => _time = null),
+              ),
+              GlassActionChip(
+                label: _time == null
+                    ? l10n.taskTimePick
+                    : TaskPeriod.formatTimeOfDay(_time!.hour, _time!.minute),
+                onTap: _pickTime,
+              ),
+            ],
+          ),
+          if (_time != null) ...[
+            const SizedBox(height: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  l10n.taskQuietHoursEditorNote,
+                  style: TextStyle(fontSize: 12, color: muted),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, kMinTapTarget),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => TaskQuietHoursSheet.show(context),
+                    child: Text(l10n.taskQuietHoursEditorLink),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.taskReminderClosedAppNote,
+                  style: TextStyle(fontSize: 12, color: muted),
+                ),
+              ],
+            ),
+            const _ReminderPermissionBanners(),
+          ],
+          const SizedBox(height: 16),
+          Text(l10n.taskRecurrenceLabel, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in _recurrenceOptions(l10n))
                 GlassChip(
-                  label: l10n.taskTimeNone,
-                  selected: _time == null,
-                  onTap: () => setState(() => _time = null),
+                  label: entry.$2,
+                  selected: _recurrence == entry.$1,
+                  onTap: () => setState(() => _recurrence = entry.$1),
                 ),
-                GlassActionChip(
-                  label: _time == null
-                      ? l10n.taskTimePick
-                      : TaskPeriod.formatTimeOfDay(
-                          _time!.hour,
-                          _time!.minute,
-                        ),
-                  onTap: _pickTime,
-                ),
-              ],
-            ),
-            if (_time != null) ...[
-              const SizedBox(height: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.taskQuietHoursEditorNote,
-                    style: TextStyle(fontSize: 12, color: muted),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, kMinTapTarget),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      onPressed: () => TaskQuietHoursSheet.show(context),
-                      child: Text(l10n.taskQuietHoursEditorLink),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.taskReminderClosedAppNote,
-                    style: TextStyle(fontSize: 12, color: muted),
-                  ),
-                ],
-              ),
-              const _ReminderPermissionBanners(),
             ],
-            const SizedBox(height: 16),
-            Text(l10n.taskRecurrenceLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final entry in _recurrenceOptions(l10n))
-                  GlassChip(
-                    label: entry.$2,
-                    selected: _recurrence == entry.$1,
-                    onTap: () => setState(() => _recurrence = entry.$1),
-                  ),
-              ],
-            ),
-            if (_recurrence == TaskRecurrence.once) ...[
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.taskOnceDateLabel),
-                subtitle: Text(
-                  _onceDate == null
-                      ? l10n.taskTimePick
-                      : MaterialLocalizations.of(context).formatMediumDate(
-                          _onceDate!,
-                        ),
-                ),
-                trailing: const Icon(Icons.calendar_today_outlined),
-                onTap: _pickOnceDate,
-              ),
-            ],
-            if (_recurrence == TaskRecurrence.weekly ||
-                _recurrence == TaskRecurrence.biweekly) ...[
-              const SizedBox(height: 12),
-              Text(l10n.taskWeekdaysLabel, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                children: [
-                  for (final day in _weekdayLabels(l10n).entries)
-                    GlassChip(
-                      label: day.value,
-                      selected: _weekdays.contains(day.key),
-                      onTap: () {
-                        setState(() {
-                          final next = Set<int>.from(_weekdays);
-                          if (next.contains(day.key)) {
-                            next.remove(day.key);
-                          } else {
-                            next.add(day.key);
-                          }
-                          _weekdays = next.isEmpty
-                              ? [DateTime.monday]
-                              : (next.toList()..sort());
-                        });
-                      },
-                    ),
-                ],
-              ),
-            ],
-            if (_recurrence == TaskRecurrence.monthly) ...[
-              const SizedBox(height: 12),
-              Text(l10n.taskDayOfMonthLabel, style: theme.textTheme.labelLarge),
-              Slider(
-                value: _dayOfMonth.toDouble(),
-                min: 1,
-                max: 28,
-                divisions: 27,
-                label: '$_dayOfMonth',
-                onChanged: (v) => setState(() => _dayOfMonth = v.round()),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Text(l10n.taskNagIntervalLabel, style: theme.textTheme.labelLarge),
-            Slider(
-              value: _nagMinutes.toDouble().clamp(1, 60),
-              min: 1,
-              max: 60,
-              divisions: 59,
-              label: l10n.taskNagIntervalValue(_nagMinutes),
-              onChanged: (v) => setState(() => _nagMinutes = v.round()),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.taskAlertStyleLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final style in TaskAlertStyle.values)
-                  GlassChip(
-                    label: _alertLabel(l10n, style),
-                    selected: _alertStyle == style,
-                    onTap: () => setState(() => _alertStyle = style),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _alertHint(l10n, _alertStyle),
-              style: TextStyle(fontSize: 12, color: muted),
-            ),
+          ),
+          if (_recurrence == TaskRecurrence.once) ...[
             const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.taskOnceDateLabel),
+              subtitle: Text(
+                _onceDate == null
+                    ? l10n.taskTimePick
+                    : MaterialLocalizations.of(
+                        context,
+                      ).formatMediumDate(_onceDate!),
+              ),
+              trailing: const Icon(Icons.calendar_today_outlined),
+              onTap: _pickOnceDate,
+            ),
+          ],
+          if (_recurrence == TaskRecurrence.weekly ||
+              _recurrence == TaskRecurrence.biweekly) ...[
+            const SizedBox(height: 12),
+            Text(l10n.taskWeekdaysLabel, style: theme.textTheme.labelLarge),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final day in _weekdayLabels(l10n).entries)
+                  GlassChip(
+                    label: day.value,
+                    selected: _weekdays.contains(day.key),
+                    onTap: () {
+                      setState(() {
+                        final next = Set<int>.from(_weekdays);
+                        if (next.contains(day.key)) {
+                          next.remove(day.key);
+                        } else {
+                          next.add(day.key);
+                        }
+                        _weekdays = next.isEmpty
+                            ? [DateTime.monday]
+                            : (next.toList()..sort());
+                      });
+                    },
+                  ),
+              ],
+            ),
+          ],
+          if (_recurrence == TaskRecurrence.monthly) ...[
+            const SizedBox(height: 12),
+            Text(l10n.taskDayOfMonthLabel, style: theme.textTheme.labelLarge),
+            Slider(
+              value: _dayOfMonth.toDouble(),
+              min: 1,
+              max: 28,
+              divisions: 27,
+              label: '$_dayOfMonth',
+              onChanged: (v) => setState(() => _dayOfMonth = v.round()),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(l10n.taskNagIntervalLabel, style: theme.textTheme.labelLarge),
+          Slider(
+            value: _nagMinutes.toDouble().clamp(1, 60),
+            min: 1,
+            max: 60,
+            divisions: 59,
+            label: l10n.taskNagIntervalValue(_nagMinutes),
+            onChanged: (v) => setState(() => _nagMinutes = v.round()),
+          ),
+          const SizedBox(height: 8),
+          ReminderLevelPicker(
+            l10n: l10n,
+            value: _alertStyle,
+            onChanged: (level) => setState(() => _alertStyle = level),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _saving ? () {} : () => _save(l10n),
+              child: Text(l10n.taskSaveButton),
+            ),
+          ),
+          if (_editing) ...[
+            const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _saving ? () {} : () => _save(l10n),
-                child: Text(l10n.taskSaveButton),
+              child: TextButton(
+                onPressed: _saving
+                    ? null
+                    : () async {
+                        await ref
+                            .read(tasksListProvider.notifier)
+                            .delete(widget.existing!.id);
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop();
+                      },
+                child: Text(l10n.taskDeleteButton),
               ),
             ),
-            if (_editing) ...[
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: _saving
-                      ? null
-                      : () async {
-                          await ref
-                              .read(tasksListProvider.notifier)
-                              .delete(widget.existing!.id);
-                          if (!context.mounted) return;
-                          Navigator.of(context).pop();
-                        },
-                  child: Text(l10n.taskDeleteButton),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
+      ),
     );
   }
 
   List<(TaskRecurrence, String)> _recurrenceOptions(AppLocalizations l10n) => [
-        (TaskRecurrence.once, l10n.taskRecurrenceOnce),
-        (TaskRecurrence.daily, l10n.taskRecurrenceDaily),
-        (TaskRecurrence.weekly, l10n.taskRecurrenceWeekly),
-        (TaskRecurrence.biweekly, l10n.taskRecurrenceBiweekly),
-        (TaskRecurrence.monthly, l10n.taskRecurrenceMonthly),
-      ];
+    (TaskRecurrence.once, l10n.taskRecurrenceOnce),
+    (TaskRecurrence.daily, l10n.taskRecurrenceDaily),
+    (TaskRecurrence.weekly, l10n.taskRecurrenceWeekly),
+    (TaskRecurrence.biweekly, l10n.taskRecurrenceBiweekly),
+    (TaskRecurrence.monthly, l10n.taskRecurrenceMonthly),
+  ];
 
   Map<int, String> _weekdayLabels(AppLocalizations l10n) => {
-        DateTime.monday: l10n.weekdayMonShort,
-        DateTime.tuesday: l10n.weekdayTueShort,
-        DateTime.wednesday: l10n.weekdayWedShort,
-        DateTime.thursday: l10n.weekdayThuShort,
-        DateTime.friday: l10n.weekdayFriShort,
-        DateTime.saturday: l10n.weekdaySatShort,
-        DateTime.sunday: l10n.weekdaySunShort,
-      };
-
-  String _alertLabel(AppLocalizations l10n, TaskAlertStyle style) {
-    switch (style) {
-      case TaskAlertStyle.notification:
-        return l10n.taskAlertStyleNotification;
-      case TaskAlertStyle.alarm:
-        return l10n.taskAlertStyleAlarm;
-      case TaskAlertStyle.insistent:
-        return l10n.taskAlertStyleInsistent;
-    }
-  }
-
-  String _alertHint(AppLocalizations l10n, TaskAlertStyle style) {
-    switch (style) {
-      case TaskAlertStyle.notification:
-        return l10n.taskAlertStyleNotificationHint;
-      case TaskAlertStyle.alarm:
-        return l10n.taskAlertStyleAlarmHint;
-      case TaskAlertStyle.insistent:
-        return l10n.taskAlertStyleInsistentHint;
-    }
-  }
+    DateTime.monday: l10n.weekdayMonShort,
+    DateTime.tuesday: l10n.weekdayTueShort,
+    DateTime.wednesday: l10n.weekdayWedShort,
+    DateTime.thursday: l10n.weekdayThuShort,
+    DateTime.friday: l10n.weekdayFriShort,
+    DateTime.saturday: l10n.weekdaySatShort,
+    DateTime.sunday: l10n.weekdaySunShort,
+  };
 }
 
 class TaskQuietHoursSheet extends ConsumerStatefulWidget {
@@ -461,55 +462,55 @@ class _TaskQuietHoursSheetState extends ConsumerState<TaskQuietHoursSheet> {
         AppSpacing.sheetBottom,
       ),
       child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.taskQuietHoursTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.taskQuietHoursTitle,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 6),
-            Text(l10n.taskQuietHoursSubtitle),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.taskQuietHoursStart),
-              trailing: Text(
-                TaskPeriod.formatTimeOfDay(_start.hour, _start.minute),
-              ),
-              onTap: () => _pick(true),
+          ),
+          const SizedBox(height: 6),
+          Text(l10n.taskQuietHoursSubtitle),
+          const SizedBox(height: 16),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.taskQuietHoursStart),
+            trailing: Text(
+              TaskPeriod.formatTimeOfDay(_start.hour, _start.minute),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.taskQuietHoursEnd),
-              trailing: Text(
-                TaskPeriod.formatTimeOfDay(_end.hour, _end.minute),
-              ),
-              onTap: () => _pick(false),
+            onTap: () => _pick(true),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.taskQuietHoursEnd),
+            trailing: Text(TaskPeriod.formatTimeOfDay(_end.hour, _end.minute)),
+            onTap: () => _pick(false),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () async {
+                await ref
+                    .read(taskQuietHoursProvider.notifier)
+                    .save(
+                      TaskQuietHours(
+                        startHour: _start.hour,
+                        startMinute: _start.minute,
+                        endHour: _end.hour,
+                        endMinute: _end.minute,
+                      ),
+                    );
+                if (!context.mounted) return;
+                Navigator.of(context).pop();
+              },
+              child: Text(l10n.taskQuietHoursSave),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  await ref.read(taskQuietHoursProvider.notifier).save(
-                        TaskQuietHours(
-                          startHour: _start.hour,
-                          startMinute: _start.minute,
-                          endHour: _end.hour,
-                          endMinute: _end.minute,
-                        ),
-                      );
-                  if (!context.mounted) return;
-                  Navigator.of(context).pop();
-                },
-                child: Text(l10n.taskQuietHoursSave),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -610,18 +611,12 @@ class _PermissionBanner extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.warning.withValues(alpha: isDark ? 0.18 : 0.12),
             borderRadius: BorderRadius.circular(AppRadii.input),
-            border: Border.all(
-              color: AppColors.warning.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                AppIcons.warning,
-                size: 20,
-                color: AppColors.warning,
-              ),
+              const Icon(AppIcons.warning, size: 20, color: AppColors.warning),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

@@ -5,7 +5,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/lumen_glass_style.dart';
 
-/// CTA flutuante — Liquid Glass no iOS; [FloatingActionButton] Material 3 no Android.
+/// CTA flutuante — Liquid Glass nativo tingido no iOS 26+; pílula teal
+/// opaca abaixo disso; [FloatingActionButton] Material 3 no Android.
 class LumenFab extends StatelessWidget {
   const LumenFab({
     super.key,
@@ -69,6 +70,7 @@ class LumenFab extends StatelessWidget {
             ),
           );
 
+    final native = lumenUsesNativeGlass(context);
     final button = GestureDetector(
       onTap: () {
         if (!reduceMotion) HapticFeedback.lightImpact();
@@ -78,23 +80,28 @@ class LumenFab extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadii.button),
-          boxShadow: lumenGlassShadow(
-            isDark: Theme.of(context).brightness == Brightness.dark,
-            role: LumenGlassRole.chip,
-            shadowColor: AppColors.primary,
-          ),
+          // O vidro nativo traz a própria sombra.
+          boxShadow: native
+              ? const []
+              : lumenGlassShadow(
+                  isDark: Theme.of(context).brightness == Brightness.dark,
+                  role: LumenGlassRole.chip,
+                  shadowColor: AppColors.primary,
+                ),
         ),
-        child: LumenGlass(
-          role: LumenGlassRole.chip,
-          cornerRadius: AppRadii.button,
-          tint: AppColors.primary,
-          forceLite: true,
-          interactive: true,
-          child: ColoredBox(
-            color: AppColors.primary.withValues(alpha: 0.82),
-            child: child,
-          ),
-        ),
+        // iOS 26+: vidro nativo tingido com o teal do CTA. Abaixo disso,
+        // ou no nível Sólido, pílula teal opaca.
+        child: native
+            ? LumenGlass(
+                role: LumenGlassRole.chip,
+                cornerRadius: AppRadii.button,
+                tint: AppColors.primary,
+                child: child,
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.button),
+                child: ColoredBox(color: AppColors.primary, child: child),
+              ),
       ),
     );
 

@@ -24,7 +24,7 @@ todos:
     content: "Testes: schedule com 2+ horários no mesmo dia; repositório com dois logs do mesmo medicationId (Sonnet 5 Thinking High)"
     status: completed
   - id: docs-gate
-    content: "GDD M02 + flutter analyze + flutter test -j 1 + fechar MD (Sonnet 5.5 High)"
+    content: "DD M02 + flutter analyze + flutter test -j 1 + fechar MD (Sonnet 5.5 High)"
     status: completed
 isProject: false
 ---
@@ -54,7 +54,7 @@ Depende da **Fase 0.2**: `_alignDayLogs` preserva `status` / `takenAt` / `skipRe
 5. **i18n** — chaves só em `lib/l10n/app_pt.arb`; `dart run tool/doloc.dart && flutter gen-l10n` (`API_TOKEN` só no ambiente) ou sincronizar EN/ES/JA à mão se faltar token.
 6. **Flutter** — editor com adicionar/remover/editar horário via `showTimePicker`; lista do dia com um card/linha por ocorrência e status independente; `Semantics` por dose.
 7. **Testes** — `upcomingDoseOccurrences` e ids de notificação estáveis por `med|time|weekday` com 2+ horários; repositório com dois logs no mesmo `medicationId` e statuses distintos; regressão de realign.
-8. **Docs gate** — GDD M02 (e B5 se tocar o mesmo código), `flutter analyze` sem issues, `flutter test -j 1` verde, fechar MD.
+8. **Docs gate** — DD M02 (e B5 se tocar o mesmo código), `flutter analyze` sem issues, `flutter test -j 1` verde, fechar MD.
 
 ## Arquivos prováveis
 

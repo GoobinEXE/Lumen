@@ -68,7 +68,9 @@ class DailyRoutineState {
   factory DailyRoutineState.fromMap(Map<String, dynamic> map) {
     StateOfMindEntry? som;
     if (map['stateOfMind'] is Map<String, dynamic>) {
-      som = StateOfMindEntry.fromMap(map['stateOfMind'] as Map<String, dynamic>);
+      som = StateOfMindEntry.fromMap(
+        map['stateOfMind'] as Map<String, dynamic>,
+      );
     }
 
     return DailyRoutineState(
@@ -76,15 +78,19 @@ class DailyRoutineState {
       mainFocusAnchor: map['mainFocusAnchor'] as String? ?? '',
       stateOfMind: som,
       eveningReflection: map['eveningReflection'] as String? ?? '',
-      microHabits: (map['microHabits'] as List<dynamic>?)
+      microHabits:
+          (map['microHabits'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       completedHabits:
-          (map['completedHabits'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ??
-              const {},
+          (map['completedHabits'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toSet() ??
+          const {},
       waterGlasses: map['waterGlasses'] as int? ?? 0,
-      tookPrescribedMedication: map['tookPrescribedMedication'] as bool? ?? false,
+      tookPrescribedMedication:
+          map['tookPrescribedMedication'] as bool? ?? false,
       therapistNotes: map['therapistNotes'] as String?,
     );
   }

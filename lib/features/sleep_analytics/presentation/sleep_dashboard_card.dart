@@ -13,34 +13,151 @@ import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../../../core/widgets/glass_toast.dart';
 import 'package:noa/integrations/health/models/sleep_record.dart';
+import '../../bedtime/presentation/bedtime_plan_summary.dart';
 import '../../health_sync/data/health_sync_prefs.dart';
 import '../../health_sync/presentation/health_sync_consent_sheet.dart';
 
-class SleepDashboardCard extends ConsumerWidget {
-  const SleepDashboardCard({super.key});
+/// Abre a gaveta de consentimento do app de saúde a partir de um card e
+/// avisa o resultado. Usado pelos cards de Sono e Recuperação.
+Future<void> connectHealthFromCard(BuildContext context, WidgetRef ref) async {
+  final l10n = ref.read(appLocalizationsProvider);
+  final result = await HealthSyncConsentSheet.show(context);
+  if (!context.mounted) return;
 
-  Future<void> _onSyncPressed(BuildContext context, WidgetRef ref) async {
-    final l10n = ref.read(appLocalizationsProvider);
-    final result = await HealthSyncConsentSheet.show(context);
-    if (!context.mounted) return;
+  final android = !kIsWeb && Platform.isAndroid;
+  if (result == true) {
+    showGlassToast(
+      context,
+      android
+          ? l10n.healthSyncSuccessMessageAndroid
+          : l10n.healthSyncSuccessMessage,
+    );
+  } else if (result == false) {
+    showGlassToast(
+      context,
+      android
+          ? l10n.healthSyncDeniedMessageAndroid
+          : l10n.healthSyncDeniedMessage,
+    );
+  }
+}
 
-    final android = !kIsWeb && Platform.isAndroid;
-    if (result == true) {
-      showGlassToast(
-        context,
-        android
-            ? l10n.healthSyncSuccessMessageAndroid
-            : l10n.healthSyncSuccessMessage,
-      );
-    } else if (result == false) {
-      showGlassToast(
-        context,
-        android
-            ? l10n.healthSyncDeniedMessageAndroid
-            : l10n.healthSyncDeniedMessage,
+/// Cabeçalho dos cards de Sono e Recuperação: ícone, título, uma linha de
+/// apoio e, à direita, o botão de conectar ou o estado sincronizado.
+class HealthCardHeader extends ConsumerWidget {
+  const HealthCardHeader({
+    super.key,
+    required this.icon,
+    required this.accent,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final Color accent;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = ref.watch(appLocalizationsProvider);
+    final syncEnabled = ref.watch(healthSyncEnabledProvider);
+    final mutedInk = AppColors.mutedText(isDark);
+
+    // Já conectado é só um estado: desligar fica em Perfil e ajustes.
+    final Widget trailing = syncEnabled
+        ? Semantics(
+            label: l10n.healthSyncConnectedLabel,
+            excludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.sync_rounded, size: 16, color: mutedInk),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.healthSyncConnectedLabel,
+                  style: TextStyle(
+                    fontSize: kMinBodySecondary,
+                    color: mutedInk,
+                  ),
+                ),
+              ],
+            ),
+          )
+        : TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, kMinTapTarget),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            onPressed: () => connectHealthFromCard(context, ref),
+            icon: const Icon(Icons.link_rounded, size: 18),
+            label: Text(
+              l10n.syncHealthButton,
+              style: const TextStyle(fontSize: kMinBodySecondary),
+            ),
+          );
+
+    final titleBlock = Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: isDark ? 0.22 : 0.14),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: accent, size: 20),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: mutedInk,
+                  fontSize: kMinBodySecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    if (isNarrow(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          titleBlock,
+          Align(alignment: Alignment.centerRight, child: trailing),
+        ],
       );
     }
+    return Row(
+      children: [
+        Expanded(child: titleBlock),
+        const SizedBox(width: 8),
+        trailing,
+      ],
+    );
   }
+}
+
+class SleepDashboardCard extends ConsumerWidget {
+  const SleepDashboardCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,278 +168,206 @@ class SleepDashboardCard extends ConsumerWidget {
     final healthService = ref.watch(healthServiceProvider);
     final syncEnabled = ref.watch(healthSyncEnabledProvider);
     final sourceName = healthService.sourceName(l10n);
-    final narrow = isNarrow(context);
-
-    final syncTooltip = syncEnabled
-        ? l10n.healthSyncConnectedLabel
-        : l10n.syncHealthButton;
-    final syncIcon = Icon(
-      syncEnabled ? Icons.sync_rounded : Icons.link_rounded,
-      size: 18,
-    );
-
-    final titleBlock = Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.sleepRem.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(AppRadii.input),
-          ),
-          child: const Icon(
-            AppIcons.sleep,
-            color: AppColors.sleepRem,
-            size: 20,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.sleepCardTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                syncEnabled
-                    ? '$sourceName · ${l10n.healthSyncConnectedLabel}'
-                    : sourceName,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: kMinBodySecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
 
     return GlassSurface(
       padding: const EdgeInsets.all(AppSpacing.card),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (narrow) ...[
-              titleBlock,
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  tooltip: syncTooltip,
-                  constraints: const BoxConstraints(
-                    minWidth: kMinTapTarget,
-                    minHeight: kMinTapTarget,
-                  ),
-                  onPressed: () => _onSyncPressed(context, ref),
-                  icon: syncIcon,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HealthCardHeader(
+            icon: AppIcons.sleep,
+            accent: AppColors.sleepRem,
+            title: l10n.sleepCardTitle,
+            subtitle: sourceName,
+          ),
+          const SizedBox(height: 16),
+          FadeSwap(
+            child: lastNightAsync.when(
+              loading: () => const SlotSkeleton(
+                key: ValueKey('sleep-loading'),
+                height: 140,
+                bars: 3,
+              ),
+              error: (_, _) => Text(
+                key: const ValueKey('sleep-error'),
+                l10n.sleepReadError,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.mutedText(isDark),
                 ),
               ),
-            ] else
-              Row(
-                children: [
-                  Expanded(child: titleBlock),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, kMinTapTarget),
-                    ),
-                    onPressed: () => _onSyncPressed(context, ref),
-                    icon: syncIcon,
-                    label: Text(
-                      syncTooltip,
-                      style: const TextStyle(fontSize: kMinBodySecondary),
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 16),
-            FadeSwap(
-              child: lastNightAsync.when(
-                loading: () => const SlotSkeleton(
-                  key: ValueKey('sleep-loading'),
-                  height: 140,
-                  bars: 3,
-                ),
-                error: (err, stack) => Text(
-                  key: const ValueKey('sleep-error'),
-                  l10n.errorLoadingSleep('$err'),
-                ),
-                data: (sleep) {
-                  if (sleep == null) {
-                    return Column(
-                      key: const ValueKey('sleep-empty'),
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.sleepNoDataTitle,
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          !kIsWeb && Platform.isAndroid
-                              ? l10n.sleepNoDataHintAndroid
-                              : l10n.sleepNoDataHint,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.mutedText(isDark),
-                          ),
-                        ),
-                      ],
-                    );
-                  }
-
+              data: (sleep) {
+                if (sleep == null) {
                   return Column(
-                    key: const ValueKey('sleep-data'),
+                    key: const ValueKey('sleep-empty'),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          Text(
-                            SleepRecord.formatDuration(sleep.totalSleep),
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: sleep.hasSleepDeficit
-                                  ? AppColors.warning
-                                  : AppColors.primary,
-                            ),
-                          ),
-                          Text(
-                            l10n.totalSleepLabel,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.primary.withValues(alpha: 0.25)
-                                  : AppColors.primarySoft,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.input,
-                              ),
-                            ),
-                            child: Text(
-                              l10n.sleepScoreLabel(sleep.qualityScore),
-                              style: TextStyle(
-                                fontSize: kMinBodySecondary,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? AppColors.primaryLight
-                                    : AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        l10n.sleepNoDataTitle,
+                        style: theme.textTheme.bodyMedium,
                       ),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                        child: sleep.averageHeartRate != null
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                  l10n.sleepAvgNightHr(
-                                    '${sleep.averageHeartRate}',
-                                  ),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppColors.mutedText(isDark),
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                      const SizedBox(height: 14),
-                      RepaintBoundary(child: _buildSleepStagesBar(sleep)),
-                      const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 8,
-                        children: [
-                          _buildStageLegend(
-                            l10n.stageDeep,
-                            sleep.deepSleep,
-                            AppColors.sleepDeep,
-                            isDark,
-                          ),
-                          _buildStageLegend(
-                            l10n.stageRem,
-                            sleep.remSleep,
-                            AppColors.sleepRem,
-                            isDark,
-                          ),
-                          _buildStageLegend(
-                            l10n.stageLight,
-                            sleep.lightSleep,
-                            AppColors.sleepLight,
-                            isDark,
-                          ),
-                          _buildStageLegend(
-                            l10n.stageAwake,
-                            sleep.awakeDuration,
-                            AppColors.sleepAwake,
-                            isDark,
-                          ),
-                        ],
-                      ),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                        child: sleep.hasRemDeficit
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 14),
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.warning.withValues(
-                                      alpha: 0.12,
-                                    ),
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadii.input,
-                                    ),
-                                    border: Border.all(
-                                      color: AppColors.warning.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        AppIcons.warning,
-                                        size: 18,
-                                        color: AppColors.warning,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          '${l10n.remDeficitAlert} (${SleepRecord.formatDuration(sleep.remSleep)})',
-                                          style: const TextStyle(
-                                            fontSize: 12.5,
-                                            height: 1.3,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
+                      const SizedBox(height: 6),
+                      Text(
+                        syncEnabled
+                            ? l10n.sleepNoDataSyncedHint
+                            : !kIsWeb && Platform.isAndroid
+                            ? l10n.sleepNoDataHintAndroid
+                            : l10n.sleepNoDataHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.mutedText(isDark),
+                        ),
                       ),
                     ],
                   );
-                },
-              ),
+                }
+
+                return Column(
+                  key: const ValueKey('sleep-data'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          SleepRecord.formatDuration(sleep.totalSleep),
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: sleep.hasSleepDeficit
+                                ? AppColors.warning
+                                : AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          l10n.totalSleepLabel,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.primary.withValues(alpha: 0.25)
+                                : AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(AppRadii.input),
+                          ),
+                          child: Text(
+                            l10n.sleepScoreLabel(sleep.qualityScore),
+                            style: TextStyle(
+                              fontSize: kMinBodySecondary,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      child: sleep.averageHeartRate != null
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                l10n.sleepAvgNightHr(
+                                  '${sleep.averageHeartRate}',
+                                ),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.mutedText(isDark),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    const SizedBox(height: 14),
+                    RepaintBoundary(child: _buildSleepStagesBar(sleep)),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        _buildStageLegend(
+                          l10n.stageDeep,
+                          sleep.deepSleep,
+                          AppColors.sleepDeep,
+                          isDark,
+                        ),
+                        _buildStageLegend(
+                          l10n.stageRem,
+                          sleep.remSleep,
+                          AppColors.sleepRem,
+                          isDark,
+                        ),
+                        _buildStageLegend(
+                          l10n.stageLight,
+                          sleep.lightSleep,
+                          AppColors.sleepLight,
+                          isDark,
+                        ),
+                        _buildStageLegend(
+                          l10n.stageAwake,
+                          sleep.awakeDuration,
+                          AppColors.sleepAwake,
+                          isDark,
+                        ),
+                      ],
+                    ),
+                    BedtimePlanSummary(lastNight: sleep),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      child: sleep.hasRemDeficit
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.warning.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.input,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.warning.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      AppIcons.warning,
+                                      size: 18,
+                                      color: AppColors.warning,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        '${l10n.remDeficitAlert} (${SleepRecord.formatDuration(sleep.remSleep)})',
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 

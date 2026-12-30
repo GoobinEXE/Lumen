@@ -6,7 +6,7 @@
 **Público-alvo:** Adultos neurodivergentes diagnosticados ou em investigação de TDAH  
 **Design system associado:** Soft Liquid Glass (`#1FAF8A` teal menta, `#8B7BC8` lavanda calmo, `#FF8A5C` coral suave)
 
-> A implementação vigente está no [GDD](GDD.md): Flutter, Riverpod e SharedPreferences. Onde este PRD fala em SQLite ou SwiftData, vale a stack do GDD. Telas de referência: pasta `Design/`.
+> A implementação vigente está no [DD](DD.md): Flutter, Riverpod e SharedPreferences. Onde este PRD fala em SQLite ou SwiftData, vale a stack do DD. Telas de referência: pasta `Design/`.
 
 ---
 
@@ -40,7 +40,7 @@ O Lumen é um companion neurodivergente, centrado em zero culpa e baixa fricçã
 | Zero culpa | Sem sequências quebráveis. Pular uma dose ou um hábito usa mensagem neutra (“Tudo bem, seu ritmo é seguro”). Sem alerta vermelho de falha. |
 | Microfricção (≤ 10 s) | Interações críticas em 1 ou 2 toques. Campos abertos são opcionais. |
 | Anti-paralisia | Um único foco inegociável no dia. Des-Trava em destaque, com timer de 60 s. |
-| Offline-first e privacidade | Registro, timer e janela de medicação funcionam sem internet. Dados de saúde não são monetizados. Persistência atual: ver GDD. |
+| Offline-first e privacidade | Registro, timer e janela de medicação funcionam sem internet. Dados de saúde não são monetizados. Persistência atual: ver DD. |
 | Soft Liquid Glass | Superfícies translúcidas, cantos de 16–24 px, contraste alto, sem ruído decorativo. |
 
 ---
@@ -150,4 +150,4 @@ Telas em `Design/`, cada uma com `code.html`:
 
 O YAML do `DESIGN.md` do Stitch gera um `primary` Material `#006c53` e usa `#1FAF8A` como `primary-container`. No produto, o teal preenchido dos CTAs continua `#1FAF8A`.
 
-O app mantém fundo sólido, sem orbes decorativos. O protótipo sugere luz ambiente atrás dos cards; isso não entra na implementação enquanto o princípio de fundo sólido do GDD valer.
+O app mantém fundo sólido, sem orbes decorativos. O protótipo sugere luz ambiente atrás dos cards; isso não entra na implementação enquanto o princípio de fundo sólido do DD valer.

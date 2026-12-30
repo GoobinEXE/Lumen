@@ -43,9 +43,9 @@ class LumenGlassAccessibility {
   final bool highContrast;
 
   LumenGlassLevel get resolvedLevel => resolveLumenGlassLevel(
-        reduceTransparency: reduceTransparency,
-        highContrast: highContrast,
-      );
+    reduceTransparency: reduceTransparency,
+    highContrast: highContrast,
+  );
 
   @override
   bool operator ==(Object other) {
@@ -64,9 +64,10 @@ final systemSettingsForGlassProvider = Provider<SystemSettings>((ref) {
 
 /// Flags nativas + [MediaQuery.highContrast]; refresca ao voltar do background.
 final lumenGlassAccessibilityProvider =
-    AsyncNotifierProvider<LumenGlassAccessibilityNotifier, LumenGlassAccessibility>(
-  LumenGlassAccessibilityNotifier.new,
-);
+    AsyncNotifierProvider<
+      LumenGlassAccessibilityNotifier,
+      LumenGlassAccessibility
+    >(LumenGlassAccessibilityNotifier.new);
 
 class LumenGlassAccessibilityNotifier
     extends AsyncNotifier<LumenGlassAccessibility> {
@@ -97,7 +98,8 @@ LumenGlassLevel lumenGlassLevelOf(
   LumenGlassLevel? preference,
 }) {
   final highContrast = MediaQuery.highContrastOf(context);
-  final a11y = ref.watch(lumenGlassAccessibilityProvider).valueOrNull ??
+  final a11y =
+      ref.watch(lumenGlassAccessibilityProvider).valueOrNull ??
       const LumenGlassAccessibility();
   return resolveLumenGlassLevel(
     reduceTransparency: a11y.reduceTransparency,

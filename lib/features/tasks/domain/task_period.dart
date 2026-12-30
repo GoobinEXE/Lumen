@@ -167,8 +167,9 @@ class TaskPeriod {
     final anchor = anchorFireAt(task, now);
     if (anchor == null) return const [];
 
-    final intervalMinutes =
-        task.naggingIntervalMinutes < 1 ? 1 : task.naggingIntervalMinutes;
+    final intervalMinutes = task.naggingIntervalMinutes < 1
+        ? 1
+        : task.naggingIntervalMinutes;
     final interval = Duration(minutes: intervalMinutes);
 
     DateTime cursor;

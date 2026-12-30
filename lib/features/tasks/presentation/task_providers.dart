@@ -14,6 +14,7 @@ import '../domain/task_period.dart';
 import '../domain/task_quiet_hours.dart';
 import '../service/task_notification_bus.dart';
 import '../service/task_reminder_service.dart';
+import '../../../core/time/lumen_day_store.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return TaskRepository(ref.watch(sharedPreferencesProvider));
@@ -37,21 +38,18 @@ final taskNotificationsEnabledProvider = FutureProvider.autoDispose<bool>((
 
 /// Estado real da permissão de alarme exato no Android (sempre `true` fora
 /// dele). Consultado pelo editor de tarefa só quando há horário de aviso.
-final taskExactAlarmsAllowedProvider = FutureProvider.autoDispose<bool>((
-  ref,
-) {
+final taskExactAlarmsAllowedProvider = FutureProvider.autoDispose<bool>((ref) {
   return ref.watch(taskReminderServiceProvider).exactAlarmsAllowed();
 });
 
-final taskQuietHoursProvider = StateNotifierProvider<TaskQuietHoursNotifier, TaskQuietHours>((
-  ref,
-) {
-  return TaskQuietHoursNotifier(ref);
-});
+final taskQuietHoursProvider =
+    StateNotifierProvider<TaskQuietHoursNotifier, TaskQuietHours>((ref) {
+      return TaskQuietHoursNotifier(ref);
+    });
 
 class TaskQuietHoursNotifier extends StateNotifier<TaskQuietHours> {
   TaskQuietHoursNotifier(this._ref)
-      : super(getTaskQuietHours(_ref.read(sharedPreferencesProvider)));
+    : super(getTaskQuietHours(_ref.read(sharedPreferencesProvider)));
 
   final Ref _ref;
 
@@ -65,8 +63,8 @@ class TaskQuietHoursNotifier extends StateNotifier<TaskQuietHours> {
 
 final tasksListProvider =
     StateNotifierProvider<TasksListNotifier, AsyncValue<List<TaskItem>>>((ref) {
-  return TasksListNotifier(ref);
-});
+      return TasksListNotifier(ref);
+    });
 
 class TasksListNotifier extends StateNotifier<AsyncValue<List<TaskItem>>> {
   /// Lista vazia inicial (não `loading`) — a Dia mostra o atalho do hub
@@ -114,7 +112,10 @@ class TasksListNotifier extends StateNotifier<AsyncValue<List<TaskItem>>> {
     await _syncReminders(tasks, force: force);
   }
 
-  Future<void> _syncReminders(List<TaskItem> tasks, {required bool force}) async {
+  Future<void> _syncReminders(
+    List<TaskItem> tasks, {
+    required bool force,
+  }) async {
     if (!force && _checkedSchedule) return;
     _checkedSchedule = true;
     try {
@@ -147,12 +148,14 @@ class TasksListNotifier extends StateNotifier<AsyncValue<List<TaskItem>>> {
 
   Future<void> toggleComplete(TaskItem task) async {
     final repo = _ref.read(taskRepositoryProvider);
-    final now = DateTime.now();
-    final done = TaskPeriod.isCompletedInCurrentPeriod(task, now);
+    final done = TaskPeriod.isCompletedInCurrentPeriod(
+      task,
+      _ref.read(lumenTodayProvider),
+    );
     if (done) {
       await repo.markIncomplete(task.id);
     } else {
-      await repo.markComplete(task.id, now);
+      await repo.markComplete(task.id, DateTime.now());
     }
     _checkedSchedule = false;
     await load();

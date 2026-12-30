@@ -4,13 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/localization/locale_provider.dart';
-import '../../../../integrations/healthkit_bridge/healthkit_bridge.dart';
+import '../../../../core/notifications/reminder_level.dart';
+import '../../../../integrations/health/health_service.dart';
 import '../../data/medication_repository.dart';
+import '../../domain/dose_event_merge.dart';
+import '../../domain/medication_link.dart';
 import '../../domain/medication.dart';
 import '../../domain/medication_log.dart';
 import '../../service/medication_notification_bus.dart';
 import '../../service/medication_reminder_service.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/time/lumen_day_store.dart';
 
 final medicationReminderServiceProvider = Provider<MedicationReminderService>((
   ref,
@@ -28,50 +32,20 @@ final medicationsListProvider = FutureProvider<List<Medication>>((ref) async {
   return repo.getMedications();
 });
 
+/// Todos os logs de dose, para o export do período. Recarrega quando as doses
+/// de hoje mudam (tomar, pular, adiar, ação da notificação).
+final medicationLogsHistoryProvider = FutureProvider<List<MedicationLog>>((
+  ref,
+) async {
+  ref.watch(todayMedicationLogsProvider);
+  return ref.watch(medicationRepositoryProvider).getAllLogs();
+});
+
 final appleHealthMedsAvailableProvider = FutureProvider<bool>((ref) async {
   final health = ref.watch(healthServiceProvider);
   await health.initialize();
   return health.isMedicationsApiAvailable();
 });
-
-/// Mescla dose events do Apple Health em MedicationLog (somente leitura).
-List<MedicationLog> mergeDoseEventsIntoLogs({
-  required String medicationId,
-  required String medicationName,
-  required List<MedicationLog> existing,
-  required List<HealthKitDoseEvent> events,
-}) {
-  final result = List<MedicationLog>.from(existing);
-  for (final event in events) {
-    if (event.status != 'taken' && event.status != 'skipped') continue;
-    final already = result.any(
-      (l) =>
-          l.medicationId == medicationId &&
-          _sameMinute(l.scheduledTime, event.loggedAt),
-    );
-    if (already) continue;
-    result.add(
-      MedicationLog(
-        id: 'apple_${event.loggedAt.millisecondsSinceEpoch}_$medicationId',
-        medicationId: medicationId,
-        medicationName: medicationName,
-        scheduledTime: event.loggedAt,
-        takenAt: event.status == 'taken' ? event.loggedAt : null,
-        skipped: event.status == 'skipped',
-        source: MedicationLogSource.appleHealth,
-      ),
-    );
-  }
-  return result;
-}
-
-bool _sameMinute(DateTime a, DateTime b) {
-  return a.year == b.year &&
-      a.month == b.month &&
-      a.day == b.day &&
-      a.hour == b.hour &&
-      a.minute == b.minute;
-}
 
 class TodayMedicationLogsNotifier
     extends StateNotifier<AsyncValue<List<MedicationLog>>> {
@@ -79,6 +53,8 @@ class TodayMedicationLogsNotifier
   final MedicationReminderService _reminderService;
   final Ref _ref;
 
+  /// Os avisos já foram conferidos nesta abertura: daqui em diante a
+  /// sincronização não pede permissão.
   bool _checkedSchedule = false;
 
   TodayMedicationLogsNotifier(
@@ -109,26 +85,37 @@ class TodayMedicationLogsNotifier
   Future<void> loadTodayLogs() async {
     try {
       await _repository.reload();
-      final logs = await _repository.getLogsForDate(DateTime.now());
+      final logs = await _repository.getLogsForPersonDay(
+        _ref.read(lumenTodayProvider),
+        _ref.read(lumenDayClockProvider),
+      );
       if (!mounted) return;
       state = AsyncValue.data(logs);
     } catch (e, st) {
       if (!mounted) return;
       state = AsyncValue.error(e, st);
     }
-    if (!mounted || _checkedSchedule) return;
+    if (!mounted) return;
+    // Toda carga confere os avisos: dose tomada, pulada ou desfeita, dose do
+    // app Saúde, resposta do aviso e volta ao app passam por aqui. Sem
+    // mudança, o serviço não reagenda nada.
+    final prompt = !_checkedSchedule;
     _checkedSchedule = true;
     try {
       final meds = await _repository.getMedications();
+      if (!mounted) return;
       // Não aguardar: fuso/plugin podem nunca completar em teste.
       unawaited(
-        _reminderService.syncIfNeeded(
-          meds,
-          _ref.read(appLocalizationsProvider),
-        ).catchError((Object e) {
-          _checkedSchedule = false;
-          debugPrint('[Medications] lembretes: $e');
-        }),
+        _reminderService
+            .syncIfNeeded(
+              meds,
+              _ref.read(appLocalizationsProvider),
+              prompt: prompt,
+            )
+            .catchError((Object e) {
+              _checkedSchedule = false;
+              debugPrint('[Medications] lembretes: $e');
+            }),
       );
     } catch (e) {
       _checkedSchedule = false;
@@ -141,6 +128,8 @@ class TodayMedicationLogsNotifier
     await _repository.reload();
     await _repository.markAsTaken(logId, now);
     await _reminderService.cancelSnooze(logId);
+    // O estoque caiu 1: card, aviso de receita e Estoque leem a lista nova.
+    _ref.invalidate(medicationsListProvider);
     // Plano: doses no Health são read-only — não escrevemos de volta.
     await loadTodayLogs();
   }
@@ -158,6 +147,9 @@ class TodayMedicationLogsNotifier
       final scheduled = log.scheduledTime;
       final time =
           '${scheduled.hour.toString().padLeft(2, '0')}:${scheduled.minute.toString().padLeft(2, '0')}';
+      final med = (await _repository.getMedications())
+          .where((item) => item.id == log.medicationId)
+          .firstOrNull;
       await _reminderService.scheduleSnooze(
         l10n: l10n,
         logId: logId,
@@ -165,12 +157,24 @@ class TodayMedicationLogsNotifier
         medicationName: medicationName,
         time: time,
         minutes: minutes,
+        level: med?.reminderLevel ?? ReminderLevel.alarm,
+        confirm: med?.confirmsDose ?? false,
       );
     }
     await loadTodayLogs();
   }
 
+  /// Desfaz tomada ou pulo marcado por engano. Devolve `true` quando desfez.
+  Future<bool> undo(String logId) async {
+    await _repository.reload();
+    final undone = await _repository.undoDose(logId);
+    if (undone) _ref.invalidate(medicationsListProvider);
+    await loadTodayLogs();
+    return undone;
+  }
+
   Future<void> skip(String logId, String reason) async {
+    await _repository.reload();
     await _repository.skipLog(logId, reason);
     await _reminderService.cancelSnooze(logId);
     await loadTodayLogs();
@@ -192,6 +196,12 @@ class TodayMedicationLogsNotifier
 
   Future<void> _syncReminders() async {
     try {
+      // O horário pode ter mudado depois de a dose ser tomada: o registro vai
+      // para o horário novo antes, e o aviso de hoje continua calado.
+      await _repository.getLogsForPersonDay(
+        _ref.read(lumenTodayProvider),
+        _ref.read(lumenDayClockProvider),
+      );
       final meds = await _repository.getMedications();
       await _reminderService.syncAll(meds, _ref.read(appLocalizationsProvider));
       _checkedSchedule = true;
@@ -200,51 +210,56 @@ class TodayMedicationLogsNotifier
     }
   }
 
-  /// Importa/vincula medicamentos do Apple Health (leitura).
+  /// Importa/vincula medicamentos do Apple Health (leitura). Lista vazia na
+  /// primeira leitura abre a folha do app Saúde para liberar remédios.
   Future<int> importFromAppleHealth() async {
     final health = _ref.read(healthServiceProvider);
     await health.initialize();
-    final remote = await health.readMedications();
+    var remote = await health.readMedications();
+    if (remote.isEmpty) {
+      await health.requestMedicationsAccess();
+      remote = await health.readMedications();
+    }
     if (remote.isEmpty) return 0;
 
-    final existing = await _repository.getMedications();
+    final l10n = _ref.read(appLocalizationsProvider);
     var imported = 0;
     for (final info in remote) {
       if (!info.isActive) continue;
+      final existing = await _repository.getMedications();
 
       final byConcept = existing.where(
         (m) => m.appleConceptId == info.appleConceptId,
       );
       final byName = existing.where(
         (m) =>
-            m.name.toLowerCase() == info.name.toLowerCase() ||
-            (info.nickname != null &&
-                m.name.toLowerCase() == info.nickname!.toLowerCase()),
+            !m.isLinkedToAppleHealth &&
+            (m.name.toLowerCase() == info.name.toLowerCase() ||
+                (info.nickname != null &&
+                    m.name.toLowerCase() == info.nickname!.toLowerCase())),
       );
 
       Medication med;
       if (byConcept.isNotEmpty) {
         med = byConcept.first.copyWith(
           rxNormCode: info.rxNormCode ?? byConcept.first.rxNormCode,
-          source: MedicationSource.linked,
         );
         await _repository.saveMedication(med);
       } else if (byName.isNotEmpty) {
         med = byName.first.copyWith(
           appleConceptId: info.appleConceptId,
           rxNormCode: info.rxNormCode,
-          source: MedicationSource.linked,
+          source: sourceAfterLink(byName.first, linked: true),
         );
         await _repository.saveMedication(med);
         imported++;
       } else {
-        final l10n = _ref.read(appLocalizationsProvider);
         med = Medication(
           id: const Uuid().v4(),
           name: info.nickname?.isNotEmpty == true ? info.nickname! : info.name,
-          dosage: info.form ?? l10n.defaultDoseFallback,
+          dosage: l10n.defaultDoseFallback,
+          shapeIcon: shapeIconForHealthForm(info.form),
           scheduledTimes: const ['08:00'],
-          instructions: l10n.defaultMedInstructions,
           appleConceptId: info.appleConceptId,
           rxNormCode: info.rxNormCode,
           source: MedicationSource.appleHealth,
@@ -253,25 +268,13 @@ class TodayMedicationLogsNotifier
         imported++;
       }
 
-      final start = DateTime.now().subtract(const Duration(days: 7));
-      final events = await health.readDoseEvents(
-        appleConceptId: info.appleConceptId,
-        start: start,
+      await _repository.getLogsForDate(DateTime.now());
+      await _mergeHealthDoses(
+        health,
+        med,
+        start: DateTime.now().subtract(const Duration(days: 7)),
         end: DateTime.now(),
       );
-      final existingLogs = await _repository.getLogsForDate(DateTime.now());
-      final merged = mergeDoseEventsIntoLogs(
-        medicationId: med.id,
-        medicationName: med.name,
-        existing: existingLogs,
-        events: events,
-      );
-      for (final log in merged) {
-        if (log.source == MedicationLogSource.appleHealth &&
-            !existingLogs.any((e) => e.id == log.id)) {
-          await _repository.addExternalLog(log);
-        }
-      }
     }
     _ref.invalidate(medicationsListProvider);
     await _syncReminders();
@@ -292,32 +295,53 @@ class TodayMedicationLogsNotifier
           .toList(growable: false);
       if (linked.isEmpty) return;
 
-      final start = DateTime.now().subtract(const Duration(days: 2));
+      // Alinha os horários de hoje antes, para a dose do Saúde cair no slot.
+      await _repository.getLogsForDate(DateTime.now());
       final end = DateTime.now();
+      final start = end.subtract(const Duration(days: 2));
       for (final med in linked) {
-        final events = await health.readDoseEvents(
-          appleConceptId: med.appleConceptId!,
-          start: start,
-          end: end,
-        );
-        if (events.isEmpty) continue;
-        final existing = await _repository.getLogsForDate(DateTime.now());
-        final merged = mergeDoseEventsIntoLogs(
-          medicationId: med.id,
-          medicationName: med.name,
-          existing: existing,
-          events: events,
-        );
-        for (final log in merged) {
-          if (log.source == MedicationLogSource.appleHealth &&
-              !existing.any((e) => e.id == log.id)) {
-            await _repository.addExternalLog(log);
-          }
-        }
+        await _mergeHealthDoses(health, med, start: start, end: end);
       }
       await loadTodayLogs();
     } catch (e) {
       debugPrint('[Medications] refreshAppleHealthDoses: $e');
+    }
+  }
+
+  /// Lê as doses do app Saúde de um remédio vinculado e grava o merge.
+  Future<void> _mergeHealthDoses(
+    HealthService health,
+    Medication med, {
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final concept = med.appleConceptId;
+    if (concept == null || concept.isEmpty) return;
+    final events = await health.readDoseEvents(
+      appleConceptId: concept,
+      start: start,
+      end: end,
+    );
+    if (events.isEmpty) return;
+    final existing = (await _repository.getAllLogs())
+        .where((log) => log.medicationId == med.id)
+        .toList();
+    final merge = mergeHealthDoses(
+      medicationId: med.id,
+      medicationName: '${med.name} ${med.dosage}',
+      existing: existing,
+      events: [
+        for (final event in events)
+          HealthDoseRecord(
+            status: event.status,
+            loggedAt: event.loggedAt,
+            scheduledAt: event.scheduledAt,
+          ),
+      ],
+    );
+    await _repository.applyHealthDoses(merge);
+    for (final log in [...merge.added, ...merge.updated]) {
+      if (log.isSettled) await _reminderService.cancelSnooze(log.id);
     }
   }
 }

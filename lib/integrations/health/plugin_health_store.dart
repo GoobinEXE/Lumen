@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
 import 'models/daily_recovery_snapshot.dart';
+import 'models/external_day_intake.dart';
+import 'models/heart_rate_sample.dart';
+import 'models/in_bed_interval.dart';
 import 'models/health_demographics.dart';
 import 'models/sleep_night.dart';
 import 'models/sleep_record.dart';
@@ -63,11 +66,11 @@ class PluginHealthStore {
   }
 
   List<HealthDataType> allTypes({required bool ios}) => [
-        ...sleepReadTypes,
-        ...recoveryReadTypes(ios: ios),
-        ...demographicsReadTypes(ios: ios),
-        ...writeTypes(ios: ios),
-      ];
+    ...sleepReadTypes,
+    ...recoveryReadTypes(ios: ios),
+    ...demographicsReadTypes(ios: ios),
+    ...writeTypes(ios: ios),
+  ];
 
   List<HealthDataAccess> allPermissions({required bool ios}) {
     final reads = [
@@ -145,8 +148,11 @@ class PluginHealthStore {
   }) async {
     if (kIsWeb || !Platform.isIOS || !end.isAfter(start)) return false;
     try {
-      final minutes =
-          end.difference(start).inMinutes.toDouble().clamp(1.0, 120.0);
+      final minutes = end
+          .difference(start)
+          .inMinutes
+          .toDouble()
+          .clamp(1.0, 120.0);
       return await _health.writeHealthData(
         value: minutes,
         type: HealthDataType.MINDFULNESS,
@@ -162,7 +168,7 @@ class PluginHealthStore {
   }
 
   /// Health Connect não tem MindfulnessRecord — grava sessão de exercício
-  /// (yoga / atenção plena) conforme alternativa da matriz GDD §9.2.
+  /// (yoga / atenção plena) conforme alternativa da matriz DD §9.2.
   Future<bool> writeMindfulnessWorkout({
     required DateTime start,
     required DateTime end,
@@ -177,18 +183,87 @@ class PluginHealthStore {
         recordingMethod: RecordingMethod.manual,
       );
     } catch (e) {
-      debugPrint('[PluginHealthStore] Erro ao escrever mindfulness (workout): $e');
+      debugPrint(
+        '[PluginHealthStore] Erro ao escrever mindfulness (workout): $e',
+      );
       return false;
     }
   }
 
-  Future<List<SleepRecord>> getSleepHistory({int days = 7}) async {
+  /// Água e atenção plena de outros apps no dia de [day] (volta da ponte).
+  /// iPhone: amostras de água e sessões de atenção plena. Android: água e
+  /// exercício de respiração guiada no Health Connect; ioga fica de fora,
+  /// porque lá é atividade física. Erro de leitura volta vazio.
+  Future<ExternalDayIntake> getExternalDayIntake(
+    DateTime day, {
+    required bool ios,
+  }) async {
+    if (!isMobile) return ExternalDayIntake.empty;
+    final start = DateTime(day.year, day.month, day.day);
+    final now = DateTime.now();
+    final dayEnd = start.add(const Duration(days: 1));
+    final end = dayEnd.isAfter(now) ? now : dayEnd;
+    if (!end.isAfter(start)) return ExternalDayIntake.empty;
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: [
+          HealthDataType.WATER,
+          ios ? HealthDataType.MINDFULNESS : HealthDataType.WORKOUT,
+        ],
+        startTime: start,
+        endTime: end,
+      );
+      final samples = <IntakeSample>[];
+      for (final point in points) {
+        final value = point.value;
+        if (point.type == HealthDataType.WATER && value is NumericHealthValue) {
+          samples.add(
+            IntakeSample(
+              kind: IntakeSampleKind.water,
+              sourceId: point.sourceId,
+              liters: value.numericValue.toDouble(),
+            ),
+          );
+          continue;
+        }
+        final mindful =
+            point.type == HealthDataType.MINDFULNESS ||
+            (value is WorkoutHealthValue &&
+                value.workoutActivityType ==
+                    HealthWorkoutActivityType.GUIDED_BREATHING);
+        if (!mindful) continue;
+        samples.add(
+          IntakeSample(
+            kind: IntakeSampleKind.mindfulness,
+            sourceId: point.sourceId,
+            minutes: point.dateTo.difference(point.dateFrom).inSeconds / 60,
+          ),
+        );
+      }
+      return ExternalDayIntake.fromSamples(samples);
+    } catch (e) {
+      debugPrint('[PluginHealthStore] Erro ao ler água e atenção plena: $e');
+      return ExternalDayIntake.empty;
+    }
+  }
+
+  /// [withHeartRate] falso deixa de fora as amostras de FC: em 90 dias de
+  /// relógio elas são dezenas de milhares e só servem para a média da noite.
+  Future<List<SleepRecord>> getSleepHistory({
+    int days = 7,
+    bool withHeartRate = true,
+  }) async {
     if (!isMobile) return [];
     try {
       final now = DateTime.now();
       final startTime = now.subtract(Duration(days: days + 1));
       final healthData = await _health.getHealthDataFromTypes(
-        types: sleepReadTypes,
+        types: withHeartRate
+            ? sleepReadTypes
+            : [
+                for (final type in sleepReadTypes)
+                  if (type != HealthDataType.HEART_RATE) type,
+              ],
         startTime: startTime,
         endTime: now,
       );
@@ -226,6 +301,55 @@ class PluginHealthStore {
     } catch (e) {
       debugPrint('[PluginHealthStore] Erro ao consultar sono: $e');
       return [];
+    }
+  }
+
+  /// Tempo "Na cama" gravado pelo iPhone (horário de sono do Saúde). Usa a
+  /// mesma permissão de sono; no Android e sem leitura, lista vazia.
+  Future<List<InBedInterval>> getInBedIntervals({int days = 3}) async {
+    if (kIsWeb || !Platform.isIOS) return const [];
+    try {
+      final now = DateTime.now();
+      final points = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.SLEEP_IN_BED],
+        startTime: now.subtract(Duration(days: days)),
+        endTime: now,
+      );
+      return mergeInBedIntervals([
+        for (final point in points)
+          if (point.type == HealthDataType.SLEEP_IN_BED)
+            InBedInterval(start: point.dateFrom, end: point.dateTo),
+      ]);
+    } catch (e) {
+      debugPrint('[PluginHealthStore] Erro ao ler tempo na cama: $e');
+      return const [];
+    }
+  }
+
+  /// Amostras de FC no intervalo (J3). Sem permissão ou fora do celular: vazio.
+  Future<List<HeartRateSample>> getHeartRateSamples({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    if (!isMobile || !end.isAfter(start)) return const [];
+    try {
+      final points = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.HEART_RATE],
+        startTime: start,
+        endTime: end,
+      );
+      return [
+        for (final point in points)
+          if (point.type == HealthDataType.HEART_RATE &&
+              point.value is NumericHealthValue)
+            HeartRateSample(
+              at: point.dateFrom,
+              bpm: (point.value as NumericHealthValue).numericValue.toDouble(),
+            ),
+      ];
+    } catch (e) {
+      debugPrint('[PluginHealthStore] Erro ao consultar FC: $e');
+      return const [];
     }
   }
 
@@ -287,8 +411,7 @@ class PluginHealthStore {
                 hasExercise = true;
               }
             } else if (p.type == HealthDataType.WORKOUT) {
-              final minutes =
-                  p.dateTo.difference(p.dateFrom).inSeconds / 60.0;
+              final minutes = p.dateTo.difference(p.dateFrom).inSeconds / 60.0;
               if (minutes > 0) {
                 exerciseTotal += minutes;
                 hasExercise = true;
@@ -305,7 +428,7 @@ class PluginHealthStore {
               restingHeartRate: restingSamples.isEmpty
                   ? null
                   : restingSamples.reduce((a, b) => a + b) /
-                      restingSamples.length,
+                        restingSamples.length,
               steps: hasSteps ? stepsTotal.round() : null,
               exerciseMinutes: hasExercise ? exerciseTotal : null,
             ),

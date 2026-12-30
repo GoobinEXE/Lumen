@@ -28,7 +28,9 @@ class PeriodExportStats {
   });
 
   final double avgSleepHours;
-  final double avgRemHours;
+
+  /// Só das noites com REM medido; `null` quando nenhuma tem.
+  final double? avgRemHours;
   final int deficitNights;
   final int sleepNights;
   final int paralyzedCount;
@@ -54,7 +56,10 @@ class PeriodExportStats {
     int appleHealthSomCount = 0,
   }) {
     final sleepHours = sleepRecords.map((s) => s.totalHours).toList();
-    final remHours = sleepRecords.map((s) => s.remHours).toList();
+    final remHours = [
+      for (final s in sleepRecords)
+        if (s.hasRemReading) s.remHours,
+    ];
 
     final labelCounts = <String, int>{};
     for (final mood in moodEntries) {
@@ -72,7 +77,8 @@ class PeriodExportStats {
     final topLabels = labelCounts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    final somFromApple = appleHealthSomCount +
+    final somFromApple =
+        appleHealthSomCount +
         moodEntries
             .where(
               (m) =>
@@ -83,30 +89,38 @@ class PeriodExportStats {
 
     return PeriodExportStats(
       avgSleepHours: _avg(sleepHours) ?? 0.0,
-      avgRemHours: _avg(remHours) ?? 0.0,
+      avgRemHours: _avg(remHours),
       deficitNights: sleepRecords.where((s) => s.hasSleepDeficit).length,
       sleepNights: sleepRecords.length,
-      paralyzedCount:
-          moodEntries.where((m) => m.focus == FocusState.paralyzed).length,
-      hyperfocusCount:
-          moodEntries.where((m) => m.focus == FocusState.hyperfocus).length,
-      scatteredCount:
-          moodEntries.where((m) => m.focus == FocusState.scattered).length,
-      focusedCount:
-          moodEntries.where((m) => m.focus == FocusState.focused).length,
+      paralyzedCount: moodEntries
+          .where((m) => m.focus == FocusState.paralyzed)
+          .length,
+      hyperfocusCount: moodEntries
+          .where((m) => m.focus == FocusState.hyperfocus)
+          .length,
+      scatteredCount: moodEntries
+          .where((m) => m.focus == FocusState.scattered)
+          .length,
+      focusedCount: moodEntries
+          .where((m) => m.focus == FocusState.focused)
+          .length,
       sensoryCount: moodEntries.where((m) => m.sensoryOverload).length,
       medCount: moodEntries.where((m) => m.tookMedication).length,
       topEmotionLabels: topLabels,
       avgHrv: _avgNullable(recoverySnapshots.map((r) => r.hrvMs)),
-      avgRestingHeartRate:
-          _avgNullable(recoverySnapshots.map((r) => r.restingHeartRate)),
+      avgRestingHeartRate: _avgNullable(
+        recoverySnapshots.map((r) => r.restingHeartRate),
+      ),
       avgSteps: _avgNullable(recoverySnapshots.map((r) => r.steps?.toDouble())),
-      avgExerciseMinutes:
-          _avgNullable(recoverySnapshots.map((r) => r.exerciseMinutes)),
-      avgDaylightMinutes:
-          _avgNullable(recoverySnapshots.map((r) => r.timeInDaylightMinutes)),
-      avgNoiseDb:
-          _avgNullable(recoverySnapshots.map((r) => r.avgEnvironmentalDb)),
+      avgExerciseMinutes: _avgNullable(
+        recoverySnapshots.map((r) => r.exerciseMinutes),
+      ),
+      avgDaylightMinutes: _avgNullable(
+        recoverySnapshots.map((r) => r.timeInDaylightMinutes),
+      ),
+      avgNoiseDb: _avgNullable(
+        recoverySnapshots.map((r) => r.avgEnvironmentalDb),
+      ),
       somFromAppleCount: somFromApple,
     );
   }

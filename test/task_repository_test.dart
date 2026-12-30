@@ -21,10 +21,7 @@ void main() {
       final first = await repo.loadOrSeed(const ['Default']);
       expect(first.map((t) => t.title), ['Água', 'Ler o livro']);
 
-      prefs.setString(
-        microHabitsTemplateKey,
-        jsonEncode(['Outro']),
-      );
+      prefs.setString(microHabitsTemplateKey, jsonEncode(['Outro']));
       final second = await repo.loadOrSeed(const ['Default']);
       expect(second.map((t) => t.title), ['Água', 'Ler o livro']);
     });

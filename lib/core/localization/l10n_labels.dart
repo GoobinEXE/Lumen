@@ -63,31 +63,66 @@ extension EnergyLevelLabels on EnergyLevel {
   }
 }
 
-extension MoodEntryLabels on MoodEntry {
-  String valenceLabel(AppLocalizations l10n) {
-    switch (valence) {
-      case 1:
-        return l10n.valenceVeryDifficult;
-      case 2:
-        return l10n.valenceHeavy;
-      case 3:
-        return l10n.valenceNeutral;
-      case 4:
-        return l10n.valenceBom;
-      case 5:
-        return l10n.valenceExcellent;
-      default:
-        return l10n.valenceNeutral;
-    }
+/// Palavra do humor na escala 1 a 5 do Check-in: a mesma dos botões, para o
+/// registro mostrar o que a pessoa tocou.
+String checkInValenceLabel(AppLocalizations l10n, int scale) {
+  switch (scale) {
+    case 1:
+      return l10n.valenceVeryBad;
+    case 2:
+      return l10n.valenceHeavy;
+    case 4:
+      return l10n.valenceGood;
+    case 5:
+      return l10n.valenceExcellent;
+    default:
+      return l10n.valenceNeutral;
   }
 }
 
+extension MoodEntryLabels on MoodEntry {
+  String valenceLabel(AppLocalizations l10n) =>
+      checkInValenceLabel(l10n, valence);
+}
+
 extension StateOfMindEntryLabels on StateOfMindEntry {
+  /// Registro feito no Lumen usa a palavra do Check-in. O que veio do app
+  /// Saúde mantém a escala de lá.
   String valenceLabel(AppLocalizations l10n) {
+    if (source == StateOfMindSource.lumen) {
+      return checkInValenceLabel(l10n, valenceAsCheckinScale);
+    }
     if (valence <= -0.6) return l10n.somValenceVeryUnpleasant;
     if (valence <= -0.2) return l10n.somValenceUnpleasant;
     if (valence < 0.2) return l10n.somValenceNeutral;
     if (valence < 0.6) return l10n.somValencePleasant;
     return l10n.somValenceVeryPleasant;
+  }
+}
+
+/// Quantidade do estoque com a unidade da forma do remédio: cápsula,
+/// comprimido ou dose (líquido e gotas não têm unidade contável).
+String medicationUnitsLabel(AppLocalizations l10n, String? shape, int count) {
+  switch (shape) {
+    case 'tablet':
+      return l10n.tabletsCount(count);
+    case 'liquid':
+    case 'drop':
+      return l10n.dosesCount(count);
+    default:
+      return l10n.capsulesCount(count);
+  }
+}
+
+/// Rótulo do campo de estoque no cadastro, pela mesma forma.
+String medicationStockFieldLabel(AppLocalizations l10n, String? shape) {
+  switch (shape) {
+    case 'tablet':
+      return l10n.medTabletsInBoxLabel;
+    case 'liquid':
+    case 'drop':
+      return l10n.medDosesInBottleLabel;
+    default:
+      return l10n.medCapsulesInBottleLabel;
   }
 }

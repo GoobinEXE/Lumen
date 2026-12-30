@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/icons/app_icons.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/time/lumen_day_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/glass_surface.dart';
@@ -11,9 +12,12 @@ import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../domain/task_item.dart';
 import '../domain/task_period.dart';
+import '../../../app/lumen_shell.dart';
 import 'task_editor_sheet.dart';
+import 'task_week_chart.dart';
 import 'task_providers.dart';
 import '../../../core/widgets/glass_app_bar.dart';
+import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/lumen_fab.dart';
 
@@ -31,15 +35,10 @@ class TasksHubScreen extends ConsumerWidget {
       appBar: GlassAppBar(
         title: Text(l10n.tasksHubTitle),
         actions: [
-          IconButton(
+          GlassIconButton(
             tooltip: l10n.taskManageQuietHours,
-            icon: const Icon(Icons.bedtime_outlined),
+            icon: Icons.bedtime_outlined,
             onPressed: () => TaskQuietHoursSheet.show(context),
-          ),
-          IconButton(
-            tooltip: l10n.addMicroHabitButton,
-            icon: const Icon(AppIcons.add),
-            onPressed: () => TaskEditorSheet.show(context),
           ),
         ],
       ),
@@ -52,10 +51,9 @@ class TasksHubScreen extends ConsumerWidget {
         loading: () => const FormSkeleton(),
         error: (err, _) => Center(child: Text(l10n.errorWithDetails('$err'))),
         data: (tasks) {
-          final now = DateTime.now();
+          // Feita antes de dormir, conta no dia da pessoa.
+          final now = ref.watch(lumenTodayProvider);
           final active = tasks.where((t) => t.active).toList();
-          final today =
-              active.where((t) => TaskPeriod.appliesOn(t, now)).toList();
           final allRecurring = active
               .where((t) => t.recurrence != TaskRecurrence.once)
               .toList();
@@ -71,13 +69,7 @@ class TasksHubScreen extends ConsumerWidget {
               GlassNavBar.reservedBottom(context) + 72,
             ),
             children: [
-              _Group(
-                title: l10n.tasksHubTodaySection,
-                empty: l10n.tasksHubEmptyToday,
-                tasks: today,
-                now: now,
-                isDark: isDark,
-              ),
+              const RepaintBoundary(child: TaskWeekChart()),
               const SizedBox(height: AppSpacing.section),
               _Group(
                 title: l10n.tasksHubRecurringSection,
@@ -136,14 +128,9 @@ class _Group extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.card),
             child: Row(
               children: [
-                Icon(
-                  AppIcons.tasks,
-                  color: AppColors.mutedText(isDark),
-                ),
+                Icon(AppIcons.tasks, color: AppColors.mutedText(isDark)),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(empty, style: theme.textTheme.bodyMedium),
-                ),
+                Expanded(child: Text(empty, style: theme.textTheme.bodyMedium)),
               ],
             ),
           )
@@ -156,11 +143,7 @@ class _Group extends ConsumerWidget {
 }
 
 class _TaskRow extends ConsumerWidget {
-  const _TaskRow({
-    required this.task,
-    required this.now,
-    required this.isDark,
-  });
+  const _TaskRow({required this.task, required this.now, required this.isDark});
 
   final TaskItem task;
   final DateTime now;
@@ -211,6 +194,19 @@ class _TaskRow extends ConsumerWidget {
                   },
                 ),
               ),
+            ),
+            IconButton(
+              tooltip: l10n.taskFocusOpen,
+              constraints: const BoxConstraints(
+                minWidth: kMinTapTarget,
+                minHeight: kMinTapTarget,
+              ),
+              icon: Icon(
+                AppIcons.focusTarget,
+                size: 20,
+                color: isDark ? AppColors.textMutedDark : AppColors.textMuted,
+              ),
+              onPressed: () => openTaskFocus(context, task.id),
             ),
             IconButton(
               tooltip: l10n.taskEditorTitleEdit,

@@ -11,18 +11,25 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_placeholders.dart';
 import '../../../core/widgets/glass_app_bar.dart';
+import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_toast.dart';
+import '../../medications/presentation/providers/medication_providers.dart';
 import '../../profile/data/user_profile_repository.dart';
 import '../../routine_mood/domain/mood_entry.dart';
 import '../../routine_mood/domain/routine_export.dart';
 import '../../routine_mood/presentation/daily_routine_screen.dart';
+import '../../sleep_analytics/domain/pattern_finding.dart';
+import '../../sleep_analytics/presentation/pattern_providers.dart';
 import '../../tasks/domain/task_item.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../../../integrations/health/models/daily_recovery_snapshot.dart';
 import '../../../integrations/health/models/sleep_record.dart';
 import '../data/pdf_style_prefs.dart';
+import '../domain/export_adherence.dart';
+import '../domain/export_period.dart';
 import '../domain/export_tasks.dart';
 import '../domain/pdf_report_style.dart';
+import '../service/care_context_export.dart';
 import '../service/therapist_pdf_generator.dart';
 import '../service/therapist_pdf_share.dart';
 
@@ -42,9 +49,6 @@ class TherapistReportScreen extends ConsumerStatefulWidget {
 }
 
 class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
-  Uint8List? _cachedBytes;
-  bool _sharing = false;
-
   Future<Uint8List> _buildPdf({
     required String patientName,
     required List<SleepRecord> sleepRecords,
@@ -53,10 +57,13 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
     required int appleSomCount,
     required List<RoutineExportLine> routineLines,
     required List<TaskExportLine> taskLines,
+    required List<DoseAdherence> doseAdherence,
+    required List<String> careLines,
+    required PatternReport patterns,
     required PdfReportStyle style,
     required AppLocalizations l10n,
-  }) async {
-    final bytes = await TherapistPdfGenerator.generateReport(
+  }) {
+    return TherapistPdfGenerator.generateReport(
       patientName: patientName,
       sleepRecords: sleepRecords,
       moodEntries: moodEntries,
@@ -64,6 +71,9 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       appleHealthSomCount: appleSomCount,
       routineLines: routineLines,
       taskLines: taskLines,
+      doseAdherence: doseAdherence,
+      careLines: careLines,
+      patterns: patterns,
       tasksHeading: l10n.exportTasksHeading,
       tasksNone: l10n.exportTasksNone,
       tasksCompletedMarker: l10n.exportTasksCompletedMarker,
@@ -72,42 +82,30 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       style: style,
       l10n: l10n,
     );
-    _cachedBytes = bytes;
-    return bytes;
-  }
-
-  Future<void> _shareFromAppBar(AppLocalizations l10n) async {
-    if (_sharing) return;
-    setState(() => _sharing = true);
-    try {
-      var bytes = _cachedBytes;
-      if (bytes == null) {
-        if (mounted) showGlassToast(context, l10n.sharePdfFailed);
-        return;
-      }
-      final ok = await shareTherapistPdf(
-        bytes: bytes,
-        filename: l10n.pdfFileName,
-        subject: l10n.sharePdfSubject,
-      );
-      if (!ok && mounted) {
-        showGlassToast(context, l10n.sharePdfFailed);
-      }
-    } finally {
-      if (mounted) setState(() => _sharing = false);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = ref.watch(appLocalizationsProvider);
-    final patientName = profileDisplayName(
-      ref.watch(userProfileProvider),
-      l10n.patientDisplayName,
+    final profile = ref.watch(userProfileProvider);
+    final patientName = profileDisplayName(profile, l10n.patientDisplayName);
+    final careLines = careContextExportLines(
+      profile.careContext,
+      l10n,
+      hideIntimateNotes: widget.hideIntimateNotes,
     );
-    final sleepAsync = ref.watch(sleepHistoryProvider);
+    final sleepAsync = ref.watch(exportSleepHistoryProvider(widget.periodDays));
     final moodAsync = ref.watch(moodEntriesProvider);
-    final recoveryAsync = ref.watch(recoveryHistoryProvider);
+    final recoveryAsync = ref.watch(
+      exportRecoveryHistoryProvider(widget.periodDays),
+    );
+    // Mesma regra da Pasta clínica: espera a comparação e, se ela falhar, o
+    // relatório sai sem a seção de padrões.
+    final patternsAsync = ref.watch(
+      exportPatternReportProvider(widget.periodDays),
+    );
+    final doseLogs =
+        ref.watch(medicationLogsHistoryProvider).valueOrNull ?? const [];
     final routineAsync = ref.watch(recentRoutineSnapshotsProvider);
     final tasksAsync = ref.watch(tasksListProvider);
     final appleSomCount =
@@ -126,11 +124,27 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       now: DateTime.now(),
       periodDays: widget.periodDays,
     );
+    // Mesmo recorte da Pasta clínica: período escolhido e Check-in sem nota.
+    List<T> inPeriod<T>(List<T> items, DateTime Function(T item) dateOf) =>
+        datedInPeriod(
+          items,
+          dateOf,
+          now: DateTime.now(),
+          periodDays: widget.periodDays,
+        );
+    final doseAdherence = doseAdherenceForPeriod(
+      logs: doseLogs,
+      now: DateTime.now(),
+      periodDays: widget.periodDays,
+    );
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isLoading =
-        sleepAsync.isLoading || moodAsync.isLoading || routineAsync.isLoading;
+        sleepAsync.isLoading ||
+        moodAsync.isLoading ||
+        routineAsync.isLoading ||
+        patternsAsync.isLoading;
     final hasError = sleepAsync.hasError || moodAsync.hasError;
     final pageBorder = isDark
         ? AppColors.cardBorderDark
@@ -141,22 +155,9 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
       appBar: GlassAppBar(
         title: Text(l10n.therapistReportAppBarTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.sharePdfButton,
-            icon: _sharing
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CupertinoActivityIndicator(),
-                  )
-                : const Icon(AppIcons.share),
-            onPressed: _sharing || isLoading || hasError
-                ? null
-                : () => _shareFromAppBar(l10n),
-          ),
-          IconButton(
+          GlassIconButton(
             tooltip: l10n.privacyInfoTooltip,
-            icon: const Icon(Icons.shield_outlined),
+            icon: Icons.shield_outlined,
             onPressed: () {
               showCupertinoDialog<void>(
                 context: context,
@@ -239,7 +240,6 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
                     icon: Icon(AppIcons.share, color: actionInk),
                     onPressed: (context, build, format) async {
                       final bytes = await build(format);
-                      _cachedBytes = bytes;
                       final ok = await shareTherapistPdf(
                         bytes: bytes,
                         filename: l10n.pdfFileName,
@@ -253,12 +253,25 @@ class _TherapistReportScreenState extends ConsumerState<TherapistReportScreen> {
                 ],
                 build: (format) => _buildPdf(
                   patientName: patientName,
-                  sleepRecords: sleepAsync.value ?? const [],
-                  moodEntries: moodAsync.value ?? const [],
-                  recoverySnapshots: recoveryAsync.asData?.value ?? const [],
+                  sleepRecords: inPeriod(
+                    sleepAsync.value ?? const <SleepRecord>[],
+                    (record) => record.date,
+                  ),
+                  moodEntries: inPeriod(
+                    moodAsync.value ?? const <MoodEntry>[],
+                    (entry) => entry.timestamp,
+                  ).map(moodEntryForExport).toList(),
+                  recoverySnapshots: inPeriod(
+                    recoveryAsync.asData?.value ??
+                        const <DailyRecoverySnapshot>[],
+                    (record) => record.date,
+                  ),
                   appleSomCount: appleSomCount,
                   routineLines: routineLines,
                   taskLines: taskLines,
+                  doseAdherence: doseAdherence,
+                  careLines: careLines,
+                  patterns: patternsAsync.valueOrNull ?? PatternReport.empty,
                   style: pdfStyle,
                   l10n: l10n,
                 ),

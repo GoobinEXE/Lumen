@@ -21,8 +21,10 @@ class AppRadii {
   AppRadii._();
 
   static const double card = 24;
+
   /// Pill iOS / Liquid Glass.
   static const double button = 28;
+
   /// Material 3 filled / elevated (shape medium).
   static const double buttonMaterial = 12;
   static const double input = 18;

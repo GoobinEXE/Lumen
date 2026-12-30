@@ -10,7 +10,7 @@ import 'package:noa/core/providers.dart';
 import 'package:noa/core/theme/lumen_glass_style.dart';
 import 'package:noa/core/widgets/glass_app_bar.dart';
 import 'package:noa/core/widgets/glass_nav_bar.dart';
-import 'package:noa/core/widgets/lumen_shell.dart';
+import 'package:noa/app/lumen_shell.dart';
 import 'package:noa/features/home/presentation/home_ficha_screen.dart';
 import 'package:noa/features/medications/presentation/medications_screen.dart';
 import 'package:noa/features/routine_mood/presentation/daily_routine_screen.dart';
@@ -24,7 +24,7 @@ void main() {
   late AppLocalizations l10n;
 
   setUp(() async {
-    debugLumenForceFakeGlass = true;
+    debugLumenForceFlutterGlass = true;
     SharedPreferences.setMockInitialValues(const {
       'noa_onboarding_done_v1': true,
     });
@@ -33,7 +33,7 @@ void main() {
   });
 
   tearDown(() {
-    debugLumenForceFakeGlass = false;
+    debugLumenForceFlutterGlass = false;
   });
 
   Future<void> pumpShell(
@@ -127,10 +127,7 @@ void main() {
         final screen = find.byType(entry.$2);
         expect(onScreen(tester, screen), isTrue);
         expect(
-          find.descendant(
-            of: screen,
-            matching: find.byType(GlassAppBar),
-          ),
+          find.descendant(of: screen, matching: find.byType(GlassAppBar)),
           findsNothing,
         );
       }

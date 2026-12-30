@@ -18,9 +18,6 @@ TaskQuietHours getTaskQuietHours(SharedPreferences prefs) {
   }
 }
 
-Future<void> setTaskQuietHours(
-  SharedPreferences prefs,
-  TaskQuietHours hours,
-) {
+Future<void> setTaskQuietHours(SharedPreferences prefs, TaskQuietHours hours) {
   return prefs.setString(taskQuietHoursKey, jsonEncode(hours.toMap()));
 }

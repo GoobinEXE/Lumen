@@ -9,6 +9,7 @@ class AppIcons {
   // Ações / navegação
   static const IconData checkin = Icons.auto_awesome_rounded;
   static const IconData unstuck = Icons.bolt_outlined;
+  static const IconData calm = Icons.air_rounded;
   static const IconData medication = Icons.medication_outlined;
   static const IconData medicationFilled = Icons.medication_rounded;
   static const IconData water = Icons.water_drop_outlined;
@@ -22,7 +23,6 @@ class AppIcons {
   static const IconData tip = Icons.tips_and_updates_outlined;
   static const IconData brain = Icons.psychology_alt_outlined;
   static const IconData headphones = Icons.headphones_rounded;
-  static const IconData sprout = Icons.eco_outlined;
   static const IconData tasks = Icons.checklist_outlined;
   static const IconData sparkle = Icons.auto_awesome_rounded;
   static const IconData couch = Icons.weekend_outlined;
@@ -40,20 +40,28 @@ class AppIcons {
   static const IconData clinicFilled = Icons.monitor_heart_rounded;
   static const IconData person = Icons.person_outline_rounded;
   static const IconData personFilled = Icons.person_rounded;
+  static const IconData contacts = Icons.contacts_outlined;
+  static const IconData undo = Icons.undo_rounded;
   static const IconData add = Icons.add_rounded;
   static const IconData delete = Icons.delete_outline;
   static const IconData edit = Icons.edit_outlined;
   static const IconData back = Icons.arrow_back_ios_new_rounded;
   static const IconData search = Icons.search;
   static const IconData forward = Icons.arrow_forward_rounded;
+  static const IconData chevron = Icons.chevron_right_rounded;
   static const IconData favorite = Icons.favorite_rounded;
   static const IconData favoriteOutline = Icons.favorite_outline_rounded;
+  static const IconData height = Icons.straighten_rounded;
+  static const IconData weight = Icons.monitor_weight_outlined;
   static const IconData download = Icons.download_rounded;
+  static const IconData refresh = Icons.refresh_rounded;
   static const IconData upload = Icons.upload_rounded;
   static const IconData settings = Icons.settings_outlined;
   static const IconData chat = Icons.chat_outlined;
   static const IconData copy = Icons.copy_rounded;
   static const IconData image = Icons.image_outlined;
+  static const IconData camera = Icons.photo_camera_outlined;
+  static const IconData photoLibrary = Icons.photo_library_outlined;
   static const IconData pdf = Icons.picture_as_pdf_outlined;
   static const IconData share = Icons.ios_share_rounded;
   static const IconData health = Icons.health_and_safety_outlined;
@@ -61,6 +69,8 @@ class AppIcons {
   static const IconData lock = Icons.lock_outline_rounded;
   static const IconData notifications = Icons.notifications_outlined;
   static const IconData check = Icons.check_rounded;
+  static const IconData info = Icons.info_outline_rounded;
+  static const IconData early = Icons.hourglass_empty_rounded;
 
   // Idiomas (sem bandeira emoji)
   static const IconData langSystem = Icons.smartphone_rounded;
@@ -118,7 +128,8 @@ class AppIcons {
   static IconData forMedicationShape(String? key) {
     switch (key) {
       case 'tablet':
-        return Icons.circle_outlined;
+        // Disco cheio: o anel vazio parecia uma caixa de seleção desmarcada.
+        return Icons.circle;
       case 'liquid':
         return Icons.science_outlined;
       case 'drop':
@@ -126,21 +137,6 @@ class AppIcons {
       case 'capsule':
       default:
         return Icons.medication_rounded;
-    }
-  }
-
-  static IconData forInsight(String key) {
-    switch (key) {
-      case 'sprout':
-        return sprout;
-      case 'brain':
-        return brain;
-      case 'sparkle':
-        return sparkle;
-      case 'headphones':
-        return headphones;
-      default:
-        return tip;
     }
   }
 

@@ -1,0 +1,60 @@
+LICENÇA PROPRIETÁRIA DO LUMEN
+Copyright (c) 2026-2027 Marcelo Pessoa (Prism). Todos os direitos reservados.
+
+Este repositório é público apenas para consulta. Ele não é software de código
+aberto, e a publicação do código não concede licença de uso.
+
+1. O que esta licença cobre
+   Código-fonte, binários, textos, traduções, design, ícones, imagens, marca e
+   documentação deste repositório ("Material"), em todas as versões e branches.
+
+2. O que é permitido
+   Ler o Material nas páginas do GitHub.
+
+3. O que depende de autorização prévia e por escrito do titular
+   a) usar, executar ou compilar o Material, no todo ou em parte;
+   b) copiar, modificar, traduzir ou criar obra derivada;
+   c) criar fork, espelho ou redistribuir o Material em qualquer meio;
+   d) publicar, vender, sublicenciar ou incluir o Material em outro produto;
+   e) usar o Material para treinar ou avaliar modelos de inteligência artificial;
+   f) usar o nome, o ícone ou a marca Lumen ou Prism.
+
+4. Como pedir autorização
+   Entre em contato com o titular pelo perfil https://github.com/GoobinEXE.
+   A autorização vale só para a pessoa, o uso e o prazo descritos nela. Falta de
+   resposta significa que o pedido não foi autorizado.
+
+5. Termos do GitHub
+   Os Termos de Serviço do GitHub permitem que usuários vejam e façam fork de
+   repositórios públicos dentro da plataforma. Esta licença não concede nenhum
+   direito além desse: um fork criado assim não pode ser usado, executado,
+   modificado nem distribuído sem a autorização do item 3.
+
+6. Componentes de terceiros
+   Bibliotecas, fontes, SDKs e outros itens de terceiros continuam sob as
+   licenças dos seus autores. Esta licença não altera esses termos.
+
+7. Aplicativo distribuído
+   O uso do aplicativo Lumen instalado pelos canais oficiais segue os Termos de
+   uso exibidos no próprio aplicativo.
+
+8. Garantia e responsabilidade
+   O Material é fornecido no estado em que se encontra, sem garantia, nos
+   limites da lei aplicável.
+
+9. Lei aplicável
+   Leis brasileiras, em especial a Lei nº 9.609/1998 e a Lei nº 9.610/1998.
+   O uso sem autorização sujeita o infrator às medidas previstas nelas.
+
+------------------------------------------------------------------------------
+
+ENGLISH SUMMARY (the Portuguese text above prevails)
+
+Copyright (c) 2026-2027 Marcelo Pessoa (Prism). All rights reserved.
+
+This repository is public for viewing only. It is not open source. Using,
+running, building, copying, modifying, forking, redistributing, selling or
+training AI models on any part of it requires prior written permission from the
+copyright holder (https://github.com/GoobinEXE). Rights that the GitHub Terms of
+Service grant to other GitHub users are limited to what those terms require.
+Third-party components remain under their own licenses.
